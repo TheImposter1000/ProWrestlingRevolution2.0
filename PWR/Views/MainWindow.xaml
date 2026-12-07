@@ -7,26 +7,20 @@
  WindowStartupLocation="CenterScreen" Background="Black">
  <Window.Resources>
   <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
-  <DataTemplate DataType="{x:Type vm:DatabaseViewModel}"><views:DatabaseView/></DataTemplate>
+  <DataTemplate DataType="{x:Type vm:MenuPageViewModel}"><views:MenuPageView/></DataTemplate>
+  <DataTemplate DataType="{x:Type vm:DatabaseViewModel}">
+   <DockPanel Margin="28">
+    <Button DockPanel.Dock="Bottom" Content="Back to Editor" HorizontalAlignment="Left" Margin="0,12,0,0"
+            Command="{Binding DataContext.EditorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+    <views:DatabaseView/>
+   </DockPanel>
+  </DataTemplate>
  </Window.Resources>
- <!-- The single application frame stays in place when CurrentPage changes.
-      The source graphic is 1672 x 941 and the centered interface canvas is 1500 x 750. -->
  <Viewbox Stretch="Uniform" StretchDirection="Both">
   <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
    <Border Width="1500" Height="750" HorizontalAlignment="Center" VerticalAlignment="Center"
            Background="{StaticResource WindowBrush}" ClipToBounds="True">
-    <Grid>
-     <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-     <Border Background="{StaticResource NavigationBrush}" Padding="20">
-      <StackPanel>
-       <TextBlock Text="PWR" FontSize="32" FontWeight="Bold" Foreground="White"/>
-       <TextBlock Text="Pro Wrestling Revolution" TextWrapping="Wrap" Foreground="#C6D1DC" Margin="0,0,0,28"/>
-       <Button Content="Home" Command="{Binding HomeCommand}" Style="{StaticResource NavButton}"/>
-       <Button Content="Database Diagnostics" Command="{Binding DatabaseCommand}" Style="{StaticResource NavButton}"/>
-      </StackPanel>
-     </Border>
-     <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Margin="28"/>
-    </Grid>
+    <ContentControl Content="{Binding CurrentPage}"/>
    </Border>
    <Image x:Name="ApplicationFrame" Stretch="Fill" IsHitTestVisible="False"
           Focusable="False" SnapsToDevicePixels="True" Visibility="Collapsed"/>
