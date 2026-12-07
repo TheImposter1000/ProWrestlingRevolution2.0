@@ -63,9 +63,12 @@ Implement approved gameplay functions in C# first. Do not stop rule implementati
 - [ ] **PWR-BC-13** — Finalize broadcasting reputation recovery, severity/size restriction scope and proposed durations (3/6/12/24 months). Current scope floor is supplied by a policy, not hard-coded. Normal expiry, mutual cancellation and closure have no reputation penalty.
 - [ ] **PWR-BC-14** — Finalize Assistant warning/expiry lead time, notification lifecycle and deduplication; retain approved renewal notification at 30 days. Integrate actual proposal emails, show history and finance transactions with stable processing identities.
 
+- [ ] **PWR-BL-01** — Integration only: verify the existing tblBlacklist WorkerUID and BlacklistDate physical MDB types and uniqueness, preserve dates and existing records, and review duplicate-load/stale Shortlist conflict handling. No new tables or fields.
+- [ ] **PWR-BL-02** — Integration only: persist personal save state across employment changes, atomically add Blacklist/remove Shortlist, connect profile actions, AM/PM navigation, current worker details, Characters, Talent Scout, Local Hiring and Shortlist filters. AI and all unrelated systems unaffected. No unresolved balancing calculations.
+
 ## Source references
 
-010 Broadcasting, 011A Video Game Development, 011B Child Companies and 011C Training Facilities specifications supplied by the user on December 7, 2026. See [Broadcasting](Broadcasting/IMPLEMENTATION.md), [Video Games](VideoGames/IMPLEMENTATION.md), [Child Companies](ChildCompanies/IMPLEMENTATION.md) and [Training Facilities](TrainingFacilities/IMPLEMENTATION.md) for existing implementation status and proposed schema requirements. Seminar rules are shared by both modules.
+009 Blacklist, 010 Broadcasting, 011A Video Game Development, 011B Child Companies and 011C Training Facilities specifications supplied by the user on December 7, 2026. See [Blacklist](Recruitment/BLACKLIST-IMPLEMENTATION.md), [Broadcasting](Broadcasting/IMPLEMENTATION.md), [Video Games](VideoGames/IMPLEMENTATION.md), [Child Companies](ChildCompanies/IMPLEMENTATION.md) and [Training Facilities](TrainingFacilities/IMPLEMENTATION.md) for existing implementation status and proposed schema requirements. Seminar rules are shared by both modules.
 
 ## Resolved decisions
 

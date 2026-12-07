@@ -1,0 +1,13 @@
+# 009. Blacklist
+
+Approved thirteen-section design. Gameplay functions implemented independently of MDB persistence and user interfaces. The Blacklist is the player's personal preference, not a company property. No employer ID, expiration, morale effect, worker notification, disciplinary action, Assistant alert, contract change or global visibility restriction.
+
+## Implemented
+
+PlayerRecruitmentPreferences holds a read-only snapshot of Blacklist entries and Shortlist worker UIDs. BlacklistRules adds one entry per original WorkerUID with the supplied game date, retains the original date on a duplicate add, removes the worker from Shortlist at the same time, removes entries without restoring Shortlist membership, and prevents simultaneous Shortlist/Blacklist membership. The state is independent of employment and never expires. Only Characters general searches, Talent Scout, Local Hiring and Shortlist are filtered for the player. AI and unaffected systems bypass the filter. Workers, including current employees, retain their underlying records and contracts. Both AM and PM are valid. Display projection resolves current name, picture and employment status against the original UID.
+
+Technical safeguards: duplicate rows in loaded input are rejected without silently choosing a date; stale Shortlist conflicts are normalized with Blacklist taking precedence in the in-memory snapshot. An unresolved worker profile remains a visible record with absent profile data rather than being silently deleted. Confirm these handling conventions when connecting persistence.
+
+## Integration requirements
+
+No balancing values or probabilities are outstanding. See PWR-BL-01 and PWR-BL-02 in [PENDING-DECISIONS.md](../PENDING-DECISIONS.md). Verify the physical Access types of existing tblBlacklist.WorkerUID and BlacklistDate before writing; zero new fields/tables. Persist preferences in the individual save MDB and persist Blacklist addition and Shortlist removal atomically. Keep the same state through resignation, unemployment, new company creation and employment changes. Validate original worker existence at profile/recruitment commands. Use original UID, never an Alter Ego or name. Wire existing Company Office AM/PM Blacklist button, profile and recruitment commands, view/remove actions, Characters, Talent Scout, Shortlist and Local Hiring. Existing source references: OfficeNavigationView.cs, GameplayHostView.cs, PwrGameplaySession.cs, PwrMdbStore.cs in legacy implementation. No additional button. Do not affect roster, booking, contracts, morale, relationships, history, rankings or PWR Daily. Tests supplied; compilation and execution remain unverified.
