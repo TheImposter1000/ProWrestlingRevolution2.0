@@ -4,7 +4,8 @@
  xmlns:vm="clr-namespace:PWR.ViewModels"
  xmlns:views="clr-namespace:PWR.Views"
  Title="Pro Wrestling Revolution" Width="1500" Height="880" MinWidth="760" MinHeight="480"
- WindowStartupLocation="CenterScreen" Background="Black">
+ WindowStartupLocation="CenterScreen" Background="Black"
+ WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
  <Window.Resources>
   <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
   <DataTemplate DataType="{x:Type vm:MenuPageViewModel}"><views:MenuPageView/></DataTemplate>
@@ -24,6 +25,9 @@
    </Border>
    <Image x:Name="ApplicationFrame" Stretch="Fill" IsHitTestVisible="False"
           Focusable="False" SnapsToDevicePixels="True" Visibility="Collapsed"/>
+   <!-- Only the top frame is draggable; the active interface keeps normal input. -->
+   <Border Height="54" VerticalAlignment="Top" Background="Transparent"
+           MouseLeftButtonDown="Frame_MouseLeftButtonDown"/>
   </Grid>
  </Viewbox>
 </Window>
