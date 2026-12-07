@@ -5,8 +5,26 @@
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  mc:Ignorable="d" d:DesignWidth="1620" d:DesignHeight="844">
+ <UserControl.Resources>
+  <!-- Keep the supplied skin's 6:1 button proportions. -->
+  <Style x:Key="TitlePrimaryButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
+   <Setter Property="Width" Value="336"/>
+   <Setter Property="Height" Value="56"/>
+   <Setter Property="FontSize" Value="24"/>
+   <Setter Property="FontWeight" Value="Bold"/>
+   <Setter Property="Margin" Value="12,0"/>
+   <Setter Property="UseLayoutRounding" Value="True"/>
+  </Style>
+  <Style x:Key="TitleSecondaryButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
+   <Setter Property="Width" Value="264"/>
+   <Setter Property="Height" Value="44"/>
+   <Setter Property="FontSize" Value="20"/>
+   <Setter Property="Margin" Value="12,0"/>
+   <Setter Property="UseLayoutRounding" Value="True"/>
+  </Style>
+ </UserControl.Resources>
  <Grid Background="Black" ClipToBounds="True">
-  <Image Source="{x:Static services:SkinAssets.TitleScreen}" Stretch="Fill" IsHitTestVisible="False"/>
+  <Image Source="{x:Static services:SkinAssets.TitleScreen}" Stretch="UniformToFill" IsHitTestVisible="False"/>
   <TextBlock Text="PRO WRESTLING REVOLUTION" FontSize="48" FontWeight="Bold" Foreground="White"
              HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,150,0,0">
    <TextBlock.Style>
@@ -20,23 +38,19 @@
     </Style>
    </TextBlock.Style>
   </TextBlock>
-  <!-- A compact two-column menu below the logo, centered clear of the corner art. -->
-  <Grid HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,574,0,0">
-   <Grid.RowDefinitions>
-    <RowDefinition Height="56"/>
-    <RowDefinition Height="56"/>
-    <RowDefinition Height="56"/>
-   </Grid.RowDefinitions>
-   <Grid.ColumnDefinitions>
-    <ColumnDefinition Width="240"/>
-    <ColumnDefinition Width="28"/>
-    <ColumnDefinition Width="240"/>
-   </Grid.ColumnDefinitions>
-   <Button Grid.Row="0" Grid.Column="0" Content="New Game" Margin="0" Command="{Binding NewGameCommand}" Style="{StaticResource PwrMenuButton}"/>
-   <Button Grid.Row="0" Grid.Column="2" Content="Load Game" Margin="0" Command="{Binding LoadGameCommand}" Style="{StaticResource PwrMenuButton}"/>
-   <Button Grid.Row="1" Grid.Column="0" Content="Editor" Margin="0" Command="{Binding EditorCommand}" Style="{StaticResource PwrMenuButton}"/>
-   <Button Grid.Row="1" Grid.Column="2" Content="Options" Margin="0" Command="{Binding OptionsCommand}" Style="{StaticResource PwrMenuButton}"/>
-   <Button Grid.Row="2" Grid.ColumnSpan="3" Content="Exit" Margin="0" Command="{Binding ExitCommand}" Style="{StaticResource PwrMenuButton}"/>
-  </Grid>
+  <!-- Main game actions are prominent; supporting destinations sit on a separate row.
+       The menu spans x=378..1242, well inside the red corner graphics,
+       and occupies y=582..710, below the artwork's logo and subtitle. -->
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,134">
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,28">
+    <Button Content="New Game" Command="{Binding NewGameCommand}" Style="{StaticResource TitlePrimaryButton}"/>
+    <Button Content="Load Game" Command="{Binding LoadGameCommand}" Style="{StaticResource TitlePrimaryButton}"/>
+   </StackPanel>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+    <Button Content="Editor" Command="{Binding EditorCommand}" Style="{StaticResource TitleSecondaryButton}"/>
+    <Button Content="Options" Command="{Binding OptionsCommand}" Style="{StaticResource TitleSecondaryButton}"/>
+    <Button Content="Exit" Command="{Binding ExitCommand}" Style="{StaticResource TitleSecondaryButton}"/>
+   </StackPanel>
+  </StackPanel>
  </Grid>
 </UserControl>
