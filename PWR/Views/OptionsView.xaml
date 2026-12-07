@@ -5,28 +5,26 @@
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  mc:Ignorable="d" d:DesignWidth="1620" d:DesignHeight="844">
+ <UserControl.Resources>
+  <Style x:Key="OptionsMenuButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
+   <Setter Property="Width" Value="336"/>
+   <Setter Property="Height" Value="56"/>
+   <Setter Property="FontSize" Value="23"/>
+   <Setter Property="Margin" Value="0,0,0,14"/>
+  </Style>
+ </UserControl.Resources>
  <Grid Background="#171719" ClipToBounds="True">
   <Image Source="{x:Static services:SkinAssets.OptionsScreen}" Stretch="UniformToFill" IsHitTestVisible="False"/>
-  <TextBlock Text="SETTINGS" Foreground="White" FontSize="46" FontWeight="SemiBold"
-             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="40,25,0,0">
-   <TextBlock.Style>
-    <Style TargetType="TextBlock">
-     <Setter Property="Visibility" Value="Collapsed"/>
-     <Style.Triggers>
-      <DataTrigger Binding="{Binding Source={x:Static services:SkinAssets.OptionsScreen}}" Value="{x:Null}">
-       <Setter Property="Visibility" Value="Visible"/>
-      </DataTrigger>
-     </Style.Triggers>
-    </Style>
-   </TextBlock.Style>
-  </TextBlock>
-  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,322,0,0">
-   <Button Content="Database Selector" Command="{Binding DatabaseSelectorCommand}" Style="{StaticResource PwrMenuButton}"/>
-   <Button Content="Skin Selector" Command="{Binding SkinSelectorCommand}" Style="{StaticResource PwrMenuButton}"/>
-   <Button Content="Achievements" Command="{Binding AchievementsCommand}" Style="{StaticResource PwrMenuButton}"/>
-   <Button Content="Credits" Command="{Binding CreditsCommand}" Style="{StaticResource PwrMenuButton}"/>
+  <!-- Keep the heading and controls within the clear central area of the arena artwork. -->
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,176,0,0" Width="460">
+   <TextBlock Text="SETTINGS" Foreground="White" FontSize="48" FontWeight="Bold"
+              HorizontalAlignment="Center" Margin="0,0,0,12"/>
+   <Rectangle Fill="#CF1020" Height="3" Width="100" HorizontalAlignment="Center" Margin="0,0,0,32"/>
+   <Button Content="Database Selector" Command="{Binding DatabaseSelectorCommand}" Style="{StaticResource OptionsMenuButton}"/>
+   <Button Content="Skin Selector" Command="{Binding SkinSelectorCommand}" Style="{StaticResource OptionsMenuButton}"/>
+   <Button Content="Achievements" Command="{Binding AchievementsCommand}" Style="{StaticResource OptionsMenuButton}"/>
+   <Button Content="Credits" Command="{Binding CreditsCommand}" Style="{StaticResource OptionsMenuButton}"/>
+   <Button Content="Back" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}" Margin="0,18,0,0"/>
   </StackPanel>
-  <Button Content="Back" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}"
-          HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="36,0,0,30"/>
  </Grid>
 </UserControl>
