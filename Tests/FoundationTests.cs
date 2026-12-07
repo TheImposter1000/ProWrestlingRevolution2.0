@@ -44,4 +44,28 @@ public sealed class FoundationTests
         command.Execute(null);
         Assert.AreEqual(1, calls);
     }
+
+    [TestMethod]
+    public void TitleMenuNavigatesAndReturnsToHome()
+    {
+        var exitCalls = 0;
+        var shell = new MainViewModel(new AccessDatabaseService(),
+            new PWR.Services.FileDialogService(), new PWR.Services.DiagnosticLog(),
+            () => exitCalls++);
+        var home = (HomeViewModel)shell.CurrentPage;
+        foreach (var (command, title) in new[]
+        {
+            (home.NewGameCommand, "New Game"), (home.LoadGameCommand, "Load Game"),
+            (home.EditorCommand, "Editor"), (home.OptionsCommand, "Options")
+        })
+        {
+            command.Execute(null);
+            var page = (MenuPageViewModel)shell.CurrentPage;
+            Assert.AreEqual(title, page.Title);
+            page.BackCommand.Execute(null);
+            Assert.AreSame(home, shell.CurrentPage);
+        }
+        home.ExitCommand.Execute(null);
+        Assert.AreEqual(1, exitCalls);
+    }
 }
