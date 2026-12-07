@@ -1,0 +1,14 @@
+<UserControl x:Class="PWR.Views.MenuPageView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Grid Background="#151515">
+  <Grid.Resources><BooleanToVisibilityConverter x:Key="BoolVisibility"/></Grid.Resources>
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="680">
+   <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="Bold" Foreground="White" TextAlignment="Center"/>
+   <TextBlock Text="{Binding Message}" FontSize="18" Foreground="#CCCCCC" TextAlignment="Center" TextWrapping="Wrap" Margin="0,20,0,26"/>
+   <Button Content="Database Diagnostics" Command="{Binding DiagnosticsCommand}" Style="{StaticResource PwrMenuButton}"
+           Visibility="{Binding HasDiagnostics, Converter={StaticResource BoolVisibility}}"/>
+   <Button Content="Back" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}"/>
+  </StackPanel>
+ </Grid>
+</UserControl>
