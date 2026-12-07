@@ -22,7 +22,7 @@ public partial class App : Application
             _log.Write("Application starting");
             MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(new AccessDatabaseService(), new FileDialogService(), _log)
+                DataContext = new MainViewModel(new AccessDatabaseService(), new FileDialogService(), _log, () => Shutdown())
             };
             MainWindow.Show();
         }
