@@ -9,17 +9,11 @@
     <AssemblyName>PWR</AssemblyName>
     <RootNamespace>PWR</RootNamespace>
   </PropertyGroup>
-  <PropertyGroup Condition="Exists('Resources/Branding/ProWrestlingRevolution.ico')">
-    <ApplicationIcon>Resources/Branding/ProWrestlingRevolution.ico</ApplicationIcon>
-    <DefineConstants>$(DefineConstants);PWR_ICON</DefineConstants>
-  </PropertyGroup>
-  <PropertyGroup Condition="Exists('Resources/Branding/Border.png')">
-    <DefineConstants>$(DefineConstants);PWR_BORDER</DefineConstants>
+  <PropertyGroup Condition="Exists('../System/ProWrestlingRevolution.ico')">
+    <ApplicationIcon>../System/ProWrestlingRevolution.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.Data.OleDb" Version="10.0.15" />
-    <Resource Include="Resources/Branding/ProWrestlingRevolution.ico" Condition="Exists('Resources/Branding/ProWrestlingRevolution.ico')" />
-    <Resource Include="Resources/Branding/Border.png" Condition="Exists('Resources/Branding/Border.png')" />
   </ItemGroup>
   <!-- Runtime data is separate from C# source and is deployed beside PWR.exe. -->
   <PropertyGroup>
