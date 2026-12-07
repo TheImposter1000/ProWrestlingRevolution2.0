@@ -3,7 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:vm="clr-namespace:PWR.ViewModels"
  xmlns:views="clr-namespace:PWR.Views"
- Title="Pro Wrestling Revolution" Width="1500" Height="880" MinWidth="760" MinHeight="480"
+ Title="Pro Wrestling Revolution" Width="1672" Height="941" MinWidth="760" MinHeight="480"
  WindowStartupLocation="CenterScreen" Background="Black"
  WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
  <Window.Resources>
@@ -20,14 +20,12 @@
  </Window.Resources>
  <Viewbox Stretch="Uniform" StretchDirection="Both">
   <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
-   <!-- Fit the 1500 x 750 design canvas to the measured opening in Border.png.
+   <!-- Use the permanent 1620 x 844 interface canvas without independent axis scaling.
         A small overlap beneath the graphic prevents black seams at the frame edges. -->
    <Border Margin="26,50,26,47" Background="{StaticResource WindowBrush}" ClipToBounds="True">
-    <Viewbox Stretch="Fill" StretchDirection="Both">
-     <Grid Width="1500" Height="750" ClipToBounds="True">
-      <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
-     </Grid>
-    </Viewbox>
+    <Grid Width="1620" Height="844" ClipToBounds="True">
+     <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+    </Grid>
    </Border>
    <Image x:Name="ApplicationFrame" Stretch="Fill" IsHitTestVisible="False"
           Focusable="False" SnapsToDevicePixels="True" Visibility="Collapsed"/>
