@@ -8,6 +8,7 @@
  WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
  <Window.Resources>
   <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
+  <DataTemplate DataType="{x:Type vm:OptionsViewModel}"><views:OptionsView/></DataTemplate>
   <DataTemplate DataType="{x:Type vm:MenuPageViewModel}"><views:MenuPageView/></DataTemplate>
   <DataTemplate DataType="{x:Type vm:DatabaseViewModel}">
    <DockPanel Margin="28">
