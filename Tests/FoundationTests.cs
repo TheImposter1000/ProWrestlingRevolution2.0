@@ -56,7 +56,7 @@ public sealed class FoundationTests
         foreach (var (command, title) in new[]
         {
             (home.NewGameCommand, "New Game"), (home.LoadGameCommand, "Load Game"),
-            (home.EditorCommand, "Editor"), (home.OptionsCommand, "Options")
+            (home.EditorCommand, "Editor")
         })
         {
             command.Execute(null);
@@ -65,6 +65,24 @@ public sealed class FoundationTests
             page.BackCommand.Execute(null);
             Assert.AreSame(home, shell.CurrentPage);
         }
+        home.OptionsCommand.Execute(null);
+        var options = (OptionsViewModel)shell.CurrentPage;
+        foreach (var (command, title) in new[]
+        {
+            (options.DatabaseSelectorCommand, "Database Selector"),
+            (options.SkinSelectorCommand, "Skin Selector"),
+            (options.AchievementsCommand, "Achievements"),
+            (options.CreditsCommand, "Credits")
+        })
+        {
+            command.Execute(null);
+            var page = (MenuPageViewModel)shell.CurrentPage;
+            Assert.AreEqual(title, page.Title);
+            page.BackCommand.Execute(null);
+            Assert.AreSame(options, shell.CurrentPage);
+        }
+        options.BackCommand.Execute(null);
+        Assert.AreSame(home, shell.CurrentPage);
         home.ExitCommand.Execute(null);
         Assert.AreEqual(1, exitCalls);
     }
