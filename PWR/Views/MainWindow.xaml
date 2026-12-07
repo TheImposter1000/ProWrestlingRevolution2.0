@@ -19,14 +19,19 @@
  </Window.Resources>
  <Viewbox Stretch="Uniform" StretchDirection="Both">
   <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
-   <Border Width="1500" Height="750" HorizontalAlignment="Center" VerticalAlignment="Center"
-           Background="{StaticResource WindowBrush}" ClipToBounds="True">
-    <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+   <!-- Fit the 1500 x 750 design canvas to the measured opening in Border.png.
+        A small overlap beneath the graphic prevents black seams at the frame edges. -->
+   <Border Margin="26,50,26,47" Background="{StaticResource WindowBrush}" ClipToBounds="True">
+    <Viewbox Stretch="Fill" StretchDirection="Both">
+     <Grid Width="1500" Height="750" ClipToBounds="True">
+      <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+     </Grid>
+    </Viewbox>
    </Border>
    <Image x:Name="ApplicationFrame" Stretch="Fill" IsHitTestVisible="False"
           Focusable="False" SnapsToDevicePixels="True" Visibility="Collapsed"/>
    <!-- Only the top frame is draggable; the active interface keeps normal input. -->
-   <Border Height="54" VerticalAlignment="Top" Background="Transparent"
+   <Border Height="50" VerticalAlignment="Top" Background="Transparent"
            MouseLeftButtonDown="Frame_MouseLeftButtonDown"/>
   </Grid>
  </Viewbox>
