@@ -6,6 +6,7 @@ namespace PWR.Services;
 /// <summary>Loads shared skin graphics from the installed game folders.</summary>
 public static class SkinAssets
 {
+    public static BitmapSource? OptionsScreen { get; } = Load("Backgrounds", "Options.png");
     public static BitmapSource? TitleScreen { get; } = Load("Backgrounds", "Title_Screen.png");
     public static BitmapSource? MediumNormal { get; } = Load("Buttons", "PWR_Button_Medium_Unselected.png");
     public static BitmapSource? MediumHover { get; } = Load("Buttons", "PWR_Button_Medium_Hover.png");
