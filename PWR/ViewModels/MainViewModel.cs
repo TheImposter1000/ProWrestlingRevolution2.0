@@ -18,13 +18,24 @@ public sealed class MainViewModel : ViewModelBase
         var editor = new MenuPageViewModel("Editor", "The editor interface has not yet been implemented.", HomeCommand, DatabaseCommand);
         var newGame = new MenuPageViewModel("New Game", "New game initialization awaits the approved database mapping.", HomeCommand);
         var loadGame = new MenuPageViewModel("Load Game", "Save game loading has not yet been implemented.", HomeCommand);
-        var options = new MenuPageViewModel("Options", "Game options await their approved specifications.", HomeCommand);
+        OptionsViewModel? options = null;
+        var returnToOptions = new RelayCommand(() => CurrentPage = options!);
+        var databaseSelector = new MenuPageViewModel("Database Selector", "Database selection awaits its approved interface and functionality.", returnToOptions);
+        var skinSelector = new MenuPageViewModel("Skin Selector", "Skin selection awaits its approved interface and functionality.", returnToOptions);
+        var achievements = new MenuPageViewModel("Achievements", "Achievements await their approved specifications.", returnToOptions);
+        var credits = new MenuPageViewModel("Credits", "Credits await their approved content.", returnToOptions);
+        options = new OptionsViewModel(
+            new RelayCommand(() => CurrentPage = databaseSelector),
+            new RelayCommand(() => CurrentPage = skinSelector),
+            new RelayCommand(() => CurrentPage = achievements),
+            new RelayCommand(() => CurrentPage = credits),
+            HomeCommand);
         EditorCommand = new RelayCommand(() => CurrentPage = editor);
         _home = new HomeViewModel(
             new RelayCommand(() => CurrentPage = newGame),
             new RelayCommand(() => CurrentPage = loadGame),
             EditorCommand,
-            new RelayCommand(() => CurrentPage = options),
+            returnToOptions,
             new RelayCommand(exit));
         _currentPage = _home;
     }
