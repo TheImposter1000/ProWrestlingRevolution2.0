@@ -1,0 +1,22 @@
+# Permanent development standards
+
+Use Visual Studio Community, C#, WPF, XAML, .NET 10 LTS and Git. Keep one solution with a WPF application and a test project. Use simple MVVM with no extra application framework. XAML defines presentation; view models coordinate commands and navigation; services own I/O; gameplay and simulation own rules; database code owns Access operations. Keep views modular and use shared resources.
+
+The Default Database is the starting world, editable only through an explicitly approved editor workflow. The Save Database is the active world, history and generated information. New Game must create a distinct save from the approved save structure and populate it using an approved mapping. Never mutate the default during gameplay. Do not assume the two schemas are equal. Preserve existing MDB structures. No migrations, table creation, column renames, or gameplay rules without explicit approval.
+
+Keep daily processing, company management, worker development, contracts, finances, booking, show processing, AI, news and email within their respective future modules. Do not invent implementations or placeholders that simulate real results.
+
+Use parameterized positional OleDb commands for future queries, short-lived disposed connections, transactions for multi-step writes, and clear error reporting. Back up saves before any approved destructive operation. Do not log confidential data or commit personal save files. Validate the actual schema before writing queries.
+
+Make small, reviewable commits. Each feature must build, pass relevant tests, and have a Windows smoke test before it is accepted. No redesign of the foundation without a concrete reason and approval.
+
+## Foundation acceptance
+
+1. Restore and compile the solution in Visual Studio.
+2. Launch offline with no MDB installed; navigate Home and Database Diagnostics.
+3. Run unit tests.
+4. With matching Access Runtime installed, select each original MDB and inspect table names; confirm unchanged files.
+5. Document the actual default and save schema and approve the initialization mapping before implementing New Game.
+6. Publish a self-contained Windows build and verify it on a clean Windows machine with the required Access provider.
+
+Current status: source foundation only. Windows build and actual MDB integration require verification.

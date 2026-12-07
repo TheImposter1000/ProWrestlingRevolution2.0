@@ -1,0 +1,24 @@
+<Window x:Class="PWR.Views.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:vm="clr-namespace:PWR.ViewModels"
+ xmlns:views="clr-namespace:PWR.Views"
+ Title="Pro Wrestling Revolution" Width="1050" Height="700" MinWidth="760" MinHeight="480"
+ WindowStartupLocation="CenterScreen">
+ <Window.Resources>
+  <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
+  <DataTemplate DataType="{x:Type vm:DatabaseViewModel}"><views:DatabaseView/></DataTemplate>
+ </Window.Resources>
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="230"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+  <Border Background="{StaticResource NavigationBrush}" Padding="20">
+   <StackPanel>
+    <TextBlock Text="PWR" FontSize="32" FontWeight="Bold" Foreground="White"/>
+    <TextBlock Text="Pro Wrestling Revolution" TextWrapping="Wrap" Foreground="#C6D1DC" Margin="0,0,0,28"/>
+    <Button Content="Home" Command="{Binding HomeCommand}" Style="{StaticResource NavButton}"/>
+    <Button Content="Database Diagnostics" Command="{Binding DatabaseCommand}" Style="{StaticResource NavButton}"/>
+   </StackPanel>
+  </Border>
+  <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Margin="28"/>
+ </Grid>
+</Window>
