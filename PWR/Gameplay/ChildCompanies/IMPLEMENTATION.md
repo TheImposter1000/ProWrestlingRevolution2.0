@@ -10,6 +10,8 @@ Approved specification supplied December 7, 2026. This module implements gamepla
 - Shared parent training facility access and direct graduate recruitment eligibility, separate from roster membership. Main roster training optional.
 - Shared SeminarRules in TrainingFacilities: rare/occasional frequency classification, occurrence gate using supplied probability, six proposed outcomes, participant evaluation, experience-only result, public news/private email, deduplicated owner/child recipients. No fixed multiplier.
  
+All pending gameplay calculations and decisions are tracked in [the permanent decision register](../PENDING-DECISIONS.md) and corresponding TODO(PWR-ID) comments. Defer unresolved calculations until final balancing.
+
 ## Future connections, not missing prerequisites for coding
 Company Size supplies exact minimum regional popularity; contracts supply complete terms and eligibility; finance persists atomic monthly markers and balances while retaining company histories. Company/AI services handle independent recruitment, decision policies, business operations, morale/Attributes and ownership closure. Worker reaction has three possible outcomes; reaction probabilities and morale adjustments remain unresolved, so no fixed evaluator is imposed. Booking handles pending Call Ups and title history. Seminar probabilities, quality thresholds, participant evaluation, maximum Experience multiplier (0.1 vs 0.01) and exact Assistant Notification timing remain unresolved. Shared seminar reports carry one list of experience gains regardless of recipient count. Apply once and persist event identity before delivery.
 

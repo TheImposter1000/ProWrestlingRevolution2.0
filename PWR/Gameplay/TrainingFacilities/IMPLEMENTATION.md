@@ -11,6 +11,8 @@ TrainingFacilityRules contains establishment terms and date/funds/authority chec
 
 Tests cover the numeric tables, thresholds, calendar constraints and eligibility. No simulation or MDB integration has been tested. There is no new interface.
 
+All pending gameplay calculations and decisions are tracked in [the permanent decision register](../PENDING-DECISIONS.md) and corresponding TODO(PWR-ID) comments. Defer unresolved calculations until final balancing.
+
 ## Outstanding integration
 
 1. Obtain the actual Default and Save MDB files and inspect the exact tables, field names/types, primary keys, relations and lookup codes. Neither database is present in either inspected repository. The previous inspection described in the user specification is historical, not verification of the current file.

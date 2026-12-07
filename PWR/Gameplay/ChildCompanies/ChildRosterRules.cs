@@ -16,6 +16,7 @@ public sealed record ChildClosure<TTerms>(IReadOnlyList<RosterContract<TTerms>> 
 
 public static class ChildRosterRules
 {
+    // TODO(PWR-CC-03): Finalize assignment/Call Up reactions and morale effects.
     // Eligibility is evaluated by the existing contracts/roster systems before the assignment.
     public static RosterContract<TTerms> SendToChild<TTerms>(RosterContract<TTerms> contract,
         int parentId, int childId, bool isDirectChild, bool eligible, bool childOperational)
@@ -48,6 +49,7 @@ public static class ChildRosterRules
     public static bool IsDue(PendingCallUp callUp, DateOnly date) =>
         callUp.Status == CallUpStatus.Pending && date >= callUp.EffectiveOn;
 
+    // TODO(PWR-CC-04): Finalize notification lead time and booking AI departure planning.
     // Notification lead time is deliberately supplied by the notification system.
     public static bool ShouldNotify(PendingCallUp callUp, DateOnly date, int leadDays, bool alreadyNotified)
     {
@@ -60,6 +62,7 @@ public static class ChildRosterRules
     public static bool RequiresDeparturePlanning(PendingCallUp callUp) =>
         callUp.Status == CallUpStatus.Pending;
 
+    // TODO(PWR-CC-05): Review pending Call Up conflicts, expired contracts, closure and title history.
     // heldChildChampionshipIds must be the titles still held at the effective date.
     // The booking/title history service ends the existing reign and vacates each title.
     public static CallUpCompletion<TTerms> Complete<TTerms>(RosterContract<TTerms> contract,
@@ -78,6 +81,7 @@ public static class ChildRosterRules
         Array.AsReadOnly(heldChildChampionshipIds.Distinct().ToArray()), callUp.EffectiveOn);
     }
 
+    // TODO(PWR-INT-02): Apply closure and transfers atomically, preserving historical records.
     // The company service marks the child permanently closed, retains histories and leaves
     // parent-owned facilities untouched. Apply this plan atomically, never insert new contracts.
     public static ChildClosure<TTerms> Close<TTerms>(int parentId, int childId,

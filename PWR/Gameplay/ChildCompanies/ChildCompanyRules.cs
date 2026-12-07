@@ -23,6 +23,9 @@ public readonly record struct MonthlyConsolidation(decimal ParentFundsAfter,
 
 public static class ChildCompanyRules
 {
+    // Pending decision register: ../PENDING-DECISIONS.md
+    // TODO(PWR-CC-02): Finalize AI investment, recruitment, assignment and Call Up policies.
+    // TODO(PWR-INT-01): Verify existing MDB mappings before persistence.
     public static IReadOnlyList<ChildManagementArea> ManagementAreas { get; } =
         Array.AsReadOnly(Enum.GetValues<ChildManagementArea>());
 
@@ -43,6 +46,7 @@ public static class ChildCompanyRules
         (startingSize is CompanySize.Local or CompanySize.Territorial or CompanySize.Regional) &&
         parentFunds >= EstablishmentCost(startingSize);
 
+    // TODO(PWR-CC-01): Connect minimum regional popularity to the Company Size rules.
     // The Company Size system supplies minimum regional popularity, never the parent's ratings.
     // The caller validates region, product and appointed workers against the existing world.
     public static ChildEstablishment Establish(ChildCompanySettings settings, int parentCompanyId,
@@ -62,6 +66,7 @@ public static class ChildCompanyRules
         return new(settings, parentCompanyId, gameDate, cost, parentFunds - cost, 0m, snapshot);
     }
 
+    // TODO(PWR-INT-02): Persist consolidated balances, monthly markers and separate company history atomically.
     // This is the net result transfer, not a second posting of the individual income/expense lines.
     // Persist month markers, both balances and original child records atomically in the finance layer.
     public static MonthlyConsolidation ConsolidateMonth(decimal parentFunds, decimal childNetResult,

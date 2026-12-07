@@ -37,7 +37,14 @@ public readonly record struct CoachingCapacity(int HeadCoach, int AssistantHeadC
 /// <summary>Specified training facility rules. Pure calculations; no database writes or invented simulation formulas.</summary>
 public static class TrainingFacilityRules
 {
+    // Pending decision register: ../PENDING-DECISIONS.md
+    // TODO(PWR-TF-02): Finalize monthly operating expense formula by type and both ratings.
+    // TODO(PWR-TF-06): Finalize AI facility investment and closure policies.
+    // TODO(PWR-TF-11): Define meaningful development report threshold and grouping.
+    // TODO(PWR-INT-01): Verify existing MDB mappings before persistence.
+    // TODO(PWR-INT-02): Connect transactional persistence, simulation and approved interfaces.
     public static readonly DateOnly PerformanceCenterAvailableFrom = new(2010, 1, 1);
+    // TODO(PWR-TF-01): Review provisional establishment and rating change balancing values at final stage.
     public static EstablishmentTerms Establishment(TrainingFacilityType type) => type switch
     {
         TrainingFacilityType.WrestlingSchool => new(RequiredCompanySize.Local, 50_000m, 20, 20),
@@ -79,6 +86,7 @@ public static class TrainingFacilityRules
         return new(Math.Min(100, currentRating + 5), cost);
     }
 
+    // TODO(PWR-TF-07): Resolve over-capacity assignments/coaches following downgrades.
     public static bool CanDowngrade(int currentRating, int requestedRating)
     {
         ValidateRating(currentRating);
@@ -99,6 +107,7 @@ public static class TrainingFacilityRules
         return Math.Max(0, AnnualGraduateCapacity(facilities) - graduatesAlreadyCountedThisYear);
     }
 
+    // TODO(PWR-TF-03): Finalize fluid graduation timing and probability.
     // Fluid scheduling still needs an approved probability; this is only a calendar eligibility check.
     public static bool IsGraduationEligible(DateOnly gameDate, DateOnly? blockedUntil,
         bool isOperational, bool allowGraduations, byte graduationMonth,
@@ -111,6 +120,7 @@ public static class TrainingFacilityRules
             (graduationMonth == 0 || gameDate.Month == graduationMonth);
     }
 
+    // TODO(PWR-TF-04): Finalize graduate generation distributions and review provisional role weights.
     // The supplied percentile must be uniformly sampled from 0 through 99 by the simulation.
     public static GraduateRole DetermineGraduateRole(TrainingFacilityType type, int percentile)
     {
@@ -140,6 +150,7 @@ public static class TrainingFacilityRules
         return monthlyOperatingExpense * 0.25m;
     }
 
+    // TODO(PWR-TF-05): Finalize AI graduate hiring, recruitment handling and randomized loyalty strength.
     public static bool QualifiesForTrueBornLoyalty(bool firstEmploymentThroughCompanyOwnedFacility) =>
         firstEmploymentThroughCompanyOwnedFacility;
 
@@ -147,6 +158,7 @@ public static class TrainingFacilityRules
         bool authorizedParentDecisionMaker) =>
         isCompanyOwned && isParentToChildOrChildToParent && authorizedParentDecisionMaker;
 
+    // TODO(PWR-TF-12): Resolve existing Soft Close/Hard Close semantics and scheduled closures.
     public static bool RequiresClosure(bool companyOwned, bool owningCompanyCeasedOperations,
         bool hasIndividualFounder, bool founderDiedOrPermanentlyLeftBusiness) =>
         companyOwned ? owningCompanyCeasedOperations : hasIndividualFounder && founderDiedOrPermanentlyLeftBusiness;
@@ -187,6 +199,8 @@ public static class TrainingFacilityRules
         return Math.Min(25, (facilities / 20 + 1) * 5);
     }
 
+    // TODO(PWR-TF-08): Finalize assignment eligibility, coach effects, training and ring rust rates, physical limits.
+    // TODO(PWR-TF-09): Finalize assignment reactions, physique agreement and morale effects.
     // Role-specific permissions and reaction results come from their own gameplay systems.
     public static bool CanAssignWorker(TrainingFacilityType type, int facilities, int activeAssignments,
         bool isOperational, bool contractedWorker, bool accessibleCenter, bool hasActiveAssignment,
@@ -206,6 +220,7 @@ public static class TrainingFacilityRules
         minimumAchievableWeight <= maximumAchievableWeight && targetWeight < currentWeight &&
         targetWeight >= minimumAchievableWeight && targetWeight <= maximumAchievableWeight;
 
+    // TODO(PWR-TF-10): Finalize style-dependent active body type bonuses with Match Rating.
     // No body type numeric codes are introduced; the existing worker lookup must be mapped first.
     public static int ConditioningTier(string bodyType) => bodyType switch
     {

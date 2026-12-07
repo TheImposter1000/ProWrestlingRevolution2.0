@@ -1,2 +1,2 @@
 # Gameplay
-Approved gameplay rules and company, worker, contract, finance, development, news and email mechanics will be implemented here after specification. No rules are implemented yet.
+Approved gameplay rules are implemented here before interface and database integration. Child Companies (011B) and Training Facilities (011C) have rule implementations. See [PENDING-DECISIONS.md](PENDING-DECISIONS.md) for all unresolved calculations and integration tasks. Keep this register and matching TODO(PWR-ID) comments current; defer balancing until the final gameplay development stage.

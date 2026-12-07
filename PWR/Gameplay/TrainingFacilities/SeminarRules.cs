@@ -22,6 +22,7 @@ public static class SeminarRules
         _ => throw new ArgumentOutOfRangeException(nameof(status))
     };
 
+    // TODO(PWR-SEM-01): Finalize mentor eligibility, seminar frequency and occurrence probabilities.
     // Experience, personality and attributes are assessed by the caller's approved probability policy.
     // No unapproved numeric probabilities or minimum Experience thresholds are assigned here.
     public static bool ShouldOccur(bool companyOwnedFacility, bool operational,
@@ -35,6 +36,7 @@ public static class SeminarRules
             randomSample < approvedProbability;
     }
 
+    // TODO(PWR-SEM-02): Finalize probabilities and thresholds for the six outcomes.
     public static string Feedback(SeminarOutcome outcome) => outcome switch
     {
         SeminarOutcome.Terrible => "extremely poorly",
@@ -46,6 +48,7 @@ public static class SeminarRules
         _ => throw new ArgumentOutOfRangeException(nameof(outcome))
     };
 
+    // TODO(PWR-SEM-03): Finalize Experience multiplier (0.1 vs 0.01), individual gains and cap.
     // Multiplier has no default: 0.1 and 0.01 are unresolved alternatives.
     public static decimal MaximumExperienceGain(decimal mentorExperience, decimal approvedMultiplier)
     {
@@ -68,6 +71,7 @@ public static class SeminarRules
         return new(workerId, workerName, gain);
     }
 
+    // TODO(PWR-INT-02): Persist unique seminar event/gains before sending reports.
     // Results are calculated once. News is public; individual gains appear only in private email.
     // The processing service must persist event identity and gains once before dispatching this report.
     public static SeminarResult CreateReport(string mentorName, string facilityName, string facilityTypeName,

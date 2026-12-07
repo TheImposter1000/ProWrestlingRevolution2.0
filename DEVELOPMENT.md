@@ -10,6 +10,10 @@ Use parameterized positional OleDb commands for future queries, short-lived disp
 
 Make small, reviewable commits. Each feature must build, pass relevant tests, and have a Windows smoke test before it is accepted. No redesign of the foundation without a concrete reason and approval.
 
+## Gameplay rule-first workflow
+
+Implement approved gameplay functions before connecting interfaces or MDB persistence. Reserve all unresolved calculations, probabilities, modifiers and balancing decisions for the final gameplay development stage. Maintain [the permanent gameplay decision register](PWR/Gameplay/PENDING-DECISIONS.md) and matching TODO(PWR-ID) comments in source code. Every new gameplay specification must update the register, including any unfinished implementation and unresolved dependency. Review the register at the beginning of a resumed conversation or development session; never assume that chat history remains available. No unresolved decision becomes final without user approval.
+
 ## Foundation acceptance
 
 1. Restore and compile the solution in Visual Studio.
