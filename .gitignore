@@ -9,3 +9,7 @@
 *.accdb
 publish/
 TestResults/
+
+# Never commit player saves.
+/Database/Save Game/*
+!/Database/Save Game/.gitkeep
