@@ -21,4 +21,21 @@
     <Resource Include="Resources/Branding/ProWrestlingRevolution.ico" Condition="Exists('Resources/Branding/ProWrestlingRevolution.ico')" />
     <Resource Include="Resources/Branding/Border.png" Condition="Exists('Resources/Branding/Border.png')" />
   </ItemGroup>
+  <!-- Runtime data is separate from C# source and is deployed beside PWR.exe. -->
+  <PropertyGroup>
+    <GameDataRoot>$(MSBuildProjectDirectory)/..</GameDataRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <GameDirectory Include="Database;Database/Intros;Database/Save Game;Pictures;Pictures/Banners;Pictures/Belts;Pictures/Broadcasters;Pictures/Defaults;Pictures/Events;Pictures/Logo_Backdrops;Pictures/Logos;Pictures/People;Pictures/Random;Pictures/Stable_Backdrops;Pictures/Stables;Pictures/TV;Skins;Skins/Backgrounds;Skins/Buttons;Skins/Graphics;Skins/LowerBars;Skins/SideBars;Skins/TopBars;System" />
+    <Content Include="$(GameDataRoot)/Database/**/*" Exclude="$(GameDataRoot)/Database/**/.gitkeep;$(GameDataRoot)/Database/Save Game/**/*;$(GameDataRoot)/Database/**/*.ldb;$(GameDataRoot)/Database/**/*.laccdb" Link="Database/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(GameDataRoot)/Pictures/**/*" Exclude="$(GameDataRoot)/Pictures/**/.gitkeep" Link="Pictures/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(GameDataRoot)/Skins/**/*" Exclude="$(GameDataRoot)/Skins/**/.gitkeep" Link="Skins/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(GameDataRoot)/System/**/*" Exclude="$(GameDataRoot)/System/**/.gitkeep" Link="System/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CreateGameOutputDirectories" AfterTargets="Build">
+    <MakeDir Directories="@(GameDirectory->'$(TargetDir)%(Identity)')" />
+  </Target>
+  <Target Name="CreateGamePublishDirectories" AfterTargets="Publish">
+    <MakeDir Directories="@(GameDirectory->'$(PublishDir)%(Identity)')" />
+  </Target>
 </Project>
