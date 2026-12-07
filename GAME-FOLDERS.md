@@ -43,4 +43,4 @@ All full interface backgrounds and XAML design canvases use 1620 × 844. The per
 
 The Options menu uses `Skins/Backgrounds/Options.png` (1620 × 844 target; legacy 1500 × 750 asset temporarily uses UniformToFill until replaced). Its four destinations are Database Selector, Skin Selector, Achievements and Credits; Back returns to the title screen. Each destination remains a navigation placeholder until its approved interface and functionality are provided.
 
-The replacement title screen background is 1620 × 844. The main menu is centered below the logo in two columns with Exit centered on its own row. All buttons retain their 240 × 40 logical size and existing commands.
+The replacement title screen background is 1620 × 844. The title menu uses two centered rows below the logo. New Game and Load Game use 336 × 56 primary buttons. Editor, Options and Exit use 264 × 44 secondary buttons. Both sizes preserve the 6:1 proportions of the original 240 × 40 skin artwork. Existing commands and shared visual states are retained.
