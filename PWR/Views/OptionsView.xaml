@@ -15,11 +15,8 @@
  </UserControl.Resources>
  <Grid Background="#171719" ClipToBounds="True">
   <Image Source="{x:Static services:SkinAssets.OptionsScreen}" Stretch="UniformToFill" IsHitTestVisible="False"/>
-  <!-- Keep the heading and controls within the clear central area of the arena artwork. -->
-  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,176,0,0" Width="460">
-   <TextBlock Text="SETTINGS" Foreground="White" FontSize="48" FontWeight="Bold"
-              HorizontalAlignment="Center" Margin="0,0,0,12"/>
-   <Rectangle Fill="#CF1020" Height="3" Width="100" HorizontalAlignment="Center" Margin="0,0,0,32"/>
+  <!-- Keep menu controls centered in the clear area of the arena artwork. -->
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0" Width="460">
    <Button Content="Database Selector" Command="{Binding DatabaseSelectorCommand}" Style="{StaticResource OptionsMenuButton}"/>
    <Button Content="Skin Selector" Command="{Binding SkinSelectorCommand}" Style="{StaticResource OptionsMenuButton}"/>
    <Button Content="Achievements" Command="{Binding AchievementsCommand}" Style="{StaticResource OptionsMenuButton}"/>
