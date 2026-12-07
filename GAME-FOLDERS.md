@@ -39,6 +39,8 @@ The application icon and border belong in System. The original ICO is used for t
 
 The title screen is `Skins/Backgrounds/Title_Screen.png`. Supplied button images belong in `Skins/Buttons`, and supplied field images in `Skins/Graphics`. The title menu uses the medium (240 × 40) button graphics, with the selected graphic used for the pressed state. Other sizes and fields are retained for later interfaces. No skin asset is required to compile or open the development shell.
 
-All interface views are authored at 1500 × 750 logical units. MainWindow fits that entire canvas into the 1620 × 844 opening area of the 1672 × 941 frame using a shared Viewbox with Stretch=Fill. The margins (26, 50, 26, 47) overlap the decorative frame slightly to avoid black seams. The outer application scales uniformly with the desktop; the inner view scales independently in both axes to fill the opening without cropping.
+All full interface backgrounds and XAML design canvases use 1620 × 844. The permanent outer frame remains 1672 × 941, with margins (26, 50, 26, 47). MainWindow displays the inner canvas without independent axis stretching; the entire application scales uniformly to fit the desktop.
 
-The Options menu uses `Skins/Backgrounds/Options.png` (1500 × 750). Its four destinations are Database Selector, Skin Selector, Achievements and Credits; Back returns to the title screen. Each destination remains a navigation placeholder until its approved interface and functionality are provided.
+The Options menu uses `Skins/Backgrounds/Options.png` (1620 × 844 target; legacy 1500 × 750 asset temporarily uses UniformToFill until replaced). Its four destinations are Database Selector, Skin Selector, Achievements and Credits; Back returns to the title screen. Each destination remains a navigation placeholder until its approved interface and functionality are provided.
+
+The replacement title screen background is 1620 × 844. The main menu is centered below the logo in two columns with Exit centered on its own row. All buttons retain their 240 × 40 logical size and existing commands.
