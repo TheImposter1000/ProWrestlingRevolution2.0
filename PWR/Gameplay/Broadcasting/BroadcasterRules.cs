@@ -4,7 +4,7 @@ namespace PWR.Gameplay.Broadcasting;
 
 public static class BroadcasterRules
 {
-    // TODO(PWR-BC-01): Resolve legacy 0–8 coverage codes versus approved 0–100 gameplay coverage.
+    // TODO(PWR-BC-01): Verify physical legacy 0–8 coverage mappings and exceptional stored values. 011D supersedes numerical coverage.
     // TODO(PWR-BC-02): Finalize ownership exceptions, media-group preference and eligibility/production mappings.
     // TODO(PWR-BC-03): Finalize investment costs, expansion costs, operating expenses and dynamic coverage policy.
     // TODO(PWR-BC-04): Finalize product/style/stance compatibility and content-risk consequences.
@@ -59,7 +59,7 @@ public static class BroadcasterRules
         Rating(r.MinimumPopularity);
         if (r.MinimumRegions is <0 or >72 || r.MaximumCompanies <0 || r.MaximumBroadcastSlots <0)
             throw new ArgumentOutOfRangeException(nameof(b));
-        foreach (var value in b.RegionalCoverage.Values) Rating(value);
+        foreach (var value in b.RegionalCoverage.Values) ValidateCoverage(value);
         var owner = b.OwnerCompanyId.HasValue && OwnershipAllows(b,c);
         var exempt = owner && ownerMinimumRequirementsExempt;
         var capacityExempt = owner && ownerCapacityExempt;
@@ -106,34 +106,43 @@ public static class BroadcasterRules
         };
     }
 
-    // No fixed expansion rate. The investment/finance policy supplies a signed coverage change.
-    public static int ApplyCoverageChange(int current, int approvedChange)
+    private static void ValidateCoverage(int code)
     {
-        Rating(current);
-        return (int)Math.Clamp((long)current + approvedChange, 0L, 100L);
+        if(code is <0 or >8)throw new ArgumentOutOfRangeException(nameof(code),"Coverage uses None through Enormous, codes 0–8.");
     }
 
-    // The caller supplies the approved overlap formula. A union cannot be less than
-    // the strongest individual reach or more than the sum/cap. Do not simply add ratings.
-    public static decimal CombinedRegionalCoverage(IEnumerable<int> coverage,
-        Func<IReadOnlyList<int>,decimal> overlapEvaluator)
+    // Independent broadcaster natural growth/decline is supplied as a categorical step change.
+    // Owned broadcasters use OwnedBroadcasterRules for paid area-wide changes instead.
+    public static int ApplyCoverageChange(int current, int approvedChange)
     {
-        var values = coverage.ToArray();
-        foreach (var value in values) Rating(value);
-        if (values.Length == 0) return 0m;
-        if (values.Length == 1) return values[0];
-        var result = overlapEvaluator(Array.AsReadOnly(values));
-        if (result < values.Max() || result > Math.Min(100L,values.Sum(v => (long)v)))
-            throw new InvalidOperationException("Combined coverage outside possible audience reach.");
+        ValidateCoverage(current);
+        return (int)Math.Clamp((long)current + approvedChange, 0L, 8L);
+    }
+
+    // Coverage levels are categories, not percentages. Audience reach is a separate computed
+    // quantity; translate categories using the approved audience policy before applying overlap.
+    public static decimal CombinedRegionalReach(IEnumerable<int> coverage,
+        Func<CoverageLevel,decimal> reachEvaluator,Func<IReadOnlyList<decimal>,decimal> overlapEvaluator)
+    {
+        var codes=coverage.ToArray();
+        foreach(var code in codes)ValidateCoverage(code);
+        var values=codes.Where(code=>code>0).Select(code=>reachEvaluator((CoverageLevel)code)).ToArray();
+        if(values.Any(v=>v<0m||v>100m))throw new InvalidOperationException("Invalid audience reach percentage.");
+        if(values.Length==0)return 0m;
+        if(values.Length==1)return values[0];
+        var result=overlapEvaluator(Array.AsReadOnly(values));
+        if(result<values.Max()||result>Math.Min(100m,values.Sum()))
+            throw new InvalidOperationException("Combined audience reach outside possible bounds.");
         return result;
     }
 
-    public static IReadOnlyDictionary<int,decimal> CombinedCoverage(IEnumerable<int> regionIds,
-        IEnumerable<BroadcasterDefinition> activeBroadcasters, Func<IReadOnlyList<int>,decimal> overlapEvaluator)
+    public static IReadOnlyDictionary<int,decimal> CombinedReach(IEnumerable<int> regionIds,
+        IEnumerable<BroadcasterDefinition> activeBroadcasters,Func<CoverageLevel,decimal> reachEvaluator,
+        Func<IReadOnlyList<decimal>,decimal> overlapEvaluator)
     {
-        var sources = activeBroadcasters.GroupBy(b => b.Id).Select(g => g.First()).ToArray();
-        var result = regionIds.Distinct().ToDictionary(id => id,
-            id => CombinedRegionalCoverage(sources.Select(b => b.RegionalCoverage.GetValueOrDefault(id)), overlapEvaluator));
+        var sources=activeBroadcasters.GroupBy(b=>b.Id).Select(g=>g.First()).ToArray();
+        var result=regionIds.Distinct().ToDictionary(id=>id,
+            id=>CombinedRegionalReach(sources.Select(b=>b.RegionalCoverage.GetValueOrDefault(id)),reachEvaluator,overlapEvaluator));
         return new System.Collections.ObjectModel.ReadOnlyDictionary<int,decimal>(result);
     }
 

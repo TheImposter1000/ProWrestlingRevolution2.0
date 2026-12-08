@@ -13,7 +13,7 @@ public sealed class BroadcastingRulesTests
             BroadcastStyle.NoFocus,WrestlingStance.Neutral,BroadcastRisk.Medium,
             null,null,BroadcastClosureType.SoftClose,
             new(CompanySize.Regional,null,30,1,null,1,1,1,2,3),
-            new Dictionary<int,int>{{1,60},{2,0}});
+            new Dictionary<int,int>{{1,6},{2,0}});
     private static BroadcastingCompany Company(int id=3,int? parent=null) =>
         new(id,parent,null,CompanySize.Regional,1,2,2,2,new Dictionary<int,decimal>{{1,40m},{2,100m}});
     private static BroadcastingAgreement Agreement() =>
@@ -70,8 +70,8 @@ public sealed class BroadcastingRulesTests
         Assert.AreEqual(0m,BroadcasterRules.StrongestRegionalMultiplier(2,new[]{b,other}));
         Assert.AreEqual(.45m,BroadcasterRules.BaseGrowthCeiling(CompanySize.Local));
         Assert.AreEqual(.15m,BroadcasterRules.BaseGrowthCeiling(CompanySize.Global));
-        Assert.AreEqual(75m,BroadcasterRules.CombinedRegionalCoverage(new[]{60,50},_=>75m));
-        Assert.AreEqual(100,BroadcasterRules.ApplyCoverageChange(98,10));
+        Assert.AreEqual(75m,BroadcasterRules.CombinedRegionalReach(new[]{6,5},level=>(int)level*10m,_=>75m));
+        Assert.AreEqual(8,BroadcasterRules.ApplyCoverageChange(7,10));
         Assert.AreEqual(0,BroadcasterRules.ApplyCoverageChange(2,-10));
         var warning=BroadcasterRules.RespondToContentWarning(
             BroadcasterRules.RequiresContentWarning(BroadcastRisk.High,BroadcastRisk.Medium),ContentWarningResponse.Proceed);

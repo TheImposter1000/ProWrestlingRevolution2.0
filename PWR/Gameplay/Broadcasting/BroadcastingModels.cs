@@ -56,6 +56,7 @@ public sealed record BroadcasterRequirements(CompanySize MinimumCompanySize, int
     int MinimumPopularity, int MinimumRegions, int? OnlyWithinId, int MinimumProductionValues,
     int MinimumBroadcastQuality, int MinimumMusic, int MaximumCompanies, int MaximumBroadcastSlots);
 
+// RegionalCoverage values use the existing categorical CoverageLevel codes 0–8, not 0–100 ratings.
 public sealed record BroadcasterDefinition(int Id, string Name, string Logo, string Profile,
     int? MediaGroupId, int? OwnerCompanyId, BroadcasterSize Size, BroadcastType Type,
     BroadcastStyle Style, WrestlingStance Stance, BroadcastRisk Risk,
