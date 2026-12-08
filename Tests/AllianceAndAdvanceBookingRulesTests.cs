@@ -94,7 +94,7 @@ public sealed class AllianceAndAdvanceBookingRulesTests
         var faith=new VenueFaith(1,1,50);
         var cancellation=VenueReservationRules.Cancel(confirmed.Reservation,faith,Date.AddDays(1),5);
         Assert.AreEqual(0m,cancellation.Refund);
-        Assert.AreEqual(45,cancellation.Faith.Faith);
+        Assert.AreEqual(45,cancellation.Faith!.Faith);
         var completion=VenueReservationRules.Complete(confirmed.Reservation,faith,show.ShowDate,500,-3,(_,_)=>null);
         Assert.IsTrue(completion.AttendanceRequirementMissed);
         Assert.AreEqual(600,completion.Reservation.RequiredAttendance);
