@@ -7,7 +7,7 @@ public enum TicketSalesAssessment { SellingMuchSlowerThanExpected,SellingSlowerT
 public sealed record ScheduledShow(int ScheduleUID,int CompanyUID,int ProgrammeUID,DateOnly ShowDate,int Region,
     bool Announced,DateOnly? AnnouncedDate,int TicketsSold,decimal TicketRevenue,int ProjectedAttendance,
     int InitialProjectedAttendance,DateOnly? LastTicketProcessing,ScheduledShowStatus Status,
-    bool IsCharityEvent=false,byte? CharityCause=null);
+    bool IsCharityEvent=false,byte? CharityCause=null,bool HasCountdownShow=false,bool HasPostShow=false);
 public sealed record AdvanceParticipant(int? WorkerUID,bool Revealed);
 public sealed record AdvanceMatchDetails(int MatchTypeUID,int DurationSeconds,IReadOnlyList<AdvanceParticipant> Competitors,
     IReadOnlyList<int> ChampionshipUIDs,IReadOnlyList<string> RoadAgentNotes);
@@ -30,8 +30,8 @@ public static class AdvanceBookingRules
     // TODO(PWR-AB-06): Connect manual booking sheet import, modifications/removals/moves, worker availability and AI.
 
     public static bool CanPlan(ScheduledShow show,DateOnly date)=>show.Status==ScheduledShowStatus.Scheduled&&show.ShowDate>=date;
-    public static ScheduledShow CreateOccurrence(int scheduleUID,int companyUID,int programmeUID,DateOnly showDate,int homeRegion)=>
-        new(scheduleUID,companyUID,programmeUID,showDate,homeRegion,false,null,0,0m,0,0,null,ScheduledShowStatus.Scheduled);
+    public static ScheduledShow CreateOccurrence(int scheduleUID,int companyUID,int programmeUID,DateOnly showDate,int homeRegion,bool hasCountdownShow=false,bool hasPostShow=false)=>
+        new(scheduleUID,companyUID,programmeUID,showDate,homeRegion,false,null,0,0m,0,0,null,ScheduledShowStatus.Scheduled,HasCountdownShow:hasCountdownShow,HasPostShow:hasPostShow);
 
     public static bool ShouldAnnounce(ScheduledShow show,DateOnly date)=>
         date.Day==1&&CanPlan(show,date)&&!show.Announced&&show.ShowDate.Year==date.Year&&show.ShowDate.Month==date.Month;
