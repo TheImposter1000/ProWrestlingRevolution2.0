@@ -6,7 +6,8 @@ public enum BookingObjectionResponse { AcceptRequest,NegotiateCompromise,Insist 
 public enum TicketSalesAssessment { SellingMuchSlowerThanExpected,SellingSlowerThanExpected,SellingAsExpected,SellingFasterThanExpected,SellingMuchFasterThanExpected,SoldOut }
 public sealed record ScheduledShow(int ScheduleUID,int CompanyUID,int ProgrammeUID,DateOnly ShowDate,int Region,
     bool Announced,DateOnly? AnnouncedDate,int TicketsSold,decimal TicketRevenue,int ProjectedAttendance,
-    int InitialProjectedAttendance,DateOnly? LastTicketProcessing,ScheduledShowStatus Status);
+    int InitialProjectedAttendance,DateOnly? LastTicketProcessing,ScheduledShowStatus Status,
+    bool IsCharityEvent=false,byte? CharityCause=null);
 public sealed record AdvanceParticipant(int? WorkerUID,bool Revealed);
 public sealed record AdvanceMatchDetails(int MatchTypeUID,int DurationSeconds,IReadOnlyList<AdvanceParticipant> Competitors,
     IReadOnlyList<int> ChampionshipUIDs,IReadOnlyList<string> RoadAgentNotes);
