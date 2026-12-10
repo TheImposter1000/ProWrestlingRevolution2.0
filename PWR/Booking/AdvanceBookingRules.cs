@@ -7,7 +7,8 @@ public enum TicketSalesAssessment { SellingMuchSlowerThanExpected,SellingSlowerT
 public sealed record ScheduledShow(int ScheduleUID,int CompanyUID,int ProgrammeUID,DateOnly ShowDate,int Region,
     bool Announced,DateOnly? AnnouncedDate,int TicketsSold,decimal TicketRevenue,int ProjectedAttendance,
     int InitialProjectedAttendance,DateOnly? LastTicketProcessing,ScheduledShowStatus Status,
-    bool IsCharityEvent=false,byte? CharityCause=null,bool HasCountdownShow=false,bool HasPostShow=false);
+    bool IsCharityEvent=false,byte? CharityCause=null,bool HasCountdownShow=false,bool HasPostShow=false,bool IsCounterprogramming=false,
+    int? TargetCompanyUID=null,int? TargetShowUID=null);
 public sealed record AdvanceParticipant(int? WorkerUID,bool Revealed);
 public sealed record AdvanceMatchDetails(int MatchTypeUID,int DurationSeconds,IReadOnlyList<AdvanceParticipant> Competitors,
     IReadOnlyList<int> ChampionshipUIDs,IReadOnlyList<string> RoadAgentNotes);
