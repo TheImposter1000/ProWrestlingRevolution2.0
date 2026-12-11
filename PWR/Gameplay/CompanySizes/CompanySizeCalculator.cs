@@ -124,6 +124,11 @@ public static class CompanySizeCalculator
     public static IReadOnlyList<string> HomeRegionNames { get; } = Array.AsReadOnly(
         Markets.SelectMany(m => m.Expansion.Keys).ToArray());
 
+    // Shared canonical keys; region identity comes from the actual database mapping.
+    // Expansion relationships are size criteria, never Spillover rates.
+    public static IReadOnlyList<string> RegionKeys { get; } = Array.AsReadOnly(
+        Markets.SelectMany(m => m.Expansion.Keys.Select(r => m.Key + "/" + r)).ToArray());
+
     private static (Market Market, string Region)? Resolve(string? location)
     {
         if (string.IsNullOrWhiteSpace(location)) return null;

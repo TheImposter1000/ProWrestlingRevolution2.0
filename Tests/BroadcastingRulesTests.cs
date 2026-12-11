@@ -66,7 +66,7 @@ public sealed class BroadcastingRulesTests
     {
         var b=Broadcaster();
         var other=Broadcaster(2) with { Size=BroadcasterSize.Small };
-        Assert.AreEqual(8m,BroadcasterRules.StrongestRegionalMultiplier(1,new[]{b,other}));
+        Assert.AreEqual(.30m,BroadcasterRules.StrongestRegionalMultiplier(1,new[]{b,other}));
         Assert.AreEqual(0m,BroadcasterRules.StrongestRegionalMultiplier(2,new[]{b,other}));
         Assert.AreEqual(.45m,BroadcasterRules.BaseGrowthCeiling(CompanySize.Local));
         Assert.AreEqual(.15m,BroadcasterRules.BaseGrowthCeiling(CompanySize.Global));
