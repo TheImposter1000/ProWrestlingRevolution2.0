@@ -2,9 +2,9 @@ using PWR.Booking;
 
 namespace PWR.Gameplay.Commentary;
 
-// Existing storage codes. Zero appearances have no stored classification.
+// Existing storage codes; 020A supersedes the 015 thresholds and penalties.
 public enum CommentaryExperienceLevel : byte { VeryLow=1, Low=2, Adequate=3, Excellent=4 }
-public enum CommentaryExperienceEffect { NotApplicable, Unclassified, ModeratePenalty, MinorPenalty, NoModifier, ModerateBonus }
+public enum CommentaryExperienceEffect { NotApplicable, NoModifier, SkillBonus }
 public readonly record struct CommentaryPair
 {
     public int First { get; }
@@ -30,20 +30,20 @@ public static class CommentaryExperienceRules
 {
     public const int MaximumCommentators=3;
     // TODO(PWR-CE-01): Verify tblCommentaryExperience mappings and proposed Save-only ShowsTogether.
-    // TODO(PWR-CE-02): Approve proposed starting counts and reconcile incomplete/duplicate legacy records.
-    // TODO(PWR-CE-03): Finalize numerical rating modifiers, zero-appearance evaluation and missing commentary penalty.
+    // TODO(PWR-CE-02): Approve revised proposed starting counts, preserve exact existing counts and reconcile old classification mismatches.
+    // TODO(PWR-CE-03): 020A resolves experience skill bonuses; finalize missing broadcast commentary penalty and integration.
     // TODO(PWR-CE-04): Finalize individual skill development and independent Chemistry integration.
     // TODO(PWR-CE-05): Integrate actual broadcast status, assignments, editor, AI and durable completion processing.
     public static CommentaryExperienceLevel? Classify(int shows)
     {
         if(shows<0)throw new ArgumentOutOfRangeException(nameof(shows));
-        return shows switch {0=>null,<=25=>CommentaryExperienceLevel.VeryLow,<=75=>CommentaryExperienceLevel.Low,
-            <=150=>CommentaryExperienceLevel.Adequate,_=>CommentaryExperienceLevel.Excellent};
+        return shows switch {<=100=>CommentaryExperienceLevel.VeryLow,<=250=>CommentaryExperienceLevel.Low,
+            <=500=>CommentaryExperienceLevel.Adequate,_=>CommentaryExperienceLevel.Excellent};
     }
     public static int ProposedStartingShows(CommentaryExperienceLevel level)=>level switch
     {
-        CommentaryExperienceLevel.VeryLow=>1,CommentaryExperienceLevel.Low=>26,
-        CommentaryExperienceLevel.Adequate=>76,CommentaryExperienceLevel.Excellent=>151,
+        CommentaryExperienceLevel.VeryLow=>0,CommentaryExperienceLevel.Low=>101,
+        CommentaryExperienceLevel.Adequate=>251,CommentaryExperienceLevel.Excellent=>501,
         _=>throw new ArgumentOutOfRangeException(nameof(level))
     };
     private static CommentaryExperienceEntry[] ValidateHistory(IEnumerable<CommentaryExperienceEntry> history)
@@ -72,15 +72,14 @@ public static class CommentaryExperienceRules
             for(int j=i+1;j<workers.Count;j++)pairs.Add(new(workers[i],workers[j]));
         return pairs.AsReadOnly();
     }
-    public static CommentaryExperienceEffect Effect(CommentaryExperienceLevel? level)=>level switch
+    public static int SkillBonus(CommentaryExperienceLevel? level)=>level switch
     {
-        null=>CommentaryExperienceEffect.Unclassified,
-        CommentaryExperienceLevel.VeryLow=>CommentaryExperienceEffect.ModeratePenalty,
-        CommentaryExperienceLevel.Low=>CommentaryExperienceEffect.MinorPenalty,
-        CommentaryExperienceLevel.Adequate=>CommentaryExperienceEffect.NoModifier,
-        CommentaryExperienceLevel.Excellent=>CommentaryExperienceEffect.ModerateBonus,
+        null or CommentaryExperienceLevel.VeryLow=>0,CommentaryExperienceLevel.Low=>2,
+        CommentaryExperienceLevel.Adequate=>4,CommentaryExperienceLevel.Excellent=>6,
         _=>throw new ArgumentOutOfRangeException(nameof(level))
     };
+    public static CommentaryExperienceEffect Effect(CommentaryExperienceLevel? level)=>
+        SkillBonus(level)>0?CommentaryExperienceEffect.SkillBonus:CommentaryExperienceEffect.NoModifier;
     // Evaluate before completing this show. Actual occurrence broadcasting is supplied by caller.
     // Chemistry is separate. Unbroadcast shows receive no commentary rating effects.
     public static CommentaryEvaluation Evaluate(bool isBroadcast,IEnumerable<CommentatorSkills> assigned,
@@ -92,7 +91,7 @@ public static class CommentaryExperienceRules
             throw new ArgumentException("Invalid commentary skill.");
         var entries=ValidateHistory(history).ToDictionary(r=>r.Pair);
         int max=pairs.Select(p=>entries.TryGetValue(p,out var row)?row.ShowsTogether:0).DefaultIfEmpty(0).Max();
-        var highest=Classify(max);
+        var highest=pairs.Count==0?null:Classify(max);
         return new(isBroadcast,isBroadcast&&workers.Length==0,
             workers.Length==0?null:workers.Max(w=>w.PlayByPlay),workers.Length==0?null:workers.Max(w=>w.Colour),
             highest,!isBroadcast||pairs.Count==0?CommentaryExperienceEffect.NotApplicable:Effect(highest));
