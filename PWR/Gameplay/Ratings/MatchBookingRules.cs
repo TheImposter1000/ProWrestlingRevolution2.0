@@ -85,8 +85,8 @@ public static class MatchBookingRules
             _=>f.Type is FinishType.Clean or FinishType.Tainted
         };
     }
-    public static decimal ResultProgressionFactor(FinishSelection f)=>f.Type switch
-    {null=>1m,FinishType.Clean=>1m,FinishType.Tainted=>.75m,FinishType.Cheap=>.25m,_=>throw new ArgumentOutOfRangeException(nameof(f))}*
+    public static decimal ResultProgressionFactor(FinishSelection f)=>(f.Type switch
+    {null=>1m,FinishType.Clean=>1m,FinishType.Tainted=>.75m,FinishType.Cheap=>.25m,_=>throw new ArgumentOutOfRangeException(nameof(f))})*
         (f.Exact==ExactFinish.FlashPinfall?.90m:1m);
     public static decimal Contradiction(FinishSelection finish,IReadOnlyList<MatchWorker> workers,
         IReadOnlyDictionary<int,IndividualFocus> focus)

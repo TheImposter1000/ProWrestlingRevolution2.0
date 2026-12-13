@@ -15,7 +15,8 @@ public sealed record MatchRatingResult(int MatchUID,IReadOnlyList<PerformanceRes
     MatchCommentaryEvaluation Commentary,IReadOnlyList<ChemistryDiscovery> ChemistryDiscoveries,
     IReadOnlyList<RatingModifier> WrestlingModifiers,IReadOnlyList<RatingModifier> CrowdModifiers,
     IReadOnlyList<RatingModifier> SegmentModifiers,IReadOnlyList<string> Reports,CreativeDeployment? CreativeFinish,
-    IReadOnlyDictionary<int,ProgressionFactors> Progression,decimal ResultProgressionFactor);
+    IReadOnlyDictionary<int,ProgressionFactors> Progression,decimal ResultProgressionFactor,
+    FinishSelection OfficialFinish,FallResult? Falls,EliminationResult? Elimination);
 public sealed record MatchRatingInput(int MatchUID,int CompanyUID,int Structure,MatchRule Rule,EntranceType Entrances,
     IReadOnlyList<MatchWorker> Workers,IReadOnlySet<PrimarySkill> ApplicableSkills,WrestlingStyle Style,
     decimal WrestlingMinutes,decimal SegmentMinutes,MatchAim Aim,MatchNotes Notes,IReadOnlyDictionary<int,IndividualFocus> Focus,
@@ -148,9 +149,28 @@ public static class MatchRatingRules
     public static IReadOnlyList<RatingModifier> DirtSheet(MatchRatingResult result,bool enabled)=>enabled?
         Array.AsReadOnly(result.WrestlingModifiers.Concat(result.CrowdModifiers).Concat(result.SegmentModifiers).ToArray()):Array.Empty<RatingModifier>();
 
+    // Use the existing Creative system's one success draw. Call only for actual execution,
+    // after authoritative booking/incident validation. Caller commits returned consumption,
+    // rating and match checkpoint together; a processed match must load its saved result.
+    public static CreativeDeployment? ExecuteCreativeFinish(MatchRatingInput match,CreativeIdea idea,
+        CreativeIdeaAssignment assignment,int? actualWinnerUID,DateOnly date,IEnumerable<CreativeIdea> stored,
+        IReadOnlySet<int> processedMatchUIDs,Func<decimal> roll)
+    {
+        if(processedMatchUIDs.Contains(match.MatchUID))throw new InvalidOperationException("Match already processed.");
+        if(idea.Type!=CreativeIdeaType.CreativeFinish||idea.CompanyUID!=match.CompanyUID||
+            assignment.Action!=new CreativeActionKey(match.CompanyUID,CreativeIdeaType.CreativeFinish,match.MatchUID)||
+            assignment.IdeaUID!=idea.UID||!match.Finish.WinningSide.HasValue||
+            actualWinnerUID is not >0||!match.Workers.Any(w=>w.UID==actualWinnerUID&&w.Side==match.Finish.WinningSide)||
+            idea.Restriction!=0&&idea.Restriction!=actualWinnerUID)
+            return null;
+        var actual=new CreativeAction(assignment.Action,match.Workers.Select(w=>w.UID).ToArray(),actualWinnerUID,null);
+        return CreativeIdeaRules.Execute(idea,assignment,actual,date,stored,roll);
+    }
+
     // Execute only actual resolved match details. Injuries/finish overrides and fall/elimination
     // simulation must precede this call. No separate progression formulas or persistence side effects.
-    public static MatchRatingResult Evaluate(MatchRatingInput m,MatchRatingPolicies p,CreativeDeployment? creative=null)
+    public static MatchRatingResult Evaluate(MatchRatingInput m,MatchRatingPolicies p,CreativeDeployment? creative=null,
+        FallResult? falls=null,EliminationResult? elimination=null)
     {
         if(m.MatchUID<=0||m.CompanyUID<=0||m.WrestlingMinutes<=0m||m.SegmentMinutes<m.WrestlingMinutes||
             !Enum.IsDefined(m.Rule)||!Enum.IsDefined(m.Entrances)||!MatchBookingRules.CompatibleFinish(m.Finish,m.AllowedVictoryConditions,p.SpecialFinishCompatibility)||
@@ -162,6 +182,41 @@ public static class MatchRatingRules
         if(m.Focus.Keys.Any(id=>!m.Workers.Any(w=>w.UID==id)))throw new ArgumentException("Unknown focus worker.");
         foreach(var w in m.Workers)MatchWorkerRules.ValidateFocus(m.Focus.GetValueOrDefault(w.UID,new()),w.Side==m.Finish.WinningSide,!m.Finish.WinningSide.HasValue);
         bool royal=MatchBookingRules.IsBattleRoyal(m.Structure),tag=MatchBookingRules.IsTag(m.Structure);
+        bool fallMatch=m.Rule is MatchRule.TwoOfThreeFalls or MatchRule.MostFalls;
+        bool eliminationMatch=m.Rule is MatchRule.Elimination or MatchRule.TotalElimination;
+        if(fallMatch!=(falls is not null)||eliminationMatch!=(elimination is not null)||royal&&!eliminationMatch)
+            throw new InvalidOperationException("Supply the actual validated specialized match result before rating.");
+        decimal specializedPenalty=0m;
+        if(falls is not null)
+        {
+            var sides=m.Workers.Select(w=>w.Side).ToHashSet();
+            if(falls.WinningSide!=m.Finish.WinningSide||!sides.SetEquals(falls.Scores.Keys)||
+                falls.Falls.Any(f=>!sides.Contains(f.WinningSide))||
+                falls.Scores.Any(x=>x.Value!=falls.Falls.Count(f=>f.WinningSide==x.Key))||
+                falls.WinningSide.HasValue&&(falls.Falls.Count==0||falls.Falls.Last().Finish!=m.Finish.Exact))
+                throw new InvalidOperationException("Fall sequence contradicts actual finish.");
+            if(m.Rule==MatchRule.TwoOfThreeFalls)
+            {
+                if(sides.Count!=2||falls.Scores.Values.Any(x=>x<0||x>2)||
+                    (falls.WinningSide.HasValue?falls.Scores[falls.WinningSide.Value]!=2||falls.Scores.Values.Sum()>3:
+                    falls.Scores.Values.Distinct().Count()!=1||falls.Scores.Values.Max()>1))
+                    throw new InvalidOperationException("Invalid two out of three falls score.");
+                var dominantWorker=m.Workers.SingleOrDefault(w=>m.Focus.GetValueOrDefault(w.UID,new()).Domination);
+                if(dominantWorker is not null)specializedPenalty=SpecializedMatchRules.TwoOfThreeDominationPenalty(falls,dominantWorker.Side);
+            }
+        }
+        if(elimination is not null)
+        {
+            if(elimination.Records.Count!=m.Workers.Count||
+                !m.Workers.Select(w=>w.UID).ToHashSet().SetEquals(elimination.Records.Select(r=>r.WorkerUID))||
+                elimination.Records.Any(r=>r.Side!=m.Workers.Single(w=>w.UID==r.WorkerUID).Side||
+                    r.SurvivalSeconds<=0||r.SurvivalSeconds>m.WrestlingMinutes*60m||
+                    r.Survived&&r.Side!=m.Finish.WinningSide)||
+                !elimination.Records.Any(r=>r.Survived)||elimination.ContradictionPenalty is <0m or >.15m)
+                throw new InvalidOperationException("Elimination result contradicts actual participants or finish.");
+            m=m with {SurvivalSeconds=elimination.Records.ToDictionary(r=>r.WorkerUID,r=>(decimal)r.SurvivalSeconds)};
+            specializedPenalty=elimination.ContradictionPenalty;
+        }
         if(royal&&(m.SurvivalSeconds.Count!=m.Workers.Count||m.Workers.Any(w=>!m.SurvivalSeconds.TryGetValue(w.UID,out var seconds)||seconds<=0m||seconds>m.WrestlingMinutes*60m)))
             throw new InvalidOperationException("Use validated actual Battle Royal participation.");
         if(m.Managers.Any(x=>x.UID<=0||x.UID==x.ClientUID||!m.Workers.Any(w=>w.UID==x.ClientUID))||
@@ -234,7 +289,7 @@ public static class MatchRatingRules
         Add(sm,"Road Agent",agent.Modifier);Add(sm,"Refereeing",refs.Modifier);Add(sm,"Guest Referee overuse",-refs.GuestOverusePenalty);
         var commentary=MatchStaffRules.Commentary(m.IsBroadcast,m.Commentators,m.CommentaryHistory,Chemistry,preliminary);
         Add(sm,"Commentary",commentary.Modifier);
-        Add(sm,"Booking contradiction",-MatchBookingRules.Contradiction(m.Finish,m.Workers,m.Focus));
+        Add(sm,"Booking contradiction",-Math.Max(specializedPenalty,MatchBookingRules.Contradiction(m.Finish,m.Workers,m.Focus)));
         if(creative is {Consumed:true})
         {
             if(creative.Idea.Type!=CreativeIdeaType.CreativeFinish||creative.Action.CompanyUID!=m.CompanyUID||
@@ -256,9 +311,10 @@ public static class MatchRatingRules
         if(sm.Any(x=>x.Name=="Selling"))reports.Add("The match suffered from poor selling.");
         if(creative is {Consumed:true})reports.Add(creative.Outcome==CreativeIdeaOutcome.Success?"The creative finish was successful.":"The creative finish was unsuccessful.");
         if(commentary.Missing)reports.Add("This broadcast match had no commentary.");
+        if(elimination is not null)reports.AddRange(elimination.Reports);
         return new(m.MatchUID,Array.AsReadOnly(performances),Array.AsReadOnly(rated),wrestling,crowdRating,preliminary,final,
             aim.StartingHeat,endingHeat,aim,agent,refs,commentary,Array.AsReadOnly(discoveries.Values.ToArray()),wm.AsReadOnly(),cm.AsReadOnly(),sm.AsReadOnly(),
             reports.AsReadOnly(),creative,m.Workers.ToDictionary(w=>w.UID,w=>MatchWorkerRules.Progression(m.Focus.GetValueOrDefault(w.UID,new()))),
-            MatchBookingRules.ResultProgressionFactor(m.Finish));
+            MatchBookingRules.ResultProgressionFactor(m.Finish),m.Finish,falls,elimination);
     }
 }
