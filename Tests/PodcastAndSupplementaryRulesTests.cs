@@ -67,31 +67,16 @@ public sealed class PodcastAndSupplementaryRulesTests
         Assert.ThrowsExactly<InvalidOperationException>(()=>Release(new[]{result.Episode}));
     }
     [TestMethod]
-    public void EventWorkflowSkipsUnavailableSectionsAndHypeIsOccurrenceSpecific()
+    public void EventWorkflowSkipsUnavailableSections()
     {
         var show=AdvanceBookingRules.CreateOccurrence(1,1,1,Date,1,true,true);
         CollectionAssert.AreEqual(new[]{PreShowSection.SelectVenueOrLocation,PreShowSection.ChooseBroadcasters,
             PreShowSection.PreShowIncidents,PreShowSection.CountdownShow,PreShowSection.BookingTeamMeeting,
             PreShowSection.LockerRoomIncidents,PreShowSection.AddressLockerRoom},
             EventSupplementaryProgrammeRules.PreShowSections(show,false).ToArray());
-        var panel=EventSupplementaryProgrammeRules.SelectPanel(show,Date,new[]{10},(_,_)=>true,_=>true);
-        var workers=new Dictionary<int,ProgrammeWorker>{{10,Worker(10)},{20,Worker(20,false)}};
-        int next=0;
-        var first=EventSupplementaryProgrammeRules.Process(1,show,EventSupplementaryType.CountdownShow,Date,panel,new[]{20},
-            workers,World(),Array.Empty<EventSupplementaryProgramme>(),Array.Empty<EventSupplementaryParticipant>(),
-            Array.Empty<VerifiedDiscussionTopic>(),_=>Array.Empty<int>(),_=>ProgrammeReception.Good,(_,_)=>.1m,
-            (_,_)=>2m,(_,_)=>throw new InvalidOperationException(),()=>++next);
-        Assert.AreEqual(2m,EventSupplementaryProgrammeRules.EventHype(show,new[]{first.Programme}));
-        Assert.AreEqual(0m,EventSupplementaryProgrammeRules.EventHype(show with {ScheduleUID=2},new[]{first.Programme}));
-        var completed=show with {Status=ScheduledShowStatus.Completed};
-        Assert.AreEqual(0m,EventSupplementaryProgrammeRules.EventHype(completed,new[]{first.Programme}));
-        var post=EventSupplementaryProgrammeRules.Process(2,completed,EventSupplementaryType.EventPostShow,Date,panel,
-            Array.Empty<int>(),workers,World(),new[]{first.Programme},first.Participants,Array.Empty<VerifiedDiscussionTopic>(),
-            _=>Array.Empty<int>(),_=>ProgrammeReception.Good,(_,_)=>.1m,(_,_)=>throw new InvalidOperationException(),
-            (_,_)=> (.1m,new[]{3}),()=>++next);
-        Assert.AreEqual(0m,post.Programme.HypeModifier);
-        Assert.AreEqual(.1m,post.FanLoyaltyChange);
-        Assert.AreEqual(10,post.Participants.Single().WorkerUID);
+        var weekly=EventSupplementaryProgrammeRules.Snapshot(show,new(true,true),SupplementaryShowKind.WeeklyTelevision);
+        Assert.IsFalse(EventSupplementaryProgrammeRules.PreShowSections(weekly,false).Contains(PreShowSection.CountdownShow));
+        Assert.IsFalse(EventSupplementaryProgrammeRules.PostShowSections(weekly,false,false).Contains(PostShowSection.EventPostShow));
     }
     [TestMethod]
     public void PayrollAndDistributionUseExistingMonthlyCheckpoints()

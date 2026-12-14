@@ -1,3 +1,4 @@
+using PWR.Booking;
 using PWR.Gameplay.Commentary;
 using PWR.Gameplay.Management;
 using PWR.Gameplay.Storylines;
@@ -9,6 +10,8 @@ public sealed record ProductRatingWeights(decimal Wrestling,decimal Crowd,decima
 public sealed record RatedParticipant(int WorkerUID,decimal Performance,decimal Crowd,decimal SurvivalSeconds);
 public sealed record TagExperiencePair(int Worker1,int Worker2,decimal Experience);
 public sealed record RatingModifier(string Name,decimal Fraction);
+public sealed record CountdownMatchHypeContext(ScheduledShow Show,int ActualMatchUID,int AdvanceMatchUID,
+    IReadOnlyList<MatchHype> Effects,IReadOnlySet<int> ConsumedAdvanceMatchUIDs);
 public sealed record MatchRatingResult(int MatchUID,IReadOnlyList<PerformanceResult> Performances,IReadOnlyList<RatedParticipant> Participants,
     decimal WrestlingRating,decimal CrowdRating,decimal PreliminarySegmentRating,decimal SegmentRating,
     decimal StartingHeat,decimal EndingHeat,AimEvaluation Aim,StaffEvaluation Agent,RefereeEvaluation Referees,
@@ -176,7 +179,7 @@ public static class MatchRatingRules
     // Execute only actual resolved match details. Injuries/finish overrides and fall/elimination
     // simulation must precede this call. No separate progression formulas or persistence side effects.
     public static MatchRatingResult Evaluate(MatchRatingInput m,MatchRatingPolicies p,CreativeDeployment? creative=null,
-        FallResult? falls=null,EliminationResult? elimination=null)
+        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null)
     {
         if(m.MatchUID<=0||m.CompanyUID<=0||m.WrestlingMinutes<=0m||m.SegmentMinutes<m.WrestlingMinutes||
             !Enum.IsDefined(m.Rule)||!Enum.IsDefined(m.Entrances)||!MatchBookingRules.CompatibleFinish(m.Finish,m.AllowedVictoryConditions,p.SpecialFinishCompatibility)||
@@ -281,6 +284,15 @@ public static class MatchRatingRules
         Add(cm,"Storyline Heat",m.ApplicableStorylines.Where(s=>s.CompanyUID==m.CompanyUID&&StorylineSegmentRules.CanReceiveRatingModifier(s,true))
             .GroupBy(s=>s.UID).Select(g=>StorylineModifier(g.First().Heat!.Current,crowdRating)).DefaultIfEmpty(0m).Average());
         Add(cm,"Crowd Heat",HeatModifier(aim.StartingHeat,m.CrowdManagement));
+        // 020C: only the actual imported match receives its occurrence-specific Hype.
+        // Commit the advance-match consumption marker with the match result.
+        if(countdownHype is not null)
+        {
+            if(countdownHype.ActualMatchUID!=m.MatchUID||countdownHype.Show.CompanyUID!=m.CompanyUID)
+                throw new InvalidOperationException("Countdown Hype does not match this actual match.");
+            Add(cm,"Countdown Match Hype",EventSupplementaryProgrammeRules.MatchCrowdHype(
+                countdownHype.Show,countdownHype.AdvanceMatchUID,countdownHype.Effects,countdownHype.ConsumedAdvanceMatchUIDs));
+        }
         Add(cm,"Special Guest Referee",refs.GuestCrowdBonus);
         Add(cm,"Slow Build",notes.SlowBuild?-SlowBuildPenalty(m.WrestlingMinutes):0m);
         Add(cm,"Long Domination",dominant.HasValue&&m.WrestlingMinutes>=15m?-p.LongDominationCrowdPenalty(m):0m);
