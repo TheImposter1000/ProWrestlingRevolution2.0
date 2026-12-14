@@ -13,7 +13,7 @@ public sealed class MatchRatingRulesTests
     {
         var two=new[]{P(1,95m),P(2,20m)};
         Assert.AreEqual(80m,MatchRatingRules.Weighted(two,false));
-        Assert.AreEqual(65m,MatchRatingRules.Weighted(new[]{P(1,95m,95m),P(2,20m,20m)},true));
+        Assert.AreEqual(80m,MatchRatingRules.Weighted(new[]{P(1,95m,95m),P(2,20m,20m)},true));
         Assert.AreEqual(57.5m,MatchRatingRules.Weighted(two,false,true));
         Assert.AreEqual(35m,MatchRatingRules.Weighted(two,false,dominant:2));
         for(int n=2;n<=12;n++)

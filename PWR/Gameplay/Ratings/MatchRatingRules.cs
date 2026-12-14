@@ -45,8 +45,8 @@ public static class MatchRatingRules
     public static decimal HighestWeight(int participants,bool crowd)
     {
         if(participants<2)throw new ArgumentOutOfRangeException(nameof(participants));
-        int equalAt=crowd?7:9;
-        return participants>=equalAt?1m/participants:(crowd?.60m:.80m)-.10m*(participants-2);
+        // 020B revises standard Crowd weighting to share Wrestling weighting.
+        return participants>=9?1m/participants:.80m-.10m*(participants-2);
     }
     public static IReadOnlyDictionary<int,decimal> Weights(IReadOnlyList<RatedParticipant> participants,bool crowd,bool equal=false,int? dominant=null)
     {
@@ -145,6 +145,12 @@ public static class MatchRatingRules
     public static decimal SlowBuildPenalty(decimal minutes)=>minutes switch {<5m=>.20m,<10m=>.15m,<15m=>.10m,<20m=>.05m,_=>0m};
     public static decimal FinalSegment(decimal preliminary,IEnumerable<RatingModifier> modifiers)=>
         MatchWorkerRules.Clamp(preliminary*(1m+modifiers.Sum(m=>m.Fraction)));
+    public static string Description(int displayedRating)=>displayedRating switch
+    {
+        <0 or >100=>throw new ArgumentOutOfRangeException(nameof(displayedRating)),
+        <=10=>"Abysmal",<=20=>"Terrible",<=30=>"Awful",<=40=>"Poor",<=50=>"Mediocre",
+        <=60=>"Decent",<=70=>"Good",<=80=>"Great",<=90=>"Excellent",<=99=>"Exceptional",_=>"Legendary"
+    };
     public static int Display(decimal rating)=>(int)Math.Round(MatchWorkerRules.Clamp(rating),0,MidpointRounding.AwayFromZero);
     public static IReadOnlyList<RatingModifier> DirtSheet(MatchRatingResult result,bool enabled)=>enabled?
         Array.AsReadOnly(result.WrestlingModifiers.Concat(result.CrowdModifiers).Concat(result.SegmentModifiers).ToArray()):Array.Empty<RatingModifier>();
