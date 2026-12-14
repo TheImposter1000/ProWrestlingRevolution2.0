@@ -1,6 +1,6 @@
 # Permanent database change register
 
-Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282ab7594e00b46427c1. Covers all 35 systems listed in the gameplay README (31 numbered references and four independent systems). This is a migration requirements register, not a migration script or an assertion that columns are missing. Both physical MDBs are gitignored and not available in the inspected repository; legacy lookup/code inspection and earlier documented schema reports are not current physical verification.
+Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282ab7594e00b46427c1. Initial baseline covers 35 systems (31 numbered references and four independent systems); updated 14 December 2026 through 021 to cover all 36 systems. This is a migration requirements register, not a migration script or an assertion that columns are missing. Both physical MDBs are gitignored and not available in the inspected repository; legacy lookup/code inspection and earlier documented schema reports are not current physical verification.
 
 ## Permanent workflow
 
@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (35 open)
+## System checklist (36 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -434,6 +434,38 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Source:** [Implementation/schema](../Gameplay/Ratings/SHOW-IMPLEMENTATION.md); gameplay decisions SR-01–06; AB-03; CP-06; BT-05 (PWR-prefixed in the decision register).
 
+### PWR-DB-036 | 021 Backstage Management
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Preserve applicable starting policies in tblCompanyBackstage, existing Worker Attribute assignments in tblAttribute and relationships in tblWorkerRelationship. Verify company row identity, types/defaults for all 17 fields and original spelling. Shared Primary Personality definitions/effects belong to the shared Attribute architecture (022), not new company fields or duplicated Save definitions. No new System catalogue/physical field definition authorized in 021.
+
+**Save MDB:** Reuse tblCompanyBackstage, tblLockerRoom (actual purpose/structure to inspect), tblAttribute, tblWorkerRelationship, tblMorale (company-specific), tblBehave (global), tblPendingBackstageIncident, existing company/worker/relationship/ScheduleUID references, completed show/Size/Finance/disciplinary records. Preserve current policies and worker circumstances. Active Other Factor logical requirements: associated company; canonical originating event identity, contribution, activation date, expiration date or authoritative resolution condition, factual description, most recent qualifying show replacement (including neutral), and deduplication after expiry/replacement/resolution. These are logical requirements, NOT approved field definitions or a separate history table. Confirm whether existing structures support them; design minimal additions only after inspection/approval. Commit event effects and processing checkpoint atomically. Reconstruct Atmosphere on load, never persist accumulating numeric Atmosphere. Preserve remaining duration; no runtime writes to Default.
+
+**Reconciliation / exclusions:** 17 existing mappings below from supplied 021; all field types, defaults, keys and physical presence remain unverified. No duplicate columns, no silent imported policy conflict migration (No Drugs / Dirty Doctor), no permanent Locker Room Atmosphere history, no Backstage Strictness, no duplicate Morale/Personality/Relationship/disciplinary history or individual worker statistics. Related bundles DB-006/007 (absence/behaviour), DB-020/027/028/029/030/035 (story, size, Popularity, segment/show effects), shared future 022 and Backstage Incidents. Reuse existing completion identity; no physical table definitions authorized.
+
+| Backstage Rule | Existing MDB field (verify) |
+|---|---|
+| No Drugs | BackstageDrugs |
+| No Alcohol | BackstageAlcohol |
+| No Smoking | BackstageSmoking |
+| Three Hour Pre Show Arrival | BackstagArrive |
+| Nobody Leaves Until Final Match | BackstageLeave |
+| Catering Provided | BackstageCatering |
+| Masseuse Provided | BackstageMassage |
+| Chiropractor Provided | BackstageChiro |
+| Transportation Organized | BackstageTransport1 |
+| Transportation Paid For | BackstageTransport2 |
+| Hotels Organized | BackstageHotel1 |
+| Hotels Paid For | BackstageHotel2 |
+| Dress Code Enforced | BackstageDressCode |
+| No Outsiders Allowed | BackstageOutsiders |
+| Dirty Doctor Provided | BackstageDirtyDoctors |
+| Medical Staff Provided | MedicalStaffProvided |
+| Backstage Security Provided | BackstageSecurityProvided |
+
+**Source:** [021 implementation](../Gameplay/Backstage/IMPLEMENTATION.md), supplied specification sections 23, 24, 37, 39, 41. Gameplay decisions PWR-BS-01 through PWR-BS-14. Legacy WorkerRelationshipAndNameDrafts.cs verifies existing relationship category codes only; actual MDB uninspected.
+
 ## Shared migration prerequisites (not additional gameplay systems)
 
 - [ ] Obtain actual clean copies of PWRDefault.mdb, PWRSave.mdb and relevant System catalogues; inventory tables, columns, DAO/OleDb types, widths, nullability, defaults, indexes, PK/FK relationships and existing rows. Compare both structures and historical schema reports before classifying any proposed field as missing. PWR-INT-01.
@@ -703,4 +735,6 @@ Default: starting podcasts, hosts and distribution agreements; event definition 
 
 ## Resolution history
 
-No physical schema inspections or migrations completed for this baseline. All 35 system bundles and shared prerequisites remain open. Initial register created from current repository documentation; 020C supersession and cross-system reuse explicitly recorded. Record later changes here without deleting old requirements or silently marking them resolved.
+No physical schema inspections or migrations completed for this baseline. All initial 35 system bundles and shared prerequisites remain open. Initial register created from current repository documentation; 020C supersession and cross-system reuse explicitly recorded. Record later changes here without deleting old requirements or silently marking them resolved.
+
+December 14, 2026: PWR-DB-036 added for 021 Backstage Management. 36 system bundles open. No new physical tables/fields authorized; all existing mappings and logical factor persistence require review.
