@@ -1,3 +1,4 @@
+using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Commentary;
 namespace PWR.Gameplay.Ratings;
 
@@ -88,7 +89,7 @@ public static class MatchStaffRules
     public static decimal GuestOveruse(int matchNumber)=>matchNumber<1?throw new ArgumentOutOfRangeException(nameof(matchNumber)):
         Math.Min(.25m,(matchNumber-1)*.05m);
     public static RefereeEvaluation EvaluateReferees(RefereeStats original,RefereeStats? replacement,decimal wrestlingMinutes,
-        decimal? originalMinutes,int previousGuestMatches)
+        decimal? originalMinutes,int previousGuestMatches,AttributeRatingContext? attributes=null)
     {
         if(previousGuestMatches<0||wrestlingMinutes<=0m||replacement?.UID==original.UID||replacement is null&&originalMinutes.HasValue)
             throw new ArgumentException("Invalid referee assignments.");
@@ -96,6 +97,11 @@ public static class MatchStaffRules
         if(first<0m||first>wrestlingMinutes)throw new ArgumentOutOfRangeException(nameof(originalMinutes));
         var a=Referee(original,first);
         var b=replacement is null?null:Referee(replacement,wrestlingMinutes-first);
+        if(attributes is not null)
+        {
+            a=a with {Modifier=AttributeEffectRules.RefereeContribution(attributes.Of(original.UID),a.Modifier)};
+            if(b is not null&&replacement is not null)b=b with {Modifier=AttributeEffectRules.RefereeContribution(attributes.Of(replacement.UID),b.Modifier)};
+        }
         decimal f=first/wrestlingMinutes;
         bool guest=(!original.RefereeRole&&first>0m)||(replacement is {RefereeRole:false}&&first<wrestlingMinutes);
         decimal bonus=(original.RefereeRole?0m:GuestCrowd(original.Popularity))*f+

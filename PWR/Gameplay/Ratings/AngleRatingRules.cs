@@ -1,3 +1,4 @@
+using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Storylines;
 
 namespace PWR.Gameplay.Ratings;
@@ -139,7 +140,7 @@ public static class AngleRatingRules
 
     // Called for completed actual parts only. Caller persists result, discovery identities, show
     // heat/workload, history and consequences atomically with the durable completion marker.
-    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs)
+    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null)
     {
         if(processedAngleUIDs.Contains(input.AngleUID))throw new InvalidOperationException("Load the existing completed angle result.");
         Validate(input);
@@ -159,7 +160,7 @@ public static class AngleRatingRules
                 var link=part.ManagerLinks.SingleOrDefault(l=>l.ClientUID==worker);
                 return link is null?0m:MatchChemistryRules.Points(Chemistry(ChemistryKey.Create(link.ManagerUID,worker,MatchChemistryType.Managing)))/100m;
             }
-            var individuals=part.Participants.Select(p=>AngleParticipantRules.Evaluate(p,part,input.Dialogue,policy,Manager(p.Worker.UID))).ToArray();
+            var individuals=part.Participants.Select(p=>AngleParticipantRules.Evaluate(p,part,input.Dialogue,policy,Manager(p.Worker.UID),attributes)).ToArray();
             decimal? entertainment=Aggregate(individuals,true,policy);
             decimal crowd=Aggregate(individuals,false,policy)??throw new InvalidOperationException("No crowd contribution.");
             decimal starting=StartingHeatModifier(part,heat,input.CrowdManagement);

@@ -1,0 +1,113 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PWR.Gameplay.Attributes;
+using PWR.Gameplay.Ratings;
+using PWR.Gameplay.Workers;
+namespace PWR.Tests;
+
+[TestClass]
+public sealed class WorkerAttributeRulesTests
+{
+    private static IReadOnlySet<int> Ids(params int[] ids)=>ids.ToHashSet();
+    private static AttributeAssignment A(int uid,int attr,bool hidden=false,bool permanent=false)=>new(uid,1,attr,hidden,permanent);
+    [TestMethod]
+    public void FixedCatalogueAndVisibility()
+    {
+        var d=WorkerAttributeRegistry.Definitions;
+        CollectionAssert.AreEqual(Enumerable.Range(1,500).ToArray(),d.Keys.OrderBy(x=>x).ToArray());
+        Assert.AreEqual(500,d.Values.Select(x=>x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.AreEqual(162,d.Values.Count(x=>x.Category==AttributeCategory.Personality));
+        Assert.AreEqual(161,d.Values.Count(x=>x.Category==AttributeCategory.Performance));
+        Assert.AreEqual(25,d.Values.Count(x=>x.Category==AttributeCategory.Addictions));
+        Assert.AreEqual(152,d.Values.Count(x=>x.Category==AttributeCategory.Other));
+        Assert.AreEqual(29,d.Values.Count(x=>x.Primary));
+        Assert.IsTrue(d.Values.All(x=>!string.IsNullOrWhiteSpace(x.Description)&&!string.IsNullOrWhiteSpace(x.GameplayRule)));
+        var rows=new[]{A(1,1,true),A(2,497),A(3,143)};
+        Assert.AreEqual((PrimaryPersonality?)PrimaryPersonality.Professional,WorkerAttributeRegistry.Personality(rows));
+        Assert.IsNull(WorkerAttributeRegistry.Personality(rows,true));
+        CollectionAssert.AreEqual(new[]{"Amazing Babyface","Promo Specialist"},WorkerAttributeRegistry.Profile(rows).Select(x=>x.Name).ToArray());
+        Assert.AreEqual((int?)123,WorkerAttributeRegistry.LegacyByName("Workhorse"));
+    }
+    [TestMethod]
+    public void CompatibilityIsReciprocalAndNotTransitive()
+    {
+        Assert.IsTrue(WorkerAttributeRegistry.Incompatible(1,29));
+        Assert.IsTrue(WorkerAttributeRegistry.Incompatible(123,128));
+        Assert.IsFalse(WorkerAttributeRegistry.Incompatible(122,128));
+        Assert.IsTrue(WorkerAttributeRegistry.Incompatible(54,53));
+        Assert.IsFalse(WorkerAttributeRegistry.Incompatible(53,55));
+        Assert.IsTrue(WorkerAttributeRegistry.Incompatible(125,123));
+        Assert.IsFalse(WorkerAttributeRegistry.Incompatible(167,168));
+        Assert.IsFalse(WorkerAttributeRegistry.Incompatible(442,488));
+    }
+    [TestMethod]
+    public void EditorReplacesAllConflictsButNaturalAssignmentIsAtomic()
+    {
+        var rows=new[]{A(1,53,true,true),A(2,55),A(3,143)};
+        var rejected=AttributeAssignmentRules.Assign(rows,A(4,54),Ids(1),false,_=>true);
+        Assert.IsFalse(rejected.Accepted);Assert.AreEqual(3,rejected.Assignments.Count);
+        var accepted=AttributeAssignmentRules.Assign(rows,A(4,54),Ids(1),true,_=>false);
+        CollectionAssert.AreEquivalent(new[]{1,2},accepted.RemovedUIDs.ToArray());
+        Assert.AreEqual(2,accepted.Assignments.Count);
+        Assert.IsFalse(AttributeAssignmentRules.Assign(accepted.Assignments,A(5,54),Ids(1),true,_=>true).Accepted);
+        Assert.IsFalse(AttributeAssignmentRules.Remove(rows,1,false).Accepted);
+        Assert.IsTrue(AttributeAssignmentRules.Remove(rows,1,true).Accepted);
+        Assert.IsTrue(AttributeAssignmentRules.Validate(new[]{A(1,1),A(2,17)},Ids(1)).Count>0);
+    }
+    [TestMethod]
+    public void TemporaryLifetimeDoesNotRerollAndPermanentOverridesExpiration()
+    {
+        DateOnly date=new(2026,12,14);
+        var state=new AttributeLifecycleState(new[]{A(1,417),A(2,413,permanent:true),A(3,495)},Array.Empty<AttributeLifetime>(),new HashSet<(int,int)>());
+        state=AttributeLifecycleRules.Initialize(state,date,(min,_)=>min,_=>null);
+        Assert.AreEqual(date.AddMonths(3),state.Lifetimes.Single(l=>l.AssignmentUID==1).Expires);
+        state=AttributeLifecycleRules.Initialize(state,date.AddDays(1),(_,_)=>throw new InvalidOperationException(),_=>null);
+        state=AttributeLifecycleRules.Expire(state,date.AddMonths(36));
+        Assert.AreEqual(2,state.Assignments.Single().UID);
+        Assert.IsTrue(state.CareerAchievements.Contains((1,495)));
+        Assert.IsTrue(AttributeLifecycleRules.BackyarderRemoval(60,60));
+        Assert.IsFalse(AttributeLifecycleRules.BackyarderRemoval(60,59));
+    }
+    [TestMethod]
+    public void SpecialtyCapsAndWeightThresholds()
+    {
+        var features=new HashSet<AttributeMatchFeature>{AttributeMatchFeature.Chain,AttributeMatchFeature.Cage};
+        decimal Run(int[] ids,decimal gap)=>AttributeEffectRules.Match(Ids(ids),new(Features:features,OpponentWeightDifferences:new[]{gap}),MatchAim.Regular,MatchRule.OneFall,new(),new(),10,false);
+        Assert.AreEqual(.10m,Run(new[]{172,173},0));
+        Assert.AreEqual(.10m,Run(new[]{450},100));
+        Assert.AreEqual(0m,Run(new[]{450},99));
+        Assert.AreEqual(.10m,Run(new[]{451},-100));
+        Assert.AreEqual(-4m,AttributeEffectRules.UnderdogLoss(Ids(429),-4m,new[]{30m}));
+        Assert.AreEqual(-2m,AttributeEffectRules.UnderdogLoss(Ids(429),-4m,new[]{31m}));
+        Assert.IsTrue(AttributeEffectRules.TagSpecialist(Ids(217),Ids(217),15,null));
+        Assert.IsFalse(AttributeEffectRules.TagSpecialist(Ids(217),Ids(217),14,null));
+        Assert.IsFalse(AttributeEffectRules.TagSpecialist(Ids(217),Ids(217),15,MatchChemistryLevel.Poor));
+    }
+    [TestMethod]
+    public void NumericalEffectsAndPrimaryImmunity()
+    {
+        Assert.AreEqual(90m,AttributeEffectRules.Rating(75m,AttributeCalculation.MatchPerformance,.20m));
+        Assert.AreEqual(.50m,AttributeEffectRules.Cap(AttributeCalculation.MatchPerformance,.90m));
+        Assert.AreEqual(.03m,AttributeEffectRules.Probability(.01m,2m));
+        Assert.AreEqual(0m,AttributeEffectRules.Probability(.01m,2m,true));
+        Assert.AreEqual(.10m,AttributeEffectRules.Penalty(.20m,new[]{.50m}));
+        Assert.AreEqual(.05m,AttributeEffectRules.Penalty(.20m,new[]{.50m,.50m}));
+        Assert.AreEqual(0m,AttributeEffectRules.MoraleChange(Ids(8,65),-10m,AttributeMoraleReason.Ordinary));
+        Assert.AreEqual(15m,AttributeEffectRules.MoraleChange(Ids(63),10m,AttributeMoraleReason.Ordinary));
+        Assert.IsTrue(AttributeLifecycleRules.PreventsAddiction(Ids(292,486),291));
+        Assert.IsFalse(AttributeLifecycleRules.PreventsAddiction(Ids(292),289));
+        Assert.AreEqual(0m,AttributeEffectRules.RefereeContribution(Ids(499),-.10m));
+    }
+    [TestMethod]
+    public void AchievementUsesRollingHistoryAndBothThresholds()
+    {
+        DateOnly date=new(2026,12,14);
+        var history=Enumerable.Range(1,10).Select(i=>new AttributeMatchAchievement(i,1,date.AddMonths(-i),85m,90m)).ToArray();
+        Assert.IsTrue(AttributeLifecycleRules.FiveStarEligible(1,date,history));
+        Assert.IsFalse(AttributeLifecycleRules.FiveStarEligible(1,date,history.Take(9).Append(history[0])));
+        Assert.IsFalse(AttributeLifecycleRules.FiveStarEligible(1,date,history.Take(9).Append(history[9] with {IndividualPerformance=89m})));
+        Assert.AreEqual(.10m,AttributeEffectRules.FiveStarBonus(Ids(461),85m));
+        Assert.AreEqual(0m,AttributeEffectRules.FiveStarBonus(Ids(461),84m));
+        Assert.IsTrue(AttributeLifecycleRules.SignatureEligible(36,12));
+        Assert.IsFalse(AttributeLifecycleRules.SignatureEligible(36,11));
+    }
+}

@@ -1,3 +1,4 @@
+using PWR.Gameplay.Attributes;
 using PWR.Booking;
 using PWR.Gameplay.Commentary;
 using PWR.Gameplay.Management;
@@ -179,7 +180,7 @@ public static class MatchRatingRules
     // Execute only actual resolved match details. Injuries/finish overrides and fall/elimination
     // simulation must precede this call. No separate progression formulas or persistence side effects.
     public static MatchRatingResult Evaluate(MatchRatingInput m,MatchRatingPolicies p,CreativeDeployment? creative=null,
-        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null)
+        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null,AttributeRatingContext? attributes=null)
     {
         if(m.MatchUID<=0||m.CompanyUID<=0||m.WrestlingMinutes<=0m||m.SegmentMinutes<m.WrestlingMinutes||
             !Enum.IsDefined(m.Rule)||!Enum.IsDefined(m.Entrances)||!MatchBookingRules.CompatibleFinish(m.Finish,m.AllowedVictoryConditions,p.SpecialFinishCompatibility)||
@@ -189,7 +190,13 @@ public static class MatchRatingRules
         var notes=MatchBookingRules.EffectiveNotes(m.Aim,m.Notes);
         MatchBookingRules.ValidateNotes(notes,m.Aim,m.Focus);
         if(m.Focus.Keys.Any(id=>!m.Workers.Any(w=>w.UID==id)))throw new ArgumentException("Unknown focus worker.");
-        foreach(var w in m.Workers)MatchWorkerRules.ValidateFocus(m.Focus.GetValueOrDefault(w.UID,new()),w.Side==m.Finish.WinningSide,!m.Finish.WinningSide.HasValue);
+        foreach(var w in m.Workers)
+        {
+            var focus=m.Focus.GetValueOrDefault(w.UID,new());
+            MatchWorkerRules.ValidateFocus(focus,w.Side==m.Finish.WinningSide,!m.Finish.WinningSide.HasValue);
+            if(attributes is not null&&AttributeEffectRules.UnderdogRestriction(attributes.Of(w.UID),focus))
+                throw new InvalidOperationException("Life Long Underdog cannot use Domination or Keep Strong.");
+        }
         bool royal=MatchBookingRules.IsBattleRoyal(m.Structure),tag=MatchBookingRules.IsTag(m.Structure);
         bool fallMatch=m.Rule is MatchRule.TwoOfThreeFalls or MatchRule.MostFalls;
         bool eliminationMatch=m.Rule is MatchRule.Elimination or MatchRule.TotalElimination;
@@ -235,7 +242,7 @@ public static class MatchRatingRules
         var aim=MatchBookingRules.EvaluateAim(m.Aim,m.Workers,m.ApplicableSkills,m.CrowdHeat,m.CrowdManagement,m.WrestlingMinutes,
             m.CompanyPopularity,m.SpecialAimEligible,p.AimAggregation,p.AimDuration,p.WorkCrowdPlacement);
         var agent=MatchStaffRules.Agent(m.Agent,m.SegmentMinutes);
-        var refs=MatchStaffRules.EvaluateReferees(m.Referee,m.Replacement,m.WrestlingMinutes,m.OriginalRefereeMinutes,m.PreviousGuestMatches);
+        var refs=MatchStaffRules.EvaluateReferees(m.Referee,m.Replacement,m.WrestlingMinutes,m.OriginalRefereeMinutes,m.PreviousGuestMatches,attributes);
         var discoveries=new Dictionary<ChemistryKey,ChemistryDiscovery>();
         MatchChemistryLevel? Chemistry(ChemistryKey key)
         {
@@ -244,13 +251,19 @@ public static class MatchRatingRules
         }
         var performances=m.Workers.Select(w=>MatchWorkerRules.Evaluate(w,m.ApplicableSkills,m.Style,m.Focus.GetValueOrDefault(w.UID,new()),
             royal?m.SurvivalSeconds[w.UID]/60m:m.WrestlingMinutes,tag,royal,notes.AllOut,notes.SlowBuild,notes.Script,m.Aim==MatchAim.StealShow,
-            p.Variation,p.ComfortableDuration,m.EligibleExecutionPenalties.GetValueOrDefault(w.UID),p.Morale,p.IndividualCombination)).ToArray();
+            p.Variation,p.ComfortableDuration,m.EligibleExecutionPenalties.GetValueOrDefault(w.UID),p.Morale,p.IndividualCombination,
+            attributes?.Of(w.UID),attributes is null?0m:AttributeEffectRules.Match(attributes.Of(w.UID),attributes.Match(w.UID),m.Aim,m.Rule,notes,
+                m.Focus.GetValueOrDefault(w.UID,new()),royal?m.SurvivalSeconds[w.UID]/60m:m.WrestlingMinutes,royal))).ToArray();
         var rated=m.Workers.Select(w=>
         {
             var managers=m.Managers.Where(x=>x.ClientUID==w.UID).Select(x=>MatchStaffRules.ManagerModifier(x with
                 {Chemistry=Chemistry(ChemistryKey.Create(x.UID,x.ClientUID,MatchChemistryType.Managing))})).ToArray();
-            decimal crowd=MatchWorkerRules.Clamp(p.CrowdCombination(IndividualCrowdBase(w),new[]{MomentumModifier(w.LongTermMomentum),
+            var facts=attributes?.Match(w.UID);
+            var effective=attributes is null?w:w with {StarQuality=AttributeEffectRules.StarQuality(attributes.Of(w.UID),w.StarQuality,facts!.SeasonFinale,facts.HistoricEvent)};
+            decimal crowd=MatchWorkerRules.Clamp(p.CrowdCombination(IndividualCrowdBase(effective),new[]{MomentumModifier(w.LongTermMomentum),
                 GimmickModifier(w.Gimmick),managers.DefaultIfEmpty(0m).Average()}));
+            if(attributes is not null)crowd=AttributeEffectRules.Rating(crowd,AttributeCalculation.CrowdContribution,
+                AttributeEffectRules.Crowd(attributes.Of(w.UID),facts!.HomeRegion,facts.SeasonFinale,m.Aim));
             return new RatedParticipant(w.UID,performances.Single(x=>x.WorkerUID==w.UID).Final,crowd,m.SurvivalSeconds.GetValueOrDefault(w.UID));
         }).ToArray();
         int? dominant=m.Focus.Where(x=>x.Value.Domination).Select(x=>(int?)x.Key).SingleOrDefault();
@@ -263,7 +276,7 @@ public static class MatchRatingRules
             {
                 var a=m.Workers.Single(w=>w.UID==pair.Worker1);var b=m.Workers.Single(w=>w.UID==pair.Worker2);
                 if(a.Side!=b.Side||!used.Add(a.UID)||!used.Add(b.UID))throw new InvalidOperationException("Resolve overlapping team experience before evaluation.");
-                wrestling+=rated.Where(r=>r.WorkerUID==a.UID||r.WorkerUID==b.UID).Sum(r=>r.Performance*weights[r.WorkerUID])*TagBonus(pair.Experience);
+                wrestling+=rated.Where(r=>r.WorkerUID==a.UID||r.WorkerUID==b.UID).Sum(r=>r.Performance*weights[r.WorkerUID])*(TagBonus(pair.Experience)+(attributes is not null&&AttributeEffectRules.TagSpecialist(attributes.Of(a.UID),attributes.Of(b.UID),pair.Experience, Chemistry(ChemistryKey.Create(a.UID,b.UID,MatchChemistryType.TeamingWith)))?.10m:0m));
             }
         }
         var wm=new List<RatingModifier>();var cm=new List<RatingModifier>();var sm=new List<RatingModifier>();

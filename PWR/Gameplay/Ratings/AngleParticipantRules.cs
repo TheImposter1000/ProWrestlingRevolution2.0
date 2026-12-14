@@ -1,3 +1,4 @@
+using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Commentary;
 using PWR.Gameplay.Storylines;
 
@@ -143,10 +144,11 @@ public static class AngleParticipantRules
         return limit;
     }
     public static decimal Apply(decimal basis,IEnumerable<RatingModifier> modifiers)=>MatchWorkerRules.Clamp(basis*(1m+modifiers.Sum(m=>m.Fraction)));
-    public static AngleIndividual Evaluate(AngleParticipant p,AnglePart part,AngleDialogue dialogue,AnglePolicies policy,decimal managerChemistry)
+    public static AngleIndividual Evaluate(AngleParticipant p,AnglePart part,AngleDialogue dialogue,AnglePolicies policy,decimal managerChemistry,AttributeRatingContext? attributes=null)
     {
-        var w=p.Worker;
-        decimal? basis=BasePerformance(w,p.Role),crowdBase=CrowdBase(p,policy);
+        var w=p.Worker;var facts=attributes?.Angle(w.UID);
+        if(attributes is not null)w=w with {StarQuality=AttributeEffectRules.StarQuality(attributes.Of(w.UID),w.StarQuality,facts!.SeasonFinale,facts.HistoricEvent)};
+        decimal? basis=BasePerformance(w,p.Role),crowdBase=CrowdBase(p with {Worker=w},policy);
         var performance=new List<RatingModifier>();var crowd=new List<RatingModifier>();
         void Add(List<RatingModifier> list,string name,decimal value){if(value!=0m)list.Add(new(name,value));}
         if(basis.HasValue)
@@ -170,7 +172,24 @@ public static class AngleParticipantRules
             if(PrincipalPerformance(p.Role))Add(crowd,"Gimmick",MatchRatingRules.GimmickModifier(w.Gimmick));
             Add(crowd,"Role duration",-RoleDurationPenalty(p.Role,part.Minutes));
         }
-        return new(w.UID,p.Role,basis,basis.HasValue?Apply(basis.Value,performance):null,crowdBase,
-            crowdBase.HasValue?Apply(crowdBase.Value,crowd):null,performance.AsReadOnly(),crowd.AsReadOnly());
+        decimal? finalPerformance=basis.HasValue?Apply(basis.Value,performance):null;
+        decimal? finalCrowd=crowdBase.HasValue?Apply(crowdBase.Value,crowd):null;
+        if(attributes is not null)
+        {
+            var ids=attributes.Of(w.UID);
+            if(finalPerformance.HasValue)
+            {
+                decimal fraction=AttributeEffectRules.Angle(ids,facts!,p.Role,p.Speaks,dialogue,part.Status);
+                Add(performance,"Attribute performance",fraction);
+                finalPerformance=AttributeEffectRules.Rating(finalPerformance.Value,AttributeCalculation.AnglePerformance,fraction);
+            }
+            if(finalCrowd.HasValue)
+            {
+                decimal fraction=AttributeEffectRules.Crowd(ids,facts!.HomeRegion);
+                Add(crowd,"Attribute crowd contribution",fraction);
+                finalCrowd=AttributeEffectRules.Rating(finalCrowd.Value,AttributeCalculation.CrowdContribution,fraction);
+            }
+        }
+        return new(w.UID,p.Role,basis,finalPerformance,crowdBase,finalCrowd,performance.AsReadOnly(),crowd.AsReadOnly());
     }
 }

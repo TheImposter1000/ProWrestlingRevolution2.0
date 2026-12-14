@@ -1,3 +1,4 @@
+using PWR.Gameplay.Attributes;
 namespace PWR.Gameplay.Ratings;
 
 public enum PrimarySkill { Brawling,Puroresu,Hardcore,Technical,Aerial,Flashiness }
@@ -78,7 +79,8 @@ public static class MatchWorkerRules
     public static PerformanceResult Evaluate(MatchWorker worker,IReadOnlySet<PrimarySkill> applicable,WrestlingStyle style,
         IndividualFocus focus,decimal actualMinutes,bool tag,bool battleRoyal,bool allOut,bool slowBuild,bool script,bool stealShow,
         Func<decimal,decimal> drawVariation,Func<MatchWorker,decimal,decimal> durationPolicy,decimal eligibleExecutionPenalty,
-        Func<MatchWorker,decimal,decimal> moralePolicy,Func<decimal,IReadOnlyList<decimal>,decimal> combine)
+        Func<MatchWorker,decimal,decimal> moralePolicy,Func<decimal,IReadOnlyList<decimal>,decimal> combine,
+        IReadOnlySet<int>? attributes=null,decimal attributePerformance=0m)
     {
         if(!worker.Available||worker.UID<=0||actualMinutes<0m||allOut&&slowBuild||eligibleExecutionPenalty<0m)
             throw new InvalidOperationException("Invalid wrestler execution.");
@@ -93,9 +95,14 @@ public static class MatchWorkerRules
         decimal fatigue=FatigueOrRust(worker.Fatigue),rust=FatigueOrRust(worker.RingRust)*mitigation;
         decimal health=HealthPenalty(worker),morale=moralePolicy(worker,MoraleModifier(worker.Morale)),inexperience=Inexperience(worker.Experience);
         decimal execution=eligibleExecutionPenalty*mitigation;
+        if(attributes is not null)
+        {
+            fatigue=AttributeEffectRules.Penalty(fatigue,attributes.Contains(215)?new[]{.50m}:Array.Empty<decimal>(),amplification:attributes.Contains(216)?.50m:0m);
+            // Physical-condition health penalties are not an attributable current-injury penalty.
+        }
         var mods=new[]{-stamina,-fatigue,-rust,-health,morale,-inexperience,-execution,
             focus.KeepStrong?-.05m:0m,focus.Protect?ProtectBonus(original):0m,focus.KeepItSimple?-.10m:0m,focus.Burial?-.40m:0m};
-        decimal final=Clamp(combine(before,Array.AsReadOnly(mods)));
+        decimal final=AttributeEffectRules.Rating(combine(before,Array.AsReadOnly(mods)),AttributeCalculation.MatchPerformance,attributePerformance);
         return new(worker.UID,baseValue,variation,comfortable,stamina,fatigue,rust,health,morale,inexperience,execution,final);
     }
 }
