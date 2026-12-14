@@ -14,6 +14,10 @@ Make small, reviewable commits. Each feature must build, pass relevant tests, an
 
 Implement approved gameplay functions before connecting interfaces or MDB persistence. Reserve all unresolved calculations, probabilities, modifiers and balancing decisions for the final gameplay development stage. Maintain [the permanent gameplay decision register](PWR/Gameplay/PENDING-DECISIONS.md) and matching TODO(PWR-ID) comments in source code. Every new gameplay specification must update the register, including any unfinished implementation and unresolved dependency. Review the register at the beginning of a resumed conversation or development session; never assume that chat history remains available. No unresolved decision becomes final without user approval.
 
+## Permanent database change workflow
+
+Maintain [the permanent database change register](PWR/Database/PENDING-DATABASE-CHANGES.md) alongside the gameplay decision register. At the start of every resumed gameplay session read both registers. For each new approved specification, review its Default, Save and System storage impact, create or update stable PWR-DB entries and cite the relevant gameplay decision IDs and implementation/schema documentation. Record new tables/fields, reuse, type changes, legacy migration/backfill and unresolved mappings; document explicitly when no schema changes are needed. Later specifications must supersede contradictory older proposals without losing the audit trail. Database entries are separate from gameplay decision counts. No physical MDB changes during rule-first development. A future approved migration must be tested against inspected clean copies and recorded in the register before an entry can be checked.
+
 ## Foundation acceptance
 
 1. Restore and compile the solution in Visual Studio.

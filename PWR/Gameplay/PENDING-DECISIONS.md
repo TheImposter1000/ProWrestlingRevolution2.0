@@ -315,3 +315,8 @@ December 13, 2026: 020C approves Three Ring Circus matches, Consistent angles, e
 December 13, 2026: 020B supersedes standard Match Crowd Rating participant weights with the existing Wrestling distribution (80/20 for two, highest decreases 10 percentage points per additional participant through eight, nine or more equal); Battle Royal Crowd Rating unchanged. Universal Segment Rating descriptive classifications and angle role/rating formulas implemented. Source: supplied Part B specification. See Ratings/ANGLE-IMPLEMENTATION.md; remaining policy and integration items AR-01–08.
 
 December 13, 2026: 020A revises 015 Commentary Experience thresholds and effects, and fixes Creative Finish success/failure Segment Rating modifier at +10%/-10%. PWR-CE-02/03 and PWR-CI2-05 updated; integration remains open. Match Storyline Heat modifier bands approved, separate progression/payoff policy pending. Existing approved rules remain implemented in their respective C# files; do not reinterpret them as pending unless a specific provisional value or unresolved issue is identified above.
+
+
+## Database reconciliation register
+
+The separate [permanent database change register](../Database/PENDING-DATABASE-CHANGES.md) consolidates the Default, Save and System storage requirements for all gameplay systems. Use PWR-DB identifiers for schema work and keep this register for gameplay/integration decisions. Review and maintain both together. This cross-reference does not resolve any existing decision or increase its count.

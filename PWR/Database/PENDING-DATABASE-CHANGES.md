@@ -1,0 +1,706 @@
+# Permanent database change register
+
+Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282ab7594e00b46427c1. Covers all 35 systems listed in the gameplay README (31 numbered references and four independent systems). This is a migration requirements register, not a migration script or an assertion that columns are missing. Both physical MDBs are gitignored and not available in the inspected repository; legacy lookup/code inspection and earlier documented schema reports are not current physical verification.
+
+## Permanent workflow
+
+- Read this register alongside [PENDING-DECISIONS.md](../Gameplay/PENDING-DECISIONS.md) before implementing another gameplay specification.
+- Add a stable PWR-DB identifier for each new system or distinct shared database requirement; update existing entries when a later specification supersedes an earlier one. Never reuse an identifier. Do not count a revision as another system.
+- Identify Default, Save, and System data separately; specify existing table/field, action (reuse, add if absent, widen, rename/remove only after approval), Access type, keys/relations, default/null/backfill, source, linked decision IDs and migration status. If a field or type is not documented, mark it unresolved rather than infer from a C# record. No physical changes during rule-first development.
+- A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
+- Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
+
+## System checklist (35 open)
+
+Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
+
+### PWR-DB-001 | 001 Advance Booking
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Verify starting venue catalogue ManagementType Byte default 2 and HireCost Currency; reconcile System venue catalogue too.
+
+**Save MDB:** Approved schema review: tblAdvanceBooking ScheduleUID Long, Announced Yes/No, AnnouncedDate/CreatedDate Date/Time; tblAdvanceBookingMatchParticipants.Revealed Yes/No; tblDailyShowSchedule Region Integer, Announced Yes/No, AnnouncedDate Date/Time, TicketsSold Long, TicketRevenue Currency, ProjectedAttendance/InitialProjectedAttendance Long, LastTicketProcessing Date/Time, ShowStatus Byte (codes pending); tblAngleHistory.AngleOutput Long Text. Verify tblAdvanceBookingVenue, tblVenueFaith, tblVenueFail.
+
+**Reconciliation / exclusions:** Preserve immutable advertised snapshots and import origin IDs; existing tblPlayerInfo.AdvanceBooking; atomic ticket and venue expense posting. Coordinate DB-015 and DB-035.
+
+**Source:** [Implementation/schema](../Gameplay/RULES-001-002.md); gameplay decisions AB-01–10; SR-03 (PWR-prefixed in the decision register).
+
+### PWR-DB-002 | 002 Alliances
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblAlliance, tblAllianceMembership and predefined membership; verify EligibleCanada/EligibleTerritorial and other Eligible* fields.
+
+**Save MDB:** Reuse historical memberships, existing loan/title request, finance and decision records.
+
+**Reconciliation / exclusions:** No new tables/fields. Common loan identity DB-026.
+
+**Source:** [Implementation/schema](../Gameplay/RULES-001-002.md); gameplay decisions AL-01–07 (PWR-prefixed in the decision register).
+
+### PWR-DB-003 | 003 Alter Egos
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblAlternate, original WorkerUID, name/image, restriction In=1/All But In=2, null Company unrestricted, age/usage.
+
+**Save MDB:** Copy starting definitions and save-local edits; retain active presentation per original contract/roster.
+
+**Reconciliation / exclusions:** No new columns authorized; verify actual contract mapping.
+
+**Source:** [Implementation/schema](../Gameplay/RULES-003-008.md); gameplay decisions AE-01–03 (PWR-prefixed in the decision register).
+
+### PWR-DB-004 | 004 Angle History
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Verify imported historical schema where present; preserve original IDs.
+
+**Save MDB:** Approved widen tblAngleHistory.UID, tblAngleHistoryParticipants.UID and AngleHistory reference to Access Long Integer where needed; preserve relationships, historical ring names, order, seconds and AngleOutput. Reconcile nullable Off Screen-only final participant ratings.
+
+**Reconciliation / exclusions:** Verify PK/FK, AutoNumber/indexes and existing field types; Show History UID separate. DB-030 shares this change.
+
+**Source:** [Implementation/schema](../Gameplay/RULES-003-008.md); gameplay decisions AH-01–03; AR-06 (PWR-prefixed in the decision register).
+
+### PWR-DB-005 | 005 Assistant Notifications
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** No new starting/history data; preserve existing preferences and category mapping.
+
+**Save MDB:** Reuse tblAssistantNotification existing UID/date/category/link/text/priority; stable condition identity and obsolete removal.
+
+**Reconciliation / exclusions:** No new fields, read state or history; verify 11 categories/32 types and Call Up mapping.
+
+**Source:** [Implementation/schema](../Gameplay/RULES-003-008.md); gameplay decisions AS-01–04 (PWR-prefixed in the decision register).
+
+### PWR-DB-006 | 007 Worker Absences
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblStartAway, tblStartInjury; verify reason/Surgery codes and starting health.
+
+**Save MDB:** Reuse tblAway days/reason/recovery/surgery fields and original worker identity; existing daily checkpoint, overlapping absences and resolved-today data for notices.
+
+**Reconciliation / exclusions:** No new fields approved. Domain health decimal/nullability and ten reason mappings pending physical verification.
+
+**Source:** [Implementation/schema](../Gameplay/RULES-003-008.md); gameplay decisions WA-01–05 (PWR-prefixed in the decision register).
+
+### PWR-DB-007 | 008 Worker Behaviour
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Verify starting initialization; no new hidden editor fields.
+
+**Save MDB:** Reuse tblBehave, one global record per WorkerUID, OverallBehaviour, four counters and BestBehaviour duration; actual types/neutral values and processing marker pending.
+
+**Reconciliation / exclusions:** No independent morale/notification table.
+
+**Source:** [Implementation/schema](../Gameplay/RULES-003-008.md); gameplay decisions WB-01–05 (PWR-prefixed in the decision register).
+
+### PWR-DB-008 | 009 Blacklist
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Unchanged.
+
+**Save MDB:** Reuse tblBlacklist.WorkerUID and BlacklistDate; preserve unique original worker and initial date, atomically remove conflicting Shortlist entry.
+
+**Reconciliation / exclusions:** No new fields, employer ID or expiry.
+
+**Source:** [Implementation/schema](../Gameplay/Recruitment/BLACKLIST-IMPLEMENTATION.md); gameplay decisions BL-01–02 (PWR-prefixed in the decision register).
+
+### PWR-DB-009 | 010 Broadcasting
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblBroadcaster, starting agreements and legacy lookup codes, 72 regional coverage fields categorical 0–8.
+
+**Save MDB:** Reuse tblBroadcaster, tblBroadcasterFail, tblBroadcasterFine, tblBroadcasterNoRenew, tblBroadcastHistory, tblBroadcastingAgreement; preserve CompanyPays, BroadcasterPays, RevenueSplit, Expires, ShowsLeft, rights/payment history and recurring processing.
+
+**Reconciliation / exclusions:** Mapping pending; 019 supersedes provisional overall broadcaster-size exposure multiplier. Owned extensions DB-013; no redundant multiplier.
+
+**Source:** [Implementation/schema](../Gameplay/Broadcasting/IMPLEMENTATION.md); gameplay decisions BC-01–14 (PWR-prefixed in the decision register).
+
+### PWR-DB-010 | 011A Video Game Development
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** No Default/editor developer data. Separate System developer/platform data proposed in VideoGames/PROPOSED-SYSTEM-DATA.md; verify identities, ratings, dates, specialty levels, compatibility and catalogue storage.
+
+**Save MDB:** Project and negotiated terms, payments/progress, roster lock and cover stars, release/sequel identity, reception, monthly/lifetime sales/revenue, financial postings, records and release/award checkpoints.
+
+**Reconciliation / exclusions:** Persistence design pending; no approved table/column definitions or unverified System data.
+
+**Source:** [Implementation/schema](../Gameplay/VideoGames/IMPLEMENTATION.md); gameplay decisions VG-01–15 (PWR-prefixed in the decision register).
+
+### PWR-DB-011 | 011B Child Companies
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Preserve existing parent/child editor relationship, original company/worker/contract identities and regional popularity.
+
+**Save MDB:** Reuse company, relationship, roster/contract, Call Up dates/status, title/lineage, monthly Finance consolidation, closure transfers and independent histories.
+
+**Reconciliation / exclusions:** No new tables authorized; shared temporary assignments DB-026 and seminars DB-012. No separate operating fund, purpose or inherited Popularity.
+
+**Source:** [Implementation/schema](../Gameplay/ChildCompanies/IMPLEMENTATION.md); gameplay decisions CC-01–05; SEM-01–03 (PWR-prefixed in the decision register).
+
+### PWR-DB-012 | 011C Training Facilities
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** No new Default fields under 011C; preserve facility/graduation definitions. Later 016F proposed starting fields DB-025.
+
+**Save MDB:** Proposed tblTrainingFacility FounderWorkerUID Long, ActualOpenedDate/ActualClosedDate/GraduationBlockedUntil Date/Time; tblWorkerTraining AssignmentReason/AssignmentStatus/PhysiqueObjective/TargetBodyType Byte, AssignmentStartDate/AssignmentEndDate/LastTrainingDate Date/Time, TargetWeight Integer. Seven proposed tables: tblTrainingFacilityAffiliation, tblTrainingFacilityCoach, tblTrainingGraduateRecruitment, tblTrainingFacilityMonthly, tblTrainingSeminar, tblTrainingSeminarParticipant, tblWorkerAchievableBodyType.
+
+**Reconciliation / exclusions:** Exact fields for seven tables unresolved. Reuse tblGraduate, tblWorker, tblWorkerDevelopment, tblContract, tblCompanyFinance, tblCompanyFinanceHistory, tblMail, tblWebsiteNews; preserve annual class commitments and once-only expense/skill processing.
+
+**Source:** [Implementation/schema](../Gameplay/TrainingFacilities/IMPLEMENTATION.md); gameplay decisions TF-01–12; SEM-01–03 (PWR-prefixed in the decision register).
+
+### PWR-DB-013 | 011D Owned Broadcasters and Original Programming
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Unchanged.
+
+**Save MDB:** Eleven proposed Save tables: tblBroadcasterManagement, tblBroadcasterCoverageHistory, tblBroadcasterSubscription, tblBroadcasterFinanceHistory, tblBroadcasterPPVPricing, tblBroadcasterProgramming, tblBroadcasterProgrammingSeason, tblBroadcasterProgrammingEpisode, tblBroadcasterProgrammingParticipants, tblBroadcasterProgrammingRotation, tblBroadcasterProgrammingHistory.
+
+**Reconciliation / exclusions:** Exact documented columns in schema detail below. Reuse broadcaster/region IDs and finance, pricing, coverage and subscriber history. Three remaining library tables DB-014. No duplicate catalogue.
+
+**Source:** [Implementation/schema](../Gameplay/Broadcasting/OWNED-BROADCASTERS-SCHEMA.md); gameplay decisions OB-01–06; OP-01–05 (PWR-prefixed in the decision register).
+
+### PWR-DB-014 | 011E Wrestling Libraries
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Unchanged.
+
+**Save MDB:** Proposed tblWrestlingLibrary, tblWrestlingLibraryAgreement, tblWrestlingLibraryHistory; exact columns in schema detail below.
+
+**Reconciliation / exclusions:** One library per original company; preserve content/history, no duplicate show or match rows. Link DB-013 rotation and DB-023 acquisitions.
+
+**Source:** [Implementation/schema](../Gameplay/Broadcasting/OWNED-BROADCASTERS-SCHEMA.md); gameplay decisions WL-01–05 (PWR-prefixed in the decision register).
+
+### PWR-DB-015 | 011F Venues
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** No Default investment additions; verify tblVenuesAndLocations authoritative ID/name/description/region/capacity, coordinate catalogue with System MDB and DB-001.
+
+**Save MDB:** Proposed tblVenueOwnership, tblVenueInvestmentHistory, tblVenueMaintenanceHistory. Verify capacity can store 100,000 (Long if required), compatible VenueUID across all references, unique active owner and venue/month.
+
+**Reconciliation / exclusions:** Exact documented fields below; reuse finance/checkpoints and original reservations; no duplicate venue catalogue. Naming rights DB-032.
+
+**Source:** [Implementation/schema](../Gameplay/Venues/IMPLEMENTATION.md); gameplay decisions VI-01–06 (PWR-prefixed in the decision register).
+
+### PWR-DB-016 | 011G Championship Investments
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Unchanged; preserve title definitions and lineage.
+
+**Save MDB:** Reuse authoritative title owner/original owner and tblTitleLineage; proposed conditional tblChampionshipOwnershipHistory (UID Long, ChampionshipUID compatible, PreviousCompanyUID nullable Long, NewCompanyUID Long, TransferDate Date/Time, TransferType Byte, AcquisitionCost Currency).
+
+**Reconciliation / exclusions:** Reuse history if adequate; preserve UID, Active=1/Retired=2 and lineage. No duplicate title.
+
+**Source:** [Implementation/schema](../Gameplay/Championships/INVESTMENTS-IMPLEMENTATION.md); gameplay decisions CI-01–05 (PWR-prefixed in the decision register).
+
+### PWR-DB-017 | 011H Charity
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Unchanged.
+
+**Save MDB:** Proposed tblCharityHistory (UID/CompanyUID Long, DonationDate Date/Time, DonationAmount Currency, CharityCause/DonationType Byte, ScheduleUID nullable Long, PrestigeChange/FanLoyaltyChange/LockerRoomChange Double); gameplay event/schedule IsCharityEvent Yes/No and CharityCause nullable Byte.
+
+**Reconciliation / exclusions:** Cause codes 0–14, donation type 1/2; unique event ScheduleUID, derive lifetime/cooldown from history; no redundant date or total.
+
+**Source:** [Implementation/schema](../Gameplay/Charity/IMPLEMENTATION.md); gameplay decisions CH-01–07 (PWR-prefixed in the decision register).
+
+### PWR-DB-018 | 011I Company Headquarters
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Proposed tblCompany.HasCorporateHeadquarters Yes/No, reuse equivalent; preserve starting ownership.
+
+**Save MDB:** Same flag; proposed CorporateHeadquartersConstructionDate nullable Date/Time; reuse Prestige, Influence, Administrative Expenses and monthly marker.
+
+**Reconciliation / exclusions:** No separate headquarters table; starting ownership no duplicate construction or award.
+
+**Source:** [Implementation/schema](../Gameplay/Investments/CORPORATE-BUILDINGS-IMPLEMENTATION.md); gameplay decisions CB-01–06 (PWR-prefixed in the decision register).
+
+### PWR-DB-019 | 011J Physical Hall of Fame
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblCompany.HOF and tblHallOfFame; verify induction codes and ownership.
+
+**Save MDB:** Reuse HOF, Prestige, base Influence, induction history, Administrative Expenses/monthly marker.
+
+**Reconciliation / exclusions:** No additional Hall of Fame table/fields; shared building processing DB-018.
+
+**Source:** [Implementation/schema](../Gameplay/Investments/CORPORATE-BUILDINGS-IMPLEMENTATION.md); gameplay decisions CB-01–06 (PWR-prefixed in the decision register).
+
+### PWR-DB-020 | 012 Storylines
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reconcile starting definitions/participants: type, status, stage, date, Heat, roles and starting Fan Success; preserve original IDs/values.
+
+**Save MDB:** Extend existing tblStoryline, tblStorylineParticipants, tblStorylineHistory, tblStorylinePast, tblStorylinePastParticipants; seven proposed tables tblStorylinePlan, tblStorylinePlanParticipants, tblStorylineConnection, tblStorylineParticipantHistory, tblStorylineParticipantChange, tblStorylineHeatHistory, tblBookingStoryline. Proposed Segments Byte to Long; review MajorRole/Points replacement and discontinue Alignment only after migration approval.
+
+**Reconciliation / exclusions:** Exact schema below; never reinterpret Points as Fan Success. Preserve live/past histories, segment associations and once-only payoff/final effects. DB-035 uses active-at-execution storylines.
+
+**Source:** [Implementation/schema](../Gameplay/Storylines/PROPOSED-SCHEMA.md); gameplay decisions SL-01–15 (PWR-prefixed in the decision register).
+
+### PWR-DB-021 | 013 Business History
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblBusinessHistory starting records, worker/company, RecordName, six employment codes 1–6, dates/nulls.
+
+**Save MDB:** Reuse history for appointments/departures, concurrent positions, unknown starting date and ongoing null end; global history IDs.
+
+**Reconciliation / exclusions:** No new columns/tables; verify physical mapping.
+
+**Source:** [Implementation/schema](../Gameplay/History/BUSINESS-HISTORY-IMPLEMENTATION.md); gameplay decisions BH-01–03 (PWR-prefixed in the decision register).
+
+### PWR-DB-022 | 015 Commentary Experience
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblCommentaryExperience UID, RecordName, Commentator1, Commentator2, Experience codes 1–4.
+
+**Save MDB:** Proposed ShowsTogether Long Integer in Save; unique unordered pair and completed-show count. 020A thresholds 0–100/101–250/251–500/501+; proposed seed 0/101/251/501 pending approval. Preserve actual counts and migrate derived classes only after review.
+
+**Reconciliation / exclusions:** No new table. 020C commentary provision is calculated, not a stored penalty.
+
+**Source:** [Implementation/schema](../Gameplay/Commentary/IMPLEMENTATION.md); gameplay decisions CE-01–05; MR-06 (PWR-prefixed in the decision register).
+
+### PWR-DB-023 | 016A Company Ownership and Founders
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse power structure, ownership codes 1–4, three founder slots with requirement 1 Preferred/2 Mandatory, existing worker business/wealth fields.
+
+**Save MDB:** Reconcile successor, equal owner membership, acquisition/asset transfer, once-only emergency contribution, decisions, Finance, Business History, contract and child relationships.
+
+**Reconciliation / exclusions:** Persistence design pending, no Board table or personal banking fields; existing asset ownership authoritative.
+
+**Source:** [Implementation/schema](../Gameplay/Management/IMPLEMENTATION.md); gameplay decisions CO-01–09 (PWR-prefixed in the decision register).
+
+### PWR-DB-024 | 016B Head Booker, Booking Team and Creative Ideas
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblCompanyPower.HeadBooker and BookingTeam1–5 plus HeadBookerBookingReputation, HeadBookerBookingSkill, HeadBookerMinimumAge, HeadBookerHiringPreference, HeadBookerFiringPreference, HeadBookerTitleReigns, HeadBookerSpecialism.
+
+**Save MDB:** Proposed CreativeEnergy Long Integer default 0 and LastBookingTeamMeeting Date/Time if existing checkpoint insufficient; decimal precision unresolved. Proposed/reuse tblIdea UID AutoNumber, CompanyUID Long, Name Text(50), IdeaType Byte, Success Byte, Restriction Long (0 unrestricted), Expires Date/Time. Actual action assignment, draft purchase/consumption and per-show meeting/expenditure result.
+
+**Reconciliation / exclusions:** No runtime idea editor; review rounding, unique names/action IDs and Creative Finish consumption. CE show penalty order pending SR-05.
+
+**Source:** [Implementation/schema](../Gameplay/Management/IMPLEMENTATION.md); gameplay decisions BT-01–05; CI2-01–06 (PWR-prefixed in the decision register).
+
+### PWR-DB-025 | 016F Training and Talent Development
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblCompanyPower.HeadMensTrainer, HeadWomensTrainer, HeadOfTalentDevelopment and eight Potential fields (PotentialPrimary, PotentialMental, PotentialPerformance, PotentialFundamental, PotentialPhysical, PotentialAnnouncing, PotentialColour, PotentialRefereeing), codes 0–8. Proposed facility ManagingCompanyUID Long, TryoutDuration Byte in both.
+
+**Save MDB:** Same fields plus proposed nullable PendingGraduationMonth Byte and GraduationChangeDate Date/Time. Proposed tblTrainingFacilityTryout: UID AutoNumber; FacilityUID, ManagingCompanyUID, HeadOfTalentDevelopmentUID Long; StartDate, EndDate, GraduationDate Date/Time; Duration Byte; Cost Currency; ExpectedGraduates Byte; RecruitmentQuality Double; Status Byte (codes pending). Actual hidden graduates in existing generator; drills and payments/checkpoints.
+
+**Reconciliation / exclusions:** Extend DB-012 same facility; derive lock. No overall Potential, applicant table or permanent effectiveness field.
+
+**Source:** [Implementation/schema](../Gameplay/Management/TALENT-DEVELOPMENT-IMPLEMENTATION.md); gameplay decisions TD-01–10 (PWR-prefixed in the decision register).
+
+### PWR-DB-026 | 017 Company Relationships and Talent Transactions
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblCompanyRelationship 23 original fields, Default Opinion Byte 1–11, original pair order, directional flags, mutual NoStealing; review migration/removal of NoSigning.
+
+**Save MDB:** Save Opinion signed Integer -100 to 100. Proposed tblCompanyRelationshipHistory, tblTemporaryTalentAssignment, tblTalentTransaction, tblTalentTransactionWorker. Proposed schedule/history IsCounterprogramming Yes/No, TargetCompanyUID/TargetShowUID nullable Long. Existing decisions, original contracts, roster/base location, loan/recall/expiry, rolling history and finance.
+
+**Reconciliation / exclusions:** Exact documented columns below. Reconcile existing loan/excursion/child records before new table; no duplicate wars/Opinion classification; approved starting conversion needed.
+
+**Source:** [Implementation/schema](../Gameplay/CompanyRelationships/IMPLEMENTATION.md); gameplay decisions CR-01–17 (PWR-prefixed in the decision register).
+
+### PWR-DB-027 | 018 Company Size
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse starting CompanySize/MaximumCompanySize Byte codes 1–7 (maximum 0 unlimited), home and regional Popularity. No transition fields in Default.
+
+**Save MDB:** Reuse operational size/maximum; proposed SizeTransitionStatus Byte 0 none/1 warming/2 cooling and nullable SizeTransitionEndDate Date/Time.
+
+**Reconciliation / exclusions:** No calculated/highest size or size history. Preserve lock on load; initial size no effects; existing statistics updated once.
+
+**Source:** [Implementation/schema](../Gameplay/CompanySizes/IMPLEMENTATION.md); gameplay decisions CS-01–05 (PWR-prefixed in the decision register).
+
+### PWR-DB-028 | 019 Company Popularity
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Retain 72 original whole-number regional fields; verify event classifications and geographic IDs. No Default fraction fields.
+
+**Save MDB:** Conditional proposed tblCompanyPopularityBalance UID AutoNumber, CompanyUID Long, RegionUID compatible, PopularityBalance Decimal with adequate scale; unique company/region, zero seed and signed remainder preserved. Reconcile event classification, recording/airing session, final rating, recap and occurrence checkpoint.
+
+**Reconciliation / exclusions:** No separate recap/history, statistical colour columns or invented Spillover. Decimal scale review; worker Popularity/Fan Loyalty separate from company fraction.
+
+**Source:** [Implementation/schema](../Gameplay/CompanyPopularity/IMPLEMENTATION.md); gameplay decisions CP-01–08 (PWR-prefixed in the decision register).
+
+### PWR-DB-029 | 020A Match Ratings
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse Match Type structure 1–67, rules 1–5, entrances 1–2, victory fields, skills/Product/Gimmick/Chemistry starting codes.
+
+**Save MDB:** Reuse booking/results/history, official finish, winner, durations, injury, Storyline, Creative usage, and commentary counts. Reconcile fall sequence, elimination order/entry/time/survival/credit, historical aggregates and evaluated Chemistry pair even neutral (no neutral row generated).
+
+**Reconciliation / exclusions:** No new tables/fields authorized here; do not equate C# result members with columns. Chemistry 014 standalone not implemented; actual stored code and neutral marker mapping pending.
+
+**Source:** [Implementation/schema](../Gameplay/Ratings/IMPLEMENTATION.md); gameplay decisions MR-01–15; CE-01–05 (PWR-prefixed in the decision register).
+
+### PWR-DB-030 | 020B Angle Ratings
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse roles/location/type/status/dialogue/content/importance, contract Push 0–7 and six language codes; semantic four-way rating mapping unresolved.
+
+**Save MDB:** Reuse booking parts, participants, actual dialogue/story associations, Angle History and output; Off Screen-only nullable individual score. Preserve completed unimportant angles for overall result calculation without permanent angle history; actual effects/payments/checkpoints.
+
+**Reconciliation / exclusions:** No new independent rating table; DB-004 owns history widening/nullability. No stored colours.
+
+**Source:** [Implementation/schema](../Gameplay/Ratings/ANGLE-IMPLEMENTATION.md); gameplay decisions AR-01–08; AH-01–03 (PWR-prefixed in the decision register).
+
+### PWR-DB-031 | Worker Endorsements
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Proposed tblCommercialBrand UID Long, Name Text, Significance Byte 0–4; shared with DB-032.
+
+**Save MDB:** Same brand definitions plus proposed tblWorkerEndorsement and tblWorkerEndorsementRegion; exact fields below; historical significance, region before/after Popularity, perception/dates/status, unique endorsement-region.
+
+**Reconciliation / exclusions:** Generated agreements Save only; preserve historical brand links; no finance/Push fields.
+
+**Source:** [Implementation/schema](../Gameplay/CommercialPartnerships/WORKER-ENDORSEMENTS-IMPLEMENTATION.md); gameplay decisions WE-01–06 (PWR-prefixed in the decision register).
+
+### PWR-DB-032 | Company Sponsorships
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblCommercialBrand from DB-031; proposed tblCompanySponsorship starting terms, company/brand, significance/type/value/date, nullable naming-rights venue and names.
+
+**Save MDB:** Same agreement table plus runtime status/termination/previous agreement fields documented below; use existing finance, decisions and histories, preserve exclusive intervals and historical venue names.
+
+**Reconciliation / exclusions:** No second commercial brand table or new negotiation/payment table; derive monthly/total.
+
+**Source:** [Implementation/schema](../Gameplay/CommercialPartnerships/COMPANY-SPONSORSHIPS-IMPLEMENTATION.md); gameplay decisions SP-01–07 (PWR-prefixed in the decision register).
+
+### PWR-DB-033 | Podcasts
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Proposed tblPodcast, tblPodcastHosts, tblPodcastAgreement starting definitions/hosts/distribution, exactly one owner type.
+
+**Save MDB:** Same three plus tblPodcastEpisode, tblPodcastEpisodeParticipants, tblPodcastHostFeedback, tblPodcastContractCompensation (seven total). Exact fields below; release/acquisition, payroll, distribution, exposure and payment checkpoints.
+
+**Reconciliation / exclusions:** Reuse contract compensation if sufficient; no new role. Do not revive old supplementary history proposals.
+
+**Source:** [Implementation/schema](../Gameplay/Podcasts/IMPLEMENTATION.md); gameplay decisions PC-01–10 (PWR-prefixed in the decision register).
+
+### PWR-DB-034 | Event Supplementary Programming
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Verify event/TV Special HasCountdownShow and HasPostShow Yes/No; no predefined panel or hidden historical rating.
+
+**Save MDB:** Reuse occurrence flags; operational booking (duration, primary host, panelists, match IDs), completion key ScheduleUID/type, signed match-origin Hype and consumed marker, committed effects/payment and pending notifications. Existing worker Popularity, company-specific Morale, Storyline Heat, Crowd Heat and Fan Loyalty need precise signed effects.
+
+**Reconciliation / exclusions:** 020C supersedes proposed tblEventSupplementaryProgramme/tblEventSupplementaryParticipants as dedicated historical ratings/guests, global Hype and worldwide exposure. Do not create old structures; inspect if physically present before reconciliation. Minimal operational design pending; no dedicated history.
+
+**Source:** [Implementation/schema](../Gameplay/Ratings/SHOW-IMPLEMENTATION.md); gameplay decisions ES-01–05; SR-06 (PWR-prefixed in the decision register).
+
+### PWR-DB-035 | 020C Overall Show Rating
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse Product features, Event/TV Match Ratio and existing Production. Original codes Values 1–8, Live Event Experience/Broadcast Quality/Music 1–7. No Match Focus/Angle Focus.
+
+**Save MDB:** Reuse completed Show Results/History, chronology pre/main/post, actual segment durations, final whole rating, active-at-execution story links, advertised snapshots and legitimate reasons, broadcast assignments. Commit final rating, Popularity/size effects, history/records/competitive input once per ScheduleUID. Ensure existing Fan Loyalty and worker Popularity support signed fractional adjustments for DB-034.
+
+**Reconciliation / exclusions:** No extra Overall Match/Angle or historical programme ratings. No retroactive post-show changes. CE penalty integration pending. DB-001/028/029/030/034 dependencies.
+
+**Source:** [Implementation/schema](../Gameplay/Ratings/SHOW-IMPLEMENTATION.md); gameplay decisions SR-01–06; AB-03; CP-06; BT-05 (PWR-prefixed in the decision register).
+
+## Shared migration prerequisites (not additional gameplay systems)
+
+- [ ] Obtain actual clean copies of PWRDefault.mdb, PWRSave.mdb and relevant System catalogues; inventory tables, columns, DAO/OleDb types, widths, nullability, defaults, indexes, PK/FK relationships and existing rows. Compare both structures and historical schema reports before classifying any proposed field as missing. PWR-INT-01.
+- [ ] Approve New Game transfer mapping per table and field, preserving UID references, starting definitions, historical records and real null semantics; distinguish starting state from generated/runtime data. Never use a player's live save as template.
+- [ ] Resolve shared identity and type compatibility: Access Integer is signed 16-bit, Long Integer signed 32-bit; do not silently widen AutoNumber or change its generation behavior. Match all references, especially venue capacity/UID, angle history IDs, region IDs and original worker/contract IDs. Map legacy lookup codes explicitly rather than casting enum ordinals.
+- [ ] Approve numerical storage/round-trip precision for decimal company and worker Popularity, fractional Fan Loyalty, Creative Energy, Prestige, Heat and money. No silent loss, overflow or duplicate independent stats; keep whole-number display separate from persisted precision.
+- [ ] Reuse existing decisions, finance, history, processing/completion keys, News/Mail, schedule and transaction structures. Require atomic writes and uniqueness for monthly/daily/show/segment/transaction outcomes and save/load/reopen; do not add a checkpoint column per rule merely because code accepts a processed-ID set.
+- [ ] Approve migration order, backups, reversible or forward-copy procedure, lossless transforms, orphan/duplicate handling, data verification and Windows Access tests. Approve each destructive change individually. Preserve existing user records and unrelated legacy tables.
+
+## Detailed schema proposals transcribed from repository documentation
+
+These excerpts are historical proposals, not verified DDL. Where proposals conflict with later rules, use the system entries above and resolve through approval. Reuse existing equivalent structures; do not create duplicates. Exact physical key/nullability/default/index/backfill remains open unless explicitly documented.
+
+### PWR-DB-001 schema details
+
+Source: [RULES-001-002.md](../Gameplay/RULES-001-002.md)
+
+Approved schema, to verify against actual MDB before applying:
+- tblAdvanceBooking: ScheduleUID Long, Announced Yes/No, AnnouncedDate Date/Time, CreatedDate Date/Time.
+- tblAdvanceBookingMatchParticipants: Revealed Yes/No.
+- tblDailyShowSchedule: Region Integer, Announced Yes/No, AnnouncedDate Date/Time, TicketsSold Long, TicketRevenue Currency, ProjectedAttendance Long, InitialProjectedAttendance Long, LastTicketProcessing Date/Time, ShowStatus Byte (codes unresolved).
+- tblVenuesAndLocations: ManagementType Byte default 2, HireCost Currency (editor and System MDB also support).
+- tblAngleHistory: AngleOutput Long Text.
+- tblAdvanceBookingVenue (save only): UID Long PK, ScheduleUID Long, CompanyUID Long, VenueUID Integer, BookingDate Date/Time, BookingFee Currency, RequiredAttendance Long, Status Byte 0 confirmed/1 cancelled/2 completed, CancellationDate Date/Time.
+- tblVenueFaith (save only): CompanyUID Long and VenueUID Integer composite PK, Faith Byte.
+- tblVenueFail (save only): UID Long PK, ReservationUID Long, CompanyUID Long, VenueUID Integer, FailureDate Date/Time, FailureType Byte, FailureSeverity Byte, ExpiryDate Date/Time. Codes and severity unresolved.
+
+### PWR-DB-012 schema details
+
+Source: [TrainingFacilities/IMPLEMENTATION.md](../Gameplay/TrainingFacilities/IMPLEMENTATION.md)
+
+#### Proposed schema (not applied)
+
+Extend tblTrainingFacility: FounderWorkerUID (Long), ActualOpenedDate, ActualClosedDate, GraduationBlockedUntil (Date/Time).
+Extend tblWorkerTraining: AssignmentReason, AssignmentStatus, PhysiqueObjective, TargetBodyType (Byte); AssignmentStartDate, AssignmentEndDate, LastTrainingDate (Date/Time); TargetWeight (Integer).
+Proposed new tables: tblTrainingFacilityAffiliation, tblTrainingFacilityCoach, tblTrainingGraduateRecruitment, tblTrainingFacilityMonthly, tblTrainingSeminar, tblTrainingSeminarParticipant, tblWorkerAchievableBodyType. Exact columns, keys, relationships, nullability, migration/backfill and status codes require schema review and approval.
+Retain tblGraduate, tblWorker, tblWorkerDevelopment, tblContract, tblCompanyFinance, tblCompanyFinanceHistory, tblMail and tblWebsiteNews. No database change has been made.
+
+### PWR-DB-013 / 014 schema details
+
+Source: [Broadcasting/OWNED-BROADCASTERS-SCHEMA.md](../Gameplay/Broadcasting/OWNED-BROADCASTERS-SCHEMA.md)
+
+| Proposed table | Proposed fields and Access types |
+|---|---|
+| tblBroadcasterManagement | BroadcasterUID Long, EstablishedDate Date/Time, ClosedDate Date/Time, PricingCategory Byte, PendingPricingCategory Byte, PriceChangeDate Date/Time |
+| tblBroadcasterCoverageHistory | UID Long, BroadcasterUID Long, GameArea Byte, PreviousCoverage Byte, NewCoverage Byte, InvestmentCost Currency, ChangeDate Date/Time |
+| tblBroadcasterSubscription | UID Long, BroadcasterUID Long, Region Byte, ActiveSubscribers Long, LastProcessedDate Date/Time |
+| tblBroadcasterFinanceHistory | UID Long, BroadcasterUID Long, RecordDate Date/Time, ActiveSubscribers Long, NewSubscribers Long, LostSubscribers Long, SubscriptionPrice Currency, SubscriptionRevenue Currency, AdvertisingRevenue Currency, PayPerViewRevenue Currency, OperatingExpenses Currency, ProgrammingExpenses Currency, LibraryExpenses Currency, NetProfit Currency |
+| tblBroadcasterPPVPricing | UID Long, BroadcasterUID Long, ScheduleUID Long, PricingCategory Byte, PurchasePrice Currency |
+| tblBroadcasterProgramming | UID Long, BroadcasterUID Long, ProgrammeName Text(255), Description Long Text, ProgrammingType Byte, ProductionFormat Byte, CreatedDate Date/Time, ProgrammeStatus Byte |
+| tblBroadcasterProgrammingSeason | UID Long, ProgrammeUID Long, SeasonNumber Integer, EpisodeCount Integer, ProductionMethod Byte, ReleaseStrategy Byte, ProductionStartDate Date/Time, ProductionEndDate Date/Time, ProductionCost Currency, SeasonStatus Byte |
+| tblBroadcasterProgrammingEpisode | UID Long, SeasonUID Long, EpisodeNumber Integer, EpisodeName Text(255), Description Long Text, EpisodeStatus Byte, ProductionStartDate Date/Time, ProductionEndDate Date/Time, ScheduledReleaseDate Date/Time, ActualReleaseDate Date/Time, SubjectType Byte, SubjectUID Long, Reception Double, InitialViewership Long |
+| tblBroadcasterProgrammingParticipants | UID Long, ProgrammeUID Long, EpisodeUID Long (optional), WorkerUID Long |
+| tblBroadcasterProgrammingRotation | UID Long, BroadcasterUID Long, ProgrammeUID Long, LibraryUID Long, Active Yes/No, AddedDate Date/Time, LastBroadcastDate Date/Time |
+| tblBroadcasterProgrammingHistory | UID Long, BroadcasterUID Long, EpisodeUID Long, LibraryUID Long, BroadcastDate Date/Time, IsRerun Yes/No, Viewership Long, AdvertisingRevenue Currency |
+| tblWrestlingLibrary | UID Long, OriginalCompanyUID Long, OwnerCompanyUID Long, AcquisitionDate Date/Time, AcquisitionType Byte, AcquisitionCost Currency |
+| tblWrestlingLibraryAgreement | UID Long, LibraryUID Long, LicensorCompanyUID Long, LicenseeCompanyUID Long, StartDate Date/Time, ExpiryDate Date/Time, AgreementValue Currency, MonthlyPayment Currency, Exclusive Yes/No, AgreementStatus Byte |
+| tblWrestlingLibraryHistory | UID Long, LibraryUID Long, PreviousOwnerUID Long, NewOwnerUID Long, TransferDate Date/Time, TransferType Byte, TransferCost Currency |
+
+These are fourteen proposed tables, not finalized migration definitions. Confirm keys, foreign references, nullability, regional IDs, enum mappings and compatibility with existing tables. Only explicit programming type codes 1–7 and legacy coverage/broadcaster type codes are assumed; other enum ordinals are not approved storage IDs. In-memory records and processing checkpoints do not authorize new columns. Preserve historical ownership, episode releases, payments, coverage, subscriber and finance histories; prevent duplicate postings on load. Reconcile global monthly checkpoint and per-region subscriber dates with the save architecture.
+
+### PWR-DB-015 schema details
+
+Source: [Venues/IMPLEMENTATION.md](../Gameplay/Venues/IMPLEMENTATION.md)
+
+#### Proposed save-only schema
+
+Use authoritative tblVenuesAndLocations, existing reservation, company relationship, show schedule and finance tables. Verify identifier and capacity types against actual MDB; no Default investment changes.
+
+| Table | Proposed fields and Access types |
+|---|---|
+| tblVenueOwnership | UID Long Integer, VenueUID existing compatible identifier, CompanyUID Long Integer, OwnershipStartDate Date/Time, OwnershipEndDate Date/Time, ConstructionCost Currency, TotalExpansionCost Currency, SalePrice Currency |
+| tblVenueInvestmentHistory | UID Long Integer, VenueUID existing compatible identifier, CompanyUID Long Integer, TransactionDate Date/Time, TransactionType Byte, PreviousCapacity Long Integer, NewCapacity Long Integer, TransactionAmount Currency |
+| tblVenueMaintenanceHistory | UID Long Integer, VenueUID existing compatible identifier, CompanyUID Long Integer, ProcessingMonth Date/Time, VenueCapacity Long Integer, StandardTicketPrice Currency, MaintenanceCost Currency |
+
+Transaction codes: 1 Construction, 2 Minor Expansion, 3 Medium Expansion, 4 Major Expansion, 5 Sale. One active ownership per venue; unique venue/processing month. SalePrice is calculated, not a competing value; reconcile whether stored. Reuse an existing reliable finance processing table for maintenance if appropriate. No new unapproved columns or tables. See [PENDING-DECISIONS.md](../Gameplay/PENDING-DECISIONS.md), PWR-VI-01–06 and matching TODOs.
+
+### PWR-DB-016 schema details
+
+Source: [Championships/INVESTMENTS-IMPLEMENTATION.md](../Gameplay/Championships/INVESTMENTS-IMPLEMENTATION.md)
+
+#### Proposed save-only history
+
+Reuse an existing ownership-history structure if adequate; otherwise reconcile the proposed tblChampionshipOwnershipHistory:
+
+| Field | Proposed Access type |
+|---|---|
+| UID | Long Integer |
+| ChampionshipUID | Existing compatible identifier type |
+| PreviousCompanyUID | Long Integer |
+| NewCompanyUID | Long Integer |
+| TransferDate | Date/Time |
+| TransferType | Byte |
+| AcquisitionCost | Currency |
+
+TransferType 1 Championship Acquisition; 2 Company Takeover. PreviousCompanyUID is nullable in the domain projection pending verification of null semantics. No new unapproved fields, no changes to PWRDefault.mdb. See [PENDING-DECISIONS.md](../Gameplay/PENDING-DECISIONS.md), PWR-CI-01 through 05 and corresponding TODOs. Four automated tests supplied; compilation and execution not verified.
+
+### PWR-DB-017 schema details
+
+Source: [Charity/IMPLEMENTATION.md](../Gameplay/Charity/IMPLEMENTATION.md)
+
+#### Proposed Save schema
+
+PWRDefault.mdb unchanged; no Database Editor additions. Verify existing physical schema before any changes.
+
+| tblCharityHistory field | Proposed Access type |
+|---|---|
+| UID | Long Integer |
+| CompanyUID | Long Integer |
+| DonationDate | Date/Time |
+| DonationAmount | Currency |
+| CharityCause | Byte |
+| DonationType | Byte |
+| ScheduleUID | Long Integer, Nullable |
+| PrestigeChange | Double |
+| FanLoyaltyChange | Double |
+| LockerRoomChange | Double |
+
+DonationType 1 Direct Donation, 2 Charity Event. Cause codes 0–14 in CharityRules.InitialCauses, preserve exact labels. Extend existing gameplay event/schedule records as necessary: IsCharityEvent Yes/No; CharityCause Byte, Nullable. Each occurrence retains its own designation/cause. Unique charity event ScheduleUID in history, unique history UID, transactional company cooldown enforcement, existing finance and worker effect posting. No redundant last/next donation dates or lifetime total. Existing event definition propagation and final receipt reconciliation are future integration. See [decision register](../PENDING-DECISIONS.md) PWR-CH-01 through 07. Five tests supplied; compile/execution unverified.
+
+### PWR-DB-018 / 019 schema details
+
+Source: [Investments/CORPORATE-BUILDINGS-IMPLEMENTATION.md](../Gameplay/Investments/CORPORATE-BUILDINGS-IMPLEMENTATION.md)
+
+#### Database reconciliation
+
+| Field | Database | Status |
+|---|---|---|
+| HOF | Existing company fields | Reuse, verify physical type |
+| Prestige | Existing company fields | Reuse, verify precision |
+| Influence | Existing company fields | Reuse, verify base/derived semantics |
+| HasCorporateHeadquarters | Both | Proposed Yes/No; reuse equivalent if present |
+| CorporateHeadquartersConstructionDate | Save | Proposed nullable Date/Time; reuse equivalent if present |
+
+No additional Hall of Fame fields or tables. No separate headquarters table. Reuse existing Administrative Expenses and construction expenditure accounting. Editor may specify starting ownership of both buildings once integrated. No database or interface modifications now. See [permanent decision register](../Gameplay/PENDING-DECISIONS.md) PWR-CB-01 through PWR-CB-06 and corresponding source TODOs. Five automated tests supplied; actual Windows compilation and test execution unverified.
+
+### PWR-DB-020 schema details
+
+Source: [Storylines/PROPOSED-SCHEMA.md](../Gameplay/Storylines/PROPOSED-SCHEMA.md)
+
+#### Existing tables and proposed extensions
+
+| Table | Existing fields (type as reported) |
+|---|---|
+| tblStoryline | UID Long, CompanyUID Long, StorylineName Text(50), Description Long Text, StartDate Date/Time, Heat Integer, EndDate Date/Time, ShowsSinceActive Byte, ShowsSinceMajorChange Byte, Furthered Yes/No, FurtheredStakes Yes/No, ToDelete Yes/No, LastActive Text(75), LastMajor Text(75), Analysis Yes/No |
+| tblStorylineParticipants | UID Long, StorylineUID Long, CompanyUID Long, WorkerUID Long, MajorRole Yes/No, Alignment Byte, JoinDate Date/Time, Points Integer, Segments Byte, TemporaryRole Byte, LeaveDate Date/Time |
+| tblStorylineHistory | UID Long, StorylineUID Long, MatchHistoryUID Long, AngleHistoryUID Long |
+| tblStorylinePast | UID Long, CompanyUID Long, StorylineName Text(50), Description Long Text, StartDate Date/Time, EndDate Date/Time, FinalHeat Long |
+| tblStorylinePastParticipants | UID Long, StorylineUID Long, CompanyUID Long, WorkerUID Long, MajorRole Yes/No, Alignment Byte, JoinDate Date/Time |
+
+| Table | Proposed additions |
+|---|---|
+| tblStoryline | StorylineType Byte, StorylineStatus Byte, ProgressionStage Byte, Importance Byte, CreatedDate Date/Time, PlannedConclusionDate Date/Time, PlannedConclusionScheduleUID Long, StartingHeat Integer, PeakHeat Integer, AverageHeat Double, StageStartDate Date/Time, LastActiveDate Date/Time, LastMajorDevelopmentDate Date/Time, LastProgressionDate Date/Time, OnHoldDate Date/Time, StagnationLevel Byte |
+| tblStorylineParticipants | ParticipantRole Byte, ParticipantStatus Byte, FanSuccess Integer, FanSuccessSamples Long, TemporaryLeaveDate Date/Time, ReturnDate Date/Time, DepartureType Byte, DepartureExplained Yes/No, FinalMomentumProcessed Yes/No |
+| tblStorylineHistory | SegmentDate Date/Time, SegmentRating Double, DevelopmentType Byte, DevelopmentDescription Long Text, PreviousProgression Byte, ResultingProgression Byte, HeatBefore Integer, HeatAfter Integer, IsPayoff Yes/No |
+| tblStorylinePast | OriginalStorylineUID Long, StorylineType Byte, ConclusionType Byte, FinalProgressionStage Byte, FinalImportance Byte, StartingHeat Integer, PeakHeat Integer, AverageHeat Double, PayoffHistoryUID Long, FanLoyaltyAdjustment Double |
+| tblStorylinePastParticipants | ParticipantRole Byte, LeaveDate Date/Time, FinalFanSuccess Integer, TotalSegments Long, DepartureType Byte, DepartureExplained Yes/No, FinalMomentumAdjustment Double |
+
+Heat remains Current Heat. Review existing temporary flags/counters before removal; one authoritative value per mechanic. Replace functionality of MajorRole and Points, discontinue Alignment, do not reinterpret existing Points as Fan Success. Proposed Segments expansion Byte to Long. Preserve historical IDs and links; each history row references exactly one match/angle and the pair of storyline and segment is unique.
+
+#### Seven proposed new tables
+
+| Table | Fields |
+|---|---|
+| tblStorylinePlan | UID Long, StorylineUID Long, DevelopmentName Text(255), Description Long Text, PlannedDate Date/Time, ScheduleUID Long, PlanStatus Byte, CompletedDate Date/Time, StorylineHistoryUID Long |
+| tblStorylinePlanParticipants | UID Long, PlanUID Long, WorkerUID Long |
+| tblStorylineConnection | UID Long, PreviousStorylineUID Long, NextStorylineUID Long, ContinuityType Byte, InheritedHeat Integer, ConnectionDate Date/Time |
+| tblStorylineParticipantHistory | UID Long, StorylineHistoryUID Long, WorkerUID Long, ParticipantRole Byte, FanSuccessBefore Integer, FanSuccessAfter Integer, IndividualPerformance Double |
+| tblStorylineParticipantChange | UID Long, StorylineUID Long, WorkerUID Long, ChangeDate Date/Time, ChangeType Byte, PreviousRole Byte, NewRole Byte, DepartureExplained Yes/No, StorylineHistoryUID Long |
+| tblStorylineHeatHistory | UID Long, StorylineUID Long, RecordDate Date/Time, Heat Integer, ChangeReason Byte, StorylineHistoryUID Long |
+| tblBookingStoryline | UID Long, BookingSegmentUID Long, StorylineUID Long, DevelopmentType Byte, TargetProgression Byte, PlanUID Long, IsPayoff Yes/No |
+
+Exact booking segment reference, keys/relations, nullable values, status codes and migration/backfill to verify. Runtime record members are not proposed columns. In particular, resolution evidence, payoff identity, once-only effects and departure histories must reconcile against approved storage, not silently add fields.
+
+#### Database responsibilities
+
+PWRDefault.mdb supports starting definitions and predefined participants: Company, Storyline Name, Description, Storyline Type, Starting Date, Starting Heat, Current Progression Stage, Storyline Status, Participants, Participant Roles, Starting Fan Success. PWRSave.mdb preserves starting values and all ongoing gameplay, private plans, associations, historical developments, final Momentum and Fan Loyalty. Preserve existing active starting storylines at their current stage and Heat. No gameplay writes to Default.
+
+### PWR-DB-025 schema details
+
+Source: [Management/TALENT-DEVELOPMENT-IMPLEMENTATION.md](../Gameplay/Management/TALENT-DEVELOPMENT-IMPLEMENTATION.md)
+
+#### Proposed schema reconciliation
+
+Reuse tblCompanyPower.HeadMensTrainer, HeadWomensTrainer, HeadOfTalentDevelopment and existing skills/attributes/contracts/Potential fields: PotentialPrimary, PotentialMental, PotentialPerformance, PotentialFundamental, PotentialPhysical, PotentialAnnouncing, PotentialColour, PotentialRefereeing. Codes 0 Random, 1 Very Low, 2 Low, 3 Below Average, 4 Average, 5 Above Average, 6 High, 7 Very High, 8 Exceptional. Facility extensions where absent: ManagingCompanyUID Long Integer, TryoutDuration Byte (1/2/3 days) in both; PendingGraduationMonth Byte, GraduationChangeDate Date/Time Save only, nullable pending values. Proposed tblTrainingFacilityTryout (Save only): UID AutoNumber; FacilityUID, ManagingCompanyUID, HeadOfTalentDevelopmentUID Long Integer; StartDate, EndDate, GraduationDate Date/Time; Duration Byte; Cost Currency; ExpectedGraduates Byte; RecruitmentQuality Double; Status Byte. Domain statuses Scheduled, In Progress, Awaiting Graduation, Completed; stored status codes not approved. No separate lock field; derive from cycle. Preserve hidden graduate commitments in existing generator data, no invented additional fields or table. Editor only starting settings; runtime data hidden. No MDB or UI changes. Six tests supplied, compilation/execution unverified. See PWR-TD-01 through PWR-TD-10.
+
+### PWR-DB-026 schema details
+
+Source: [CompanyRelationships/IMPLEMENTATION.md](../Gameplay/CompanyRelationships/IMPLEMENTATION.md)
+
+#### Proposed database reconciliation
+
+Reuse existing tblCompanyRelationship (23 original fields) including UID, RecordName, Company1/2, Company1/2Opinion, ownership, Friendly, Hostile, DeclaredWar, NoStealing, AcceptExcursions, AcceptDevelopmentals, SisterCompanies, TalentTrading. Consolidate NoStealing and remove/migrate NoSigning only after approved schema review. Default Opinion Byte codes 1–11; Save signed Integer -100 to +100, derive display. No redundant rating.
+
+Proposed Save tblCompanyRelationshipHistory: UID AutoNumber, RelationshipUID Long, InitiatingCompanyUID Long, ReceivingCompanyUID Long, ActionType Byte, ActionDate Date/Time, PreviousOpinion Integer, NewOpinion Integer, FinancialAmount Currency, RelatedActionUID Long nullable. Existing decision/history architecture must persist rejected proposals and processed/recovery markers; confirm codes and linkage, no additional unapproved tables.
+
+Proposed shared Save tblTemporaryTalentAssignment: UID AutoNumber, WorkerUID Long, ContractUID Long, SendingCompanyUID Long, ReceivingCompanyUID Long, AssignmentType Byte, StartDate Date/Time, ExpirationDate Date/Time nullable, AgreedAppearances Byte, CompletedAppearances Byte, CompensationAmount Currency, CompensationType Byte, OriginalBaseLocation existing type, Status Byte, PreviousAssignmentUID Long nullable, ActualEndDate Date/Time nullable. Reconcile existing loan and excursion data and developmental assignments before adding tables. Preserve original active geographical areas and extension/callup/notice history via existing architecture where possible.
+
+Proposed Save tblTalentTransaction: UID AutoNumber, Company1UID Long, Company2UID Long, TransactionType Byte, ProposalDate Date/Time, AcceptanceDate Date/Time nullable, FinancialAmount Currency, PayingCompanyUID Long nullable, Status Byte. tblTalentTransactionWorker: UID AutoNumber, TransactionUID Long, WorkerUID Long, OriginalContractUID Long, SendingCompanyUID Long, ReceivingCompanyUID Long, AssignmentUID Long nullable, ConsentStatus Byte. Domain codes unapproved unless explicitly numbered in specification. Proposed schedule/history IsCounterprogramming Yes/No, TargetCompanyUID Long nullable, TargetShowUID Long nullable. No physical modifications.
+
+See PWR-CR-01 through PWR-CR-17 in permanent register. Eleven tests authored across two files, compilation/execution unverified. All calculations not approved remain explicitly supplied or documented; these functions are not a playable integrated simulation.
+
+### PWR-DB-031 schema details
+
+Source: [CommercialPartnerships/WORKER-ENDORSEMENTS-IMPLEMENTATION.md](../Gameplay/CommercialPartnerships/WORKER-ENDORSEMENTS-IMPLEMENTATION.md)
+
+#### Proposed database architecture
+
+Commercial brands editable in Default and copied into Save; agreements generated only in Save. Editor exposes required Brand Name and Endorsement Significance only; UID allocated internally. No additional brand fields. Confirm historical references on brand deletion/editing; do not silently lose historic records.
+
+| Table | Proposed fields and Access types |
+|---|---|
+| tblCommercialBrand (both) | UID Long Integer, Name Short Text, Significance Byte |
+| tblWorkerEndorsement (Save) | UID Long Integer, WorkerUID existing compatible identifier, BrandUID Long Integer, Significance Byte, GeographicalReach Byte, StartDate Date/Time, ExpiryDate Date/Time, TerminationDate nullable Date/Time, Status Byte, PopularityIncrease Byte, PreviousPerception Byte, NewPerception Byte |
+| tblWorkerEndorsementRegion (Save) | EndorsementUID Long Integer, RegionUID existing compatible identifier, PreviousPopularity Double, NewPopularity Double |
+
+Unique endorsement/region pair; preserve historical significance separately from editable brand. Proposed significance codes 0 Minor, 1 Moderate, 2 Significant, 3 Major, 4 Landmark. Reach codes 0 Regional, 1 National, 2 International, 3 Worldwide. Status codes 0 Active, 1 Expired, 2 Terminated. Existing Perception mapping unverified; domain enum is not a confirmed stored code. Duration derived from start/expiry dates (calendar month boundaries to verify). No extra tables/fields assumed. See [permanent decision register](../Gameplay/PENDING-DECISIONS.md), PWR-WE-01 through PWR-WE-06.
+
+### PWR-DB-032 schema details
+
+Source: [CommercialPartnerships/COMPANY-SPONSORSHIPS-IMPLEMENTATION.md](../Gameplay/CommercialPartnerships/COMPANY-SPONSORSHIPS-IMPLEMENTATION.md)
+
+#### Proposed database architecture
+
+Reuse tblCommercialBrand in both databases. tblCompanySponsorship supports starting definitions in Default and active/scheduled/historical agreements in Save. Runtime termination/status history fields needed only in Save; verify physical schema and starting status mapping.
+
+| Field | Proposed Access type |
+|---|---|
+| UID | Long Integer |
+| CompanyUID | Long Integer |
+| BrandUID | Long Integer |
+| Significance | Byte |
+| SponsorshipType | Byte |
+| AnnualValue | Currency |
+| StartDate | Date/Time |
+| ExpiryDate | Date/Time |
+| VenueUID | Existing compatible identifier, Nullable |
+| OriginalVenueName | Short Text, Nullable |
+| SponsoredVenueName | Short Text, Nullable |
+| Status | Byte |
+| TerminationDate | Date/Time, Nullable |
+| TerminationReason | Byte, Nullable |
+| TerminationPenalty | Currency |
+| PreviousAgreementUID | Long Integer, Nullable |
+
+Sponsorship type codes 0 Corporate Partner, 1 Venue Naming Rights. Status 0 Active, 1 Expired, 2 Terminated, 3 Scheduled. Termination reason 0 None, 1 Voluntary Company Termination, 2 Commercial Brand Termination, 3 Company Bankruptcy, 4 Venue Sale. Preserve historical significance independently of brand edits. Derive monthly and total value; do not store redundant values. Reuse existing negotiation, finance and history architecture. No separate pending decision/email or payment table authorized. Persist atomic effects and validate conflicting intervals transactionally.
+
+See [permanent decisions](../PENDING-DECISIONS.md) PWR-SP-01 through PWR-SP-07 and matching source TODOs. Six tests supplied; Windows compilation/test execution unverified. Neither MDB nor UI modified.
+
+### PWR-DB-033 schema details
+
+Source: [Podcasts/IMPLEMENTATION.md](../Gameplay/Podcasts/IMPLEMENTATION.md)
+
+#### Proposed schema (not a migration)
+
+| Table | Fields and proposed types |
+|---|---|
+| tblPodcast | UID Long, Name Short Text, Description Long Text, Logo Short Text, PodcastType Byte, ProductionFormat Byte, OwnerCompanyUID Long nullable, OwnerWorkerUID compatible nullable, EstablishmentDate Date/Time, ClosureDate nullable Date/Time, ReleaseFrequency Byte, NextReleaseDate nullable Date/Time, AssociatedEventUID compatible nullable, AssociatedTVShowUID compatible nullable, IsActive Yes/No |
+| tblPodcastHosts | UID Long, PodcastUID Long, WorkerUID compatible, AssignmentStartDate Date/Time, AssignmentEndDate nullable Date/Time |
+| tblPodcastAgreement | UID Long, PodcastUID Long, CompanyUID Long, AgreementType Byte, StartDate Date/Time, ExpiryDate nullable Date/Time, MonthlyCompensation Currency, AcquisitionCost Currency, Status Byte, TerminationDate nullable Date/Time |
+| tblPodcastEpisode | UID Long, PodcastUID Long, ScheduleUID nullable Long, EpisodeDate Date/Time, EpisodeContext Byte, DiscussionSummary Long Text, Reception Byte, ProductionCost Currency, AdvertisingRevenue Currency, GuestAppearanceExpenses Currency, Status Byte |
+| tblPodcastEpisodeParticipants | UID Long, EpisodeUID Long, WorkerUID compatible, ParticipantType Byte, PopularityIncrease Double, AppearancePayment Currency |
+| tblPodcastHostFeedback | UID Long, PodcastUID Long, EpisodeUID Long, HostUID compatible, GuestUID compatible, FeedbackClassification Byte, FeedbackText Long Text, FeedbackDate Date/Time |
+| tblPodcastContractCompensation | UID Long, ContractUID compatible, PodcastUID Long, GrossRevenuePercentage Byte, EffectiveDate Date/Time, EndDate nullable Date/Time |
+
+Default: starting podcasts, hosts and distribution agreements; event definition HasCountdownShow/HasPostShow Yes/No. Save: all gameplay records, occurrence flags and histories. Explicit codes: PodcastType 0 Interviews/1 Event Coverage; format 0 Audio Only/1 Audio and Video; episode context 0 Standard/1 Pre Show/2 Post Show; participant 0 Host/1 Guest; agreement 0 Distribution/1 Acquisition. Supplementary type 0 Countdown/1 Event Post Show retained in domain; old proposed supplementary history/participant types superseded, operational storage pending. Other enum values are not confirmed storage codes. Resolve planned episode storage, acquisition/ownership history, post show outcomes and checkpoints using approved architecture, not silently add fields. No MDB or UI changes. See PWR-PC-01 through 10 and PWR-ES-01 through 05 in permanent register. Five tests supplied; compilation and execution unverified.
+
+## Resolution history
+
+No physical schema inspections or migrations completed for this baseline. All 35 system bundles and shared prerequisites remain open. Initial register created from current repository documentation; 020C supersession and cross-system reuse explicitly recorded. Record later changes here without deleting old requirements or silently marking them resolved.
