@@ -1,3 +1,4 @@
+using PWR.Gameplay.Morale;
 using PWR.Booking;
 using PWR.Gameplay.History;
 
@@ -67,8 +68,9 @@ public static class BookingTeamRules
     };
     public static CreativeEnergyMeeting CalculateMeeting(BookingTeam team,IReadOnlyDictionary<int,decimal> skills,
         Func<int,decimal,decimal> individualContribution,
-        Func<IReadOnlyList<int>,decimal,decimal> collectiveContribution)
+        Func<IReadOnlyList<int>,decimal,decimal> collectiveContribution,MoraleSnapshot? morale=null)
     {
+        if(morale is not null&&morale.CompanyUID!=team.CompanyUID)throw new ArgumentException("Morale snapshot company mismatch.");
         var workers=Participants(team);
         if(workers.Count>6||workers.Distinct().Count()!=workers.Count||workers.Any(w=>w<=0))
             throw new ArgumentException("Invalid meeting participants.");
@@ -77,7 +79,7 @@ public static class BookingTeamRules
         {
             decimal skill=skills[w];
             if(skill is <0m or >100m)throw new ArgumentOutOfRangeException(nameof(skills));
-            decimal adjusted=individualContribution(w,skill);
+            decimal adjusted=individualContribution(w,morale?.Contribution(w,skill)??skill);
             if(adjusted<0m)throw new InvalidOperationException("Negative individual CE.");
             return new BookingMemberContribution(w,skill,adjusted);
         }).ToArray();

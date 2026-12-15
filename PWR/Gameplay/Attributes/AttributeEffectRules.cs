@@ -5,7 +5,7 @@ namespace PWR.Gameplay.Attributes;
 
 public enum AttributeCalculation { MatchPerformance,AnglePerformance,CrowdContribution,AgentPerformance,CommentaryPerformance,RefereePerformance,BookingTeam,InitialGimmick,StarQuality,SkillDevelopment,PositivePopularity,Spillover,GimmickDevelopment,Merchandise,ContractPreference,MoraleMagnitude,EventProbability }
 public enum AttributeIncident { PositiveInteraction,NegativeInteraction,PhysicalAltercation,Unreliability }
-public enum AttributeMoraleReason { Ordinary,Criticism,Warning,Praise,AcceptedSuggestion,RejectedSuggestion,InadequateAmenities,InadequateDiscipline,PoliticalExclusion,CelebrityParticipation,AccidentalInjury }
+public enum AttributeMoraleReason { Ordinary,Criticism,Warning,Praise,AcceptedSuggestion,RejectedSuggestion,InadequateAmenities,InadequateDiscipline,PoliticalExclusion,CelebrityParticipation,AccidentalInjury,PoorPerformance,PoorGimmickReception,DecliningStorylineHeat,UnconsultedIdentityChange,ChampionshipWin,ChampionshipLoss,UnfavourableBooking,CompetitiveResult,MajorShowOmission,TelevisionOmission,PerceptionDecline,DiscretionaryBonus,MistreatmentOfColleague,RomanticDevelopment,Infidelity,RejectedFatigueLeave,UnwantedAuthorityRemoval,BookingTeamExclusion }
 public enum AttributeAlignment { Babyface,Heel }
 public enum AttributeMatchFeature { Chain,Cage,Tables,Ladder,Weapons,Deathmatch,IronMan,Submission,LastManStanding,Hardcore,EyeCandy,Cinematic,Stipulation,Intergender }
 public sealed record AttributeMatchFacts(AttributeAlignment? Alignment=null,bool SeasonFinale=false,bool UnimportantShow=false,bool HistoricEvent=false,
@@ -136,15 +136,39 @@ public static class AttributeEffectRules
         new[]{25,-50,75,-75,-90,0},new[]{-25,50,-25,50,25,0},new[]{0,0,0,75,-50,0},
         new[]{-50,75,-50,50,25,0},new[]{-50,50,-50,25,0,0}};
     private static int Primary(IReadOnlySet<int> ids)=>ids.Where(x=>x is >=1 and <=29).SingleOrDefault();
-    public static decimal MoraleChange(IReadOnlySet<int> ids,decimal delta,AttributeMoraleReason reason)
+    public static decimal MoraleChange(IReadOnlySet<int> ids,decimal delta,AttributeMoraleReason reason,IReadOnlySet<AttributeMoraleReason>? additionalReasons=null)
     {
-        int p=Primary(ids);decimal primary=p==0?0m:matrix[p-1][delta>=0m?0:1]/100m;
-        if(primary==-1m||delta<0m&&reason==AttributeMoraleReason.PoliticalExclusion&&ids.Contains(479))return 0m;
-        decimal secondary=Has(ids,63,.50m)+Has(ids,64,delta>=0m?.50m:-.50m)+Has(ids,65,delta>=0m?-.50m:.50m)+Has(ids,67,-.50m);
-        if(delta<0m&&reason is AttributeMoraleReason.Criticism or AttributeMoraleReason.Warning)secondary+=Has(ids,66,-.50m);
-        if(reason is AttributeMoraleReason.Praise or AttributeMoraleReason.Criticism)secondary+=Has(ids,69,.50m);
-        if(delta>0m&&reason==AttributeMoraleReason.AcceptedSuggestion||delta<0m&&reason==AttributeMoraleReason.RejectedSuggestion)secondary+=Has(ids,467,.50m);
-        if(delta<0m)secondary+=reason switch {AttributeMoraleReason.InadequateAmenities=>Has(ids,475,1m),AttributeMoraleReason.InadequateDiscipline=>Has(ids,476,.50m),AttributeMoraleReason.CelebrityParticipation=>Has(ids,482,.50m),AttributeMoraleReason.AccidentalInjury=>Has(ids,489,-.75m),_=>0m};
+        var reasons=(additionalReasons??new HashSet<AttributeMoraleReason>()).Append(reason).ToHashSet();
+        bool R(params AttributeMoraleReason[] values)=>values.Any(reasons.Contains);
+        bool negative=delta<0m;
+        int p=Primary(ids);decimal primary=p==0?0m:matrix[p-1][negative?1:0]/100m;
+        if(primary==-1m||negative&&(R(AttributeMoraleReason.PoliticalExclusion,AttributeMoraleReason.BookingTeamExclusion)&&ids.Contains(479)||
+            R(AttributeMoraleReason.MajorShowOmission,AttributeMoraleReason.TelevisionOmission)&&ids.Contains(121)))return 0m;
+        decimal secondary=Has(ids,63,.50m)+Has(ids,64,negative?-.50m:.50m)+Has(ids,65,negative?.50m:-.50m)+Has(ids,67,-.50m);
+        if(negative&&R(AttributeMoraleReason.Criticism,AttributeMoraleReason.Warning))secondary+=Has(ids,66,-.50m);
+        if(R(AttributeMoraleReason.Praise,AttributeMoraleReason.Criticism))secondary+=Has(ids,69,.50m);
+        if(!negative&&R(AttributeMoraleReason.AcceptedSuggestion)||negative&&R(AttributeMoraleReason.RejectedSuggestion))secondary+=Has(ids,467,.50m);
+        if(R(AttributeMoraleReason.ChampionshipWin,AttributeMoraleReason.ChampionshipLoss))secondary+=Has(ids,98,.50m);
+        if(R(AttributeMoraleReason.CompetitiveResult))secondary+=Has(ids,117,.50m);
+        if(R(AttributeMoraleReason.RomanticDevelopment,AttributeMoraleReason.Infidelity))secondary+=Has(ids,40,.50m);
+        if(!negative&&R(AttributeMoraleReason.DiscretionaryBonus))secondary+=Has(ids,91,.50m);
+        if(negative)
+        {
+            if(R(AttributeMoraleReason.PoorPerformance,AttributeMoraleReason.PoorGimmickReception,AttributeMoraleReason.DecliningStorylineHeat))secondary+=Has(ids,49,.50m);
+            if(R(AttributeMoraleReason.UnconsultedIdentityChange))secondary+=Has(ids,51,.50m);
+            if(R(AttributeMoraleReason.UnfavourableBooking))secondary+=Has(ids,116,-.50m);
+            if(R(AttributeMoraleReason.MajorShowOmission))secondary+=Has(ids,122,.50m)+Has(ids,127,.50m);
+            if(R(AttributeMoraleReason.TelevisionOmission))secondary+=Has(ids,127,-.50m);
+            if(R(AttributeMoraleReason.PerceptionDecline))secondary+=Has(ids,124,.50m);
+            if(R(AttributeMoraleReason.MistreatmentOfColleague))secondary+=Has(ids,34,.50m);
+            if(R(AttributeMoraleReason.Infidelity))secondary+=Has(ids,42,.50m);
+            if(R(AttributeMoraleReason.RejectedFatigueLeave))secondary+=Has(ids,128,.50m);
+            if(R(AttributeMoraleReason.UnwantedAuthorityRemoval))secondary+=Has(ids,99,.50m);
+            if(R(AttributeMoraleReason.InadequateAmenities))secondary+=Has(ids,475,1m);
+            if(R(AttributeMoraleReason.InadequateDiscipline))secondary+=Has(ids,476,.50m);
+            if(R(AttributeMoraleReason.CelebrityParticipation))secondary+=Has(ids,482,.50m);
+            if(R(AttributeMoraleReason.AccidentalInjury))secondary+=Has(ids,489,-.75m);
+        }
         return delta*(1m+Cap(AttributeCalculation.MoraleMagnitude,(1m+primary)*Math.Max(0m,1m+secondary)-1m));
     }
     public static IReadOnlyDictionary<AttributeIncident,decimal> IncidentModifiers(IReadOnlySet<int> ids,decimal morale,Func<int> sampleUniformIndex)

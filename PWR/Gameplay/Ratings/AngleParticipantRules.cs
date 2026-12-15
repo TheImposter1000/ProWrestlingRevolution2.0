@@ -1,3 +1,4 @@
+using PWR.Gameplay.Morale;
 using PWR.Gameplay.Momentum;
 using PWR.Gameplay.Gimmicks;
 using PWR.Gameplay.Attributes;
@@ -146,7 +147,7 @@ public static class AngleParticipantRules
         return limit;
     }
     public static decimal Apply(decimal basis,IEnumerable<RatingModifier> modifiers)=>MatchWorkerRules.Clamp(basis*(1m+modifiers.Sum(m=>m.Fraction)));
-    public static AngleIndividual Evaluate(AngleParticipant p,AnglePart part,AngleDialogue dialogue,AnglePolicies policy,decimal managerChemistry,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null)
+    public static AngleIndividual Evaluate(AngleParticipant p,AnglePart part,AngleDialogue dialogue,AnglePolicies policy,decimal managerChemistry,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null)
     {
         var w=p.Worker;var facts=attributes?.Angle(w.UID);
         if(attributes is not null)w=w with {StarQuality=AttributeEffectRules.StarQuality(attributes.Of(w.UID),w.StarQuality,facts!.SeasonFinale,facts.HistoricEvent)};
@@ -158,7 +159,7 @@ public static class AngleParticipantRules
             decimal limit=VariationLimit(p,dialogue,part.Status,policy),roll=policy.VariationRoll(limit);
             if(Math.Abs(roll)>limit)throw new InvalidOperationException("Variation outside permitted range.");
             Add(performance,"Consistency",roll/100m);
-            Add(performance,"Morale",policy.MoraleModifier(w,MatchWorkerRules.MoraleModifier(w.Morale)));
+            Add(performance,"Morale",morale is null?policy.MoraleModifier(w,MatchWorkerRules.MoraleModifier(w.Morale)):MatchWorkerRules.MoraleModifier(morale.For(w.UID)));
             if(p.Speaks)
             {
                 if(!p.Language.HasValue)throw new InvalidOperationException("Spoken role requires resolved language proficiency.");

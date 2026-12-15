@@ -1,3 +1,4 @@
+using PWR.Gameplay.Morale;
 using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Commentary;
 namespace PWR.Gameplay.Ratings;
@@ -69,34 +70,37 @@ public static class MatchStaffRules
         if(capacity<0m||minutes<0m)throw new ArgumentOutOfRangeException(nameof(minutes));
         return Math.Max(0m,ability-Math.Min(30m,5m*Math.Ceiling(Math.Max(0m,minutes-capacity)/15m)));
     }
-    public static StaffEvaluation Agent(RoadAgentStats agent,decimal segmentMinutes)
+    public static StaffEvaluation Agent(RoadAgentStats agent,decimal segmentMinutes,MoraleSnapshot? morale=null)
     {
         if(agent.UID<=0||agent.PreviousAssignedMinutes<0m||segmentMinutes<0m)throw new ArgumentException("Invalid agent workload.");
         decimal ability=AgentAbility(agent),capacity=30m+15m*MatchWorkerRules.Band(ability),total=agent.PreviousAssignedMinutes+segmentMinutes;
         decimal effective=WorkloadEffective(ability,capacity,total);
+        if(morale is not null)effective=morale.Contribution(agent.UID,effective);
         return new(ability,capacity,total,effective,AgentModifier(effective));
     }
     public static decimal AssistedPsychology(decimal wrestler,decimal agent)=>MatchWorkerRules.Score(wrestler)+
         Math.Max(0m,MatchWorkerRules.Score(agent)-wrestler)*.50m;
-    public static StaffEvaluation Referee(RefereeStats referee,decimal wrestlingMinutes)
+    public static StaffEvaluation Referee(RefereeStats referee,decimal wrestlingMinutes,MoraleSnapshot? morale=null)
     {
         if(referee.UID<=0||referee.PreviousWrestlingMinutes<0m||wrestlingMinutes<0m)throw new ArgumentException("Invalid referee workload.");
         decimal capacity=60m+15m*MatchWorkerRules.Band(referee.Skill),total=referee.PreviousWrestlingMinutes+wrestlingMinutes;
-        decimal effective=WorkloadEffective(referee.Skill,capacity,total),modifier=RefereeModifier(effective);
+        decimal effective=WorkloadEffective(referee.Skill,capacity,total);
+        if(morale is not null)effective=morale.Contribution(referee.UID,effective);
+        decimal modifier=RefereeModifier(effective);
         return new(referee.Skill,capacity,total,effective,referee.RefereeRole?modifier:Math.Max(0m,modifier));
     }
     public static decimal GuestCrowd(decimal popularity)=>new decimal[]{0m,0m,.01m,.02m,.03m,.04m,.05m,.06m,.08m,.10m}[MatchWorkerRules.Band(popularity)];
     public static decimal GuestOveruse(int matchNumber)=>matchNumber<1?throw new ArgumentOutOfRangeException(nameof(matchNumber)):
         Math.Min(.25m,(matchNumber-1)*.05m);
     public static RefereeEvaluation EvaluateReferees(RefereeStats original,RefereeStats? replacement,decimal wrestlingMinutes,
-        decimal? originalMinutes,int previousGuestMatches,AttributeRatingContext? attributes=null)
+        decimal? originalMinutes,int previousGuestMatches,AttributeRatingContext? attributes=null,MoraleSnapshot? morale=null)
     {
         if(previousGuestMatches<0||wrestlingMinutes<=0m||replacement?.UID==original.UID||replacement is null&&originalMinutes.HasValue)
             throw new ArgumentException("Invalid referee assignments.");
         decimal first=replacement is null?wrestlingMinutes:originalMinutes??wrestlingMinutes*.75m;
         if(first<0m||first>wrestlingMinutes)throw new ArgumentOutOfRangeException(nameof(originalMinutes));
-        var a=Referee(original,first);
-        var b=replacement is null?null:Referee(replacement,wrestlingMinutes-first);
+        var a=Referee(original,first,morale);
+        var b=replacement is null?null:Referee(replacement,wrestlingMinutes-first,morale);
         if(attributes is not null)
         {
             a=a with {Modifier=AttributeEffectRules.RefereeContribution(attributes.Of(original.UID),a.Modifier)};
@@ -114,9 +118,9 @@ public static class MatchStaffRules
         return Math.Sign(difference)*(m<20m?0m:m<30m?.02m:m<40m?.04m:m<50m?.06m:.08m);
     }
     public static MatchCommentaryEvaluation Commentary(bool broadcast,IReadOnlyList<CommentatorSkills> team,
-        IReadOnlyList<CommentaryExperienceEntry> history,Func<ChemistryKey,MatchChemistryLevel?> chemistry,decimal preliminary)
+        IReadOnlyList<CommentaryExperienceEntry> history,Func<ChemistryKey,MatchChemistryLevel?> chemistry,decimal preliminary,MoraleSnapshot? morale=null)
     {
-        var evaluation=CommentaryExperienceRules.Evaluate(broadcast,team,history);
+        var evaluation=CommentaryExperienceRules.Evaluate(broadcast,morale is null||!broadcast?team:team.Select(w=>w with {PlayByPlay=morale.Contribution(w.WorkerUID,w.PlayByPlay),Colour=morale.Contribution(w.WorkerUID,w.Colour)}).ToArray(),history);
         if(!broadcast||team.Count==0)return new(evaluation.MissingCommentaryPenalty,null,null,0m,0m);
         var pairs=CommentaryExperienceRules.Pairs(team.Select(w=>w.WorkerUID).ToArray());
         decimal adjustment=pairs.Count==0?0m:pairs.Average(p=>MatchChemistryRules.Points(
@@ -127,5 +131,5 @@ public static class MatchStaffRules
     }
     public static decimal ManagerAbility(ManagerStats m)=>MatchWorkerRules.Clamp(MatchWorkerRules.Score(m.Acting)*.60m+
         MatchWorkerRules.Score(m.Charisma)*.30m+MatchWorkerRules.Score(m.Popularity)*.10m+MatchChemistryRules.Points(m.Chemistry));
-    public static decimal ManagerModifier(ManagerStats m)=>new decimal[]{-.10m,-.08m,-.06m,-.04m,-.02m,0m,.03m,.06m,.09m,.12m}[MatchWorkerRules.Band(ManagerAbility(m))];
+    public static decimal ManagerModifier(ManagerStats m,MoraleSnapshot? morale=null)=>new decimal[]{-.10m,-.08m,-.06m,-.04m,-.02m,0m,.03m,.06m,.09m,.12m}[MatchWorkerRules.Band(morale?.Contribution(m.UID,ManagerAbility(m))??ManagerAbility(m))];
 }

@@ -1,3 +1,4 @@
+using PWR.Gameplay.Morale;
 using PWR.Gameplay.Momentum;
 using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Storylines;
@@ -141,9 +142,10 @@ public static class AngleRatingRules
 
     // Called for completed actual parts only. Caller persists result, discovery identities, show
     // heat/workload, history and consequences atomically with the durable completion marker.
-    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null)
+    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null)
     {
         if(processedAngleUIDs.Contains(input.AngleUID))throw new InvalidOperationException("Load the existing completed angle result.");
+        if(morale is not null&&morale.CompanyUID!=input.CompanyUID)throw new ArgumentException("Morale snapshot company mismatch.");
         if(momentum is not null&&momentum.CompanyUID!=input.CompanyUID)throw new ArgumentException("Momentum snapshot company mismatch.");
         Validate(input);
         decimal heat=input.CrowdManagement?MatchWorkerRules.Score(input.CrowdHeat):50m,weight=ProductEntertainment(input.ProductFeatures);
@@ -162,7 +164,7 @@ public static class AngleRatingRules
                 var link=part.ManagerLinks.SingleOrDefault(l=>l.ClientUID==worker);
                 return link is null?0m:MatchChemistryRules.Points(Chemistry(ChemistryKey.Create(link.ManagerUID,worker,MatchChemistryType.Managing)))/100m;
             }
-            var individuals=part.Participants.Select(p=>AngleParticipantRules.Evaluate(p,part,input.Dialogue,policy,Manager(p.Worker.UID),attributes,momentum)).ToArray();
+            var individuals=part.Participants.Select(p=>AngleParticipantRules.Evaluate(p,part,input.Dialogue,policy,Manager(p.Worker.UID),attributes,momentum,morale)).ToArray();
             decimal? entertainment=Aggregate(individuals,true,policy);
             decimal crowd=Aggregate(individuals,false,policy)??throw new InvalidOperationException("No crowd contribution.");
             decimal starting=StartingHeatModifier(part,heat,input.CrowdManagement);
@@ -192,8 +194,8 @@ public static class AngleRatingRules
             }
         }
         decimal minutes=results.Sum(r=>r.Part.Minutes),combined=results.Average(r=>r.Rating);
-        var agent=MatchStaffRules.Agent(input.Agent,minutes);
-        var commentary=MatchStaffRules.Commentary(input.IsBroadcast,input.Commentators,input.CommentaryHistory,Chemistry,combined);
+        var agent=MatchStaffRules.Agent(input.Agent,minutes,morale);
+        var commentary=MatchStaffRules.Commentary(input.IsBroadcast,input.Commentators,input.CommentaryHistory,Chemistry,combined,morale);
         var modifiers=new[]{new RatingModifier("Road Agent",agent.Modifier*.50m),new RatingModifier("Commentary",commentary.Modifier*.50m)};
         decimal ceiling=DurationCeiling(minutes,policy.FractionalDurationCeiling);
         decimal beforeCeiling=MatchRatingRules.FinalSegment(combined,modifiers),final=Math.Min(ceiling,beforeCeiling);
