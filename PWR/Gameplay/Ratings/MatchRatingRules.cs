@@ -1,3 +1,4 @@
+using PWR.Gameplay.Gimmicks;
 using PWR.Gameplay.Attributes;
 using PWR.Booking;
 using PWR.Gameplay.Commentary;
@@ -91,9 +92,9 @@ public static class MatchRatingRules
     public static decimal Script(IReadOnlyList<MatchWorker> workers,decimal agent)=>agent*.70m+workers.Average(w=>w.Basics)*.30m;
     public static decimal Overbook(IReadOnlyList<MatchWorker> workers,decimal agent)=>agent*.40m+workers.Average(w=>w.Acting)*.35m+workers.Max(w=>w.Psychology)*.25m;
     public static decimal MomentumModifier(decimal momentum)=>(MatchWorkerRules.Band(momentum)-5)*.05m;
-    public static decimal GimmickModifier(GimmickClass gimmick)=>gimmick switch
-    {GimmickClass.Awful=>-.20m,GimmickClass.Poor=>-.10m,GimmickClass.Average=>0m,GimmickClass.VeryGood=>.05m,
-        GimmickClass.Great=>.10m,GimmickClass.Legendary=>.20m,_=>throw new InvalidOperationException("Resolve Random before gameplay.")};
+    // TODO(PWR-GI-11): Supply contract-specific freshness for actual execution; legacy callers may omit it until wired.
+    public static decimal GimmickModifier(GimmickClass gimmick,GimmickStatus? freshness=null)=>
+        freshness.HasValue?GimmickRules.CrowdModifier(gimmick,freshness.Value):GimmickRules.RatingModifier(gimmick);
     public static decimal IndividualCrowdBase(MatchWorker worker)=>MatchWorkerRules.Score(worker.Popularity)*.70m+
         MatchWorkerRules.Score(worker.Charisma)*.20m+MatchWorkerRules.Score(worker.StarQuality)*.10m;
     public static decimal StorylineModifier(decimal heat,decimal crowd)
@@ -261,7 +262,7 @@ public static class MatchRatingRules
             var facts=attributes?.Match(w.UID);
             var effective=attributes is null?w:w with {StarQuality=AttributeEffectRules.StarQuality(attributes.Of(w.UID),w.StarQuality,facts!.SeasonFinale,facts.HistoricEvent)};
             decimal crowd=MatchWorkerRules.Clamp(p.CrowdCombination(IndividualCrowdBase(effective),new[]{MomentumModifier(w.LongTermMomentum),
-                GimmickModifier(w.Gimmick),managers.DefaultIfEmpty(0m).Average()}));
+                GimmickModifier(w.Gimmick,w.Freshness),managers.DefaultIfEmpty(0m).Average()}));
             if(attributes is not null)crowd=AttributeEffectRules.Rating(crowd,AttributeCalculation.CrowdContribution,
                 AttributeEffectRules.Crowd(attributes.Of(w.UID),facts!.HomeRegion,facts.SeasonFinale,m.Aim));
             return new RatedParticipant(w.UID,performances.Single(x=>x.WorkerUID==w.UID).Final,crowd,m.SurvivalSeconds.GetValueOrDefault(w.UID));

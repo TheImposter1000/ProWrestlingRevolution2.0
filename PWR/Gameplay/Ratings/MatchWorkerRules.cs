@@ -1,3 +1,4 @@
+using PWR.Gameplay.Gimmicks;
 using PWR.Gameplay.Attributes;
 namespace PWR.Gameplay.Ratings;
 
@@ -8,7 +9,7 @@ public sealed record MatchWorker(int UID,int Side,IReadOnlyDictionary<PrimarySki
     decimal Basics,decimal Psychology,decimal Selling,decimal Stamina,decimal Athleticism,decimal Power,
     decimal Consistency,decimal Experience,decimal Fatigue,decimal RingRust,decimal Morale,
     decimal Head,decimal Body,decimal Arms,decimal Legs,decimal Popularity,decimal Charisma,decimal StarQuality,
-    decimal Acting,decimal LongTermMomentum,GimmickClass Gimmick,bool Available);
+    decimal Acting,decimal LongTermMomentum,GimmickClass Gimmick,bool Available,GimmickStatus? Freshness=null);
 public sealed record IndividualFocus(bool Domination=false,bool KeepStrong=false,bool Protect=false,bool KeepItSimple=false,bool Burial=false);
 public sealed record PerformanceResult(int WorkerUID,decimal Base,decimal Variation,decimal ComfortableMinutes,
     decimal StaminaPenalty,decimal FatiguePenalty,decimal RustPenalty,decimal HealthPenalty,decimal MoraleModifier,

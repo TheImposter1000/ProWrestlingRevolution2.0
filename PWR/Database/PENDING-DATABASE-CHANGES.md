@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (37 open)
+## System checklist (38 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -476,6 +476,16 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Reconciliation / exclusions:** No actual MDB edits. Inspect constraints and backfill, invalid-load recovery, legacy name mappings (including revised names 59/92/428), runtime dates/identity and original history. Link DB-029/030/036 and future Gimmicks, Worker Popularity, Momentum, skills, injuries and incidents. Source: [022 implementation](../Gameplay/Attributes/IMPLEMENTATION.md); PWR-AT-01–15.
 
+### PWR-DB-038 | 023 Gimmicks
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse tblWorker.FaceGimmicks, FaceGimmicks_Basis, HeelGimmicks, HeelGimmicks_Basis; tblContract.Gimmick, GimmickBasis, GimmickRating, GimmickStatus, existing Alignment; tblAlternate.Gimmick and GimmickBasis. Preserve free-text names, basis 0 None and 1–15, rating 0 Random and 1–6, status 0 Random and 1–4. Existing field names/types/lengths/defaults/keys require actual MDB inspection. No additional editable fields or library.
+
+**Save MDB:** Same active contract fields; persist logical contract-specific identity and exact fractional Effectiveness, generated lifespan, consumed lifespan, advantage/disadvantage, historical debut/retirement/Legendary dates, adjustment cooldown/history, last turn/debut, planned action/idea, previous character history, qualifying distinct ScheduleUIDs and completed development/month/action checkpoints. Worker-level recognized canonical identities for single AttributeUID 462; reuse tblAttribute assignment and existing Creative Idea outcomes/consumption/history, original worker/contract/company IDs. Actual physical representation/types/indices/transaction mapping pending. No assumed new table or column, no new System catalogue.
+
+**Reconciliation / exclusions:** Existing starting Random resolution and manual classifications require explicit initialization policies. Preserve existing save state; no reroll, invented starting dates or duplicate history. Verify legacy identity/recognition, exact decimal precision, dates and partial months; never overwrite worker face/heel defaults. Profile only displays name, basis, rating, status, advantage/disadvantage. Developmental instructions are logical, no new editable field. Coordinate DB-003, DB-024, DB-029/030, DB-037 and future 024. Source: [023 implementation](../Gameplay/Gimmicks/IMPLEMENTATION.md), supplied 023 sections 17–20; PWR-GI-01–16.
+
 ## Shared migration prerequisites (not additional gameplay systems)
 
 - [ ] Obtain actual clean copies of PWRDefault.mdb, PWRSave.mdb and relevant System catalogues; inventory tables, columns, DAO/OleDb types, widths, nullability, defaults, indexes, PK/FK relationships and existing rows. Compare both structures and historical schema reports before classifying any proposed field as missing. PWR-INT-01.
@@ -750,3 +760,5 @@ No physical schema inspections or migrations completed for this baseline. All in
 December 14, 2026: PWR-DB-036 added for 021 Backstage Management. 36 system bundles open. No new physical tables/fields authorized; all existing mappings and logical factor persistence require review.
 
 December 14, 2026: PWR-DB-037 added for 022 Worker Attributes; 37 system bundles open. No new physical tables/columns authorized.
+
+December 14, 2026: PWR-DB-038 added for 023 Gimmicks; 38 system bundles open. No new physical tables/columns authorized.
