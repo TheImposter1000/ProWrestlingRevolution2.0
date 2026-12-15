@@ -1,3 +1,4 @@
+using PWR.Gameplay.Momentum;
 using PWR.Gameplay.Gimmicks;
 using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Commentary;
@@ -20,7 +21,7 @@ public enum AngleLanguage { Fluent,Passable,Basic,CannotSpeak }
 public sealed record AngleWorker(int UID,string Name,decimal RegionalPopularity,decimal StarQuality,decimal Momentum,
     GimmickClass Gimmick,ContractPush? Push,decimal Charisma,decimal Microphone,decimal Acting,decimal Selling,
     decimal Menace,decimal SexAppeal,decimal Brawling,decimal Puroresu,decimal Hardcore,decimal Consistency,decimal Morale,GimmickStatus? Freshness=null);
-public sealed record AngleParticipant(AngleWorker Worker,AngleRole Role,bool Speaks,bool AvailableForActualPerformance,AngleLanguage? Language=null);
+public sealed record AngleParticipant(AngleWorker Worker,AngleRole Role,bool Speaks,bool AvailableForActualPerformance,AngleLanguage? Language=null,BookingOutcome Outcome=BookingOutcome.Neutral);
 public sealed record AngleManagerLink(int ManagerUID,int ClientUID);
 public sealed record AnglePart(string Name,decimal Minutes,AngleLocation Location,AngleType Type,AngleStatus Status,
     AngleContent Content,IReadOnlyList<AngleParticipant> Participants,IReadOnlyList<Storyline> Storylines,
@@ -145,7 +146,7 @@ public static class AngleParticipantRules
         return limit;
     }
     public static decimal Apply(decimal basis,IEnumerable<RatingModifier> modifiers)=>MatchWorkerRules.Clamp(basis*(1m+modifiers.Sum(m=>m.Fraction)));
-    public static AngleIndividual Evaluate(AngleParticipant p,AnglePart part,AngleDialogue dialogue,AnglePolicies policy,decimal managerChemistry,AttributeRatingContext? attributes=null)
+    public static AngleIndividual Evaluate(AngleParticipant p,AnglePart part,AngleDialogue dialogue,AnglePolicies policy,decimal managerChemistry,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null)
     {
         var w=p.Worker;var facts=attributes?.Angle(w.UID);
         if(attributes is not null)w=w with {StarQuality=AttributeEffectRules.StarQuality(attributes.Of(w.UID),w.StarQuality,facts!.SeasonFinale,facts.HistoricEvent)};
@@ -169,7 +170,7 @@ public static class AngleParticipantRules
         }
         if(crowdBase.HasValue)
         {
-            Add(crowd,"Momentum",MatchRatingRules.MomentumModifier(w.Momentum));
+            Add(crowd,"Momentum",momentum?.Crowd(w.UID)??MatchRatingRules.MomentumModifier(w.Momentum));
             if(PrincipalPerformance(p.Role))Add(crowd,"Gimmick",MatchRatingRules.GimmickModifier(w.Gimmick,w.Freshness));
             Add(crowd,"Role duration",-RoleDurationPenalty(p.Role,part.Minutes));
         }

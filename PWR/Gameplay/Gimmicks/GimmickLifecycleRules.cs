@@ -16,7 +16,7 @@ public sealed record PlannedGimmick(int ActionUID,int CharacterUID,string Name,G
 public sealed record ContractGimmickState(int ContractUID,int WorkerUID,int CompanyUID,GimmickAlignment Alignment,
     GimmickCharacter? Active,IReadOnlyList<GimmickCharacter> Previous,PlannedGimmick? Planned,DateOnly? LastDebut,DateOnly? LastTurn,
     DateOnly? LastProcessedMonth,IReadOnlySet<int> QualifyingShows,IReadOnlySet<int> DevelopedShows,IReadOnlySet<int> ProcessedActions);
-public sealed record GimmickChange(ContractGimmickState State,bool Applied,bool RatingChanged,bool StatusChanged,int? ConsumedIdeaUID=null);
+public sealed record GimmickChange(ContractGimmickState State,bool Applied,bool RatingChanged,bool StatusChanged,int? ConsumedIdeaUID=null,bool NewCharacterDebut=false,GimmickClass? CompletedTurnReception=null);
 public sealed record GimmickAdjustmentResult(GimmickChange Change,bool Success,bool DisadvantageRemoved);
 public sealed record GimmickProfile(string Name,GimmickBasis Basis,GimmickClass Rating,GimmickStatus Status,GimmickAdvantage? Advantage,GimmickDisadvantage? Disadvantage);
 public sealed record GimmickDevelopmentComparison(int SegmentUID,decimal ActualCrowd,decimal ExpectedCrowd);
@@ -129,7 +129,7 @@ public static class GimmickLifecycleRules
             GimmickRules.DebutPenalty(state.LastDebut,show.ShowDate),promotionPoints,variation());
         var next=NewCharacter(plan.CharacterUID,new(plan.Name,plan.Basis),score,show.ShowDate,lifespan,traits);
         // Month attribution across a midmonth switch is pending; caller must resolve it before processing month.
-        return Changed(state,Activate(state,next,action,show.ShowDate),plan.IdeaUID);
+        return Changed(state,Activate(state,next,action,show.ShowDate),plan.IdeaUID) with {NewCharacterDebut=true};
     }
     public static GimmickChange Return(ContractGimmickState state,int action,ScheduledShow show,bool appearedOnscreen,bool authorized,
         Func<GimmickCharacter,DateOnly,DateOnly?> resolveCooldown,Func<DateOnly?,DateOnly,DateOnly?> resolveFrequencyHistory)
@@ -174,12 +174,12 @@ public static class GimmickLifecycleRules
         if(action<=0||!authorized||alignment==state.Alignment||!Enum.IsDefined(alignment)||show.ShowDate<c.Debuted)throw new InvalidOperationException("Invalid turn.");
         _=GimmickRules.TurnPenalty(state.LastTurn,show.ShowDate);
         return Changed(state,state with {Alignment=alignment,LastTurn=show.ShowDate,
-            Active=c with {Consumed=c.Consumed*(1m-GimmickRules.TurnRecovery(reception))},ProcessedActions=Add(state.ProcessedActions,action)});
+            Active=c with {Consumed=c.Consumed*(1m-GimmickRules.TurnRecovery(reception))},ProcessedActions=Add(state.ProcessedActions,action)}) with {CompletedTurnReception=reception};
     }
     // For adjust/change turns apply the actual adjustment/debut plan first, then update alignment in the same transaction.
     // No ordinary reception freshness benefit. Never call for a merely planned or failed-to-execute change.
     public static GimmickChange FinishOtherTurn(ContractGimmickState before,GimmickChange executed,int action,ScheduledShow show,
-        GimmickAlignment alignment,GimmickTurnOption option,bool authorized)
+        GimmickAlignment alignment,GimmickTurnOption option,bool authorized,GimmickClass? completedReception=null)
     {
         Completed(before,show);
         if(!executed.Applied||!authorized||option is not (GimmickTurnOption.Adjust or GimmickTurnOption.Change)||
@@ -188,7 +188,9 @@ public static class GimmickLifecycleRules
             (option==GimmickTurnOption.Adjust&&before.Active?.CharacterUID!=executed.State.Active?.CharacterUID)||
             (option==GimmickTurnOption.Change&&before.Active?.CharacterUID==executed.State.Active?.CharacterUID))throw new InvalidOperationException("Invalid completed turn.");
         _=GimmickRules.TurnPenalty(before.LastTurn,show.ShowDate);
-        return Changed(before,executed.State with {Alignment=alignment,LastTurn=show.ShowDate},executed.ConsumedIdeaUID);
+        if(completedReception.HasValue)_=GimmickRules.TurnRecovery(completedReception.Value);
+        return Changed(before,executed.State with {Alignment=alignment,LastTurn=show.ShowDate},executed.ConsumedIdeaUID) with
+            {NewCharacterDebut=executed.NewCharacterDebut,CompletedTurnReception=completedReception};
     }
     public static GimmickChange CompleteShow(ContractGimmickState state,ScheduledShow show,int actualCharacterUID,bool onscreen,bool unbroadcastHouse,
         IReadOnlyList<GimmickDevelopmentComparison> comparisons,IReadOnlySet<int> ids,Func<decimal,decimal> fractionalPolicy,

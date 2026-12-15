@@ -1,3 +1,4 @@
+using PWR.Gameplay.Momentum;
 using PWR.Booking;
 using PWR.Gameplay.CompanyPopularity;
 using PWR.Gameplay.CommercialPartnerships;
@@ -206,9 +207,10 @@ public static class WorkerPopularityLifecycleRules
     public static WorkerShowPopularityResult CompleteShow(ScheduledShow show,PopularityShowType type,int attendance,
         IReadOnlyDictionary<int,WorkerPopularityState> worldSnapshot,IReadOnlyList<WorkerShowParticipation> participants,
         IReadOnlyDictionary<int,string> geography,IEnumerable<WorkerBroadcastExposure> broadcasts,
-        IReadOnlySet<(int ScheduleUID,int WorkerUID)> processed,WorkerShowPolicies policies)
+        IReadOnlySet<(int ScheduleUID,int WorkerUID)> processed,WorkerShowPolicies policies,MomentumSnapshot? momentum=null)
     {
         StandardSpillover.ValidateGeography(geography);
+        if(momentum is not null&&momentum.CompanyUID!=show.CompanyUID)throw new ArgumentException("Momentum snapshot company mismatch.");
         if(show.Status!=ScheduledShowStatus.Completed||show.ScheduleUID<=0||show.CompanyUID<=0||!geography.ContainsKey(show.Region)||
             attendance<0||!Enum.IsDefined(type)||participants.Select(p=>p.WorkerUID).Distinct().Count()!=participants.Count)
             throw new ArgumentException("Authoritative completed show and unique worker participation required.");
@@ -250,14 +252,19 @@ public static class WorkerPopularityLifecycleRules
                 if(house)return WorkerPopularityRules.HouseGain(r.Popularity,p.HouseParticipant,r.RegionUID==show.Region);
                 decimal exposure=coverage[r.RegionUID]+(r.RegionUID==show.Region&&(normal||passive!.PresentedLive)?live:0m);
                 if(exposure==0m)return 0m;
-                if(passive is not null)return WorkerPopularityRules.CapShow(WorkerPopularityRules.PassiveBase(passive.Duty)*terms.Multiplier*exposure,type,r.Popularity);
+                if(passive is not null)
+                {
+                    decimal passiveEarned=WorkerPopularityRules.PassiveBase(passive.Duty)*terms.Multiplier*exposure;
+                    return WorkerPopularityRules.CapShow(momentum?.Popularity(p.WorkerUID,passiveEarned)??passiveEarned,type,r.Popularity);
+                }
                 decimal basis=WorkerPopularityRules.BaseChange(average,r.Popularity);
                 if(basis>0m)basis*=performance;
                 var scope=Scope(p,r.RegionUID,r.Popularity,basis,pre[r.RegionUID],policies);
                 decimal earned=scope.Change;
                 if(earned>0m)earned*=1m+WorkerPopularityRules.PositiveModifier(p.Attributes,p.AppearanceGimmick,false,scope.AdditionalAttributeFraction);
-                // Short Term Momentum deliberately absent until 025; Long Term is already in 020 Crowd.
-                return WorkerPopularityRules.CapShow(earned*terms.Multiplier*exposure,type,r.Popularity);
+                // 025: use the same frozen pre-show company state as Crowd, before caps/diminishing.
+                decimal exposed=earned*terms.Multiplier*exposure;
+                return WorkerPopularityRules.CapShow(momentum?.Popularity(p.WorkerUID,exposed)??exposed,type,r.Popularity);
             });
             results.Add(Apply(s,metadata,geography,direct,WorkerPopularityRules.SpilloverModifier(p.Attributes,p.SpilloverGimmick),policies.Floors));
         }

@@ -1,3 +1,4 @@
+using PWR.Gameplay.Momentum;
 using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Storylines;
 
@@ -123,7 +124,7 @@ public static class AngleRatingRules
         {
             if(part.Minutes<=0m||!Enum.IsDefined(part.Location)||!Enum.IsDefined(part.Type)||!Enum.IsDefined(part.Status)||!Enum.IsDefined(part.Content)||
                 part.Participants.Count==0||part.Participants.Select(p=>p.Worker.UID).Distinct().Count()!=part.Participants.Count||
-                part.Participants.Any(p=>p.Worker.UID<=0||string.IsNullOrWhiteSpace(p.Worker.Name)||!Enum.IsDefined(p.Role)||
+                part.Participants.Any(p=>p.Worker.UID<=0||string.IsNullOrWhiteSpace(p.Worker.Name)||!Enum.IsDefined(p.Role)||!Enum.IsDefined(p.Outcome)||p.Role==AngleRole.OffScreen&&p.Outcome!=BookingOutcome.Neutral||
                     p.Role is not (AngleRole.OffScreen or AngleRole.SubjectOfVideo)&&!p.AvailableForActualPerformance||
                     p.Speaks&&!AngleParticipantRules.CanSpeak(p.Role)||!p.Speaks&&AngleParticipantRules.RequiresSpeech(p.Role))||
                 part.Participants.All(p=>p.Role is AngleRole.OffScreen or AngleRole.BackgroundPlayer)||
@@ -140,9 +141,10 @@ public static class AngleRatingRules
 
     // Called for completed actual parts only. Caller persists result, discovery identities, show
     // heat/workload, history and consequences atomically with the durable completion marker.
-    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null)
+    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null)
     {
         if(processedAngleUIDs.Contains(input.AngleUID))throw new InvalidOperationException("Load the existing completed angle result.");
+        if(momentum is not null&&momentum.CompanyUID!=input.CompanyUID)throw new ArgumentException("Momentum snapshot company mismatch.");
         Validate(input);
         decimal heat=input.CrowdManagement?MatchWorkerRules.Score(input.CrowdHeat):50m,weight=ProductEntertainment(input.ProductFeatures);
         var discoveries=new Dictionary<ChemistryKey,ChemistryDiscovery>();
@@ -160,7 +162,7 @@ public static class AngleRatingRules
                 var link=part.ManagerLinks.SingleOrDefault(l=>l.ClientUID==worker);
                 return link is null?0m:MatchChemistryRules.Points(Chemistry(ChemistryKey.Create(link.ManagerUID,worker,MatchChemistryType.Managing)))/100m;
             }
-            var individuals=part.Participants.Select(p=>AngleParticipantRules.Evaluate(p,part,input.Dialogue,policy,Manager(p.Worker.UID),attributes)).ToArray();
+            var individuals=part.Participants.Select(p=>AngleParticipantRules.Evaluate(p,part,input.Dialogue,policy,Manager(p.Worker.UID),attributes,momentum)).ToArray();
             decimal? entertainment=Aggregate(individuals,true,policy);
             decimal crowd=Aggregate(individuals,false,policy)??throw new InvalidOperationException("No crowd contribution.");
             decimal starting=StartingHeatModifier(part,heat,input.CrowdManagement);

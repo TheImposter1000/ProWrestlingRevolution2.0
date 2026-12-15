@@ -1,3 +1,4 @@
+using PWR.Gameplay.Momentum;
 using PWR.Gameplay.Gimmicks;
 using PWR.Gameplay.Attributes;
 using PWR.Booking;
@@ -91,7 +92,7 @@ public static class MatchRatingRules
     public static decimal CallInRing(IReadOnlyList<MatchWorker> workers)=>workers.Max(w=>w.Psychology)*.70m+workers.Average(w=>w.Experience)*.30m;
     public static decimal Script(IReadOnlyList<MatchWorker> workers,decimal agent)=>agent*.70m+workers.Average(w=>w.Basics)*.30m;
     public static decimal Overbook(IReadOnlyList<MatchWorker> workers,decimal agent)=>agent*.40m+workers.Average(w=>w.Acting)*.35m+workers.Max(w=>w.Psychology)*.25m;
-    public static decimal MomentumModifier(decimal momentum)=>(MatchWorkerRules.Band(momentum)-5)*.05m;
+    public static decimal MomentumModifier(decimal momentum,bool enabled=true)=>enabled?(MatchWorkerRules.Band(momentum)-5)*.05m:0m;
     // TODO(PWR-GI-11): Supply contract-specific freshness for actual execution; legacy callers may omit it until wired.
     public static decimal GimmickModifier(GimmickClass gimmick,GimmickStatus? freshness=null)=>
         freshness.HasValue?GimmickRules.CrowdModifier(gimmick,freshness.Value):GimmickRules.RatingModifier(gimmick);
@@ -181,8 +182,9 @@ public static class MatchRatingRules
     // Execute only actual resolved match details. Injuries/finish overrides and fall/elimination
     // simulation must precede this call. No separate progression formulas or persistence side effects.
     public static MatchRatingResult Evaluate(MatchRatingInput m,MatchRatingPolicies p,CreativeDeployment? creative=null,
-        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null,AttributeRatingContext? attributes=null)
+        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null)
     {
+        if(momentum is not null&&momentum.CompanyUID!=m.CompanyUID)throw new ArgumentException("Momentum snapshot company mismatch.");
         if(m.MatchUID<=0||m.CompanyUID<=0||m.WrestlingMinutes<=0m||m.SegmentMinutes<m.WrestlingMinutes||
             !Enum.IsDefined(m.Rule)||!Enum.IsDefined(m.Entrances)||!MatchBookingRules.CompatibleFinish(m.Finish,m.AllowedVictoryConditions,p.SpecialFinishCompatibility)||
             m.Finish.WinningSide.HasValue&&!m.Workers.Any(w=>w.Side==m.Finish.WinningSide))
@@ -261,7 +263,7 @@ public static class MatchRatingRules
                 {Chemistry=Chemistry(ChemistryKey.Create(x.UID,x.ClientUID,MatchChemistryType.Managing))})).ToArray();
             var facts=attributes?.Match(w.UID);
             var effective=attributes is null?w:w with {StarQuality=AttributeEffectRules.StarQuality(attributes.Of(w.UID),w.StarQuality,facts!.SeasonFinale,facts.HistoricEvent)};
-            decimal crowd=MatchWorkerRules.Clamp(p.CrowdCombination(IndividualCrowdBase(effective),new[]{MomentumModifier(w.LongTermMomentum),
+            decimal crowd=MatchWorkerRules.Clamp(p.CrowdCombination(IndividualCrowdBase(effective),new[]{momentum?.Crowd(w.UID)??MomentumModifier(w.LongTermMomentum),
                 GimmickModifier(w.Gimmick,w.Freshness),managers.DefaultIfEmpty(0m).Average()}));
             if(attributes is not null)crowd=AttributeEffectRules.Rating(crowd,AttributeCalculation.CrowdContribution,
                 AttributeEffectRules.Crowd(attributes.Of(w.UID),facts!.HomeRegion,facts.SeasonFinale,m.Aim));

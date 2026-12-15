@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (39 open)
+## System checklist (40 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -496,6 +496,16 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Reconciliation / exclusions:** 019 shared StandardSpillover map in C# (DB-028) but separate Company exposure policy, worker additive exposure (DB-009), existing result/history adapters (DB-029/030/035), 022 UID429 correction and single 495 assignment/history (DB-037), 023 actual character context (DB-038), 021 global Perception projection (DB-036). Do not renumber existing incident enums for proposed significance UIDs. Do not duplicate existing contracts, ratings, history or external awards. All runtime fields/keys/types require inspection and approval; no new physical fields authorized. Source: [024 implementation](../Gameplay/Popularity/IMPLEMENTATION.md), supplied 024 sections 16,27–29; PWR-WP-01–16.
 
+### PWR-DB-040 | 025 Worker Momentum
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Reuse existing Contract Editor Momentum classification selection and configured starting contract data. Original ContractEditorLookups values 0 Random,1 Very Cold,2 Cold,3 Cool,4 Neutral,5 Warm,6 Hot,7 Very Hot,8 White Hot; new ten semantic choices and approved initial scores 5/15/25/35/45/55/65/75/85/95. New stored IDs, explicit legacy conversion and Random distribution not approved. Verify both MDBs and original editor/loader mappings before migration. No separate editable STM/LTM/Apathy fields. No new System catalogue.
+
+**Save MDB:** Supplied 025 reports Unicode strings Momentum, tblContract, tblContractOffer, tblContractTermination and tblWorkerHistory in prior physical MDB inspection; this establishes names only. Logical worker/company unique relationship with decimal STM/LTM 0–100, nonnegative whole Apathy count, former employment final LTM and departure date; continuous employment across contract changes and independent employers. Reuse existing completion/history identities for show, match, angle, storyline/participant final award, Gimmick debut, turn and Final Boss acquisition/removal provenance. Angle participant Outcome is optional Neutral default (seven semantic outcomes); verify booking/history data and existing field support before proposing additions. Preserve existing actual scores and prior awards; no dedicated Momentum History or independently stored editable classification. Actual field types, keys, precision, null/default/backfill and transaction boundaries require inspection and approval. No physical new fields or tables authorized.
+
+**Reconciliation / exclusions:** DB-020 Storylines, DB-029/030 Ratings/Angle, DB-036 Backstage, DB-037 Attributes UID440, DB-038 Gimmicks, DB-039 Popularity, contract/child company histories and future settings. Actual state independent of contract UID across continuous worker/company employment. Reuse actual legacy employment history, not inferred date or neutral prior value. Existing Enable Momentum setting binding pending; no new switch. Source: [025 implementation](../Gameplay/Momentum/IMPLEMENTATION.md), supplied 025 sections 22–24; PWR-WM-01–16.
+
 ## Shared migration prerequisites (not additional gameplay systems)
 
 - [ ] Obtain actual clean copies of PWRDefault.mdb, PWRSave.mdb and relevant System catalogues; inventory tables, columns, DAO/OleDb types, widths, nullability, defaults, indexes, PK/FK relationships and existing rows. Compare both structures and historical schema reports before classifying any proposed field as missing. PWR-INT-01.
@@ -774,3 +784,5 @@ December 14, 2026: PWR-DB-037 added for 022 Worker Attributes; 37 system bundles
 December 14, 2026: PWR-DB-038 added for 023 Gimmicks; 38 system bundles open. No new physical tables/columns authorized.
 
 December 14, 2026: PWR-DB-039 added for 024 Worker Popularity; 39 system bundles open. Existing Popularity table names documented, complete schema unverified. 019 Spillover map resolved in C#, no physical changes.
+
+December 15, 2026: PWR-DB-040 added for 025 Worker Momentum; 40 system bundles open. Legacy 0–8 classification conversion and runtime relationship state pending physical reconciliation. No MDB changes.
