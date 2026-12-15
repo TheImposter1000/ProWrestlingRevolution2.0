@@ -1,9 +1,10 @@
+using PWR.Gameplay.CommercialPartnerships;
 using PWR.Gameplay.Workers;
 
 namespace PWR.Gameplay.Backstage;
 
-// Company-specific perception, not worldwide perception or contract Push. Domain only.
-public enum BackstagePerception { Unimportant,Recognisable,WellKnown,Star,MajorStar }
+// Projection of global worldwide Perception, not company-relative recognition or contract Push. Domain only.
+public enum BackstagePerception { Unknown,Recognisable,WellKnown,Star,MajorStar }
 public enum BackstageView { EntireRoster,TonightsAttendees }
 public enum RelationshipCategory { Family,Personal,Professional,Romantic,MentorProtege }
 public sealed record BackstageWorker(int WorkerUID,string Name,bool InApplicableRoster,bool ActuallyAttending,
@@ -22,7 +23,7 @@ public sealed record PolicySaveResult(BackstagePolicies Policies,bool Changed);
 public static class BackstageInfluenceRules
 {
     // TODO(PWR-BS-01): Resolve shared 022 Attribute UIDs, hidden/permanent semantics and additional traits.
-    // TODO(PWR-BS-02): Map company Perception/Morale and applicable roster/attendance, including nonwrestling personnel.
+    // TODO(PWR-BS-02): Map worldwide Perception and company-specific Morale and actual roster/attendance, including nonwrestling personnel.
     // TODO(PWR-BS-03): Reconcile worker relationship identity and direction; existing five categories independent.
     // TODO(PWR-BS-04): Approve fractional classification boundaries; currently use upper-inclusive decimal ranges.
     public static decimal Score(decimal value)=>value is >=0m and <=100m?value:throw new ArgumentOutOfRangeException(nameof(value));
@@ -49,9 +50,16 @@ public static class BackstageInfluenceRules
             _=>throw new ArgumentOutOfRangeException(nameof(personality))
         };
     }
+    // 024 preserves the original five tiers and weighting, with the approved Unknown label.
+    public static BackstagePerception FromWorldwidePerception(WorldwidePerception perception)=>perception switch
+    {
+        WorldwidePerception.Unknown=>BackstagePerception.Unknown,WorldwidePerception.Recognisable=>BackstagePerception.Recognisable,
+        WorldwidePerception.WellKnown=>BackstagePerception.WellKnown,WorldwidePerception.Star=>BackstagePerception.Star,
+        WorldwidePerception.MajorStar=>BackstagePerception.MajorStar,_=>throw new ArgumentOutOfRangeException(nameof(perception))
+    };
     public static decimal PerceptionMultiplier(BackstagePerception? perception)=>perception switch
     {
-        BackstagePerception.Unimportant=>.50m,BackstagePerception.Recognisable=>.75m,
+        BackstagePerception.Unknown=>.50m,BackstagePerception.Recognisable=>.75m,
         null or BackstagePerception.WellKnown=>1m,BackstagePerception.Star=>1.25m,BackstagePerception.MajorStar=>1.50m,
         _=>throw new ArgumentOutOfRangeException(nameof(perception))
     };

@@ -108,9 +108,12 @@ public static class AttributeEffectRules
             +(aim.HasValue?Has(ids,424,finale?.10m:Major(aim.Value)?.05m:0m):0m));
     public static decimal StarQuality(IReadOnlySet<int> ids,decimal basis,bool finale,bool historic)=>
         Rating(basis,AttributeCalculation.StarQuality,Has(ids,298,-.20m)+Has(ids,299,-.10m)+Has(ids,300,.10m)+Has(ids,301,.20m)+Has(ids,425,finale?.10m:historic?.05m:0m));
+    public static decimal PositivePopularityFraction(IReadOnlySet<int> ids,bool mainstream=false,decimal additionalAttribute=0m)=>
+        Cap(AttributeCalculation.PositivePopularity,Has(ids,298,-.20m)+Has(ids,299,-.10m)+Has(ids,300,.10m)+Has(ids,301,.20m)+Has(ids,493,-.25m)+(mainstream?Has(ids,496,.25m):0m)+additionalAttribute);
     public static decimal PositivePopularity(IReadOnlySet<int> ids,decimal delta,bool mainstream=false)=>
-        delta<=0m?delta:delta*(1m+Cap(AttributeCalculation.PositivePopularity,Has(ids,298,-.20m)+Has(ids,299,-.10m)+Has(ids,300,.10m)+Has(ids,301,.20m)+Has(ids,493,-.25m)+(mainstream?Has(ids,496,.25m):0m)));
-    public static decimal Spillover(IReadOnlySet<int> ids,decimal delta)=>delta*(1m+Cap(AttributeCalculation.Spillover,Has(ids,494,.50m)));
+        delta<=0m?delta:delta*(1m+PositivePopularityFraction(ids,mainstream));
+    public static decimal SpilloverFraction(IReadOnlySet<int> ids)=>Cap(AttributeCalculation.Spillover,Has(ids,494,.50m));
+    public static decimal Spillover(IReadOnlySet<int> ids,decimal delta)=>delta*(1m+SpilloverFraction(ids));
     public static decimal Merchandise(IReadOnlySet<int> ids,decimal basis)=>basis*(1m+Cap(AttributeCalculation.Merchandise,Has(ids,298,-.50m)+Has(ids,299,-.25m)+Has(ids,300,.25m)+Has(ids,301,.50m)+Has(ids,414,.15m)+Has(ids,415,.15m)+Has(ids,416,.30m)));
     public static bool TagSpecialist(IReadOnlySet<int> first,IReadOnlySet<int> second,decimal experience,MatchChemistryLevel? chemistry)=>
         experience>=15m&&MatchChemistryRules.Points(chemistry)>=0m&&(first.Contains(217)||second.Contains(217));
@@ -119,7 +122,7 @@ public static class AttributeEffectRules
     public static decimal FiveStarBonus(IReadOnlySet<int> ids,decimal preliminary)=>ids.Contains(461)&&preliminary>=85m?.10m:0m;
     public static bool UnderdogRestriction(IReadOnlySet<int> ids,IndividualFocus focus)=>ids.Contains(429)&&(focus.Domination||focus.KeepStrong);
     public static decimal UnderdogLoss(IReadOnlySet<int> ids,decimal loss,IReadOnlyList<decimal> opponentWeightDifferences)=>
-        ids.Contains(429)&&loss<0m&&opponentWeightDifferences.Any(x=>x>30m)?loss*.50m:loss;
+        ids.Contains(429)&&loss<0m&&opponentWeightDifferences.Any(x=>x>=100m)?loss*.50m:loss;
     // Approved matrix: positive/negative morale, positive/negative interaction, altercation, unreliability.
     private static readonly int[][] matrix={
         new[]{0,-50,0,-90,-90,-90},new[]{-75,-75,-75,-75,-90,0},new[]{-25,-75,0,-90,-75,-75},

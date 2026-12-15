@@ -76,8 +76,12 @@ public sealed class WorkerAttributeRulesTests
         Assert.AreEqual(.10m,Run(new[]{450},100));
         Assert.AreEqual(0m,Run(new[]{450},99));
         Assert.AreEqual(.10m,Run(new[]{451},-100));
-        Assert.AreEqual(-4m,AttributeEffectRules.UnderdogLoss(Ids(429),-4m,new[]{30m}));
-        Assert.AreEqual(-2m,AttributeEffectRules.UnderdogLoss(Ids(429),-4m,new[]{31m}));
+        Assert.AreEqual(-4m,AttributeEffectRules.UnderdogLoss(Ids(429),-4m,new[]{99m}));
+        Assert.AreEqual(-2m,AttributeEffectRules.UnderdogLoss(Ids(429),-4m,new[]{100m}));
+        Assert.AreEqual(-2m,AttributeEffectRules.UnderdogLoss(Ids(429),-4m,new[]{101m}));
+        Assert.AreEqual(-2m,AttributeEffectRules.UnderdogLoss(Ids(429),-4m,new[]{100m,101m}));
+        Assert.IsTrue(AttributeEffectRules.UnderdogRestriction(Ids(429),new(Domination:true)));
+        Assert.IsTrue(AttributeEffectRules.UnderdogRestriction(Ids(429),new(KeepStrong:true)));
         Assert.IsTrue(AttributeEffectRules.TagSpecialist(Ids(217),Ids(217),15,null));
         Assert.IsFalse(AttributeEffectRules.TagSpecialist(Ids(217),Ids(217),14,null));
         Assert.IsFalse(AttributeEffectRules.TagSpecialist(Ids(217),Ids(217),15,MatchChemistryLevel.Poor));

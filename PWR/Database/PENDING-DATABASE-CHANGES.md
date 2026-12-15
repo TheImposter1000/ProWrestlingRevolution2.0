@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (38 open)
+## System checklist (39 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -486,6 +486,16 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Reconciliation / exclusions:** Existing starting Random resolution and manual classifications require explicit initialization policies. Preserve existing save state; no reroll, invented starting dates or duplicate history. Verify legacy identity/recognition, exact decimal precision, dates and partial months; never overwrite worker face/heel defaults. Profile only displays name, basis, rating, status, advantage/disadvantage. Developmental instructions are logical, no new editable field. Coordinate DB-003, DB-024, DB-029/030, DB-037 and future 024. Source: [023 implementation](../Gameplay/Gimmicks/IMPLEMENTATION.md), supplied 023 sections 17–20; PWR-GI-01–16.
 
+### PWR-DB-039 | 024 Worker Popularity
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical field definitions unverified.**
+
+**Default MDB:** Reuse existing editable whole-number worker regional Popularity (0–100), authoritative original WorkerUID/RegionUID, current editor. No new editable potential, Perception, worldwide average, fractional balance or Spillover percentage fields. Starting fractions zero; historical inactivity initialization pending. No new System catalogue.
+
+**Save MDB:** Reuse tblWorkerPopularity, tblWorkerPopularityHistory, tblWorkerMinimumPopularity, tblPopularityChanges and existing separate tblCompanyPopularityHistory. Supplied 024 reports table-name strings present in previously inspected PWRSave.mdb; this does not verify types/keys, actual meaning or field availability. Inspect both physical databases. Only identified potentially new Popularity-specific storage is signed per-worker/per-region fractional balance if existing storage insufficient; no approved table/column/type definition yet. Preserve precise decimal remainder (-1,1), whole values, saturation rules, current global identity independent of contracts. Reuse existing historical activity/appearance/Attribute acquisition, result and change records for pre-show snapshots, actual direct change vs minimum, Breakout, last public activity, monthly inactivity checkpoint and durable completed occurrence/worker plus external event/worker identity. Actual key, field, type, backfill, null, migration and transaction mappings pending. Recompute derived worldwide/area average and Perception, do not create independently editable fields. No duplicate reporting/history table or automatic use of tblWorkerMinimumPopularity as Spillover cache.
+
+**Reconciliation / exclusions:** 019 shared StandardSpillover map in C# (DB-028) but separate Company exposure policy, worker additive exposure (DB-009), existing result/history adapters (DB-029/030/035), 022 UID429 correction and single 495 assignment/history (DB-037), 023 actual character context (DB-038), 021 global Perception projection (DB-036). Do not renumber existing incident enums for proposed significance UIDs. Do not duplicate existing contracts, ratings, history or external awards. All runtime fields/keys/types require inspection and approval; no new physical fields authorized. Source: [024 implementation](../Gameplay/Popularity/IMPLEMENTATION.md), supplied 024 sections 16,27–29; PWR-WP-01–16.
+
 ## Shared migration prerequisites (not additional gameplay systems)
 
 - [ ] Obtain actual clean copies of PWRDefault.mdb, PWRSave.mdb and relevant System catalogues; inventory tables, columns, DAO/OleDb types, widths, nullability, defaults, indexes, PK/FK relationships and existing rows. Compare both structures and historical schema reports before classifying any proposed field as missing. PWR-INT-01.
@@ -762,3 +772,5 @@ December 14, 2026: PWR-DB-036 added for 021 Backstage Management. 36 system bund
 December 14, 2026: PWR-DB-037 added for 022 Worker Attributes; 37 system bundles open. No new physical tables/columns authorized.
 
 December 14, 2026: PWR-DB-038 added for 023 Gimmicks; 38 system bundles open. No new physical tables/columns authorized.
+
+December 14, 2026: PWR-DB-039 added for 024 Worker Popularity; 39 system bundles open. Existing Popularity table names documented, complete schema unverified. 019 Spillover map resolved in C#, no physical changes.

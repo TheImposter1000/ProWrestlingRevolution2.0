@@ -191,4 +191,17 @@ public static class OverallShowRatingRules
         return CompanyPopularityRules.CompleteShow(show,state,size,homeRegion,geography,type,result.DisplayRating,broadcasts,
             processedScheduleUIDs,chooseTied,unresolvedDelayedPolicy,spilloverFloors,declinePolicy,companyName,playerControlled,newsEnabled,emailEnabled);
     }
+    // 024 shared standard map; no change to 019 strongest-source exposure or final show rating.
+    public static CompanyPopularityPostShowResult ProcessPopularityWithStandardSpillover(ShowRatingResult result,ScheduledShow show,CompanyPopularityState state,
+        CompanySizeState size,string homeRegion,IReadOnlyDictionary<int,string> geography,PopularityShowType type,
+        IEnumerable<RegionalBroadcastExposure> broadcasts,IReadOnlySet<int> processedScheduleUIDs,
+        Func<IReadOnlyList<RegionalBroadcastExposure>,RegionalBroadcastExposure> chooseTied,
+        Func<RegionalBroadcastExposure,decimal> unresolvedDelayedPolicy,Func<decimal,int> roundFractionalFloor,
+        Func<CompanySize,CompanySize,CompanySize> declinePolicy,string companyName,bool playerControlled,bool newsEnabled,bool emailEnabled)
+    {
+        if(result.ScheduleUID!=show.ScheduleUID||result.CompanyUID!=show.CompanyUID||result.DisplayRating!=MatchRatingRules.Display(result.FinalRating))
+            throw new InvalidOperationException("Show result does not match the completed occurrence.");
+        return CompanyPopularityRules.CompleteShowWithStandardSpillover(show,state,size,homeRegion,geography,type,result.DisplayRating,broadcasts,
+            processedScheduleUIDs,chooseTied,unresolvedDelayedPolicy,roundFractionalFloor,declinePolicy,companyName,playerControlled,newsEnabled,emailEnabled);
+    }
 }

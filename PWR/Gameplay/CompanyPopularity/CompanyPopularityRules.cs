@@ -1,3 +1,4 @@
+using PWR.Gameplay.Popularity;
 using PWR.Booking;
 using PWR.Gameplay.Broadcasting;
 using PWR.Gameplay.ChildCompanies;
@@ -31,7 +32,7 @@ public static class CompanyPopularityRules
     // TODO(PWR-CP-02): Confirm event classification restrictions, Event Importance, rating precision and delayed events.
     // TODO(PWR-CP-03): Finalize viewership/buyrate effectiveness, authorized regional rights and equal-coverage selection.
     // TODO(PWR-CP-04): Finalize Television taping where first episode is not Live; actual session/date mapping.
-    // TODO(PWR-CP-05): Locate original geographical Spillover percentages and processing; no invented relationships.
+    // TODO(PWR-CP-05): 024 approves shared StandardSpillover map; floor rounding/propagation/remainder policy still pending.
     // TODO(PWR-CP-06): Connect actual Post Show episode processing, recap and atomic persistence with Company Size.
     // TODO(PWR-CP-07): Integrate external gameplay adjustments and AI expansion without automatic decay.
 
@@ -147,7 +148,7 @@ public static class CompanyPopularityRules
     }
 
     // Provisional minimum recognition behavior, not additive spillover. Actual floors must be
-    // supplied from the original geographical rates and approved processing, not size adjacency.
+    // supplied from the approved 024 StandardSpillover map and explicit rounding, not size adjacency.
     public static RegionalCompanyPopularity ApplySpilloverFloor(RegionalCompanyPopularity region,int floor)
     {
         if(!Valid(region)||floor is <0 or >100)throw new ArgumentException("Invalid spillover floor.");
@@ -225,6 +226,18 @@ public static class CompanyPopularityRules
             playerControlled,newsEnabled,emailEnabled,declinePolicy);
         return new(show.ScheduleUID,true,state with {Regions=Array.AsReadOnly(updated)},Array.AsReadOnly(adjustments),recap,sizeChange);
     }
+    // Production adapter: approved shared geography, existing Company exposure and accumulator unchanged.
+    // Fractional floor conversion remains supplied until WP-05 is resolved.
+    public static CompanyPopularityPostShowResult CompleteShowWithStandardSpillover(ScheduledShow show,CompanyPopularityState state,
+        CompanySizeState size,string homeRegion,IReadOnlyDictionary<int,string> geography,PopularityShowType type,int finalRating,
+        IEnumerable<RegionalBroadcastExposure> broadcasts,IReadOnlySet<int> processedScheduleUIDs,
+        Func<IReadOnlyList<RegionalBroadcastExposure>,RegionalBroadcastExposure> chooseTied,
+        Func<RegionalBroadcastExposure,decimal> unresolvedDelayedPolicy,Func<decimal,int> roundFractionalFloor,
+        Func<CompanySize,CompanySize,CompanySize> declinePolicy,string companyName,bool playerControlled,bool newsEnabled,bool emailEnabled)=>
+        CompleteShow(show,state,size,homeRegion,geography,type,finalRating,broadcasts,processedScheduleUIDs,chooseTied,
+            unresolvedDelayedPolicy,regions=>StandardSpillover.CompanyFloors(regions,geography,roundFractionalFloor),
+            declinePolicy,companyName,playerControlled,newsEnabled,emailEnabled);
+
     // UI-facing projection deliberately omits every fractional balance and calculation multiplier.
     public static PopularityRecap CreateRecap(IEnumerable<RegionalPopularityAdjustment> adjustments,IReadOnlyDictionary<int,string> geography)
     {
