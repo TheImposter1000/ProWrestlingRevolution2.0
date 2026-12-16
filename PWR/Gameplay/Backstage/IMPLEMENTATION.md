@@ -10,3 +10,5 @@ Ten tests authored across all 29 Personalities, relationships, policy mapping/dr
 
 
 024 supersession: Perception is global worldwide average across all 72 whole values, not company-specific. BackstagePerception.Unknown replaces Unimportant with the same ordinal and .50 weight; FromWorldwidePerception provides explicit projection from existing WorldwidePerception. Actual Morale remains company-specific. Actual consumer binding pending WP-01/BS-02.
+
+016C update: BackstageManagementRules.Evaluate accepts optional company-scoped derived LockerRoomRoleEffects and supplied 016D HeadOfTalentRelationsInfluence. Adds signed ranked contributions to OtherFactorTotal once, selected roster/actual attendee scope; descriptive notices only, no new persisted OtherFactor. Existing 55 baseline, ordinary relationship cap and final clamp retained. Actual appointment/016D binding and shared incident generation remain LR-04–08/14. See [016C](../Management/LOCKER-ROOM-IMPLEMENTATION.md).

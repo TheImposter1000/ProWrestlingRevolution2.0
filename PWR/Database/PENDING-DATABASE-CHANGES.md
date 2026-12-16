@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (41 open)
+## System checklist (42 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -87,6 +87,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 **Source:** [Implementation/schema](../Gameplay/RULES-003-008.md); gameplay decisions WA-01–05 (PWR-prefixed in the decision register).
 
 ### PWR-DB-007 | 008 Worker Behaviour
+
+**016C update:** 016C informal disciplinary reactions reuse the existing actual global Behaviour record and once-per-incident persistence; no new fields. See DB-042.
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
@@ -256,6 +258,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-021 | 013 Business History
 
+**016C update:** 016C informal Leader/Enforcer appointments are not formal Business History employment types. Preserve all six existing type codes and records; role-specific date tracking is separate. See DB-042.
+
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
 **Default MDB:** Reuse tblBusinessHistory starting records, worker/company, RecordName, six employment codes 1–6, dates/nulls.
@@ -280,6 +284,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-023 | 016A Company Ownership and Founders
 
+**016C update:** 016C existing Company Power Structure includes eight optional informal slots, not formal ownership roles. Verify shared company UID, saved slot transaction and existing date/checkpoint reuse separately in DB-042.
+
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
 **Default MDB:** Reuse power structure, ownership codes 1–4, three founder slots with requirement 1 Preferred/2 Mandatory, existing worker business/wealth fields.
@@ -303,6 +309,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 **Source:** [Implementation/schema](../Gameplay/Management/IMPLEMENTATION.md); gameplay decisions BT-01–05; CI2-01–06 (PWR-prefixed in the decision register).
 
 ### PWR-DB-025 | 016F Training and Talent Development
+
+**016C update:** 016C cumulative compatible trainer/advisor/Leader/Enforcer/Talent Relations wage demand factors are derived by shared rules; no persisted salary or effectiveness field. Actual negotiation mapping DB-042.
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
@@ -436,6 +444,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-036 | 021 Backstage Management
 
+**016C update:** 016C derives current Leader/Enforcer and supplied 016D contributions in OtherFactorTotal without temporary factor records; actual roster/show scopes, shared relationship suitability and unique incident identity require verification, DB-042.
+
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
 **Default MDB:** Preserve applicable starting policies in tblCompanyBackstage, existing Worker Attribute assignments in tblAttribute and relationships in tblWorkerRelationship. Verify company row identity, types/defaults for all 17 fields and original spelling. Shared Primary Personality definitions/effects belong to the shared Attribute architecture (022), not new company fields or duplicated Save definitions. No new System catalogue/physical field definition authorized in 021.
@@ -467,6 +477,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 **Source:** [021 implementation](../Gameplay/Backstage/IMPLEMENTATION.md), supplied specification sections 23, 24, 37, 39, 41. Gameplay decisions PWR-BS-01 through PWR-BS-14. Legacy WorkerRelationshipAndNameDrafts.cs verifies existing relationship category codes only; actual MDB uninspected.
 
 ### PWR-DB-037 | 022 Worker Attributes
+
+**016C update:** 016C reuses exact existing Attribute UID sets and primary personality semantics; no additional Attribute IDs, persistent effectiveness or hidden information. Wire actual change lifecycle and slot mapping DB-042.
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
@@ -508,6 +520,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-041 | 026 Worker Morale
 
+**016C update:** 016C actual reactions reuse this ledger's standard terms, canonical source and worker/company identity; existing appointment copy generates no starting incident, no duplicate court/intervention/support consequence. See DB-042.
+
 - [ ] Reconcile and verify database requirements. Status: **Open; actual physical schema unverified.**
 
 **Default MDB:** Reuse Contract Editor starting Morale classification, Neutral default. Approved ten midpoint values 5/15/25/35/45/55/65/75/85/95. Resolve actual starting field, classification codes, type/default/null, migration and imported contract values. Convert selected value once to signed difference from 55 in a 90-day initial incident, no Personality adjustment; Neutral no incident. No global Worker Editor morale field. Initial significance grouping pending MO-02.
@@ -515,6 +529,18 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 **Save MDB:** Reuse existing individual incident architecture if supported. Historical TEW inventory references tblMorale (UID Long Integer, RecordName Short Text, WorkerUID Long Integer, FedUID Long Integer, MoraleType Byte, Level1/2/3/4 Integer, MoraleDate Date/Time, ShowName Short Text); these are reference-only, not verified PWR fields or Level meanings. Logical requirements: unique incident UID, actual worker/employer pair, semantic circumstance, descriptive text, universal significance, initial signed decimal magnitude, actual date, adjusted duration, ongoing/resolution state, origin reference and actual show reference. Multiple incidents per worker/company; unique durable source and unresolved grievance identity; retain enough history for duplicate prevention and rehire. Derived Morale, not an independently accumulated stat. Persist daily consecutive eligibility/streak and prior weekly/immediate evaluations, existing Pending Decisions and employment availability for release/notice/sitting-out, actual payment and promise identities. Existing tblContract, tblBehave, tblWorkerRelationship, tblLockerRoom, tblCompanyBackstage, tblPendingBackstageIncident, tblAssistantNotification reference responsibilities require physical inspection; no verified field or table existence claim. Reuse existing enable setting, existing history and checkpoints; no separate Morale History UI/table or new System catalogue.
 
 **Reconciliation / exclusions:** Actual employer/loan ownership, source group/magnitude/duration, initial incident significance, exact decimal storage, source/event/checkpoint idempotence and transaction boundaries, finance same-day aggregation, Assistant condition identity and private profile scope. Integrate existing 007/011/012/016/018/020/021/022/023/024/025 registers and future Employment/Finance/Relationships/Promises. No physical new fields or tables authorized. Source: [026 implementation](../Gameplay/Morale/IMPLEMENTATION.md), supplied 026 stages 28–30, PWR-MO-01–16.
+
+### PWR-DB-042 | 016C Locker Room Leaders and Chief Enforcers
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical Default and Save schema unverified.**
+
+**Default MDB:** Historical original-code references identify tblCompanyPower.LockerRoomLeader1, LockerRoomLeader2, LockerRoomLeader3, LockerRoomLeader4, LockerRoomLeader5, ChiefEnforcer1, ChiefEnforcer2, ChiefEnforcer3. Verify actual table/field availability, company and Worker UID references, Access types, indexes/referential constraints, vacancy representation (NULL versus zero or other encoding unresolved), valid starting appointments and relationship/contract/Attribute mappings. Do not infer from logical nullable slot/date projections. Preserve existing Morale Officer and all unrelated fields. Copy starting assignments using approved New Game mapping without appointment emails or Morale incidents.
+
+**Save MDB:** Reuse eight company-specific slots, actual employee/contract UID, consent, replacement/removal transaction, current game date and actual shared management appointment tracking. Durable start date must be available per company, worker and role for the 90-day stability rule. Actual table/field and Access type not verified, no approved column/table addition; legacy no-date initialization unresolved. Reuse existing once-per-month and three-month review markers; no arbitrary generated historical dates or new calendar fields without approval. Preserve appointment and incident/history records across reload. Reuse current worker Respect, Toughness, Reputation, Attribute assignments and five existing relationship categories; never persist derived role Effectiveness or suitability as a new Skill. No additional ongoing stored Atmosphere factor for derived terms. Reuse existing actual disciplinary incident/Passive Court, email, individual company Morale, global Behaviour, temporary collective factor and relationship-event identities; no duplicate court/discipline notification or reward; keep transactions atomic. Shared wage demand is derived for the employer, no new contract pay/expense field.
+
+**System data:** Existing UID, Attribute, Skill and relationship class catalogues only; no new lookup codes, persistent Management Trust, new Business History employment type or record for informal appointments. Existing classification/incident identity mapping pending future incident/relationship systems. No new UI or physical schema approved.
+
+**Source and shared dependencies:** [016C implementation](../Gameplay/Management/LOCKER-ROOM-IMPLEMENTATION.md), supplied final 016C sections 15–16; PWR-LR-01–14. Cross-reference DB-007 Behaviour, DB-021 Business History, DB-023 Company Power Structure, DB-025 Talent Development, DB-036 Backstage, DB-037 Attributes, DB-041 Worker Morale; actual 016D service, Worker Relationships, Backstage Incidents, contracts and AI mapping remain outstanding. No physical MDB changes.
 
 ## Shared migration prerequisites (not additional gameplay systems)
 
@@ -798,3 +824,5 @@ December 14, 2026: PWR-DB-039 added for 024 Worker Popularity; 39 system bundles
 December 15, 2026: PWR-DB-040 added for 025 Worker Momentum; 40 system bundles open. Legacy 0–8 classification conversion and runtime relationship state pending physical reconciliation. No MDB changes.
 
 December 15, 2026: PWR-DB-041 added for 026 Worker Morale; 41 system bundles open. Reference tblMorale schema is not verified PWR schema. No physical changes.
+
+December 16, 2026: PWR-DB-042 added for 016C Locker Room Leaders and Chief Enforcers; 42 system bundles open. Existing eight slot field names are historical references only; actual vacancy representation, date/checkpoint reuse and physical schema require verification. No MDB changes.

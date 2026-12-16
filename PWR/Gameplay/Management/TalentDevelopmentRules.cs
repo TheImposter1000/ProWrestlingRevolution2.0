@@ -25,7 +25,7 @@ public static class TalentDevelopmentRules
     // TODO(PWR-TD-01): Verify appointment, division, worker skill and eight Potential mappings.
     // TODO(PWR-TD-02): Finalize trainer effectiveness, skill improvement, Potential ceilings and mentorship probabilities.
     // TODO(PWR-TD-03): Finalize responsibility-specific advisor assessments, relevant skills/Attributes and recommendation frequency.
-    // TODO(PWR-TD-04): Finalize overlapping trainer/advisor wage modifiers, AI appointments and contract integration.
+    // TODO(PWR-TD-04): AI appointments, actual contract integration and rounding; 016C approves additive wage overlap.
     // TODO(PWR-TD-05): Integrate actual company hierarchy, show attendance, incidents/email and durable drill checkpoint.
 
     public static bool Eligible(TalentDevelopmentPosition position,TalentWorker worker)=>
@@ -47,16 +47,11 @@ public static class TalentDevelopmentRules
             _=>throw new ArgumentOutOfRangeException(nameof(position))
         };
     }
+    public static decimal WageDemand(decimal normal,TalentAppointments appointments,int workerUID)=>
+        ManagementAppointmentWageRules.WageDemand(normal,appointments.CompanyUID,workerUID,development:appointments);
+    // Compatibility with pre-016C callers. The former unresolved callback is superseded by the approved additive rule.
     public static decimal WageDemand(decimal normal,TalentAppointments appointments,int workerUID,
-        Func<decimal,decimal,decimal> combinedTrainerAndAdvisorPolicy)
-    {
-        if(normal<0m||workerUID<=0)throw new ArgumentOutOfRangeException(nameof(normal));
-        decimal trainer=(appointments.HeadMensTrainer==workerUID?.10m:0m)+(appointments.HeadWomensTrainer==workerUID?.10m:0m);
-        decimal advisor=appointments.HeadOfTalentDevelopment==workerUID?.25m:0m;
-        decimal modifier=trainer>0m&&advisor>0m?combinedTrainerAndAdvisorPolicy(trainer,advisor):trainer+advisor;
-        if(modifier<0m)throw new InvalidOperationException("Invalid wage modifier.");
-        return normal*(1m+modifier);
-    }
+        Func<decimal,decimal,decimal> combinedTrainerAndAdvisorPolicy)=>WageDemand(normal,appointments,workerUID);
     public static bool StudentEligible(TalentWorker student,TrainingDivision division)=>
         division is TrainingDivision.Mens or TrainingDivision.Womens&&student.Division==division&&
         student.Contracted&&student.ActiveWrestler&&student.Present&&student.MedicallyAvailable&&student.Experience>=0m&&student.Experience<50m;
