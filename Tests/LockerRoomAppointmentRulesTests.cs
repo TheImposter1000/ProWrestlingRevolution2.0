@@ -107,10 +107,10 @@ public sealed class LockerRoomAppointmentRulesTests
             BackstageFactorRules.Empty(1),new(1,new HashSet<BackstagePolicy>()),new[]{Role(1,L,100,false),Role(2,E,100)},
             new HeadOfTalentRelationsInfluence(1,2,3m,"Management is helping backstage."));
         var roster=BackstageManagementRules.Evaluate(input,_=>throw new InvalidOperationException());
-        Assert.AreEqual(64m,roster.Rating);Assert.AreEqual(9m,roster.OtherFactorTotal);Assert.AreEqual(0,roster.ActiveFactors.Count);
+        Assert.AreEqual(62m,roster.Rating);Assert.AreEqual(7m,roster.OtherFactorTotal);Assert.AreEqual(0,roster.ActiveFactors.Count);
         var show=BackstageManagementRules.Evaluate(input with {View=BackstageView.TonightsAttendees,ScheduleUID=1},_=>throw new InvalidOperationException());
-        Assert.AreEqual(60m,show.Rating);Assert.AreEqual(0,input.Factors.Factors.Count);
-        Assert.AreEqual(64m,BackstageManagementRules.Evaluate(input,_=>throw new InvalidOperationException()).Rating);
+        Assert.AreEqual(58m,show.Rating);Assert.AreEqual(0,input.Factors.Factors.Count);
+        Assert.AreEqual(62m,BackstageManagementRules.Evaluate(input,_=>throw new InvalidOperationException()).Rating);
     }
     [TestMethod]
     public void WagesAddAllCompatibleAppointmentsForActualEmployerOnly()

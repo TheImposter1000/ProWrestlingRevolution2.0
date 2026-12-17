@@ -96,8 +96,15 @@ public static class BackstageFactorRules
             kind==OtherFactorKind.ShowPerformance?date:state.LastQualifyingShowDate);
         Validate(next);return new(next,true);
     }
-    public static OtherFactorChange RecordActivity(OtherFactorState state,string origin,DateOnly date,BackstageActivity activity,string description)=>
-        Add(state,origin,date,OtherFactorKind.Activity,activity.ToString(),ActivityTerms(activity),description);
+    public static OtherFactorChange RecordActivity(OtherFactorState state,string origin,DateOnly date,BackstageActivity activity,string description,
+        MoraleOfficerCoordination? coordination=null)
+    {
+        // Actual activity execution only; replay preserves original points and duration.
+        Validate(state);
+        if(state.ProcessedOrigins.Contains(origin))return new(state,false);
+        return Add(state,origin,date,OtherFactorKind.Activity,activity.ToString(),
+            MoraleOfficerRules.ActivityTerms(state.CompanyUID,origin,date,activity,coordination),description);
+    }
     public static OtherFactorChange RecordIncident(OtherFactorState state,string origin,DateOnly date,BackstageIncidentSeverity? severity,string description)
     {
         if(!severity.HasValue)return new(state,false);

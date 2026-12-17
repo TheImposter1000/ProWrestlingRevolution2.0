@@ -142,7 +142,7 @@ public sealed class SeniorStaffRulesTests
         Assert.AreEqual(0m,SeniorStaffOperationsRules.TravelIncident(policies,Role(T,40m),Travel(),TravelDifficulty.AvoidableDelay,false,true,.20m));
     }
     [TestMethod]
-    public void AtmosphereOnlyUsesStrongestInternalContributionAndKeepsUnapprovedTieExplicit()
+    public void AtmosphereOnlyUsesStrongestInternalContributionAndNegativeWinsTie()
     {
         var policies=Policies(BackstagePolicy.TransportationOrganized);
         var roles=new[]{Role(A,75m),Role(R,95m),Role(T,95m,2),Role(S,100m,3)};
@@ -151,8 +151,8 @@ public sealed class SeniorStaffRulesTests
         Assert.AreEqual(2,result.Terms.Count);
         Assert.AreEqual(6m,SeniorStaffOperationsRules.Atmosphere(1,BackstageView.EntireRoster,null,policies,Ids(1,2,3),
             new[]{Role(A,95,1),Role(R,95,2),Role(T,95,3)},Array.Empty<TravelArrangementEvidence>()).Total);
-        Assert.ThrowsExactly<InvalidOperationException>(()=>SeniorStaffOperationsRules.Atmosphere(1,BackstageView.EntireRoster,null,policies,Ids(1),
-            new[]{Role(A,50m),Role(R,95m)},Array.Empty<TravelArrangementEvidence>()));
+        Assert.AreEqual(-2m,SeniorStaffOperationsRules.Atmosphere(1,BackstageView.EntireRoster,null,policies,Ids(1),
+            new[]{Role(A,50m),Role(R,95m)},Array.Empty<TravelArrangementEvidence>()).Total);
     }
     [TestMethod]
     public void CompletedAbsentTravelWorkDoesNotAddPersonalityOrRelationshipToTonight()
@@ -166,8 +166,8 @@ public sealed class SeniorStaffRulesTests
         Assert.AreEqual(0m,result.PersonalityTotal);Assert.AreEqual(4m,result.OtherFactorTotal);
         Assert.AreEqual(60m,result.Rating);
         Assert.AreEqual(58m,BackstageManagementRules.Evaluate(input with {TravelArrangements=Array.Empty<TravelArrangementEvidence>()},_=>throw new InvalidOperationException()).Rating);
-        Assert.ThrowsExactly<InvalidOperationException>(()=>BackstageManagementRules.Evaluate(input with
-        {LockerRoomRoles=new[]{new LockerRoomRoleEffect(1,2,LockerRoomPosition.Leader,95m,true,true)}},_=>throw new InvalidOperationException()));
+        Assert.AreEqual(62m,BackstageManagementRules.Evaluate(input with
+        {LockerRoomRoles=new[]{new LockerRoomRoleEffect(1,2,LockerRoomPosition.Leader,95m,true,true)}},_=>throw new InvalidOperationException()).Rating);
     }
     [TestMethod]
     public void WagesUseSharedAdditiveScopeAndDoNotMutateContracts()

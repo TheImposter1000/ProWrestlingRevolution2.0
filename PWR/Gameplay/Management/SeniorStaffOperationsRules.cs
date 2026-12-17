@@ -24,7 +24,7 @@ public static class SeniorStaffOperationsRules
     // TODO(PWR-SO-07): Owning organized expense policy, contract exclusions, completed-arrangement identity, actual settlement and rounding.
     // TODO(PWR-SO-08): Actual travel incident eligibility, unavoidable/intentional distinction, individual immunity and pipeline.
     // TODO(PWR-SO-09): Professional mentorship eligibility, existing probabilities, distinct effects and shared progression.
-    // TODO(PWR-SO-10): Opposite-sign equal magnitude and cross-section Atmosphere overlaps require approved policy; actual roster/show data.
+    // TODO(PWR-SO-10): Actual roster/show data and completed-arrangement evidence; 016G resolves overlap.
     public static SeniorStaffRoleEffect? Supervisor(StaffSupervision? context,int company,SeniorStaffPosition position)
     {
         if(position is not (SeniorStaffPosition.SeniorRoadAgent or SeniorStaffPosition.SeniorReferee))throw new ArgumentException("Professional supervisor required.");
@@ -105,14 +105,13 @@ public static class SeniorStaffOperationsRules
             SeniorStaffPosition.Stooge=>0m,_=>throw new ArgumentOutOfRangeException(nameof(position))
         };
     }
-    public static SeniorStaffAtmosphere Atmosphere(int company,BackstageView view,int? schedule,BackstagePolicies policies,
-        IReadOnlySet<int> includedWorkers,IEnumerable<SeniorStaffRoleEffect> effects,IEnumerable<TravelArrangementEvidence> arrangements,
-        Func<IReadOnlyList<SeniorStaffAtmosphereTerm>,SeniorStaffAtmosphereTerm>? oppositeSignTie=null)
+    public static IReadOnlyList<DirectAppointmentTerm> RawAtmosphere(int company,BackstageView view,int? schedule,BackstagePolicies policies,
+        IReadOnlySet<int> includedWorkers,IEnumerable<SeniorStaffRoleEffect> effects,IEnumerable<TravelArrangementEvidence> arrangements)
     {
         if(company!=policies.CompanyUID||!Enum.IsDefined(view)||view==BackstageView.TonightsAttendees&&schedule is not >0)
             throw new ArgumentException("Use actual company and show.");
         var rows=SeniorStaffAppointmentRules.CheckedEffects(company,effects);
-        var terms=new List<SeniorStaffAtmosphereTerm>();
+        var terms=new List<DirectAppointmentTerm>();
         foreach(var r in rows)
         {
             if(r.Position==SeniorStaffPosition.Stooge)continue;
@@ -127,22 +126,22 @@ public static class SeniorStaffOperationsRules
             string description=r.Position==SeniorStaffPosition.TravelOrganiser?
                 (points>0m?"Workers are pleased with the company's travel arrangements.":"Poorly organized travel arrangements are causing frustration backstage."):
                 $"The {role} is having a {(points>0m?"positive":"negative")} influence backstage.";
-            terms.Add(new(r.WorkerUID,r.Position,points,new(points>0m,description,new[]{r.WorkerUID})));
+            var directRole=r.Position switch {SeniorStaffPosition.SeniorRoadAgent=>DirectAtmosphereRole.SeniorRoadAgent,
+                SeniorStaffPosition.SeniorReferee=>DirectAtmosphereRole.SeniorReferee,_=>DirectAtmosphereRole.TravelOrganiser};
+            terms.Add(new(company,r.WorkerUID,directRole,points,description));
         }
-        var selected=new List<SeniorStaffAtmosphereTerm>();
-        foreach(var group in terms.GroupBy(t=>t.WorkerUID))
+        return terms.AsReadOnly();
+    }
+    public static SeniorStaffAtmosphere Atmosphere(int company,BackstageView view,int? schedule,BackstagePolicies policies,
+        IReadOnlySet<int> includedWorkers,IEnumerable<SeniorStaffRoleEffect> effects,IEnumerable<TravelArrangementEvidence> arrangements)
+    {
+        var applied=AppointmentAtmosphereRules.Resolve(company,RawAtmosphere(company,view,schedule,policies,includedWorkers,effects,arrangements));
+        return new(Array.AsReadOnly(applied.Select(t=>new SeniorStaffAtmosphereTerm(t.WorkerUID,t.Role switch
         {
-            var max=group.Max(t=>Math.Abs(t.Points));
-            var tied=group.Where(t=>Math.Abs(t.Points)==max).OrderBy(t=>t.Position).ToArray();
-            if(tied.Select(t=>Math.Sign(t.Points)).Distinct().Count()>1)
-            {
-                if(oppositeSignTie is null)throw new InvalidOperationException("Opposite-sign appointment overlap requires approved policy.");
-                var chosen=oppositeSignTie(Array.AsReadOnly(tied));
-                if(!tied.Contains(chosen))throw new InvalidOperationException("Overlap policy must choose a tied contribution.");
-                selected.Add(chosen);
-            }
-            else selected.Add(tied[0]); // Same sign and magnitude; deterministic descriptive role order only.
-        }
-        return new(selected.AsReadOnly());
+            DirectAtmosphereRole.SeniorRoadAgent=>SeniorStaffPosition.SeniorRoadAgent,
+            DirectAtmosphereRole.SeniorReferee=>SeniorStaffPosition.SeniorReferee,
+            DirectAtmosphereRole.TravelOrganiser=>SeniorStaffPosition.TravelOrganiser,
+            _=>throw new InvalidOperationException()
+        },t.Points,t.Notice)).ToArray()));
     }
 }

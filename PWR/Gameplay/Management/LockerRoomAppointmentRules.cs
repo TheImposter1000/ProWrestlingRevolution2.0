@@ -123,32 +123,27 @@ public static class LockerRoomAppointmentRules
             throw new ArgumentException("Invalid company role effects.");
         return rows;
     }
+    public static IReadOnlyList<DirectAppointmentTerm> RawAtmosphere(int company,IEnumerable<LockerRoomRoleEffect> effects,
+        IReadOnlySet<int> includedWorkers,BackstageView view=BackstageView.EntireRoster)
+    {
+        if(!Enum.IsDefined(view))throw new ArgumentOutOfRangeException(nameof(view));
+        var rows=CheckedEffects(company,effects).Where(r=>includedWorkers.Contains(r.WorkerUID)&&
+            (view==BackstageView.EntireRoster||r.Present&&r.Available));
+        return Array.AsReadOnly(rows.Select(r=>
+        {
+            decimal points=Contribution(r.Position,r.Effectiveness);
+            string name=r.Position==LockerRoomPosition.Leader?"Locker Room Leader":"Chief Enforcer";
+            return new DirectAppointmentTerm(company,r.WorkerUID,r.Position==LockerRoomPosition.Leader?
+                DirectAtmosphereRole.LockerRoomLeader:DirectAtmosphereRole.ChiefEnforcer,points,
+                $"The {name} is having a {(points>0m?"positive":"negative")} influence backstage.");
+        }).Where(t=>t.Points!=0m).ToArray());
+    }
     public static LockerRoomAtmosphere Atmosphere(int company,IEnumerable<LockerRoomRoleEffect> effects,IReadOnlySet<int> includedWorkers)
     {
-        var selected=CheckedEffects(company,effects).Where(r=>includedWorkers.Contains(r.WorkerUID))
-            .Select(r=>(Role:r,Points:Contribution(r.Position,r.Effectiveness)))
-            .GroupBy(r=>r.Role.WorkerUID)
-            .Select(g=>g.OrderByDescending(r=>Math.Abs(r.Points)).ThenBy(r=>r.Role.Position==LockerRoomPosition.Leader?0:1).First())
-            .ToArray();
-        var notices=new List<InfluenceNotice>();
-        decimal Total(LockerRoomPosition p)
-        {
-            var weights=p==LockerRoomPosition.Leader?new[]{1m,.75m,.50m,.25m,.10m}:new[]{1m,.50m,.25m};
-            var rows=selected.Where(x=>x.Role.Position==p).ToArray();
-            decimal total=0m;
-            foreach(int sign in new[]{1,-1})
-            {
-                var ranked=rows.Where(x=>Math.Sign(x.Points)==sign).OrderByDescending(x=>Math.Abs(x.Points)).ToArray();
-                if(ranked.Length==0)continue;
-                total+=ranked.Select((x,i)=>x.Points*weights[i]).Sum();
-                string role=p==LockerRoomPosition.Leader?"Locker Room Leaders":"Chief Enforcers";
-                notices.Add(new(sign>0,$"The company's {role} are having a {(sign>0?"positive":"negative")} influence backstage.",
-                    Array.AsReadOnly(ranked.Select(x=>x.Role.WorkerUID).ToArray())));
-            }
-            return total;
-        }
-        decimal leaders=Total(LockerRoomPosition.Leader),enforcers=Total(LockerRoomPosition.ChiefEnforcer);
-        return new(leaders,enforcers,notices.AsReadOnly());
+        var applied=AppointmentAtmosphereRules.Resolve(company,RawAtmosphere(company,effects,includedWorkers));
+        return new(applied.Where(t=>t.Role==DirectAtmosphereRole.LockerRoomLeader).Sum(t=>t.Points),
+            applied.Where(t=>t.Role==DirectAtmosphereRole.ChiefEnforcer).Sum(t=>t.Points),
+            Array.AsReadOnly(applied.Select(t=>t.Notice).ToArray()));
     }
 }
 

@@ -22,4 +22,8 @@ See [Locker Room Leaders and Chief Enforcers](LOCKER-ROOM-IMPLEMENTATION.md) for
 
 ## 016E
 
-See [Senior Officials and Backstage Staff](SENIOR-STAFF-IMPLEMENTATION.md) for the independently approved rule implementation and unresolved 016D/relationship/incident/contract/AI/MDB integrations. The separate Morale Officer remains outstanding (proposed 016G). The six design sections do not imply that all six have been implemented at runtime.
+See [Senior Officials and Backstage Staff](SENIOR-STAFF-IMPLEMENTATION.md) for the independently approved rule implementation and unresolved 016D/relationship/incident/contract/AI/MDB integrations. The separate Morale Officer is now implemented at the rule layer in 016G.
+
+## 016G
+
+See [Morale Officer](MORALE-OFFICER-IMPLEMENTATION.md) for the approved rules and shared direct Atmosphere resolver. All seven sections of 016 are design complete, not runtime complete. The 016D Head of Talent Relations rule service remains outstanding.
