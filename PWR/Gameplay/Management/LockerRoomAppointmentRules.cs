@@ -56,15 +56,16 @@ public static class LockerRoomAppointmentRules
         return companyUID==worker.CompanyUID&&worker.Contracted&&worker.Alive&&!worker.PermanentlyDeparted&&
             !Disqualifying(worker.Personality)&&QualifyingCount(position,worker.Attributes)>0;
     }
-    public static bool Eligible(int companyUID,LockerRoomPosition position,LockerRoomWorker worker)=>
-        RetainsQualification(companyUID,position,worker)&&worker.Age>=25&&
+    public static bool Eligible(int companyUID,LockerRoomPosition position,LockerRoomWorker worker,SeniorStaffAppointments? seniorStaff=null)=>
+        RetainsQualification(companyUID,position,worker)&&(seniorStaff is null||SeniorStaffAppointmentRules.CanHoldConflictingRole(companyUID,worker.WorkerUID,seniorStaff))&&worker.Age>=25&&
         worker.Respect>=(position==LockerRoomPosition.Leader?65m:60m);
+    // TODO(PWR-SO-02): Actual appointment operations supply complete company seniorStaff snapshot for reverse-direction Stooge exclusion.
     // Exact slot replacement is all-or-nothing; refusal/pending acceptance preserves the incumbent.
     public static LockerRoomAppointments Appoint(LockerRoomAppointments state,LockerRoomPosition position,int slot,
-        LockerRoomWorker worker,bool accepted,DateOnly date)
+        LockerRoomWorker worker,bool accepted,DateOnly date,SeniorStaffAppointments? seniorStaff=null)
     {
         state=Validate(state);
-        if(slot<1||slot>Capacity(position)||!Eligible(state.CompanyUID,position,worker)||
+        if(slot<1||slot>Capacity(position)||!Eligible(state.CompanyUID,position,worker,seniorStaff)||
             state.Slots.Any(s=>s.Position==position&&s.WorkerUID==worker.WorkerUID&&s.Slot!=slot))
             throw new InvalidOperationException("Worker is not eligible for this appointment.");
         if(!accepted||state.Slots.Any(s=>s.Position==position&&s.Slot==slot&&s.WorkerUID==worker.WorkerUID))return state;

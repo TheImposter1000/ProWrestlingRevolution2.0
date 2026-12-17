@@ -19,3 +19,7 @@ Reuse tblCompanyPower HeadBooker, BookingTeam1–5 and worker fields HeadBookerB
 ## 016C
 
 See [Locker Room Leaders and Chief Enforcers](LOCKER-ROOM-IMPLEMENTATION.md) for the approved standalone rules, shared 021/026/008 and additive wage demand integration boundaries and unresolved 016D/Relationships/Incidents/AI/persistence dependencies. No physical database changes.
+
+## 016E
+
+See [Senior Officials and Backstage Staff](SENIOR-STAFF-IMPLEMENTATION.md) for the independently approved rule implementation and unresolved 016D/relationship/incident/contract/AI/MDB integrations. The separate Morale Officer remains outstanding (proposed 016G). The six design sections do not imply that all six have been implemented at runtime.

@@ -1,3 +1,4 @@
+using PWR.Gameplay.Management;
 using PWR.Booking;
 using PWR.Gameplay.CompanySizes;
 using PWR.Gameplay.Ratings;
@@ -106,6 +107,23 @@ public static class BackstageFactorRules
         Add(state,origin,date,OtherFactorKind.Management,decision.ToString(),ManagementTerms(decision),description);
     public static OtherFactorChange RecordDiscipline(OtherFactorState state,string origin,DateOnly date,CollectiveDisciplineReaction reaction,string description)=>
         Add(state,origin,date,OtherFactorKind.Discipline,reaction.ToString(),DisciplineTerms(reaction),description);
+
+    // Actual exposure incident only; no daily penalty just for a confidential appointment.
+    // TODO(PWR-SO-12): Actual exposure severity/awareness and durable source identity.
+    public static FactorTerms StoogeExposureTerms(StoogeExposure exposure)=>exposure switch
+    {
+        StoogeExposure.Unknown=>new(0m,0),StoogeExposure.MinorSuspicion=>new(-1m,7),
+        StoogeExposure.DiscoveredReporting=>new(-3m,14),StoogeExposure.WidespreadResentment=>new(-5m,30),
+        StoogeExposure.ExposedManipulating=>new(-10m,60),_=>throw new ArgumentOutOfRangeException(nameof(exposure))
+    };
+    public static OtherFactorChange RecordStoogeExposure(OtherFactorState state,string origin,DateOnly date,bool actualExposure,StoogeExposure exposure)
+    {
+        var terms=StoogeExposureTerms(exposure);
+        if(!actualExposure||terms.Points==0m)return new(state,false);
+        // No source name or confidential worker UID is exposed in the shared Other Factors notice.
+        return Add(state,origin,date,OtherFactorKind.Incident,$"StoogeExposure:{exposure}",terms,
+            "Workers are unhappy about information being reported to management.");
+    }
 
     // Supplied pre-performance snapshot must be the host-region whole Popularity BEFORE CompanyPopularity processing.
     // Same-day events must be presented in actual completion order; stable ScheduleUID is the origin.

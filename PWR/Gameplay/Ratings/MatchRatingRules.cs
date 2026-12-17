@@ -183,7 +183,7 @@ public static class MatchRatingRules
     // Execute only actual resolved match details. Injuries/finish overrides and fall/elimination
     // simulation must precede this call. No separate progression formulas or persistence side effects.
     public static MatchRatingResult Evaluate(MatchRatingInput m,MatchRatingPolicies p,CreativeDeployment? creative=null,
-        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null)
+        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null,StaffSupervision? supervision=null)
     {
         if(morale is not null&&morale.CompanyUID!=m.CompanyUID)throw new ArgumentException("Morale snapshot company mismatch.");
         if(momentum is not null&&momentum.CompanyUID!=m.CompanyUID)throw new ArgumentException("Momentum snapshot company mismatch.");
@@ -246,8 +246,8 @@ public static class MatchRatingRules
             (notes.ScrewjobSubmission&&!m.AllowedVictoryConditions.Contains(VictoryCondition.Submission)))throw new InvalidOperationException("Screwjob requires permitted victory condition.");
         var aim=MatchBookingRules.EvaluateAim(m.Aim,m.Workers,m.ApplicableSkills,m.CrowdHeat,m.CrowdManagement,m.WrestlingMinutes,
             m.CompanyPopularity,m.SpecialAimEligible,p.AimAggregation,p.AimDuration,p.WorkCrowdPlacement);
-        var agent=MatchStaffRules.Agent(m.Agent,m.SegmentMinutes,morale);
-        var refs=MatchStaffRules.EvaluateReferees(m.Referee,m.Replacement,m.WrestlingMinutes,m.OriginalRefereeMinutes,m.PreviousGuestMatches,attributes,morale);
+        var agent=MatchStaffRules.Agent(m.Agent,m.SegmentMinutes,morale,SeniorStaffOperationsRules.Supervisor(supervision,m.CompanyUID,SeniorStaffPosition.SeniorRoadAgent));
+        var refs=MatchStaffRules.EvaluateReferees(m.Referee,m.Replacement,m.WrestlingMinutes,m.OriginalRefereeMinutes,m.PreviousGuestMatches,attributes,morale,SeniorStaffOperationsRules.Supervisor(supervision,m.CompanyUID,SeniorStaffPosition.SeniorReferee));
         var discoveries=new Dictionary<ChemistryKey,ChemistryDiscovery>();
         MatchChemistryLevel? Chemistry(ChemistryKey key)
         {
@@ -341,6 +341,8 @@ public static class MatchRatingRules
             "The wrestlers displayed good Chemistry.":"The match suffered from poor Chemistry.");
         if(performances.Any(x=>x.StaminaPenalty>0m))reports.Add("The match suffered because the wrestlers were unable to maintain the required pace.");
         if(agent.Modifier>0m)reports.Add("The Road Agent did a good job.");
+        if(agent.WorkloadRelief>0m)reports.Add("The Senior Road Agent helped coordinate match preparation and reduce workload strain.");
+        if(refs.Original.WorkloadRelief>0m||refs.Replacement is {WorkloadRelief:>0m})reports.Add("The Senior Referee helped reduce officiating workload strain.");
         if(agent.Overworked)reports.Add("The Road Agent exceeded their workload capacity.");
         if(refs.Original.Overworked||refs.Replacement?.Overworked==true)reports.Add("A referee exceeded their workload capacity.");
         if(refs.GuestOverusePenalty>0m)reports.Add("The show overused Special Guest Referees.");

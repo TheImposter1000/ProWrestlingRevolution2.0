@@ -1,3 +1,4 @@
+using PWR.Gameplay.Management;
 using PWR.Gameplay.Morale;
 using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Commentary;
@@ -50,6 +51,8 @@ public sealed record RefereeStats(int UID,decimal Skill,bool RefereeRole,decimal
 public sealed record StaffEvaluation(decimal BaseAbility,decimal Capacity,decimal AssignedMinutes,decimal EffectiveAbility,decimal Modifier)
 {
     public bool Overworked=>AssignedMinutes>Capacity;
+    // Actual effective ability restored before Morale, not a separate Segment Rating modifier.
+    public decimal WorkloadRelief {get;init;}
 }
 public sealed record RefereeEvaluation(StaffEvaluation Original,StaffEvaluation? Replacement,decimal Modifier,decimal GuestCrowdBonus,
     decimal GuestOverusePenalty,bool GuestMatch);
@@ -57,6 +60,8 @@ public sealed record MatchCommentaryEvaluation(bool Missing,decimal? PlayByPlay,
 public sealed record ManagerStats(int UID,int ClientUID,decimal Acting,decimal Charisma,decimal Popularity,MatchChemistryLevel? Chemistry);
 public static class MatchStaffRules
 {
+    // TODO(PWR-SO-06): Actual show supervision snapshot and authoritative chronological workload;
+    // 016E reduction applies only to the existing loss, before the ordinary Morale and Attribute stages.
     // TODO(PWR-MR-05): Integrate chronological staff workloads, absence policy, guest replacement/overuse treatment.
     // TODO(PWR-MR-06): Integrate actual commentary assignment, chemistry discovery and missing broadcast penalty.
     public static decimal AgentAbility(RoadAgentStats agent)=>MatchWorkerRules.Score(agent.Experience)*.60m+
@@ -64,43 +69,49 @@ public static class MatchStaffRules
     public static decimal AgentModifier(decimal ability)=>new decimal[]{-.20m,-.18m,-.15m,-.12m,-.08m,-.04m,0m,.05m,.10m,.15m}[MatchWorkerRules.Band(ability)];
     public static decimal RefereeModifier(decimal skill)=>new decimal[]{-.20m,-.15m,-.10m,-.05m,0m,0m,0m,.02m,.04m,.06m}[MatchWorkerRules.Band(skill)];
     public static decimal PsychologyModifier(decimal skill)=>new decimal[]{-.20m,-.15m,-.10m,-.05m,-.02m,0m,.02m,.04m,.06m,.08m}[MatchWorkerRules.Band(skill)];
-    public static decimal WorkloadEffective(decimal ability,decimal capacity,decimal minutes)
+    public static decimal WorkloadEffective(decimal ability,decimal capacity,decimal minutes,decimal reduction=0m)
     {
         MatchWorkerRules.Score(ability);
-        if(capacity<0m||minutes<0m)throw new ArgumentOutOfRangeException(nameof(minutes));
-        return Math.Max(0m,ability-Math.Min(30m,5m*Math.Ceiling(Math.Max(0m,minutes-capacity)/15m)));
+        if(capacity<0m||minutes<0m||reduction is <0m or >.25m)throw new ArgumentOutOfRangeException(nameof(minutes));
+        decimal existingPenalty=Math.Min(30m,5m*Math.Ceiling(Math.Max(0m,minutes-capacity)/15m));
+        return Math.Max(0m,ability-existingPenalty*(1m-reduction));
     }
-    public static StaffEvaluation Agent(RoadAgentStats agent,decimal segmentMinutes,MoraleSnapshot? morale=null)
+    public static StaffEvaluation Agent(RoadAgentStats agent,decimal segmentMinutes,MoraleSnapshot? morale=null,SeniorStaffRoleEffect? supervisor=null)
     {
         if(agent.UID<=0||agent.PreviousAssignedMinutes<0m||segmentMinutes<0m)throw new ArgumentException("Invalid agent workload.");
         decimal ability=AgentAbility(agent),capacity=30m+15m*MatchWorkerRules.Band(ability),total=agent.PreviousAssignedMinutes+segmentMinutes;
-        decimal effective=WorkloadEffective(ability,capacity,total);
+        decimal baseline=WorkloadEffective(ability,capacity,total);
+        decimal effective=WorkloadEffective(ability,capacity,total,SeniorStaffOperationsRules.WorkloadReduction(supervisor,SeniorStaffPosition.SeniorRoadAgent));
+        decimal relief=effective-baseline;
         if(morale is not null)effective=morale.Contribution(agent.UID,effective);
-        return new(ability,capacity,total,effective,AgentModifier(effective));
+        return new(ability,capacity,total,effective,AgentModifier(effective)){WorkloadRelief=relief};
     }
     public static decimal AssistedPsychology(decimal wrestler,decimal agent)=>MatchWorkerRules.Score(wrestler)+
         Math.Max(0m,MatchWorkerRules.Score(agent)-wrestler)*.50m;
-    public static StaffEvaluation Referee(RefereeStats referee,decimal wrestlingMinutes,MoraleSnapshot? morale=null)
+    public static StaffEvaluation Referee(RefereeStats referee,decimal wrestlingMinutes,MoraleSnapshot? morale=null,SeniorStaffRoleEffect? supervisor=null)
     {
         if(referee.UID<=0||referee.PreviousWrestlingMinutes<0m||wrestlingMinutes<0m)throw new ArgumentException("Invalid referee workload.");
         decimal capacity=60m+15m*MatchWorkerRules.Band(referee.Skill),total=referee.PreviousWrestlingMinutes+wrestlingMinutes;
-        decimal effective=WorkloadEffective(referee.Skill,capacity,total);
+        decimal baseline=WorkloadEffective(referee.Skill,capacity,total);
+        decimal effective=WorkloadEffective(referee.Skill,capacity,total,SeniorStaffOperationsRules.WorkloadReduction(supervisor,
+            SeniorStaffPosition.SeniorReferee,referee.RefereeRole));
+        decimal relief=effective-baseline;
         if(morale is not null)effective=morale.Contribution(referee.UID,effective);
         decimal modifier=RefereeModifier(effective);
-        return new(referee.Skill,capacity,total,effective,referee.RefereeRole?modifier:Math.Max(0m,modifier));
+        return new(referee.Skill,capacity,total,effective,referee.RefereeRole?modifier:Math.Max(0m,modifier)){WorkloadRelief=relief};
     }
     public static decimal GuestCrowd(decimal popularity)=>new decimal[]{0m,0m,.01m,.02m,.03m,.04m,.05m,.06m,.08m,.10m}[MatchWorkerRules.Band(popularity)];
     public static decimal GuestOveruse(int matchNumber)=>matchNumber<1?throw new ArgumentOutOfRangeException(nameof(matchNumber)):
         Math.Min(.25m,(matchNumber-1)*.05m);
     public static RefereeEvaluation EvaluateReferees(RefereeStats original,RefereeStats? replacement,decimal wrestlingMinutes,
-        decimal? originalMinutes,int previousGuestMatches,AttributeRatingContext? attributes=null,MoraleSnapshot? morale=null)
+        decimal? originalMinutes,int previousGuestMatches,AttributeRatingContext? attributes=null,MoraleSnapshot? morale=null,SeniorStaffRoleEffect? supervisor=null)
     {
         if(previousGuestMatches<0||wrestlingMinutes<=0m||replacement?.UID==original.UID||replacement is null&&originalMinutes.HasValue)
             throw new ArgumentException("Invalid referee assignments.");
         decimal first=replacement is null?wrestlingMinutes:originalMinutes??wrestlingMinutes*.75m;
         if(first<0m||first>wrestlingMinutes)throw new ArgumentOutOfRangeException(nameof(originalMinutes));
-        var a=Referee(original,first,morale);
-        var b=replacement is null?null:Referee(replacement,wrestlingMinutes-first,morale);
+        var a=Referee(original,first,morale,supervisor);
+        var b=replacement is null?null:Referee(replacement,wrestlingMinutes-first,morale,supervisor);
         if(attributes is not null)
         {
             a=a with {Modifier=AttributeEffectRules.RefereeContribution(attributes.Of(original.UID),a.Modifier)};

@@ -70,7 +70,7 @@ public static class LockerRoomAiRules
     // Rank eligible affordable candidates by score; ties/near-ties, emergency preference and distributing
     // appointments are resolved by the shared AI selector, not by an invented UID or score tolerance.
     public static IReadOnlyList<LockerRoomCandidateAssessment> RankCandidates(LockerRoomAppointments state,LockerRoomPosition position,
-        IEnumerable<LockerRoomCandidateAssessment> candidates)
+        IEnumerable<LockerRoomCandidateAssessment> candidates,SeniorStaffAppointments? seniorStaff=null)
     {
         state=LockerRoomAppointmentRules.Validate(state);
         LockerRoomAppointmentRules.Capacity(position);
@@ -78,7 +78,7 @@ public static class LockerRoomAiRules
         if(rows.Any(c=>c.Worker.CompanyUID!=state.CompanyUID)||rows.Select(c=>c.Worker.WorkerUID).Distinct().Count()!=rows.Length)
             throw new ArgumentException("Use one candidate per actual company worker.");
         foreach(var row in rows)LockerRoomAppointmentRules.Band(row.Effectiveness);
-        return Array.AsReadOnly(rows.Where(c=>c.Affordable&&LockerRoomAppointmentRules.Eligible(state.CompanyUID,position,c.Worker)&&
+        return Array.AsReadOnly(rows.Where(c=>c.Affordable&&LockerRoomAppointmentRules.Eligible(state.CompanyUID,position,c.Worker,seniorStaff)&&
             !state.Slots.Any(s=>s.Position==position&&s.WorkerUID==c.Worker.WorkerUID)).OrderByDescending(c=>c.Effectiveness).ToArray());
     }
     public static bool? ReviewDue(DateOnly? lastActualReview,DateOnly currentDate)
@@ -89,13 +89,17 @@ public static class LockerRoomAiRules
     }
     // No guessed historic date, and no automatic dismissal or assignment merely because the score gap qualifies.
     public static bool? OrdinaryReplacement(LockerRoomAppointment incumbent,DateOnly gameDate,
-        decimal incumbentEffectiveness,decimal candidateEffectiveness,bool candidateEligible,bool affordable,bool accepted)
+        decimal incumbentEffectiveness,decimal candidateEffectiveness,bool candidateEligible,bool affordable,bool accepted)=>
+        OrdinaryReplacement(incumbent.Started,gameDate,incumbentEffectiveness,candidateEffectiveness,candidateEligible,affordable,accepted);
+    // Shared 016C/016E stability rule. Actual dates remain supplied by the owning service.
+    public static bool? OrdinaryReplacement(DateOnly? started,DateOnly gameDate,decimal incumbentEffectiveness,
+        decimal candidateEffectiveness,bool candidateEligible,bool affordable,bool accepted)
     {
         LockerRoomAppointmentRules.Band(incumbentEffectiveness);LockerRoomAppointmentRules.Band(candidateEffectiveness);
         if(!candidateEligible||!affordable||!accepted||candidateEffectiveness-incumbentEffectiveness<15m)return false;
-        if(!incumbent.Started.HasValue)return null;
-        if(gameDate<incumbent.Started.Value)throw new ArgumentException("Appointment date is in the future.");
-        return gameDate.DayNumber-incumbent.Started.Value.DayNumber>=90;
+        if(!started.HasValue)return null;
+        if(gameDate<started.Value)throw new ArgumentException("Appointment date is in the future.");
+        return gameDate.DayNumber-started.Value.DayNumber>=90;
     }
     // Qualification loss/permanent departure, resignation or serious misconduct are evaluated independently,
     // not subjected to an ordinary replacement date or candidate score gate.

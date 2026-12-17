@@ -1,3 +1,4 @@
+using PWR.Gameplay.Management;
 using PWR.Gameplay.Morale;
 using PWR.Gameplay.Momentum;
 using PWR.Gameplay.Attributes;
@@ -142,7 +143,7 @@ public static class AngleRatingRules
 
     // Called for completed actual parts only. Caller persists result, discovery identities, show
     // heat/workload, history and consequences atomically with the durable completion marker.
-    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null)
+    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null,StaffSupervision? supervision=null)
     {
         if(processedAngleUIDs.Contains(input.AngleUID))throw new InvalidOperationException("Load the existing completed angle result.");
         if(morale is not null&&morale.CompanyUID!=input.CompanyUID)throw new ArgumentException("Morale snapshot company mismatch.");
@@ -194,11 +195,12 @@ public static class AngleRatingRules
             }
         }
         decimal minutes=results.Sum(r=>r.Part.Minutes),combined=results.Average(r=>r.Rating);
-        var agent=MatchStaffRules.Agent(input.Agent,minutes,morale);
+        var agent=MatchStaffRules.Agent(input.Agent,minutes,morale,SeniorStaffOperationsRules.Supervisor(supervision,input.CompanyUID,SeniorStaffPosition.SeniorRoadAgent));
         var commentary=MatchStaffRules.Commentary(input.IsBroadcast,input.Commentators,input.CommentaryHistory,Chemistry,combined,morale);
         var modifiers=new[]{new RatingModifier("Road Agent",agent.Modifier*.50m),new RatingModifier("Commentary",commentary.Modifier*.50m)};
         decimal ceiling=DurationCeiling(minutes,policy.FractionalDurationCeiling);
         decimal beforeCeiling=MatchRatingRules.FinalSegment(combined,modifiers),final=Math.Min(ceiling,beforeCeiling);
+        if(agent.WorkloadRelief>0m)feedback.Add("The Senior Road Agent helped coordinate angle preparation and reduce workload strain.");
         if(agent.Overworked)feedback.Add("The Road Agent exceeded their shared workload capacity.");
         if(commentary.Modifier>0m)feedback.Add("The commentary team enhanced the angle.");
         if(commentary.Modifier<0m)feedback.Add("The commentary team detracted from the angle.");

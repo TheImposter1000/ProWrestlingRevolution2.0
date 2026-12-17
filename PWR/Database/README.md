@@ -5,4 +5,4 @@ Only read-only table discovery is implemented. Keep all Access connections and a
 Next: obtain the original files, inspect table and column metadata, compare structures, and approve new save initialization. No schema change or game-world writes are implemented.
 
 
-[Permanent database change register](PENDING-DATABASE-CHANGES.md): all 42 gameplay systems, including 026 and 016C, Default/Save/System storage requirements, proposed schema and reconciliation prerequisites. Maintain this alongside the gameplay decision register on every subsequent specification. No migration applied.
+[Permanent database change register](PENDING-DATABASE-CHANGES.md): all 43 gameplay systems, including 026, 016C and 016E, Default/Save/System storage requirements, proposed schema and reconciliation prerequisites. Maintain this alongside the gameplay decision register on every subsequent specification. No migration applied.
