@@ -91,6 +91,16 @@ public static class BackstageInfluenceRules
         };
         return code>=0&&code<values.Length?values[code]:throw new ArgumentOutOfRangeException(nameof(code));
     }
+    public static string RelationshipLabel(RelationshipCategory category,int code)
+    {
+        RelationshipPoints(category,code);
+        return category switch
+        {
+            RelationshipCategory.Family=>FamilyNames[code],RelationshipCategory.Personal=>PersonalNames[code],
+            RelationshipCategory.Professional=>ProfessionalNames[code],RelationshipCategory.Romantic=>RomanticNames[code],
+            RelationshipCategory.MentorProtege=>code==0?"No":"Yes",_=>throw new ArgumentOutOfRangeException(nameof(category))
+        };
+    }
     public static IReadOnlyList<RelationshipInfluence> Relationships(IReadOnlyDictionary<int,BackstageWorker> included,
         IEnumerable<BackstageRelationship> relationships)
     {

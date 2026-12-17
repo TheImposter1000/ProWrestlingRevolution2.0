@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (44 open)
+## System checklist (45 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -588,6 +588,18 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Source and shared dependencies:** [016G implementation](../Gameplay/Management/MORALE-OFFICER-IMPLEMENTATION.md), supplied final specification sections 11–12; PWR-OFF-01–12. DB-021, DB-023, DB-025, DB-036, DB-037, DB-041, DB-042, DB-043 and actual 016D service; SO-10 resolved design portion. No physical MDB changes.
 
+### PWR-DB-045 | 027 Worker Relationships
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical Default and Save schema unverified.**
+
+**Default MDB:** Verify existing tblWorkerRelationship and exact original primary identity, two permanent Worker references, independent original Family 0–11, Personal 0–9, Professional 0–9, Romantic 0–6 and Mentor/Protégé 0/1 code mappings, orientation and directional roles. Reconcile valid explicit editor configuration, conflicting nonzero duplicate records, nonexistent/self workers and exact New Game copy. Starting counters derive only from approved classification values; no initial event or Morale. Physical field names/types, keys, null/default representation and original role direction are unverified.
+
+**Save MDB:** Preserve original identities/orientation, global unordered pair uniqueness, independent classifications, directional family/mentor facts and exact bounded Personal/Professional/Romantic counters (including neutral visible classification with nonzero progress), canonical source origin/category/pair, original outcome, date and durable dedup history. Logical requirements only; no new fields/tables authorized. Reuse actual 026 employer-ledger grievances and 021 relationship projection; actual roster, attendance, employment interest, Behaviour and management use the same facts. All completed changes and owning-system effects require authorized transaction/retry behavior; preview/load must not mutate or reroll. Verify sparse storage rather than materializing all worker pairs.
+
+**System data:** Reuse existing classification codes, Attribute UIDs and original catalogue; no new codes or Attribute definitions. Existing 5,000-character descriptive text and Producer terminology prerequisites apply where appropriate. No separate relationship Chemistry, company relationships, wage modifier or new UI schema. Reconcile DB-036, DB-037, DB-041, DB-042–044 and relevant actual contract, training and event services.
+
+**Source:** [027 domain implementation](../Gameplay/Relationships/IMPLEMENTATION.md); PWR-WR-01–13. No physical migration authorized or applied.
+
 ## Shared descriptive text storage requirement (not an additional gameplay system)
 
 - [ ] **PWR-DB-TEXT-01** — Verify every editable long-form biography, profile, description, narrative and free-form notes field in Default and Save and applicable editable catalogue data. Application limit: 5,000 characters inclusive per field. Use existing Long Text/Memo fields where adequate; any actual short-field conversion or provider/parameter binding change must follow inspected, approved mapping and backed-up migration tests. Access Short Text is not a Text(5000) storage design. Inventory actual field names/types/validation rules; check long multiline and non-ASCII round-trip at full length and rejected over-limit writes without truncation. Review historical data exceeding 5,000 or source fields too narrow explicitly; preserve source text and do not silently discard/trim it. Existing short names, paths, IDs, codes and generated/read-only historical outputs keep their own storage requirements. No new table, schema or actual MDB change authorized by this rule alone. See PWR-TEXT-01 and DEVELOPMENT.md.
@@ -884,3 +896,5 @@ December 16, 2026: PWR-DB-042 added for 016C Locker Room Leaders and Chief Enfor
 December 16, 2026: PWR-DB-043 added for 016E Senior Officials and Backstage Staff; 43 system bundles open. Four historical field references and actual completed-arrangement/report/tenure/checkpoint requirements only; physical mappings and confidentiality verification remain outstanding. No MDB changes.
 
 December 16, 2026: PWR-DB-044 added for 016G Morale Officer; 44 open system bundles. Existing MoraleOfficer reference and actual activity, appointment, origin/checkpoint persistence remain unverified. No new physical storage or MDB modifications.
+
+December 17, 2026: PWR-DB-045 added for 027 Worker Relationships; 45 open system bundles. Original tblWorkerRelationship mapping, role direction, counters, origin/checkpoint and editor/save lifecycle require physical verification. No MDB modifications.
