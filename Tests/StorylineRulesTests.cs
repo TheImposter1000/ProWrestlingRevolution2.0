@@ -140,4 +140,18 @@ public sealed class StorylineRulesTests
             (_,_)=>throw new InvalidOperationException(),Average);
         Assert.IsTrue(departure.Storyline.Participants.Single(p=>p.WorkerUID==20).DepartureExplained);
     }
+    [TestMethod]
+    public void StorylineNarrativePlanAndDevelopmentDescriptionUseSharedLimit()
+    {
+        var text=new string('a',5000);
+        var story=StorylineLifecycleRules.CreateDraft(1,1,"Story",text,StorylineType.CareerDevelopment,Date,new[]{(10,ParticipantRole.Central)});
+        Assert.AreEqual(text,story.Description);
+        Assert.ThrowsExactly<ArgumentException>(()=>StorylineLifecycleRules.CreateDraft(2,1,"Story",text+"!",StorylineType.CareerDevelopment,Date,new[]{(10,ParticipantRole.Central)}));
+        var plan=StorylinePlanningRules.CreatePlan(1,story,"Plan",text,Date,null,new[]{10});
+        Assert.AreEqual(text,plan.Description);
+        Assert.ThrowsExactly<ArgumentException>(()=>StorylinePlanningRules.CreatePlan(2,story,"Plan",text+"!",Date,null,new[]{10}));
+        Assert.ThrowsExactly<ArgumentException>(()=>StorylinePlanningRules.EditPlan(plan,"Plan",text+"!",Date,null,new[]{10}));
+        Assert.AreEqual(text,Apply(story,Link(story) with {Description=text},Segment(1)).Development!.Description);
+        Assert.ThrowsExactly<ArgumentException>(()=>Apply(story,Link(story) with {Description=text+"!"},Segment(1)));
+    }
 }

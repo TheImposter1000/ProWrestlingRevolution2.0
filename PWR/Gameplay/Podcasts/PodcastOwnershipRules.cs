@@ -1,3 +1,4 @@
+using PWR.Validation;
 using PWR.Gameplay.ChildCompanies;
 using PWR.Gameplay.CommercialPartnerships;
 
@@ -49,6 +50,7 @@ public static class PodcastOwnershipRules
     public static PodcastCreation Create(Podcast proposed,CompanySize? companySize,decimal funds,
         IEnumerable<PodcastHost> hosts,IReadOnlySet<int> existingPodcastUIDs,Func<int,int,bool> contracted)
     {
+        DescriptiveTextRules.Validate(proposed.Description,nameof(proposed.Description));
         ValidateDefinition(proposed);
         var rows=hosts.ToArray();
         if(existingPodcastUIDs.Contains(proposed.UID)||!proposed.IsActive||proposed.ClosureDate.HasValue||rows.Length==0||
@@ -80,6 +82,7 @@ public static class PodcastOwnershipRules
     {
         if(!Operational(p,date)||p.OwnerCompanyUID!=companyUID||string.IsNullOrWhiteSpace(name))
             throw new InvalidOperationException("Cannot edit podcast.");
+        DescriptiveTextRules.Validate(description,nameof(description));
         return p with {Name=name,Description=description,Logo=logo};
     }
 

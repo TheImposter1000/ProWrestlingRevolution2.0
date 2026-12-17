@@ -10,6 +10,10 @@ Use parameterized positional OleDb commands for future queries, short-lived disp
 
 Make small, reviewable commits. Each feature must build, pass relevant tests, and have a Windows smoke test before it is accepted. No redesign of the foundation without a concrete reason and approval.
 
+## Editable descriptive text standard
+
+All player/editor-authored long-form descriptive text is limited to 5,000 characters per field, including worker and alter ego biographies, company, venue, broadcaster and alliance profiles/descriptions, title/event/show descriptions, storylines and plans, custom angles, programme/podcast descriptions and free-form descriptive notes. Use `PWR.Validation.DescriptiveTextRules.MaxCharacters` and the shared length validator at editor and write/import validation boundaries. WPF long-text inputs must bind the same maximum and use a consistent character count; allow multiple paragraphs. Existing names, IDs, short labels, file paths, codes and separately specified structured inputs retain their own restrictions. Existing saved text and generated/read-only history are not silently truncated, rewritten or discarded. Verify actual storage before a migration; use Long Text (Memo) where an approved descriptive field needs it rather than attempting Text(5000). See PWR-TEXT-01 and PWR-DB-TEXT-01.
+
 ## Gameplay rule-first workflow
 
 Implement approved gameplay functions before connecting interfaces or MDB persistence. Reserve all unresolved calculations, probabilities, modifiers and balancing decisions for the final gameplay development stage. Maintain [the permanent gameplay decision register](PWR/Gameplay/PENDING-DECISIONS.md) and matching TODO(PWR-ID) comments in source code. Every new gameplay specification must update the register, including any unfinished implementation and unresolved dependency. Review the register at the beginning of a resumed conversation or development session; never assume that chat history remains available. No unresolved decision becomes final without user approval.

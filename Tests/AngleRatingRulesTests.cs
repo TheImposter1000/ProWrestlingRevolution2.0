@@ -162,4 +162,12 @@ public sealed class AngleRatingRulesTests
         Assert.ThrowsExactly<InvalidOperationException>(()=>AngleRatingRules.Evaluate(input,Policy(),new HashSet<int>{1}));
         Assert.AreEqual("Legendary",MatchRatingRules.Description(100));
     }
+    [TestMethod]
+    public void NewCustomAngleOutputHasInclusiveLengthLimit()
+    {
+        var text=new string('a',5000);
+        var input=Input(Part(2m,Participant(AngleRole.CuttingAPromo)));
+        Assert.AreEqual(text,Run(input with {CustomOutput=text}).Output);
+        Assert.ThrowsExactly<ArgumentException>(()=>Run(input with {CustomOutput=text+"!"}));
+    }
 }

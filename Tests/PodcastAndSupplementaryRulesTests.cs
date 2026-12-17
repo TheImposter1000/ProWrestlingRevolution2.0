@@ -87,4 +87,15 @@ public sealed class PodcastAndSupplementaryRulesTests
         Assert.AreEqual(20000m,pay.BasePay);
         Assert.IsNull(PodcastEpisodeRules.Payroll(c,month,true,100000m,new[]{pay}));
     }
+    [TestMethod]
+    public void PodcastDescriptionIsValidatedOnCreationAndEditing()
+    {
+        var text=new string('a',5000);
+        var p=Pod() with {EstablishmentDate=Date,Description=text};
+        var hosts=new[]{Host() with {AssignmentStartDate=Date}};
+        Assert.AreEqual(text,PodcastOwnershipRules.Create(p,CompanySize.Local,25000m,hosts,new HashSet<int>(),(_,_)=>true).Podcast.Description);
+        Assert.ThrowsExactly<ArgumentException>(()=>PodcastOwnershipRules.Create(p with {Description=text+"!"},CompanySize.Local,25000m,hosts,new HashSet<int>(),(_,_)=>true));
+        Assert.AreEqual(text,PodcastOwnershipRules.EditDetails(p,1,Date,"Podcast",text,null).Description);
+        Assert.ThrowsExactly<ArgumentException>(()=>PodcastOwnershipRules.EditDetails(p,1,Date,"Podcast",text+"!",null));
+    }
 }

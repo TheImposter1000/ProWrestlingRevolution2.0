@@ -1,3 +1,4 @@
+using PWR.Validation;
 using PWR.Gameplay.Momentum;
 namespace PWR.Gameplay.Storylines;
 
@@ -34,6 +35,7 @@ public static class StorylineLifecycleRules
     {
         if(uid<=0||companyUID<=0||string.IsNullOrWhiteSpace(name)||!Enum.IsDefined(type))
             throw new ArgumentException("Invalid storyline.");
+        DescriptiveTextRules.Validate(description,nameof(description));
         var rows=participants.Select(p=>new StorylineParticipant(p.WorkerUID,p.Role,ParticipantStatus.Active,date,null,0,0)).ToArray();
         ValidateParticipants(rows);
         return new(uid,companyUID,name,description,type,date,StorylineStatus.Draft,StorylineStage.Introduction,

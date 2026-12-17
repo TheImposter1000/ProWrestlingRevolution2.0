@@ -81,4 +81,15 @@ public sealed class WorkerAndHistoryRulesTests
         Assert.AreEqual(1,WorkerBehaviourRules.PermittedAttributeChanges(new[]{new AttributeChange(1,true,false),new AttributeChange(2,false,true)}).Count);
         Assert.AreSame(initial,WorkerBehaviourRules.EnsureRecord(10,new[]{initial},_=>throw new InvalidOperationException()));
     }
+    [TestMethod]
+    public void AlterEgoBiographyUsesSharedLimitOnSaveWithoutTruncatingLegacyPresentation()
+    {
+        var text=new string('a',5000);
+        var original=Ego(1,100);
+        var valid=original with {Presentation=original.Presentation with {Biography=text}};
+        Assert.AreEqual(text,AlterEgoRules.SaveDefinition(Array.Empty<AlterEgo>(),valid).Single().Presentation.Biography);
+        var legacy=valid with {Presentation=valid.Presentation with {Biography=text+"!"}};
+        Assert.ThrowsExactly<ArgumentException>(()=>AlterEgoRules.SaveDefinition(new[]{valid},legacy));
+        Assert.AreEqual(text+"!",AlterEgoRules.Apply(new ContractPresentation(1,10,3,null,Identity("Default")),legacy,25).Presentation.Biography);
+    }
 }

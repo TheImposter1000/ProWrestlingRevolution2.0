@@ -1,3 +1,4 @@
+using PWR.Validation;
 namespace PWR.Gameplay.Broadcasting;
 
 public enum OriginalProgrammingType : byte { Documentary=1,BehindTheScenes,RealityShow,InterviewShow,CountdownShow,TrainingSeries,OriginalSeries }
@@ -47,6 +48,7 @@ public static class OriginalProgrammingRules
         if(!OwnedBroadcasterRules.Operational(b,date)||!OwnedBroadcasterRules.HasProgramming(b.Definition.Type)||
             uid<=0||string.IsNullOrWhiteSpace(name)||!Enum.IsDefined(type)||!Enum.IsDefined(format))
             throw new InvalidOperationException("Invalid programme.");
+        DescriptiveTextRules.Validate(description,nameof(description));
         // No employment, injury, retirement or availability filter.
         return new(uid,b.Definition.Id,name,description,type,format,Array.AsReadOnly(workers.Distinct().ToArray()),date);
     }
@@ -57,6 +59,7 @@ public static class OriginalProgrammingRules
         ProductionMethod method,IEnumerable<OriginalEpisode> episodes,OriginalSeason? previous=null)
     {
         var rows=episodes.OrderBy(e=>e.Number).ToArray();
+        foreach(var episode in rows)DescriptiveTextRules.Validate(episode.Description,nameof(episode.Description));
         if(programme.BroadcasterUID!=b.Definition.Id||b.ClosedOn.HasValue||uid<=0||!SupportsMethod(b.Definition.Type,method)||
             rows.Length==0||programme.Format==ProductionFormat.Standalone&&rows.Length!=1||
             previous is not null&&!CanRenew(programme,previous)||rows.Select(e=>e.UID).Distinct().Count()!=rows.Length||

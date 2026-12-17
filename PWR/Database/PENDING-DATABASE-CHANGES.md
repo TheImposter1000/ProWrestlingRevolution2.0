@@ -588,6 +588,10 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Source and shared dependencies:** [016G implementation](../Gameplay/Management/MORALE-OFFICER-IMPLEMENTATION.md), supplied final specification sections 11–12; PWR-OFF-01–12. DB-021, DB-023, DB-025, DB-036, DB-037, DB-041, DB-042, DB-043 and actual 016D service; SO-10 resolved design portion. No physical MDB changes.
 
+## Shared descriptive text storage requirement (not an additional gameplay system)
+
+- [ ] **PWR-DB-TEXT-01** — Verify every editable long-form biography, profile, description, narrative and free-form notes field in Default and Save and applicable editable catalogue data. Application limit: 5,000 characters inclusive per field. Use existing Long Text/Memo fields where adequate; any actual short-field conversion or provider/parameter binding change must follow inspected, approved mapping and backed-up migration tests. Access Short Text is not a Text(5000) storage design. Inventory actual field names/types/validation rules; check long multiline and non-ASCII round-trip at full length and rejected over-limit writes without truncation. Review historical data exceeding 5,000 or source fields too narrow explicitly; preserve source text and do not silently discard/trim it. Existing short names, paths, IDs, codes and generated/read-only historical outputs keep their own storage requirements. No new table, schema or actual MDB change authorized by this rule alone. See PWR-TEXT-01 and DEVELOPMENT.md.
+
 ## Shared migration prerequisites (not additional gameplay systems)
 
 - [ ] Obtain actual clean copies of PWRDefault.mdb, PWRSave.mdb and relevant System catalogues; inventory tables, columns, DAO/OleDb types, widths, nullability, defaults, indexes, PK/FK relationships and existing rows. Compare both structures and historical schema reports before classifying any proposed field as missing. PWR-INT-01.

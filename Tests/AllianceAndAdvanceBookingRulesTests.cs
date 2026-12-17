@@ -101,4 +101,13 @@ public sealed class AllianceAndAdvanceBookingRulesTests
         Assert.AreEqual(60000,VenueReservationRules.GenericCapacity(RegionalInfrastructure.Metropolitan));
         Assert.AreEqual(VenueFaithLabel.Excellent,VenueReservationRules.ClassifyFaith(90));
     }
+    [TestMethod]
+    public void AdvanceAngleCustomDescriptionIsNotTruncated()
+    {
+        var text=new string('a',5000);
+        var details=new AdvanceAngleDetails(new[]{new AdvanceAnglePart("Promo",60,new[]{10},new[]{"Promo"},"In Ring","Angle",true,"Generic")},1,false,text,true);
+        var angle=AdvanceBookingRules.CreateAngle(1,Show(),"Promo",Date,details);
+        Assert.AreEqual(text,angle.Angle!.Output);
+        Assert.ThrowsExactly<ArgumentException>(()=>AdvanceBookingRules.CreateAngle(2,Show(),"Promo",Date,details with {Output=text+"!"}));
+    }
 }

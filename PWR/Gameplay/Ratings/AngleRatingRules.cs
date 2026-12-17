@@ -1,3 +1,4 @@
+using PWR.Validation;
 using PWR.Gameplay.Management;
 using PWR.Gameplay.Morale;
 using PWR.Gameplay.Momentum;
@@ -148,6 +149,7 @@ public static class AngleRatingRules
         if(processedAngleUIDs.Contains(input.AngleUID))throw new InvalidOperationException("Load the existing completed angle result.");
         if(morale is not null&&morale.CompanyUID!=input.CompanyUID)throw new ArgumentException("Morale snapshot company mismatch.");
         if(momentum is not null&&momentum.CompanyUID!=input.CompanyUID)throw new ArgumentException("Momentum snapshot company mismatch.");
+        DescriptiveTextRules.Validate(input.CustomOutput,nameof(input.CustomOutput));
         Validate(input);
         decimal heat=input.CrowdManagement?MatchWorkerRules.Score(input.CrowdHeat):50m,weight=ProductEntertainment(input.ProductFeatures);
         var discoveries=new Dictionary<ChemistryKey,ChemistryDiscovery>();

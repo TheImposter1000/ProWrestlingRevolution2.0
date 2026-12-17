@@ -1,3 +1,4 @@
+using PWR.Validation;
 using PWR.Gameplay.ChildCompanies;
 using PWR.Gameplay.Alliances;
 
@@ -79,6 +80,7 @@ public static class OwnedBroadcasterRules
         IReadOnlyDictionary<AllianceArea,IReadOnlyList<int>> geography,SubscriptionPrice? price,
         Func<CompanySize,BroadcasterSize> sizeMapping)
     {
+        DescriptiveTextRules.Validate(proposed.Profile,nameof(proposed.Profile));
         ValidateGeography(geography);
         if(!CanEstablish(ownerSize)||!Supported(proposed.Type)||!proposed.OwnerCompanyId.HasValue||
             proposed.Id<=0||string.IsNullOrWhiteSpace(proposed.Name)||!Enum.IsDefined(proposed.Style)||

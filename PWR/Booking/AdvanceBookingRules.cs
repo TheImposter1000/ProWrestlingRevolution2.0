@@ -1,3 +1,4 @@
+using PWR.Validation;
 namespace PWR.Booking;
 
 public enum ScheduledShowStatus { Scheduled,Completed,Cancelled } // Domain values; MDB ShowStatus codes unverified.
@@ -59,6 +60,7 @@ public static class AdvanceBookingRules
     {
         if(!CanPlan(show,date)||details.Parts.Count is <1 or >5||details.Parts.Any(p=>p.DurationSeconds<0||p.Roles.Count!=p.WorkerUIDs.Count))
             throw new InvalidOperationException("Invalid advance angle.");
+        DescriptiveTextRules.Validate(details.Output,nameof(details.Output));
         var parts=details.Parts.Select(p=>p with {WorkerUIDs=Array.AsReadOnly(p.WorkerUIDs.ToArray()),Roles=Array.AsReadOnly(p.Roles.ToArray())}).ToArray();
         return new(uid,show.ScheduleUID,name,AdvanceSegmentKind.Angle,false,null,date,null,
             details with {Parts=Array.AsReadOnly(parts)});

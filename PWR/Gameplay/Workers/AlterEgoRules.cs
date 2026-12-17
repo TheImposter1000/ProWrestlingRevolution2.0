@@ -1,3 +1,4 @@
+using PWR.Validation;
 namespace PWR.Gameplay.Workers;
 
 // Legacy editor uses In=1, All But In=2; null Company means No Restrictions.
@@ -82,6 +83,7 @@ public static class AlterEgoRules
     // Save-local catalogue update. Does not modify default or system data, worker stats or active contracts.
     public static IReadOnlyList<AlterEgo> SaveDefinition(IEnumerable<AlterEgo> existing,AlterEgo definition)
     {
+        DescriptiveTextRules.Validate(definition.Presentation.Biography,nameof(definition.Presentation.Biography));
         if(!IsValid(definition)) throw new ArgumentException("Invalid Alter Ego.",nameof(definition));
         var rows=existing.ToArray();
         if(rows.Select(e=>e.UID).Distinct().Count()!=rows.Length ||
