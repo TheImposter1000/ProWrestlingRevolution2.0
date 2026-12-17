@@ -12,13 +12,13 @@ public sealed record ScheduledShow(int ScheduleUID,int CompanyUID,int ProgrammeU
     int? TargetCompanyUID=null,int? TargetShowUID=null);
 public sealed record AdvanceParticipant(int? WorkerUID,bool Revealed);
 public sealed record AdvanceMatchDetails(int MatchTypeUID,int DurationSeconds,IReadOnlyList<AdvanceParticipant> Competitors,
-    IReadOnlyList<int> ChampionshipUIDs,IReadOnlyList<string> RoadAgentNotes);
+    IReadOnlyList<int> ChampionshipUIDs,IReadOnlyList<string> ProducerNotes);
 public sealed record AdvanceAnglePart(string Name,int DurationSeconds,IReadOnlyList<int> WorkerUIDs,
     IReadOnlyList<string> Roles,string Location,string Type,bool Live,string ContentType);
 public sealed record AdvanceAngleDetails(IReadOnlyList<AdvanceAnglePart> Parts,int Importance,bool Dialogue,string? Output,bool PreserveOutput);
 public sealed record AdvanceSegment(int UID,int ScheduleUID,string Name,AdvanceSegmentKind Kind,bool Announced,
     DateOnly? AnnouncedDate,DateOnly CreatedDate,AdvanceMatchDetails? Match,AdvanceAngleDetails? Angle);
-public sealed record BookingIssue(int WorkerUID,string Message,string RoadAgentName);
+public sealed record BookingIssue(int WorkerUID,string Message,string ProducerName);
 public sealed record TicketSaleResult(ScheduledShow Show,int NewTickets,decimal NewRevenue,bool Applied);
 public sealed record AdvanceBookingEffects(bool AttendanceBonus,bool AttendancePenalty,bool ShowRatingPenalty);
 
@@ -53,7 +53,7 @@ public static class AdvanceBookingRules
         return new(uid,show.ScheduleUID,name,AdvanceSegmentKind.Match,false,null,date,
             details with {Competitors=Array.AsReadOnly(details.Competitors.ToArray()),
                 ChampionshipUIDs=Array.AsReadOnly(details.ChampionshipUIDs.ToArray()),
-                RoadAgentNotes=Array.AsReadOnly(details.RoadAgentNotes.ToArray())},null);
+                ProducerNotes=Array.AsReadOnly(details.ProducerNotes.ToArray())},null);
     }
 
     public static AdvanceSegment CreateAngle(int uid,ScheduledShow show,string name,DateOnly date,AdvanceAngleDetails details)

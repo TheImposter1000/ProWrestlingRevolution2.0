@@ -3,7 +3,7 @@ using PWR.Gameplay.Workers;
 using PWR.Gameplay.Backstage;
 namespace PWR.Gameplay.Attributes;
 
-public enum AttributeCalculation { MatchPerformance,AnglePerformance,CrowdContribution,AgentPerformance,CommentaryPerformance,RefereePerformance,BookingTeam,InitialGimmick,StarQuality,SkillDevelopment,PositivePopularity,Spillover,GimmickDevelopment,Merchandise,ContractPreference,MoraleMagnitude,EventProbability }
+public enum AttributeCalculation { MatchPerformance,AnglePerformance,CrowdContribution,ProducerPerformance,CommentaryPerformance,RefereePerformance,BookingTeam,InitialGimmick,StarQuality,SkillDevelopment,PositivePopularity,Spillover,GimmickDevelopment,Merchandise,ContractPreference,MoraleMagnitude,EventProbability }
 public enum AttributeIncident { PositiveInteraction,NegativeInteraction,PhysicalAltercation,Unreliability }
 public enum AttributeMoraleReason { Ordinary,Criticism,Warning,Praise,AcceptedSuggestion,RejectedSuggestion,InadequateAmenities,InadequateDiscipline,PoliticalExclusion,CelebrityParticipation,AccidentalInjury,PoorPerformance,PoorGimmickReception,DecliningStorylineHeat,UnconsultedIdentityChange,ChampionshipWin,ChampionshipLoss,UnfavourableBooking,CompetitiveResult,MajorShowOmission,TelevisionOmission,PerceptionDecline,DiscretionaryBonus,MistreatmentOfColleague,RomanticDevelopment,Infidelity,RejectedFatigueLeave,UnwantedAuthorityRemoval,BookingTeamExclusion }
 public enum AttributeAlignment { Babyface,Heel }
@@ -33,7 +33,7 @@ public static class AttributeEffectRules
         var (lo,hi)=type switch
         {
             AttributeCalculation.MatchPerformance or AttributeCalculation.AnglePerformance or AttributeCalculation.CrowdContribution or AttributeCalculation.InitialGimmick=>(-.50m,.50m),
-            AttributeCalculation.AgentPerformance or AttributeCalculation.CommentaryPerformance or AttributeCalculation.RefereePerformance or AttributeCalculation.BookingTeam or AttributeCalculation.StarQuality=>(-.30m,.30m),
+            AttributeCalculation.ProducerPerformance or AttributeCalculation.CommentaryPerformance or AttributeCalculation.RefereePerformance or AttributeCalculation.BookingTeam or AttributeCalculation.StarQuality=>(-.30m,.30m),
             AttributeCalculation.SkillDevelopment=>(-.75m,2m),AttributeCalculation.MoraleMagnitude=>(-1m,2m),
             AttributeCalculation.EventProbability=>(-.90m,2m),
             AttributeCalculation.PositivePopularity or AttributeCalculation.Spillover or AttributeCalculation.GimmickDevelopment or AttributeCalculation.Merchandise or AttributeCalculation.ContractPreference=>(-.75m,1m),

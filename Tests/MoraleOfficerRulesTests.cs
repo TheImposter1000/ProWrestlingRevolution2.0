@@ -144,8 +144,8 @@ public sealed class MoraleOfficerRulesTests
     {
         var a=AppointmentAtmosphereRules.Resolve(1,new[]{Raw(1,DirectAtmosphereRole.MoraleOfficer,3m),Raw(1,DirectAtmosphereRole.LockerRoomLeader,-3m)});
         Assert.AreEqual(-3m,a.Single().Points);
-        Assert.AreEqual(DirectAtmosphereRole.SeniorRoadAgent,AppointmentAtmosphereRules.Resolve(1,new[]{
-            Raw(1,DirectAtmosphereRole.SeniorReferee,2m),Raw(1,DirectAtmosphereRole.SeniorRoadAgent,2m)}).Single().Role);
+        Assert.AreEqual(DirectAtmosphereRole.SeniorProducer,AppointmentAtmosphereRules.Resolve(1,new[]{
+            Raw(1,DirectAtmosphereRole.SeniorReferee,2m),Raw(1,DirectAtmosphereRole.SeniorProducer,2m)}).Single().Role);
         Assert.AreEqual(DirectAtmosphereRole.HeadOfTalentRelations,AppointmentAtmosphereRules.Resolve(1,new[]{
             Raw(1,DirectAtmosphereRole.MoraleOfficer,6m),Raw(1,DirectAtmosphereRole.HeadOfTalentRelations,6m)}).Single().Role);
         Assert.ThrowsExactly<ArgumentException>(()=>AppointmentAtmosphereRules.Resolve(1,new[]{
@@ -158,7 +158,7 @@ public sealed class MoraleOfficerRulesTests
             MoraleOfficer=Effect(100m,2),TalentRelations=new(1,1,8m,"Talent Relations supports workers."),
             LockerRoomRoles=Enumerable.Range(3,5).Select(i=>new LockerRoomRoleEffect(1,i,LockerRoomPosition.Leader,100m,true,true))
                 .Concat(Enumerable.Range(8,3).Select(i=>new LockerRoomRoleEffect(1,i,LockerRoomPosition.ChiefEnforcer,100m,true,true))).ToArray(),
-            SeniorStaffRoles=new[]{new SeniorStaffRoleEffect(1,11,SeniorStaffPosition.SeniorRoadAgent,100m,true,true),
+            SeniorStaffRoles=new[]{new SeniorStaffRoleEffect(1,11,SeniorStaffPosition.SeniorProducer,100m,true,true),
                 new SeniorStaffRoleEffect(1,12,SeniorStaffPosition.SeniorReferee,100m,true,true),
                 new SeniorStaffRoleEffect(1,13,SeniorStaffPosition.TravelOrganiser,100m,true,true)},
             Policies=new(1,new HashSet<BackstagePolicy>{BackstagePolicy.TransportationOrganized})

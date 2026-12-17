@@ -3,7 +3,7 @@ using PWR.Gameplay.Backstage;
 namespace PWR.Gameplay.Management;
 
 // Ordered by approved same-sign tie priority. These are logical identities, not database codes.
-public enum DirectAtmosphereRole { HeadOfTalentRelations,MoraleOfficer,LockerRoomLeader,ChiefEnforcer,SeniorRoadAgent,SeniorReferee,TravelOrganiser }
+public enum DirectAtmosphereRole { HeadOfTalentRelations,MoraleOfficer,LockerRoomLeader,ChiefEnforcer,SeniorProducer,SeniorReferee,TravelOrganiser }
 public sealed record DirectAppointmentTerm(int CompanyUID,int WorkerUID,DirectAtmosphereRole Role,decimal Points,string Description)
 {
     public InfluenceNotice Notice=>new(Points>0m,Description,new[]{WorkerUID});

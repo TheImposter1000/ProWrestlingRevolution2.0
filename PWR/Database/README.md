@@ -6,3 +6,5 @@ Next: obtain the original files, inspect table and column metadata, compare stru
 
 
 [Permanent database change register](PENDING-DATABASE-CHANGES.md): all 44 gameplay systems, including 026, 016C, 016E and 016G, Default/Save/System storage requirements, proposed schema and reconciliation prerequisites. Maintain this alongside the gameplay decision register on every subsequent specification. No migration applied. Shared descriptive text storage reconciliation (PWR-DB-TEXT-01) requires verifying adequate existing Long Text/Memo storage for the approved 5,000-character editable text limit; no physical migration applied.
+
+Producer/Senior Producer role names map to inspected original role and appointment identities; legacy physical mapping remains PWR-DB-TERM-01. No new role, lookup value or physical schema change.

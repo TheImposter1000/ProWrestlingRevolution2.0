@@ -5,17 +5,18 @@ using PWR.Gameplay.Attributes;
 namespace PWR.Gameplay.Management;
 
 // Logical role identities, not Access lookup codes or proposed new tables.
-public enum SeniorStaffPosition { SeniorRoadAgent, SeniorReferee, TravelOrganiser, Stooge }
+public enum SeniorStaffPosition { SeniorProducer, SeniorReferee, TravelOrganiser, Stooge }
 public sealed record SeniorStaffAppointment(SeniorStaffPosition Position,int WorkerUID,DateOnly? Started);
 public sealed record SeniorStaffAppointments(int CompanyUID,IReadOnlyList<SeniorStaffAppointment> Slots);
 public sealed record SeniorStaffConflictSnapshot(LockerRoomAppointments LockerRoom,int? HeadOfTalentRelationsUID,int? MoraleOfficerUID);
 public sealed record SeniorStaffWorker(LockerRoomWorker Worker,decimal Psychology,decimal Experience,decimal Refereeing,
-    bool RoadAgentRole,bool RefereeRole,decimal? OverallBehaviour);
+    bool ProducerRole,bool RefereeRole,decimal? OverallBehaviour);
 public sealed record SeniorStaffRoleEffect(int CompanyUID,int WorkerUID,SeniorStaffPosition Position,decimal Effectiveness,bool Present,bool Available);
 public sealed record SeniorStaffOffer(SeniorStaffAppointments Appointments,bool Processed,bool Accepted,bool Changed,MoraleEvent? RefusalMorale);
 
 public static class SeniorStaffAppointmentRules
 {
+    // TODO(PWR-TERM-01): Bind Producer/SeniorProducer to the inspected legacy role and appointment references; no new role codes.
     // TODO(PWR-SO-01): Verify slots/roles/contracts/primary personality/UID mappings and atomic replacement.
     // TODO(PWR-SO-02): Bind actual cross-section compatibility snapshots, including future 016D and independent Morale Officer.
     // TODO(PWR-SO-03): Actual approach consent/resignation, mandatory refusal event identity, hidden-safe feedback and starting data.
@@ -54,11 +55,11 @@ public static class SeniorStaffAppointmentRules
             throw new InvalidOperationException("Incompatible company appointments.");
         return state;
     }
-    private static readonly int[] Agent={1,3,24,25,48,58,138,240,241,242,243,244,245,246,247,248,249,250,251,252,253};
+    private static readonly int[] Producer={1,3,24,25,48,58,138,240,241,242,243,244,245,246,247,248,249,250,251,252,253};
     private static readonly int[] Referee={1,3,24,25,48,58,138,254,255,256,257,258,259,260,261,262,263,499,500};
     private static readonly int[] Travel={1,3,7,10,24,48,138};
     public static int QualifyingCount(SeniorStaffPosition position,IReadOnlySet<int> ids)=>
-        (position switch {SeniorStaffPosition.SeniorRoadAgent=>Agent,SeniorStaffPosition.SeniorReferee=>Referee,
+        (position switch {SeniorStaffPosition.SeniorProducer=>Producer,SeniorStaffPosition.SeniorReferee=>Referee,
             SeniorStaffPosition.TravelOrganiser=>Travel,_=>throw new ArgumentException("No qualifying-count suitability for this position.")}).Count(ids.Contains);
     private static bool Basic(int company,SeniorStaffWorker candidate)
     {
@@ -70,7 +71,7 @@ public static class SeniorStaffAppointmentRules
     }
     private static bool CountQualification(SeniorStaffPosition position,SeniorStaffWorker candidate)=>
         !LockerRoomAppointmentRules.Disqualifying(candidate.Worker.Personality)&&QualifyingCount(position,candidate.Worker.Attributes)>0&&
-        (position!=SeniorStaffPosition.SeniorRoadAgent||candidate.RoadAgentRole)&&
+        (position!=SeniorStaffPosition.SeniorProducer||candidate.ProducerRole)&&
         (position!=SeniorStaffPosition.SeniorReferee||candidate.RefereeRole);
     public static bool CanApproach(int company,SeniorStaffPosition position,SeniorStaffWorker candidate,SeniorStaffConflictSnapshot conflicts)
     {
@@ -82,7 +83,7 @@ public static class SeniorStaffAppointmentRules
         if(!CountQualification(position,candidate))return false;
         return position switch
         {
-            SeniorStaffPosition.SeniorRoadAgent=>w.Age>=30&&BackstageInfluenceRules.Score(candidate.Psychology)>=70m&&
+            SeniorStaffPosition.SeniorProducer=>w.Age>=30&&BackstageInfluenceRules.Score(candidate.Psychology)>=70m&&
                 BackstageInfluenceRules.Score(candidate.Experience)>=70m&&BackstageInfluenceRules.Score(w.Respect)>=60m,
             SeniorStaffPosition.SeniorReferee=>w.Age>=25&&BackstageInfluenceRules.Score(candidate.Refereeing)>=75m&&BackstageInfluenceRules.Score(w.Respect)>=50m,
             SeniorStaffPosition.TravelOrganiser=>w.Age>=21,
@@ -163,7 +164,7 @@ public static class SeniorStaffAppointmentRules
         decimal Required(decimal? value,string missing)=>value.HasValue?Score(value.Value):throw new InvalidOperationException(missing);
         return Math.Clamp(position switch
         {
-            SeniorStaffPosition.SeniorRoadAgent=>.25m*Score(candidate.Psychology)+.25m*Score(candidate.Experience)+.15m*Score(w.Respect)+.25m*s+.10m*r,
+            SeniorStaffPosition.SeniorProducer=>.25m*Score(candidate.Psychology)+.25m*Score(candidate.Experience)+.15m*Score(w.Respect)+.25m*s+.10m*r,
             SeniorStaffPosition.SeniorReferee=>.50m*Score(candidate.Refereeing)+.15m*Score(w.Respect)+.25m*s+.10m*r,
             SeniorStaffPosition.TravelOrganiser=>.60m*s+.25m*Required(candidate.OverallBehaviour,"Authoritative Overall Behaviour required.")+.15m*r,
             SeniorStaffPosition.Stooge=>.40m*s+.40m*r+.20m*Required(bookerRelationship,"Actual Head Booker relationship required."),

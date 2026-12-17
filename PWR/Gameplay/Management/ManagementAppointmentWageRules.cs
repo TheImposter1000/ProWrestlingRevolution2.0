@@ -36,7 +36,7 @@ public static class ManagementAppointmentWageRules
                 throw new InvalidOperationException("Incompatible company appointments.");
             total+=staff.Slots.Where(a=>a.WorkerUID==workerUID).Sum(a=>a.Position switch
             {
-                SeniorStaffPosition.SeniorRoadAgent or SeniorStaffPosition.SeniorReferee=>.15m,
+                SeniorStaffPosition.SeniorProducer or SeniorStaffPosition.SeniorReferee=>.15m,
                 SeniorStaffPosition.TravelOrganiser=>.10m,SeniorStaffPosition.Stooge=>.05m,
                 _=>throw new ArgumentOutOfRangeException()
             });

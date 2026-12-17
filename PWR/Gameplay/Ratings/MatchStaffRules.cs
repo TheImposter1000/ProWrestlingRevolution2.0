@@ -46,7 +46,7 @@ public static class MatchChemistryRules
         return pairs.AsReadOnly();
     }
 }
-public sealed record RoadAgentStats(int UID,decimal Experience,decimal Psychology,decimal Respect,decimal PreviousAssignedMinutes);
+public sealed record ProducerStats(int UID,decimal Experience,decimal Psychology,decimal Respect,decimal PreviousAssignedMinutes);
 public sealed record RefereeStats(int UID,decimal Skill,bool RefereeRole,decimal Popularity,decimal PreviousWrestlingMinutes);
 public sealed record StaffEvaluation(decimal BaseAbility,decimal Capacity,decimal AssignedMinutes,decimal EffectiveAbility,decimal Modifier)
 {
@@ -64,9 +64,9 @@ public static class MatchStaffRules
     // 016E reduction applies only to the existing loss, before the ordinary Morale and Attribute stages.
     // TODO(PWR-MR-05): Integrate chronological staff workloads, absence policy, guest replacement/overuse treatment.
     // TODO(PWR-MR-06): Integrate actual commentary assignment, chemistry discovery and missing broadcast penalty.
-    public static decimal AgentAbility(RoadAgentStats agent)=>MatchWorkerRules.Score(agent.Experience)*.60m+
-        MatchWorkerRules.Score(agent.Psychology)*.30m+MatchWorkerRules.Score(agent.Respect)*.10m;
-    public static decimal AgentModifier(decimal ability)=>new decimal[]{-.20m,-.18m,-.15m,-.12m,-.08m,-.04m,0m,.05m,.10m,.15m}[MatchWorkerRules.Band(ability)];
+    public static decimal ProducerAbility(ProducerStats producer)=>MatchWorkerRules.Score(producer.Experience)*.60m+
+        MatchWorkerRules.Score(producer.Psychology)*.30m+MatchWorkerRules.Score(producer.Respect)*.10m;
+    public static decimal ProducerModifier(decimal ability)=>new decimal[]{-.20m,-.18m,-.15m,-.12m,-.08m,-.04m,0m,.05m,.10m,.15m}[MatchWorkerRules.Band(ability)];
     public static decimal RefereeModifier(decimal skill)=>new decimal[]{-.20m,-.15m,-.10m,-.05m,0m,0m,0m,.02m,.04m,.06m}[MatchWorkerRules.Band(skill)];
     public static decimal PsychologyModifier(decimal skill)=>new decimal[]{-.20m,-.15m,-.10m,-.05m,-.02m,0m,.02m,.04m,.06m,.08m}[MatchWorkerRules.Band(skill)];
     public static decimal WorkloadEffective(decimal ability,decimal capacity,decimal minutes,decimal reduction=0m)
@@ -76,18 +76,18 @@ public static class MatchStaffRules
         decimal existingPenalty=Math.Min(30m,5m*Math.Ceiling(Math.Max(0m,minutes-capacity)/15m));
         return Math.Max(0m,ability-existingPenalty*(1m-reduction));
     }
-    public static StaffEvaluation Agent(RoadAgentStats agent,decimal segmentMinutes,MoraleSnapshot? morale=null,SeniorStaffRoleEffect? supervisor=null)
+    public static StaffEvaluation Producer(ProducerStats producer,decimal segmentMinutes,MoraleSnapshot? morale=null,SeniorStaffRoleEffect? supervisor=null)
     {
-        if(agent.UID<=0||agent.PreviousAssignedMinutes<0m||segmentMinutes<0m)throw new ArgumentException("Invalid agent workload.");
-        decimal ability=AgentAbility(agent),capacity=30m+15m*MatchWorkerRules.Band(ability),total=agent.PreviousAssignedMinutes+segmentMinutes;
+        if(producer.UID<=0||producer.PreviousAssignedMinutes<0m||segmentMinutes<0m)throw new ArgumentException("Invalid producer workload.");
+        decimal ability=ProducerAbility(producer),capacity=30m+15m*MatchWorkerRules.Band(ability),total=producer.PreviousAssignedMinutes+segmentMinutes;
         decimal baseline=WorkloadEffective(ability,capacity,total);
-        decimal effective=WorkloadEffective(ability,capacity,total,SeniorStaffOperationsRules.WorkloadReduction(supervisor,SeniorStaffPosition.SeniorRoadAgent));
+        decimal effective=WorkloadEffective(ability,capacity,total,SeniorStaffOperationsRules.WorkloadReduction(supervisor,SeniorStaffPosition.SeniorProducer));
         decimal relief=effective-baseline;
-        if(morale is not null)effective=morale.Contribution(agent.UID,effective);
-        return new(ability,capacity,total,effective,AgentModifier(effective)){WorkloadRelief=relief};
+        if(morale is not null)effective=morale.Contribution(producer.UID,effective);
+        return new(ability,capacity,total,effective,ProducerModifier(effective)){WorkloadRelief=relief};
     }
-    public static decimal AssistedPsychology(decimal wrestler,decimal agent)=>MatchWorkerRules.Score(wrestler)+
-        Math.Max(0m,MatchWorkerRules.Score(agent)-wrestler)*.50m;
+    public static decimal AssistedPsychology(decimal wrestler,decimal producer)=>MatchWorkerRules.Score(wrestler)+
+        Math.Max(0m,MatchWorkerRules.Score(producer)-wrestler)*.50m;
     public static StaffEvaluation Referee(RefereeStats referee,decimal wrestlingMinutes,MoraleSnapshot? morale=null,SeniorStaffRoleEffect? supervisor=null)
     {
         if(referee.UID<=0||referee.PreviousWrestlingMinutes<0m||wrestlingMinutes<0m)throw new ArgumentException("Invalid referee workload.");

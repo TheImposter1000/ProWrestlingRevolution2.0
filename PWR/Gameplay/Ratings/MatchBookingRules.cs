@@ -43,7 +43,7 @@ public static class MatchBookingRules
         if(n.OpenMatch&&focus.Values.Any(f=>f.Domination||f.Burial)||n.CallInRing&&n.Script||
             n.AllOut&&(n.SlowBuild||aim==MatchAim.CalmCrowd)||n.BanSpinal&&n.AllowSpinal||n.BanHighRisk&&n.AllowHighRisk||
             focus.Values.Count(f=>f.Domination)>1||n.ScrewjobPinfall&&n.ScrewjobSubmission)
-            throw new InvalidOperationException("Incompatible Road Agent Notes.");
+            throw new InvalidOperationException("Incompatible Producer Notes.");
     }
     public static bool IsDraw(ExactFinish f)=>f is ExactFinish.DoublePinfall or ExactFinish.DoubleCountOut or
         ExactFinish.DoubleDisqualification or ExactFinish.TimeLimitDraw or ExactFinish.DoubleStoppage or

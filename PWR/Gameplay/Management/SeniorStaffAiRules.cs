@@ -65,7 +65,7 @@ public static class SeniorStaffAiRules
         bool profitable=false;
         switch(role)
         {
-            case SeniorStaffPosition.SeniorRoadAgent:
+            case SeniorStaffPosition.SeniorProducer:
             case SeniorStaffPosition.SeniorReferee:
                 if(!need.ActualPersonnel.HasValue)throw new InvalidOperationException("Actual relevant personnel required.");
                 decimal? personnel=PersonnelModifier(need.ActualPersonnel.Value,need.ApprovedOneWorkerException);

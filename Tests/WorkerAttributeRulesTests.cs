@@ -114,4 +114,54 @@ public sealed class WorkerAttributeRulesTests
         Assert.IsTrue(AttributeLifecycleRules.SignatureEligible(36,12));
         Assert.IsFalse(AttributeLifecycleRules.SignatureEligible(36,11));
     }
+    [TestMethod]
+    public void ProducerSpecialtiesRetainTheirOriginalAttributeUidsAndLegacyImportAliases()
+    {
+        Assert.AreEqual("Producer Of The Old School",WorkerAttributeRegistry.Get(240).Name);
+        Assert.AreEqual((int?)240,WorkerAttributeRegistry.LegacyByName("Agent Of The Old School"));
+        Assert.AreEqual((int?)240,WorkerAttributeRegistry.LegacyByName("Producer Of The Old School"));
+        Assert.AreEqual("Producer Of Tag Teams",WorkerAttributeRegistry.Get(241).Name);
+        Assert.AreEqual((int?)241,WorkerAttributeRegistry.LegacyByName("Agent Of Tag Teams"));
+        Assert.AreEqual((int?)241,WorkerAttributeRegistry.LegacyByName("Producer Of Tag Teams"));
+        Assert.AreEqual("Producer Of Rumbles",WorkerAttributeRegistry.Get(242).Name);
+        Assert.AreEqual((int?)242,WorkerAttributeRegistry.LegacyByName("Agent Of Rumbles"));
+        Assert.AreEqual((int?)242,WorkerAttributeRegistry.LegacyByName("Producer Of Rumbles"));
+        Assert.AreEqual("Producer Of Epics",WorkerAttributeRegistry.Get(243).Name);
+        Assert.AreEqual((int?)243,WorkerAttributeRegistry.LegacyByName("Agent Of Epics"));
+        Assert.AreEqual((int?)243,WorkerAttributeRegistry.LegacyByName("Producer Of Epics"));
+        Assert.AreEqual("Producer Of Stories",WorkerAttributeRegistry.Get(244).Name);
+        Assert.AreEqual((int?)244,WorkerAttributeRegistry.LegacyByName("Agent Of Stories"));
+        Assert.AreEqual((int?)244,WorkerAttributeRegistry.LegacyByName("Producer Of Stories"));
+        Assert.AreEqual("Producer Of Chaos",WorkerAttributeRegistry.Get(245).Name);
+        Assert.AreEqual((int?)245,WorkerAttributeRegistry.LegacyByName("Agent Of Chaos"));
+        Assert.AreEqual((int?)245,WorkerAttributeRegistry.LegacyByName("Producer Of Chaos"));
+        Assert.AreEqual("Producer Of Comedy",WorkerAttributeRegistry.Get(246).Name);
+        Assert.AreEqual((int?)246,WorkerAttributeRegistry.LegacyByName("Agent Of Comedy"));
+        Assert.AreEqual((int?)246,WorkerAttributeRegistry.LegacyByName("Producer Of Comedy"));
+        Assert.AreEqual("Producer Of Stunt Shows",WorkerAttributeRegistry.Get(247).Name);
+        Assert.AreEqual((int?)247,WorkerAttributeRegistry.LegacyByName("Agent Of Stunt Shows"));
+        Assert.AreEqual((int?)247,WorkerAttributeRegistry.LegacyByName("Producer Of Stunt Shows"));
+        Assert.AreEqual("Producer Of Technique",WorkerAttributeRegistry.Get(248).Name);
+        Assert.AreEqual((int?)248,WorkerAttributeRegistry.LegacyByName("Agent Of Technique"));
+        Assert.AreEqual((int?)248,WorkerAttributeRegistry.LegacyByName("Producer Of Technique"));
+        Assert.AreEqual("Producer Of Spectacles",WorkerAttributeRegistry.Get(249).Name);
+        Assert.AreEqual((int?)249,WorkerAttributeRegistry.LegacyByName("Agent Of Spectacles"));
+        Assert.AreEqual((int?)249,WorkerAttributeRegistry.LegacyByName("Producer Of Spectacles"));
+        Assert.AreEqual("Producer Of Squashes",WorkerAttributeRegistry.Get(250).Name);
+        Assert.AreEqual((int?)250,WorkerAttributeRegistry.LegacyByName("Agent Of Squashes"));
+        Assert.AreEqual((int?)250,WorkerAttributeRegistry.LegacyByName("Producer Of Squashes"));
+        Assert.AreEqual("Producer Of Stipulations",WorkerAttributeRegistry.Get(251).Name);
+        Assert.AreEqual((int?)251,WorkerAttributeRegistry.LegacyByName("Agent Of Stipulations"));
+        Assert.AreEqual((int?)251,WorkerAttributeRegistry.LegacyByName("Producer Of Stipulations"));
+        Assert.AreEqual("Producer Of Development",WorkerAttributeRegistry.Get(252).Name);
+        Assert.AreEqual((int?)252,WorkerAttributeRegistry.LegacyByName("Agent Of Development"));
+        Assert.AreEqual((int?)252,WorkerAttributeRegistry.LegacyByName("Producer Of Development"));
+        Assert.AreEqual("Producer Of Drama",WorkerAttributeRegistry.Get(253).Name);
+        Assert.AreEqual((int?)253,WorkerAttributeRegistry.LegacyByName("Agent Of Drama"));
+        Assert.AreEqual((int?)253,WorkerAttributeRegistry.LegacyByName("Producer Of Drama"));
+        Assert.AreEqual("Future Producer",WorkerAttributeRegistry.Get(401).Name);
+        Assert.AreEqual((int?)401,WorkerAttributeRegistry.LegacyByName("Future Road Agent"));
+        Assert.AreEqual((int?)401,WorkerAttributeRegistry.LegacyByName("Future Producer"));
+        Assert.AreEqual((int?)401,WorkerAttributeRegistry.LegacyByName("  future road agent  "));
+    }
 }

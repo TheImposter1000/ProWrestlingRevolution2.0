@@ -197,13 +197,13 @@ public static class AngleRatingRules
             }
         }
         decimal minutes=results.Sum(r=>r.Part.Minutes),combined=results.Average(r=>r.Rating);
-        var agent=MatchStaffRules.Agent(input.Agent,minutes,morale,SeniorStaffOperationsRules.Supervisor(supervision,input.CompanyUID,SeniorStaffPosition.SeniorRoadAgent));
+        var producer=MatchStaffRules.Producer(input.Producer,minutes,morale,SeniorStaffOperationsRules.Supervisor(supervision,input.CompanyUID,SeniorStaffPosition.SeniorProducer));
         var commentary=MatchStaffRules.Commentary(input.IsBroadcast,input.Commentators,input.CommentaryHistory,Chemistry,combined,morale);
-        var modifiers=new[]{new RatingModifier("Road Agent",agent.Modifier*.50m),new RatingModifier("Commentary",commentary.Modifier*.50m)};
+        var modifiers=new[]{new RatingModifier("Producer",producer.Modifier*.50m),new RatingModifier("Commentary",commentary.Modifier*.50m)};
         decimal ceiling=DurationCeiling(minutes,policy.FractionalDurationCeiling);
         decimal beforeCeiling=MatchRatingRules.FinalSegment(combined,modifiers),final=Math.Min(ceiling,beforeCeiling);
-        if(agent.WorkloadRelief>0m)feedback.Add("The Senior Road Agent helped coordinate angle preparation and reduce workload strain.");
-        if(agent.Overworked)feedback.Add("The Road Agent exceeded their shared workload capacity.");
+        if(producer.WorkloadRelief>0m)feedback.Add("The Senior Producer helped coordinate angle preparation and reduce workload strain.");
+        if(producer.Overworked)feedback.Add("The Producer exceeded their shared workload capacity.");
         if(commentary.Modifier>0m)feedback.Add("The commentary team enhanced the angle.");
         if(commentary.Modifier<0m)feedback.Add("The commentary team detracted from the angle.");
         if(commentary.Missing)feedback.Add("This broadcast angle had no commentary.");
@@ -223,7 +223,7 @@ public static class AngleRatingRules
                 true)).ToArray();
         decimal ending=input.CrowdManagement?MatchWorkerRules.Clamp(heat+results.Average(r=>r.HeatMovement)):50m;
         string output=string.IsNullOrEmpty(input.CustomOutput)?AngleOutputRules.Generate(results,MatchRatingRules.Display(final)):input.CustomOutput;
-        return new(input.AngleUID,input.CompanyUID,minutes,results.AsReadOnly(),combined,final,heat,ending,ceiling,agent,commentary,
+        return new(input.AngleUID,input.CompanyUID,minutes,results.AsReadOnly(),combined,final,heat,ending,ceiling,producer,commentary,
             Array.AsReadOnly(modifiers),Array.AsReadOnly(discoveries.Values.ToArray()),history,Array.AsReadOnly(progress),
             input.Importance==AngleImportance.Important,surprises,output,Array.AsReadOnly(feedback.Distinct().ToArray()));
     }

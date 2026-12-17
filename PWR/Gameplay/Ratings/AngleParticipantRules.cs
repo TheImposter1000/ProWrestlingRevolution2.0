@@ -29,7 +29,7 @@ public sealed record AnglePart(string Name,decimal Minutes,AngleLocation Locatio
     IReadOnlyList<AngleManagerLink> ManagerLinks);
 public sealed record AngleInput(int AngleUID,int CompanyUID,string Name,AngleDialogue Dialogue,AngleImportance Importance,
     string? CustomOutput,IReadOnlyList<AnglePart> Parts,IReadOnlyDictionary<MatchProductFeature,int> ProductFeatures,
-    RoadAgentStats Agent,bool IsBroadcast,IReadOnlyList<CommentatorSkills> Commentators,
+    ProducerStats Producer,bool IsBroadcast,IReadOnlyList<CommentatorSkills> Commentators,
     IReadOnlyList<CommentaryExperienceEntry> CommentaryHistory,decimal CrowdHeat,bool CrowdManagement,
     int PreviousSurpriseOccurrences,IReadOnlyDictionary<ChemistryKey,MatchChemistryLevel> EstablishedChemistry,
     IReadOnlySet<ChemistryKey> EvaluatedChemistry);
@@ -55,7 +55,7 @@ public sealed record AngleProgressionEligibility(int WorkerUID,bool SkillDevelop
 public sealed record AngleResultsView(decimal CrowdHeatAtEnd,int SegmentRating,string Output,IReadOnlyList<string> Feedback);
 public sealed record AngleRatingResult(int AngleUID,int CompanyUID,decimal Minutes,IReadOnlyList<AnglePartResult> Parts,
     decimal PreliminaryRating,decimal FinalRating,decimal StartingHeat,decimal EndingHeat,decimal DurationCeiling,
-    StaffEvaluation Agent,MatchCommentaryEvaluation Commentary,IReadOnlyList<RatingModifier> OverallModifiers,
+    StaffEvaluation Producer,MatchCommentaryEvaluation Commentary,IReadOnlyList<RatingModifier> OverallModifiers,
     IReadOnlyList<ChemistryDiscovery> ChemistryDiscoveries,IReadOnlyDictionary<int,decimal?> IndividualHistoryRatings,
     IReadOnlyList<AngleProgressionEligibility> Progression,bool PreserveHistory,int SurpriseParts,
     string Output,IReadOnlyList<string> Feedback)

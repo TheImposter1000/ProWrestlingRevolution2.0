@@ -161,7 +161,32 @@ public static class WorkerAttributeRegistry
         Array.AsReadOnly(data.Values.Where(d=>(!category.HasValue||d.Category==category)&&
             (string.IsNullOrWhiteSpace(name)||d.Name.Contains(name,StringComparison.OrdinalIgnoreCase)))
             .OrderBy(d=>d.Name,StringComparer.OrdinalIgnoreCase).ToArray());
-    public static int? LegacyByName(string verifiedName)=>data.Values.SingleOrDefault(d=>string.Equals(d.Name,verifiedName.Trim(),StringComparison.OrdinalIgnoreCase))?.AttributeUID;
+    // Legacy import aliases only. Keep the stable Attribute UIDs and expose Producer names in the active catalogue.
+    private static readonly IReadOnlyDictionary<string,int> legacyProducerNames=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Agent Of The Old School"]=240,
+        ["Agent Of Tag Teams"]=241,
+        ["Agent Of Rumbles"]=242,
+        ["Agent Of Epics"]=243,
+        ["Agent Of Stories"]=244,
+        ["Agent Of Chaos"]=245,
+        ["Agent Of Comedy"]=246,
+        ["Agent Of Stunt Shows"]=247,
+        ["Agent Of Technique"]=248,
+        ["Agent Of Spectacles"]=249,
+        ["Agent Of Squashes"]=250,
+        ["Agent Of Stipulations"]=251,
+        ["Agent Of Development"]=252,
+        ["Agent Of Drama"]=253,
+        ["Future Road Agent"]=401
+    };
+    public static int? LegacyByName(string verifiedName)
+    {
+        string name=verifiedName.Trim();
+        var current=data.Values.SingleOrDefault(d=>string.Equals(d.Name,name,StringComparison.OrdinalIgnoreCase));
+        if(current is not null)return current.AttributeUID;
+        return legacyProducerNames.TryGetValue(name,out int uid)?uid:null;
+    }
     public static PrimaryPersonality? Personality(IEnumerable<AttributeAssignment> worker,bool visibleOnly=false)
     {
         var primary=worker.Where(a=>Get(a.AttributeUID).Primary).SingleOrDefault();

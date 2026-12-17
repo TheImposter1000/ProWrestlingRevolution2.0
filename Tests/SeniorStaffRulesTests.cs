@@ -12,7 +12,7 @@ namespace PWR.Tests;
 [TestClass]
 public sealed class SeniorStaffRulesTests
 {
-    private const SeniorStaffPosition A=SeniorStaffPosition.SeniorRoadAgent,R=SeniorStaffPosition.SeniorReferee,T=SeniorStaffPosition.TravelOrganiser,S=SeniorStaffPosition.Stooge;
+    private const SeniorStaffPosition A=SeniorStaffPosition.SeniorProducer,R=SeniorStaffPosition.SeniorReferee,T=SeniorStaffPosition.TravelOrganiser,S=SeniorStaffPosition.Stooge;
     private static readonly DateOnly Date=new(2026,12,16);
     private static IReadOnlySet<int> Ids(params int[] ids)=>ids.ToHashSet();
     private static SeniorStaffAppointments Empty()=>new(1,Array.Empty<SeniorStaffAppointment>());
@@ -32,7 +32,7 @@ public sealed class SeniorStaffRulesTests
         var w=Worker(1,30,60m,240,254,1);
         Assert.IsTrue(SeniorStaffAppointmentRules.CanApproach(1,A,w,Clear()));
         Assert.IsTrue(SeniorStaffAppointmentRules.CanApproach(1,R,w with {Worker=w.Worker with {Age=25,Respect=50m}},Clear()));
-        Assert.IsFalse(SeniorStaffAppointmentRules.CanApproach(1,A,w with {RoadAgentRole=false},Clear()));
+        Assert.IsFalse(SeniorStaffAppointmentRules.CanApproach(1,A,w with {ProducerRole=false},Clear()));
         Assert.IsFalse(SeniorStaffAppointmentRules.CanApproach(1,R,w with {RefereeRole=false},Clear()));
         Assert.IsFalse(SeniorStaffAppointmentRules.CanApproach(1,A,w with {Psychology=69.99m},Clear()));
         Assert.IsFalse(SeniorStaffAppointmentRules.CanApproach(1,A,w with {Experience=69.99m},Clear()));
@@ -85,7 +85,7 @@ public sealed class SeniorStaffRulesTests
         var w=Worker(1,30,15m,1) with {Psychology=20m,Experience=20m};
         w=w with {Worker=w.Worker with {Available=false,Present=false}};
         Assert.AreEqual(2,SeniorStaffAppointmentRules.Maintain(state,Clear(),new Dictionary<int,SeniorStaffWorker>{{1,w}}).Slots.Count);
-        Assert.AreEqual(S,SeniorStaffAppointmentRules.Maintain(state,Clear(),new Dictionary<int,SeniorStaffWorker>{{1,w with {RoadAgentRole=false}}}).Slots.Single().Position);
+        Assert.AreEqual(S,SeniorStaffAppointmentRules.Maintain(state,Clear(),new Dictionary<int,SeniorStaffWorker>{{1,w with {ProducerRole=false}}}).Slots.Single().Position);
         Assert.AreEqual(A,SeniorStaffAppointmentRules.Maintain(state,Clear(),new Dictionary<int,SeniorStaffWorker>{{1,w with {Worker=w.Worker with {Attributes=Ids(1,131)}}}}).Slots.Single().Position);
     }
     [TestMethod]
@@ -107,12 +107,12 @@ public sealed class SeniorStaffRulesTests
     public void OrdinaryWorkloadReliefUsesExistingLossBeforeSkillAndMorale()
     {
         Assert.AreEqual(65m,MatchStaffRules.WorkloadEffective(80m,100m,160m,.25m));
-        var agent=new RoadAgentStats(2,80m,80m,80m,180m);
-        var actual=MatchStaffRules.Agent(agent,15m,supervisor:Role(A));
+        var producer=new ProducerStats(2,80m,80m,80m,180m);
+        var actual=MatchStaffRules.Producer(producer,15m,supervisor:Role(A));
         Assert.AreEqual(65m,actual.EffectiveAbility);
         Assert.AreEqual(5m,actual.WorkloadRelief);
-        Assert.AreEqual(60m,MatchStaffRules.Agent(agent,15m,supervisor:Role(A,present:false)).EffectiveAbility);
-        Assert.AreEqual(0m,MatchStaffRules.Agent(agent with {PreviousAssignedMinutes=0m},15m,supervisor:Role(A)).WorkloadRelief);
+        Assert.AreEqual(60m,MatchStaffRules.Producer(producer,15m,supervisor:Role(A,present:false)).EffectiveAbility);
+        Assert.AreEqual(0m,MatchStaffRules.Producer(producer with {PreviousAssignedMinutes=0m},15m,supervisor:Role(A)).WorkloadRelief);
         var referee=new RefereeStats(2,80m,true,50m,210m);
         Assert.AreEqual(65m,MatchStaffRules.Referee(referee,15m,supervisor:Role(R)).EffectiveAbility);
         Assert.AreEqual(60m,MatchStaffRules.Referee(referee with {RefereeRole=false},15m,supervisor:Role(R)).EffectiveAbility);
@@ -220,7 +220,7 @@ public sealed class SeniorStaffRulesTests
     [TestMethod]
     public void MoraleUsesSharedReactionsAndExistingPoliticalExclusionImmunity()
     {
-        Assert.AreEqual(14m,SeniorStaffIncidentRules.Morale(SeniorStaffMoraleReaction.AgentAdvice).Duration);
+        Assert.AreEqual(14m,SeniorStaffIncidentRules.Morale(SeniorStaffMoraleReaction.ProducerAdvice).Duration);
         Assert.AreEqual(-20m,SeniorStaffIncidentRules.Morale(SeniorStaffMoraleReaction.DeliberatelyTargeted).Influence);
         Assert.IsNull(SeniorStaffIncidentRules.MoraleEvent("e:1","Report","Betrayal",SeniorStaffMoraleReaction.Betrayal,Date,true,true,false,true));
         var excluded=SeniorStaffIncidentRules.MoraleEvent("e:2","Exclusion","Unhappy about selection",SeniorStaffMoraleReaction.ExclusionRival,Date,true,true,true,false);
@@ -243,5 +243,15 @@ public sealed class SeniorStaffRulesTests
         Assert.IsFalse(SeniorStaffAiRules.OrdinaryReplacement(incumbent,Date.AddDays(89),70m,85m,true,true,true)!.Value);
         Assert.IsTrue(SeniorStaffAiRules.OrdinaryReplacement(incumbent,Date.AddDays(90),70m,85m,true,true,true)!.Value);
         Assert.IsNull(SeniorStaffAiRules.OrdinaryReplacement(incumbent with {Started=null},Date.AddDays(90),70m,85m,true,true,true));
+    }
+    [TestMethod]
+    public void SeniorProducerInfluenceUsesNewRoleNameWithoutChangingContribution()
+    {
+        var role=Role(SeniorStaffPosition.SeniorProducer);
+        var result=SeniorStaffOperationsRules.Atmosphere(1,BackstageView.EntireRoster,null,Policies(),Ids(1),
+            new[]{role},Array.Empty<TravelArrangementEvidence>());
+        Assert.AreEqual(2m,result.Total);
+        Assert.AreEqual(SeniorStaffPosition.SeniorProducer,result.Terms.Single().Position);
+        StringAssert.Contains(result.Terms.Single().Notice.Description,"Senior Producer");
     }
 }

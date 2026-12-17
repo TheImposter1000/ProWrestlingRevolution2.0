@@ -260,7 +260,7 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-021 | 013 Business History
 
-**016E update:** 016E Senior Road Agent, Senior Referee, Travel Organiser and confidential Stooge do not add formal Business History records or type codes. Appointment tenure separate, DB-043.
+**016E update:** 016E Senior Producer, Senior Referee, Travel Organiser and confidential Stooge do not add formal Business History records or type codes. Appointment tenure separate, DB-043.
 
 **016C update:** 016C informal Leader/Enforcer appointments are not formal Business History employment types. Preserve all six existing type codes and records; role-specific date tracking is separate. See DB-042.
 
@@ -368,7 +368,7 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-029 | 020A Match Ratings
 
-**016E update:** 016E ordinary road agent/referee workload loss reduction consumes actual show supervision, no new permanent staff Skill or rating fields. DB-043.
+**016E update:** 016E ordinary producer/referee workload loss reduction consumes actual show supervision, no new permanent staff Skill or rating fields. DB-043.
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
@@ -382,7 +382,7 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-030 | 020B Angle Ratings
 
-**016E update:** 016E road agent workload reduction applies to applicable angle via existing shared evaluator; no added persistent rating bonus. DB-043.
+**016E update:** 016E producer workload reduction applies to applicable angle via existing shared evaluator; no added persistent rating bonus. DB-043.
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
@@ -566,7 +566,7 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical Default and Save schema unverified.**
 
-**Default MDB:** Historical original source references tblCompanyPower.SeniorRoadAgent, SeniorReferee, TravelOrganiser, Stooge. One Worker UID reference per optional company appointment. Verify actual field existence, physical Access types, Company UID/Worker UID PK/FK, vacancy sentinel/nullability/default, enabled roles, contract ownership, actual Skills, Attribute assignments and existing values. Do not silently resolve incompatible or invalid imported slots; approve validation and legacy handling. Preserve distinct MoraleOfficer and unrelated slots. Valid starting appointments transfer without Emails, Morale/relationship reward or compensation changes. No new starting data fields approved.
+**Default MDB:** Historical original source references tblCompanyPower.SeniorRoadAgent (legacy field for PWR Senior Producer), SeniorReferee, TravelOrganiser, Stooge. One Worker UID reference per optional company appointment. Verify actual field existence, physical Access types, Company UID/Worker UID PK/FK, vacancy sentinel/nullability/default, enabled roles, contract ownership, actual Skills, Attribute assignments and existing values. Do not silently resolve incompatible or invalid imported slots; approve validation and legacy handling. Preserve distinct MoraleOfficer and unrelated slots. Valid starting appointments transfer without Emails, Morale/relationship reward or compensation changes. No new starting data fields approved.
 
 **Save MDB:** Reuse four slots and existing company/worker role/contract and relationship records, management appointment dates and monthly/quarterly processing checkpoints, preserving known tenure and not inventing unknown historical dates. Exact physical date/checkpoint mapping/type unresolved, no approved new field or table. Authoritative Skills and Overall Behaviour (actual tblBehave range and 0–100 projection pending), 016D coworker and booker relationship scope, existing organized transport/hotel policy and expense records. Actual completed arrangements identity/activity, relevant show and completion availability, existing finance expense transaction/once-only processing; resolve existing storage fit before any proposed migration. No new revenue, salary, wage, stored role suitability/effectiveness, or permanent reliability/Trust field. Current derived Atmosphere terms not persisted as expiring factors. Reuse existing active factor origin/points/activation/expiry, actual recipient Morale/Behaviour/relationship event identities and notifications.
 
@@ -591,6 +591,10 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 ## Shared descriptive text storage requirement (not an additional gameplay system)
 
 - [ ] **PWR-DB-TEXT-01** — Verify every editable long-form biography, profile, description, narrative and free-form notes field in Default and Save and applicable editable catalogue data. Application limit: 5,000 characters inclusive per field. Use existing Long Text/Memo fields where adequate; any actual short-field conversion or provider/parameter binding change must follow inspected, approved mapping and backed-up migration tests. Access Short Text is not a Text(5000) storage design. Inventory actual field names/types/validation rules; check long multiline and non-ASCII round-trip at full length and rejected over-limit writes without truncation. Review historical data exceeding 5,000 or source fields too narrow explicitly; preserve source text and do not silently discard/trim it. Existing short names, paths, IDs, codes and generated/read-only historical outputs keep their own storage requirements. No new table, schema or actual MDB change authorized by this rule alone. See PWR-TEXT-01 and DEVELOPMENT.md.
+
+## Shared Producer terminology and legacy storage mapping (not an additional gameplay system)
+
+- [ ] **PWR-DB-TERM-01** — PWR uses Producer for the ordinary professional role and Senior Producer for its 016E appointment. Inspect Default/Save MDB worker-role, contract, booking note, show assignment, management appointment, Attribute and historical reference fields and lookup values. Preserve identity, keys, ordinal/lookup values and existing records; map verified legacy field names (including original-code tblCompanyPower.SeniorRoadAgent) to the Producer/SeniorProducer runtime names. Do not assume a physical field named SeniorProducer exists; do not add a second role or appointment or rename physical fields without inspected approved migration. Verify UID-preserving Attribute name aliases for 240–253 and 401 and historical descriptive text without rewriting it silently. No physical MDB changes applied. See PWR-TERM-01 and PWR-SO-01.
 
 ## Shared migration prerequisites (not additional gameplay systems)
 

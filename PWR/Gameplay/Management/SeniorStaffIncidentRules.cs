@@ -14,8 +14,8 @@ public sealed record StoogeReportContext(int CompanyUID,int HeadBookerUID,int St
 public sealed record StoogePrivateReport(int CompanyUID,int RecipientUID,string Body);
 // Internal simulation decision only. Do not send this to management UI/AI, News or other companies.
 public sealed record StoogeDiscoveryDecision(int CompanyUID,int? StoogeUID,string RevisionOrigin,bool Processed,bool Discovered,bool? Accurate,StoogeReportOutcome? Outcome);
-public enum SeniorStaffMoraleReaction { Neutral,AgentAdvice,MatchPreparation,AgentDevelopment,SeriousPreparationResolution,
-    AgentCriticism,AgentPoorCoordination,AgentUnfairTreatment,RefereeAdvice,RefereePreparation,RefereeDevelopment,RefereeSupport,
+public enum SeniorStaffMoraleReaction { Neutral,ProducerAdvice,MatchPreparation,ProducerDevelopment,SeriousPreparationResolution,
+    ProducerCriticism,ProducerPoorCoordination,ProducerUnfairTreatment,RefereeAdvice,RefereePreparation,RefereeDevelopment,RefereeSupport,
     RefereeCriticism,RefereePoorCoordination,RefereeUnfairTreatment,TravelAssistance,TravelProblemResolved,TravelPoorTransport,
     TravelAccommodation,TravelSeriousDifficulty,StoogeRecognition,ReportedConcernAddressed,StoogeApproachRefusal,
     ReportingUnhappiness,Betrayal,MisleadingReport,DeliberatelyTargeted,ExclusionDisappointed,ExclusionRequested,ExclusionRival,ExclusionDeliberate }
@@ -86,16 +86,16 @@ public static class SeniorStaffIncidentRules
     public static MoralePotential Morale(SeniorStaffMoraleReaction reaction)=>MoraleSourceRules.Standard(reaction switch
     {
         SeniorStaffMoraleReaction.Neutral=>0m,
-        SeniorStaffMoraleReaction.AgentAdvice or SeniorStaffMoraleReaction.MatchPreparation or SeniorStaffMoraleReaction.RefereeAdvice
+        SeniorStaffMoraleReaction.ProducerAdvice or SeniorStaffMoraleReaction.MatchPreparation or SeniorStaffMoraleReaction.RefereeAdvice
             or SeniorStaffMoraleReaction.RefereePreparation or SeniorStaffMoraleReaction.TravelAssistance or SeniorStaffMoraleReaction.StoogeRecognition=>2m,
-        SeniorStaffMoraleReaction.AgentDevelopment or SeniorStaffMoraleReaction.RefereeDevelopment or SeniorStaffMoraleReaction.RefereeSupport
+        SeniorStaffMoraleReaction.ProducerDevelopment or SeniorStaffMoraleReaction.RefereeDevelopment or SeniorStaffMoraleReaction.RefereeSupport
             or SeniorStaffMoraleReaction.TravelProblemResolved or SeniorStaffMoraleReaction.ReportedConcernAddressed=>5m,
         SeniorStaffMoraleReaction.SeriousPreparationResolution=>10m,
-        SeniorStaffMoraleReaction.AgentCriticism or SeniorStaffMoraleReaction.RefereeCriticism or SeniorStaffMoraleReaction.TravelPoorTransport
+        SeniorStaffMoraleReaction.ProducerCriticism or SeniorStaffMoraleReaction.RefereeCriticism or SeniorStaffMoraleReaction.TravelPoorTransport
             or SeniorStaffMoraleReaction.ExclusionDisappointed=>-2m,
-        SeniorStaffMoraleReaction.AgentPoorCoordination or SeniorStaffMoraleReaction.RefereePoorCoordination or SeniorStaffMoraleReaction.TravelAccommodation
+        SeniorStaffMoraleReaction.ProducerPoorCoordination or SeniorStaffMoraleReaction.RefereePoorCoordination or SeniorStaffMoraleReaction.TravelAccommodation
             or SeniorStaffMoraleReaction.StoogeApproachRefusal or SeniorStaffMoraleReaction.ReportingUnhappiness or SeniorStaffMoraleReaction.ExclusionRequested=>-5m,
-        SeniorStaffMoraleReaction.AgentUnfairTreatment or SeniorStaffMoraleReaction.RefereeUnfairTreatment or SeniorStaffMoraleReaction.TravelSeriousDifficulty
+        SeniorStaffMoraleReaction.ProducerUnfairTreatment or SeniorStaffMoraleReaction.RefereeUnfairTreatment or SeniorStaffMoraleReaction.TravelSeriousDifficulty
             or SeniorStaffMoraleReaction.Betrayal or SeniorStaffMoraleReaction.MisleadingReport or SeniorStaffMoraleReaction.ExclusionRival=>-10m,
         SeniorStaffMoraleReaction.DeliberatelyTargeted or SeniorStaffMoraleReaction.ExclusionDeliberate=>-20m,
         _=>throw new ArgumentOutOfRangeException(nameof(reaction))
@@ -108,7 +108,7 @@ public static class SeniorStaffIncidentRules
         if(string.IsNullOrWhiteSpace(origin)||string.IsNullOrWhiteSpace(circumstance)||string.IsNullOrWhiteSpace(description))
             throw new ArgumentException("Actual identified reaction required.");
         var reasons=new HashSet<AttributeMoraleReason>();
-        if(actualReaction is SeniorStaffMoraleReaction.AgentCriticism or SeniorStaffMoraleReaction.RefereeCriticism)
+        if(actualReaction is SeniorStaffMoraleReaction.ProducerCriticism or SeniorStaffMoraleReaction.RefereeCriticism)
             reasons.Add(AttributeMoraleReason.Criticism);
         if(actualReaction is SeniorStaffMoraleReaction.ExclusionDisappointed or SeniorStaffMoraleReaction.ExclusionRequested or
             SeniorStaffMoraleReaction.ExclusionRival or SeniorStaffMoraleReaction.ExclusionDeliberate)reasons.Add(AttributeMoraleReason.PoliticalExclusion);

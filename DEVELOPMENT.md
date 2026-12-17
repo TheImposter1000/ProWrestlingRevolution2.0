@@ -10,6 +10,10 @@ Use parameterized positional OleDb commands for future queries, short-lived disp
 
 Make small, reviewable commits. Each feature must build, pass relevant tests, and have a Windows smoke test before it is accepted. No redesign of the foundation without a concrete reason and approval.
 
+## Producer terminology
+
+Use Producer for the professional role and Senior Producer for the corresponding 016E appointment throughout application source, gameplay rules, editors, UI labels, booking notes, reports, Attributes and new documentation. No separate alternate role. Preserve existing mechanics, role codes/identities and Attribute UIDs. Legacy names are accepted only at the import and verified database mapping boundary; do not invent or duplicate physical fields, or rewrite historical data. See PWR-TERM-01 and PWR-DB-TERM-01.
+
 ## Editable descriptive text standard
 
 All player/editor-authored long-form descriptive text is limited to 5,000 characters per field, including worker and alter ego biographies, company, venue, broadcaster and alliance profiles/descriptions, title/event/show descriptions, storylines and plans, custom angles, programme/podcast descriptions and free-form descriptive notes. Use `PWR.Validation.DescriptiveTextRules.MaxCharacters` and the shared length validator at editor and write/import validation boundaries. WPF long-text inputs must bind the same maximum and use a consistent character count; allow multiple paragraphs. Existing names, IDs, short labels, file paths, codes and separately specified structured inputs retain their own restrictions. Existing saved text and generated/read-only history are not silently truncated, rewritten or discarded. Verify actual storage before a migration; use Long Text (Memo) where an approved descriptive field needs it rather than attempting Text(5000). See PWR-TEXT-01 and PWR-DB-TEXT-01.

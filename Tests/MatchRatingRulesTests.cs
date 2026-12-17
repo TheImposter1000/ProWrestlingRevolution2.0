@@ -59,8 +59,8 @@ public sealed class MatchRatingRulesTests
     [TestMethod]
     public void StaffWorkloadGuestAndCommentaryThresholds()
     {
-        var agent=MatchStaffRules.Agent(new(1,90m,90m,90m,150m),16m);
-        Assert.AreEqual(80m,agent.EffectiveAbility);
+        var producer=MatchStaffRules.Producer(new(1,90m,90m,90m,150m),16m);
+        Assert.AreEqual(80m,producer.EffectiveAbility);
         Assert.AreEqual(75m,MatchStaffRules.AssistedPsychology(60m,90m));
         var guest=MatchStaffRules.EvaluateReferees(new(2,10m,false,95m,0m),null,20m,null,5);
         Assert.AreEqual(0m,guest.Modifier);

@@ -20,7 +20,7 @@ public sealed class AngleRatingRulesTests
     private static AnglePart Part(decimal minutes,params AngleParticipant[] people)=>new("Part",minutes,AngleLocation.InRing,
         AngleType.Angle,AngleStatus.Live,AngleContent.Generic,people,Array.Empty<Storyline>(),Array.Empty<AngleManagerLink>());
     private static AngleInput Input(params AnglePart[] parts)=>new(1,1,"Angle",AngleDialogue.Scripted,AngleImportance.Important,null,parts,
-        new Dictionary<MatchProductFeature,int>(),new RoadAgentStats(90,65m,65m,65m,0m),false,Array.Empty<CommentatorSkills>(),
+        new Dictionary<MatchProductFeature,int>(),new ProducerStats(90,65m,65m,65m,0m),false,Array.Empty<CommentatorSkills>(),
         Array.Empty<CommentaryExperienceEntry>(),50m,true,0,new Dictionary<ChemistryKey,MatchChemistryLevel>(),new HashSet<ChemistryKey>());
     private static AngleRatingResult Run(AngleInput input,AnglePolicies? policy=null)=>AngleRatingRules.Evaluate(input,policy??Policy(),new HashSet<int>());
     private static AngleIndividual Individual(int id,AngleRole role,decimal? performance,decimal? crowd)=>
@@ -132,14 +132,14 @@ public sealed class AngleRatingRulesTests
         var manager=Participant(AngleRole.Interviewer,2);
         var part=Part(10m,worker,manager) with {ManagerLinks=new[]{new AngleManagerLink(2,1)}};
         var key=ChemistryKey.Create(2,1,MatchChemistryType.Managing);
-        var input=Input(part) with {Agent=new RoadAgentStats(90,95m,95m,95m,0m),IsBroadcast=true,
+        var input=Input(part) with {Producer=new ProducerStats(90,95m,95m,95m,0m),IsBroadcast=true,
             Commentators=new[]{new CommentatorSkills(3,100m,100m)},EstablishedChemistry=new Dictionary<ChemistryKey,MatchChemistryLevel>{{key,MatchChemistryLevel.Great}}};
         var result=Run(input);
         Assert.AreEqual((decimal?)77m,result.Parts[0].Individuals.Single(x=>x.WorkerUID==1).Performance);
         Assert.AreEqual((decimal?)78m,result.Parts[0].Individuals.Single(x=>x.WorkerUID==2).Performance);
-        Assert.AreEqual(.075m,result.OverallModifiers.Single(m=>m.Name=="Road Agent").Fraction);
+        Assert.AreEqual(.075m,result.OverallModifiers.Single(m=>m.Name=="Producer").Fraction);
         Assert.AreEqual(result.Commentary.Modifier*.50m,result.OverallModifiers.Single(m=>m.Name=="Commentary").Fraction);
-        Assert.AreEqual(10m,result.Agent.AssignedMinutes);
+        Assert.AreEqual(10m,result.Producer.AssignedMinutes);
         Assert.AreEqual(0m,Run(input with {IsBroadcast=false}).OverallModifiers.Single(m=>m.Name=="Commentary").Fraction);
     }
     [TestMethod]

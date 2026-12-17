@@ -18,7 +18,7 @@ public sealed record CountdownMatchHypeContext(ScheduledShow Show,int ActualMatc
     IReadOnlyList<MatchHype> Effects,IReadOnlySet<int> ConsumedAdvanceMatchUIDs);
 public sealed record MatchRatingResult(int MatchUID,IReadOnlyList<PerformanceResult> Performances,IReadOnlyList<RatedParticipant> Participants,
     decimal WrestlingRating,decimal CrowdRating,decimal PreliminarySegmentRating,decimal SegmentRating,
-    decimal StartingHeat,decimal EndingHeat,AimEvaluation Aim,StaffEvaluation Agent,RefereeEvaluation Referees,
+    decimal StartingHeat,decimal EndingHeat,AimEvaluation Aim,StaffEvaluation Producer,RefereeEvaluation Referees,
     MatchCommentaryEvaluation Commentary,IReadOnlyList<ChemistryDiscovery> ChemistryDiscoveries,
     IReadOnlyList<RatingModifier> WrestlingModifiers,IReadOnlyList<RatingModifier> CrowdModifiers,
     IReadOnlyList<RatingModifier> SegmentModifiers,IReadOnlyList<string> Reports,CreativeDeployment? CreativeFinish,
@@ -28,7 +28,7 @@ public sealed record MatchRatingInput(int MatchUID,int CompanyUID,int Structure,
     IReadOnlyList<MatchWorker> Workers,IReadOnlySet<PrimarySkill> ApplicableSkills,WrestlingStyle Style,
     decimal WrestlingMinutes,decimal SegmentMinutes,MatchAim Aim,MatchNotes Notes,IReadOnlyDictionary<int,IndividualFocus> Focus,
     FinishSelection Finish,IReadOnlySet<VictoryCondition> AllowedVictoryConditions,
-    IReadOnlyDictionary<MatchProductFeature,int> ProductFeatures,RoadAgentStats Agent,RefereeStats Referee,RefereeStats? Replacement,
+    IReadOnlyDictionary<MatchProductFeature,int> ProductFeatures,ProducerStats Producer,RefereeStats Referee,RefereeStats? Replacement,
     decimal? OriginalRefereeMinutes,int PreviousGuestMatches,bool IsBroadcast,IReadOnlyList<CommentatorSkills> Commentators,
     IReadOnlyList<CommentaryExperienceEntry> CommentaryHistory,IReadOnlyList<ManagerStats> Managers,
     IReadOnlyList<TagExperiencePair> TagExperience,IReadOnlyDictionary<int,decimal> SurvivalSeconds,
@@ -91,8 +91,8 @@ public static class MatchRatingRules
     public static decimal ExecutionModifier(decimal ability)=>MatchWorkerRules.Score(ability) switch
         {<20m=>-.25m,<40m=>-.20m,<50m=>-.15m,<60m=>-.10m,<70m=>-.05m,<80m=>0m,<90m=>.05m,_=>.10m};
     public static decimal CallInRing(IReadOnlyList<MatchWorker> workers)=>workers.Max(w=>w.Psychology)*.70m+workers.Average(w=>w.Experience)*.30m;
-    public static decimal Script(IReadOnlyList<MatchWorker> workers,decimal agent)=>agent*.70m+workers.Average(w=>w.Basics)*.30m;
-    public static decimal Overbook(IReadOnlyList<MatchWorker> workers,decimal agent)=>agent*.40m+workers.Average(w=>w.Acting)*.35m+workers.Max(w=>w.Psychology)*.25m;
+    public static decimal Script(IReadOnlyList<MatchWorker> workers,decimal producer)=>producer*.70m+workers.Average(w=>w.Basics)*.30m;
+    public static decimal Overbook(IReadOnlyList<MatchWorker> workers,decimal producer)=>producer*.40m+workers.Average(w=>w.Acting)*.35m+workers.Max(w=>w.Psychology)*.25m;
     public static decimal MomentumModifier(decimal momentum,bool enabled=true)=>enabled?(MatchWorkerRules.Band(momentum)-5)*.05m:0m;
     // TODO(PWR-GI-11): Supply contract-specific freshness for actual execution; legacy callers may omit it until wired.
     public static decimal GimmickModifier(GimmickClass gimmick,GimmickStatus? freshness=null)=>
@@ -246,7 +246,7 @@ public static class MatchRatingRules
             (notes.ScrewjobSubmission&&!m.AllowedVictoryConditions.Contains(VictoryCondition.Submission)))throw new InvalidOperationException("Screwjob requires permitted victory condition.");
         var aim=MatchBookingRules.EvaluateAim(m.Aim,m.Workers,m.ApplicableSkills,m.CrowdHeat,m.CrowdManagement,m.WrestlingMinutes,
             m.CompanyPopularity,m.SpecialAimEligible,p.AimAggregation,p.AimDuration,p.WorkCrowdPlacement);
-        var agent=MatchStaffRules.Agent(m.Agent,m.SegmentMinutes,morale,SeniorStaffOperationsRules.Supervisor(supervision,m.CompanyUID,SeniorStaffPosition.SeniorRoadAgent));
+        var producer=MatchStaffRules.Producer(m.Producer,m.SegmentMinutes,morale,SeniorStaffOperationsRules.Supervisor(supervision,m.CompanyUID,SeniorStaffPosition.SeniorProducer));
         var refs=MatchStaffRules.EvaluateReferees(m.Referee,m.Replacement,m.WrestlingMinutes,m.OriginalRefereeMinutes,m.PreviousGuestMatches,attributes,morale,SeniorStaffOperationsRules.Supervisor(supervision,m.CompanyUID,SeniorStaffPosition.SeniorReferee));
         var discoveries=new Dictionary<ChemistryKey,ChemistryDiscovery>();
         MatchChemistryLevel? Chemistry(ChemistryKey key)
@@ -292,9 +292,9 @@ public static class MatchRatingRules
         Add(wm,"Keep Strong",m.Focus.Values.Any(x=>x.KeepStrong)?-.03m:0m);
         Add(wm,"Protect",m.Focus.Values.Any(x=>x.Protect)?-.05m:0m);
         Add(wm,"Call in Ring",notes.CallInRing?ExecutionModifier(CallInRing(m.Workers)):0m);
-        Add(wm,"Script",notes.Script?ExecutionModifier(Script(m.Workers,agent.EffectiveAbility)):0m);
+        Add(wm,"Script",notes.Script?ExecutionModifier(Script(m.Workers,producer.EffectiveAbility)):0m);
         Add(wm,"Move restrictions",(notes.BanSpinal?-.03m:0m)+(notes.BanHighRisk?-.05m:0m));
-        if(notes.Overbook)wrestling=wrestling*.75m+Overbook(m.Workers,agent.EffectiveAbility)*.25m;
+        if(notes.Overbook)wrestling=wrestling*.75m+Overbook(m.Workers,producer.EffectiveAbility)*.25m;
         var product=Product(m.ProductFeatures);
         wrestling=Math.Min(DurationCeiling(m.WrestlingMinutes,product.MinimumMinutes,royal),
             MatchWorkerRules.Clamp(p.WrestlingCombination(wrestling,wm.Select(x=>x.Fraction).ToArray())));
@@ -319,10 +319,10 @@ public static class MatchRatingRules
         Add(cm,"Alignment contradiction",m.AlignmentPenaltyApplies&&(m.Finish.Exact is ExactFinish.IntentionalCountOut or ExactFinish.IntentionalDisqualification)?-.05m:0m);
         crowdRating=MatchWorkerRules.Clamp(p.CrowdCombination(crowdRating,cm.Select(x=>x.Fraction).ToArray()));
         decimal preliminary=wrestling*product.Wrestling+crowdRating*product.Crowd;
-        decimal psychology=MatchStaffRules.PsychologyModifier(MatchStaffRules.AssistedPsychology(m.Workers.Max(w=>w.Psychology),m.Agent.Psychology));
+        decimal psychology=MatchStaffRules.PsychologyModifier(MatchStaffRules.AssistedPsychology(m.Workers.Max(w=>w.Psychology),m.Producer.Psychology));
         Add(sm,"Match Psychology",notes.Script&&psychology<0m?psychology*.25m:psychology);
         Add(sm,"Selling",-SellingPenalty(m.Workers.Average(w=>w.Selling),wrestling));
-        Add(sm,"Road Agent",agent.Modifier);Add(sm,"Refereeing",refs.Modifier);Add(sm,"Guest Referee overuse",-refs.GuestOverusePenalty);
+        Add(sm,"Producer",producer.Modifier);Add(sm,"Refereeing",refs.Modifier);Add(sm,"Guest Referee overuse",-refs.GuestOverusePenalty);
         var commentary=MatchStaffRules.Commentary(m.IsBroadcast,m.Commentators,m.CommentaryHistory,Chemistry,preliminary,morale);
         Add(sm,"Commentary",commentary.Modifier);
         Add(sm,"Booking contradiction",-Math.Max(specializedPenalty,MatchBookingRules.Contradiction(m.Finish,m.Workers,m.Focus)));
@@ -340,10 +340,10 @@ public static class MatchRatingRules
         if(wm.Any(x=>x.Name=="Wrestling Chemistry"))reports.Add(wm.Single(x=>x.Name=="Wrestling Chemistry").Fraction>0m?
             "The wrestlers displayed good Chemistry.":"The match suffered from poor Chemistry.");
         if(performances.Any(x=>x.StaminaPenalty>0m))reports.Add("The match suffered because the wrestlers were unable to maintain the required pace.");
-        if(agent.Modifier>0m)reports.Add("The Road Agent did a good job.");
-        if(agent.WorkloadRelief>0m)reports.Add("The Senior Road Agent helped coordinate match preparation and reduce workload strain.");
+        if(producer.Modifier>0m)reports.Add("The Producer did a good job.");
+        if(producer.WorkloadRelief>0m)reports.Add("The Senior Producer helped coordinate match preparation and reduce workload strain.");
         if(refs.Original.WorkloadRelief>0m||refs.Replacement is {WorkloadRelief:>0m})reports.Add("The Senior Referee helped reduce officiating workload strain.");
-        if(agent.Overworked)reports.Add("The Road Agent exceeded their workload capacity.");
+        if(producer.Overworked)reports.Add("The Producer exceeded their workload capacity.");
         if(refs.Original.Overworked||refs.Replacement?.Overworked==true)reports.Add("A referee exceeded their workload capacity.");
         if(refs.GuestOverusePenalty>0m)reports.Add("The show overused Special Guest Referees.");
         if(sm.Any(x=>x.Name=="Selling"))reports.Add("The match suffered from poor selling.");
@@ -351,7 +351,7 @@ public static class MatchRatingRules
         if(commentary.Missing)reports.Add("This broadcast match had no commentary.");
         if(elimination is not null)reports.AddRange(elimination.Reports);
         return new(m.MatchUID,Array.AsReadOnly(performances),Array.AsReadOnly(rated),wrestling,crowdRating,preliminary,final,
-            aim.StartingHeat,endingHeat,aim,agent,refs,commentary,Array.AsReadOnly(discoveries.Values.ToArray()),wm.AsReadOnly(),cm.AsReadOnly(),sm.AsReadOnly(),
+            aim.StartingHeat,endingHeat,aim,producer,refs,commentary,Array.AsReadOnly(discoveries.Values.ToArray()),wm.AsReadOnly(),cm.AsReadOnly(),sm.AsReadOnly(),
             reports.AsReadOnly(),creative,m.Workers.ToDictionary(w=>w.UID,w=>MatchWorkerRules.Progression(m.Focus.GetValueOrDefault(w.UID,new()))),
             MatchBookingRules.ResultProgressionFactor(m.Finish),m.Finish,falls,elimination);
     }

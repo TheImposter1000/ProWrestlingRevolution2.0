@@ -27,14 +27,14 @@ public static class SeniorStaffOperationsRules
     // TODO(PWR-SO-10): Actual roster/show data and completed-arrangement evidence; 016G resolves overlap.
     public static SeniorStaffRoleEffect? Supervisor(StaffSupervision? context,int company,SeniorStaffPosition position)
     {
-        if(position is not (SeniorStaffPosition.SeniorRoadAgent or SeniorStaffPosition.SeniorReferee))throw new ArgumentException("Professional supervisor required.");
+        if(position is not (SeniorStaffPosition.SeniorProducer or SeniorStaffPosition.SeniorReferee))throw new ArgumentException("Professional supervisor required.");
         if(context is null)return null;
         if(context.CompanyUID!=company)throw new ArgumentException("Supervisor snapshot company mismatch.");
         return SeniorStaffAppointmentRules.CheckedEffects(company,context.Roles).SingleOrDefault(r=>r.Position==position);
     }
     public static decimal WorkloadReduction(SeniorStaffRoleEffect? supervisor,SeniorStaffPosition position,bool ordinaryAssignment=true)
     {
-        if(position is not (SeniorStaffPosition.SeniorRoadAgent or SeniorStaffPosition.SeniorReferee))throw new ArgumentException("Professional supervisor required.");
+        if(position is not (SeniorStaffPosition.SeniorProducer or SeniorStaffPosition.SeniorReferee))throw new ArgumentException("Professional supervisor required.");
         if(supervisor is null)return 0m;
         if(supervisor.Position!=position||supervisor.WorkerUID<=0||supervisor.CompanyUID<=0)throw new ArgumentException("Wrong supervisor.");
         int band=LockerRoomAppointmentRules.Band(supervisor.Effectiveness);
@@ -43,7 +43,7 @@ public static class SeniorStaffOperationsRules
     }
     public static decimal MentorshipModifier(SeniorStaffRoleEffect? supervisor,SeniorStaffPosition profession,bool actualEligibleOpportunity)
     {
-        if(profession is not (SeniorStaffPosition.SeniorRoadAgent or SeniorStaffPosition.SeniorReferee))throw new ArgumentException("Professional supervisor required.");
+        if(profession is not (SeniorStaffPosition.SeniorProducer or SeniorStaffPosition.SeniorReferee))throw new ArgumentException("Professional supervisor required.");
         if(supervisor is null)return 0m;
         if(supervisor.Position!=profession)throw new ArgumentException("Use the appropriate actual profession.");
         int band=LockerRoomAppointmentRules.Band(supervisor.Effectiveness);
@@ -100,7 +100,7 @@ public static class SeniorStaffOperationsRules
         int band=LockerRoomAppointmentRules.Band(effectiveness);
         return position switch
         {
-            SeniorStaffPosition.SeniorRoadAgent or SeniorStaffPosition.SeniorReferee=>new[]{-3m,-2m,0m,.5m,1m,1.5m,2m}[band],
+            SeniorStaffPosition.SeniorProducer or SeniorStaffPosition.SeniorReferee=>new[]{-3m,-2m,0m,.5m,1m,1.5m,2m}[band],
             SeniorStaffPosition.TravelOrganiser=>new[]{-2m,-1m,0m,.5m,1m,1.5m,2m}[band],
             SeniorStaffPosition.Stooge=>0m,_=>throw new ArgumentOutOfRangeException(nameof(position))
         };
@@ -122,11 +122,11 @@ public static class SeniorStaffOperationsRules
             if(!include)continue;
             decimal points=Contribution(r.Position,r.Effectiveness);
             if(points==0m)continue;
-            string role=r.Position switch {SeniorStaffPosition.SeniorRoadAgent=>"Senior Road Agent",SeniorStaffPosition.SeniorReferee=>"Senior Referee",_=>"Travel Organiser"};
+            string role=r.Position switch {SeniorStaffPosition.SeniorProducer=>"Senior Producer",SeniorStaffPosition.SeniorReferee=>"Senior Referee",_=>"Travel Organiser"};
             string description=r.Position==SeniorStaffPosition.TravelOrganiser?
                 (points>0m?"Workers are pleased with the company's travel arrangements.":"Poorly organized travel arrangements are causing frustration backstage."):
                 $"The {role} is having a {(points>0m?"positive":"negative")} influence backstage.";
-            var directRole=r.Position switch {SeniorStaffPosition.SeniorRoadAgent=>DirectAtmosphereRole.SeniorRoadAgent,
+            var directRole=r.Position switch {SeniorStaffPosition.SeniorProducer=>DirectAtmosphereRole.SeniorProducer,
                 SeniorStaffPosition.SeniorReferee=>DirectAtmosphereRole.SeniorReferee,_=>DirectAtmosphereRole.TravelOrganiser};
             terms.Add(new(company,r.WorkerUID,directRole,points,description));
         }
@@ -138,7 +138,7 @@ public static class SeniorStaffOperationsRules
         var applied=AppointmentAtmosphereRules.Resolve(company,RawAtmosphere(company,view,schedule,policies,includedWorkers,effects,arrangements));
         return new(Array.AsReadOnly(applied.Select(t=>new SeniorStaffAtmosphereTerm(t.WorkerUID,t.Role switch
         {
-            DirectAtmosphereRole.SeniorRoadAgent=>SeniorStaffPosition.SeniorRoadAgent,
+            DirectAtmosphereRole.SeniorProducer=>SeniorStaffPosition.SeniorProducer,
             DirectAtmosphereRole.SeniorReferee=>SeniorStaffPosition.SeniorReferee,
             DirectAtmosphereRole.TravelOrganiser=>SeniorStaffPosition.TravelOrganiser,
             _=>throw new InvalidOperationException()
