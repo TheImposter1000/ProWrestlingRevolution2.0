@@ -147,7 +147,7 @@ public static class AngleParticipantRules
         return limit;
     }
     public static decimal Apply(decimal basis,IEnumerable<RatingModifier> modifiers)=>MatchWorkerRules.Clamp(basis*(1m+modifiers.Sum(m=>m.Fraction)));
-    public static AngleIndividual Evaluate(AngleParticipant p,AnglePart part,AngleDialogue dialogue,AnglePolicies policy,decimal managerChemistry,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null)
+    public static AngleIndividual Evaluate(AngleParticipant p,AnglePart part,AngleDialogue dialogue,AnglePolicies policy,decimal managerChemistry,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null,bool momentumEffects=true,bool gimmickEffects=true)
     {
         var w=p.Worker;var facts=attributes?.Angle(w.UID);
         if(attributes is not null)w=w with {StarQuality=AttributeEffectRules.StarQuality(attributes.Of(w.UID),w.StarQuality,facts!.SeasonFinale,facts.HistoricEvent)};
@@ -171,8 +171,8 @@ public static class AngleParticipantRules
         }
         if(crowdBase.HasValue)
         {
-            Add(crowd,"Momentum",momentum?.Crowd(w.UID)??MatchRatingRules.MomentumModifier(w.Momentum));
-            if(PrincipalPerformance(p.Role))Add(crowd,"Gimmick",MatchRatingRules.GimmickModifier(w.Gimmick,w.Freshness));
+            if(momentumEffects)Add(crowd,"Momentum",momentum?.Crowd(w.UID)??MatchRatingRules.MomentumModifier(w.Momentum));
+            if(gimmickEffects&&PrincipalPerformance(p.Role))Add(crowd,"Gimmick",MatchRatingRules.GimmickModifier(w.Gimmick,w.Freshness));
             Add(crowd,"Role duration",-RoleDurationPenalty(p.Role,part.Minutes));
         }
         decimal? finalPerformance=basis.HasValue?Apply(basis.Value,performance):null;

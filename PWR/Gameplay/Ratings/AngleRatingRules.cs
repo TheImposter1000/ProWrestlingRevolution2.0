@@ -1,3 +1,4 @@
+using PWR.Gameplay.Preferences;
 using PWR.Validation;
 using PWR.Gameplay.Management;
 using PWR.Gameplay.Morale;
@@ -144,8 +145,12 @@ public static class AngleRatingRules
 
     // Called for completed actual parts only. Caller persists result, discovery identities, show
     // heat/workload, history and consequences atomically with the durable completion marker.
-    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null,StaffSupervision? supervision=null)
+    public static AngleRatingResult Evaluate(AngleInput input,AnglePolicies policy,IReadOnlySet<int> processedAngleUIDs,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null,StaffSupervision? supervision=null,PlayerPreferenceContext? preferences=null)
     {
+        bool Enabled(PlayerPreference preference,bool legacy=true)=>PlayerPreferenceRules.Enabled(preferences,input.CompanyUID,preference,legacy);
+        morale=PlayerPreferenceRules.Morale(preferences,input.CompanyUID,morale);
+        momentum=PlayerPreferenceRules.Momentum(preferences,input.CompanyUID,momentum);
+        input=input with {CrowdManagement=Enabled(PlayerPreference.CrowdManagement,input.CrowdManagement)};
         if(processedAngleUIDs.Contains(input.AngleUID))throw new InvalidOperationException("Load the existing completed angle result.");
         if(morale is not null&&morale.CompanyUID!=input.CompanyUID)throw new ArgumentException("Morale snapshot company mismatch.");
         if(momentum is not null&&momentum.CompanyUID!=input.CompanyUID)throw new ArgumentException("Momentum snapshot company mismatch.");
@@ -159,22 +164,24 @@ public static class AngleRatingRules
             {d=MatchChemistryRules.Discover(key,input.EstablishedChemistry,input.EvaluatedChemistry,policy.ChemistryRoll);discoveries.Add(key,d);}
             return d.Level;
         }
+        MatchChemistryLevel? ChemistryEffect(ChemistryKey key)
+        {var actual=Chemistry(key);return Enabled(PlayerPreference.ChemistryEffects)?actual:null;}
         var results=new List<AnglePartResult>();var feedback=new List<string>();int surprises=0;
         foreach(var part in input.Parts)
         {
             decimal Manager(int worker)
             {
                 var link=part.ManagerLinks.SingleOrDefault(l=>l.ClientUID==worker);
-                return link is null?0m:MatchChemistryRules.Points(Chemistry(ChemistryKey.Create(link.ManagerUID,worker,MatchChemistryType.Managing)))/100m;
+                return link is null?0m:MatchChemistryRules.Points(ChemistryEffect(ChemistryKey.Create(link.ManagerUID,worker,MatchChemistryType.Managing)))/100m;
             }
-            var individuals=part.Participants.Select(p=>AngleParticipantRules.Evaluate(p,part,input.Dialogue,policy,Manager(p.Worker.UID),attributes,momentum,morale)).ToArray();
+            var individuals=part.Participants.Select(p=>AngleParticipantRules.Evaluate(p,part,input.Dialogue,policy,Manager(p.Worker.UID),attributes,momentum,morale,Enabled(PlayerPreference.Momentum),Enabled(PlayerPreference.GimmickEffects))).ToArray();
             decimal? entertainment=Aggregate(individuals,true,policy);
             decimal crowd=Aggregate(individuals,false,policy)??throw new InvalidOperationException("No crowd contribution.");
             decimal starting=StartingHeatModifier(part,heat,input.CrowdManagement);
             decimal preliminaryCrowd=MatchWorkerRules.Clamp(crowd*(1m+starting));
             var stories=part.Storylines.Where(s=>s.CompanyUID==input.CompanyUID&&StorylineSegmentRules.CanReceiveRatingModifier(s,true))
                 .GroupBy(s=>s.UID).Select(g=>g.First()).ToArray();
-            decimal storyline=stories.Select(s=>MatchRatingRules.StorylineModifier(s.Heat!.Current,preliminaryCrowd)).DefaultIfEmpty(0m).Average();
+            decimal storyline=Enabled(PlayerPreference.StorylineHeatEffects)?stories.Select(s=>MatchRatingRules.StorylineModifier(s.Heat!.Current,preliminaryCrowd)).DefaultIfEmpty(0m).Average():0m;
             decimal finalCrowd=MatchWorkerRules.Clamp(crowd*(1m+starting+storyline));
             decimal preliminary=ProductWeighted(entertainment,preliminaryCrowd,weight);
             decimal content=ContentModifier(part,stories.Length>0,policy);
@@ -198,7 +205,7 @@ public static class AngleRatingRules
         }
         decimal minutes=results.Sum(r=>r.Part.Minutes),combined=results.Average(r=>r.Rating);
         var producer=MatchStaffRules.Producer(input.Producer,minutes,morale,SeniorStaffOperationsRules.Supervisor(supervision,input.CompanyUID,SeniorStaffPosition.SeniorProducer));
-        var commentary=MatchStaffRules.Commentary(input.IsBroadcast,input.Commentators,input.CommentaryHistory,Chemistry,combined,morale);
+        var commentary=MatchStaffRules.Commentary(input.IsBroadcast,input.Commentators,input.CommentaryHistory,ChemistryEffect,combined,morale);
         var modifiers=new[]{new RatingModifier("Producer",producer.Modifier*.50m),new RatingModifier("Commentary",commentary.Modifier*.50m)};
         decimal ceiling=DurationCeiling(minutes,policy.FractionalDurationCeiling);
         decimal beforeCeiling=MatchRatingRules.FinalSegment(combined,modifiers),final=Math.Min(ceiling,beforeCeiling);

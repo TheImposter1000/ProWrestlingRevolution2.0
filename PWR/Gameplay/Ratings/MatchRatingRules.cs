@@ -1,3 +1,4 @@
+using PWR.Gameplay.Preferences;
 using PWR.Gameplay.Morale;
 using PWR.Gameplay.Momentum;
 using PWR.Gameplay.Gimmicks;
@@ -184,8 +185,12 @@ public static class MatchRatingRules
     // Execute only actual resolved match details. Injuries/finish overrides and fall/elimination
     // simulation must precede this call. No separate progression formulas or persistence side effects.
     public static MatchRatingResult Evaluate(MatchRatingInput m,MatchRatingPolicies p,CreativeDeployment? creative=null,
-        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null,StaffSupervision? supervision=null)
+        FallResult? falls=null,EliminationResult? elimination=null,CountdownMatchHypeContext? countdownHype=null,AttributeRatingContext? attributes=null,MomentumSnapshot? momentum=null,MoraleSnapshot? morale=null,StaffSupervision? supervision=null,PlayerPreferenceContext? preferences=null)
     {
+        bool Enabled(PlayerPreference preference,bool legacy=true)=>PlayerPreferenceRules.Enabled(preferences,m.CompanyUID,preference,legacy);
+        morale=PlayerPreferenceRules.Morale(preferences,m.CompanyUID,morale);
+        momentum=PlayerPreferenceRules.Momentum(preferences,m.CompanyUID,momentum);
+        m=m with {CrowdManagement=Enabled(PlayerPreference.CrowdManagement,m.CrowdManagement)};
         if(morale is not null&&morale.CompanyUID!=m.CompanyUID)throw new ArgumentException("Morale snapshot company mismatch.");
         if(momentum is not null&&momentum.CompanyUID!=m.CompanyUID)throw new ArgumentException("Momentum snapshot company mismatch.");
         if(m.MatchUID<=0||m.CompanyUID<=0||m.WrestlingMinutes<=0m||m.SegmentMinutes<m.WrestlingMinutes||
@@ -255,19 +260,21 @@ public static class MatchRatingRules
             if(!discoveries.TryGetValue(key,out var d)){d=MatchChemistryRules.Discover(key,m.EstablishedChemistry,m.EvaluatedChemistry,p.ChemistryRoll);discoveries.Add(key,d);}
             return d.Level;
         }
+        MatchChemistryLevel? ChemistryEffect(ChemistryKey key)
+        {var actual=Chemistry(key);return Enabled(PlayerPreference.ChemistryEffects)?actual:null;}
         var performances=m.Workers.Select(w=>MatchWorkerRules.Evaluate(morale is null?w:w with {Morale=morale.For(w.UID)},m.ApplicableSkills,m.Style,m.Focus.GetValueOrDefault(w.UID,new()),
             royal?m.SurvivalSeconds[w.UID]/60m:m.WrestlingMinutes,tag,royal,notes.AllOut,notes.SlowBuild,notes.Script,m.Aim==MatchAim.StealShow,
             p.Variation,p.ComfortableDuration,m.EligibleExecutionPenalties.GetValueOrDefault(w.UID),morale is null?p.Morale:(_,value)=>value,p.IndividualCombination,
             attributes?.Of(w.UID),attributes is null?0m:AttributeEffectRules.Match(attributes.Of(w.UID),attributes.Match(w.UID),m.Aim,m.Rule,notes,
-                m.Focus.GetValueOrDefault(w.UID,new()),royal?m.SurvivalSeconds[w.UID]/60m:m.WrestlingMinutes,royal))).ToArray();
+                m.Focus.GetValueOrDefault(w.UID,new()),royal?m.SurvivalSeconds[w.UID]/60m:m.WrestlingMinutes,royal),Enabled(PlayerPreference.WorkerFatigueEffects),Enabled(PlayerPreference.RingRustEffects))).ToArray();
         var rated=m.Workers.Select(w=>
         {
             var managers=m.Managers.Where(x=>x.ClientUID==w.UID).Select(x=>MatchStaffRules.ManagerModifier(x with
-                {Chemistry=Chemistry(ChemistryKey.Create(x.UID,x.ClientUID,MatchChemistryType.Managing))},morale)).ToArray();
+                {Chemistry=ChemistryEffect(ChemistryKey.Create(x.UID,x.ClientUID,MatchChemistryType.Managing))},morale)).ToArray();
             var facts=attributes?.Match(w.UID);
             var effective=attributes is null?w:w with {StarQuality=AttributeEffectRules.StarQuality(attributes.Of(w.UID),w.StarQuality,facts!.SeasonFinale,facts.HistoricEvent)};
-            decimal crowd=MatchWorkerRules.Clamp(p.CrowdCombination(IndividualCrowdBase(effective),new[]{momentum?.Crowd(w.UID)??MomentumModifier(w.LongTermMomentum),
-                GimmickModifier(w.Gimmick,w.Freshness),managers.DefaultIfEmpty(0m).Average()}));
+            decimal crowd=MatchWorkerRules.Clamp(p.CrowdCombination(IndividualCrowdBase(effective),new[]{Enabled(PlayerPreference.Momentum)?momentum?.Crowd(w.UID)??MomentumModifier(w.LongTermMomentum):0m,
+                Enabled(PlayerPreference.GimmickEffects)?GimmickModifier(w.Gimmick,w.Freshness):0m,managers.DefaultIfEmpty(0m).Average()}));
             if(attributes is not null)crowd=AttributeEffectRules.Rating(crowd,AttributeCalculation.CrowdContribution,
                 AttributeEffectRules.Crowd(attributes.Of(w.UID),facts!.HomeRegion,facts.SeasonFinale,m.Aim));
             return new RatedParticipant(w.UID,performances.Single(x=>x.WorkerUID==w.UID).Final,crowd,m.SurvivalSeconds.GetValueOrDefault(w.UID));
@@ -288,7 +295,7 @@ public static class MatchRatingRules
         var wm=new List<RatingModifier>();var cm=new List<RatingModifier>();var sm=new List<RatingModifier>();
         void Add(List<RatingModifier> list,string name,decimal value){if(value!=0m)list.Add(new(name,value));}
         var pairs=MatchChemistryRules.WrestlingPairs(m.Workers);
-        Add(wm,"Wrestling Chemistry",pairs.Average(k=>MatchChemistryRules.Points(Chemistry(k)))/100m);
+        Add(wm,"Wrestling Chemistry",pairs.Average(k=>MatchChemistryRules.Points(ChemistryEffect(k)))/100m);
         Add(wm,"Domination",dominant.HasValue?-.05m:0m);
         Add(wm,"Keep Strong",m.Focus.Values.Any(x=>x.KeepStrong)?-.03m:0m);
         Add(wm,"Protect",m.Focus.Values.Any(x=>x.Protect)?-.05m:0m);
@@ -300,7 +307,7 @@ public static class MatchRatingRules
         wrestling=Math.Min(DurationCeiling(m.WrestlingMinutes,product.MinimumMinutes,royal),
             MatchWorkerRules.Clamp(p.WrestlingCombination(wrestling,wm.Select(x=>x.Fraction).ToArray())));
         decimal crowdRating=royal?BattleRoyalCrowd(rated):Weighted(rated,true);
-        Add(cm,"Storyline Heat",m.ApplicableStorylines.Where(s=>s.CompanyUID==m.CompanyUID&&StorylineSegmentRules.CanReceiveRatingModifier(s,true))
+        if(Enabled(PlayerPreference.StorylineHeatEffects))Add(cm,"Storyline Heat",m.ApplicableStorylines.Where(s=>s.CompanyUID==m.CompanyUID&&StorylineSegmentRules.CanReceiveRatingModifier(s,true))
             .GroupBy(s=>s.UID).Select(g=>StorylineModifier(g.First().Heat!.Current,crowdRating)).DefaultIfEmpty(0m).Average());
         Add(cm,"Crowd Heat",HeatModifier(aim.StartingHeat,m.CrowdManagement));
         // 020C: only the actual imported match receives its occurrence-specific Hype.
@@ -324,7 +331,7 @@ public static class MatchRatingRules
         Add(sm,"Match Psychology",notes.Script&&psychology<0m?psychology*.25m:psychology);
         Add(sm,"Selling",-SellingPenalty(m.Workers.Average(w=>w.Selling),wrestling));
         Add(sm,"Producer",producer.Modifier);Add(sm,"Refereeing",refs.Modifier);Add(sm,"Guest Referee overuse",-refs.GuestOverusePenalty);
-        var commentary=MatchStaffRules.Commentary(m.IsBroadcast,m.Commentators,m.CommentaryHistory,Chemistry,preliminary,morale);
+        var commentary=MatchStaffRules.Commentary(m.IsBroadcast,m.Commentators,m.CommentaryHistory,ChemistryEffect,preliminary,morale);
         Add(sm,"Commentary",commentary.Modifier);
         Add(sm,"Booking contradiction",-Math.Max(specializedPenalty,MatchBookingRules.Contradiction(m.Finish,m.Workers,m.Focus)));
         if(creative is {Consumed:true})

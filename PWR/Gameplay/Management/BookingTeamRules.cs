@@ -1,3 +1,4 @@
+using PWR.Gameplay.Preferences;
 using PWR.Gameplay.Morale;
 using PWR.Booking;
 using PWR.Gameplay.History;
@@ -109,12 +110,12 @@ public static class BookingTeamRules
     // Once per date generation, but every qualifying occurrence pays its own requirement.
     public static ShowCreativeEnergyResult ProcessPreShow(CreativeEnergyState state,ScheduledShow show,
         DateOnly date,decimal scheduledMinutes,bool qualifies,IReadOnlySet<int> processedScheduleUIDs,
-        Func<CreativeEnergyMeeting> calculateMeeting)
+        Func<CreativeEnergyMeeting> calculateMeeting,PlayerPreferenceContext? preferences=null)
     {
         if(state.CompanyUID<=0||state.CompanyUID!=show.CompanyUID||show.ScheduleUID<=0||show.ShowDate!=date||
             show.Status!=ScheduledShowStatus.Scheduled||state.Balance<0m||state.LastMeeting>date)
             throw new InvalidOperationException("Invalid meeting occurrence.");
-        decimal required=Requirement(scheduledMinutes,qualifies);
+        decimal required=Requirement(scheduledMinutes,qualifies&&PlayerPreferenceRules.Enabled(preferences,show.CompanyUID,PlayerPreference.CreativeEnergyRequirements));
         if(!qualifies||processedScheduleUIDs.Contains(show.ScheduleUID))
             return new(state,show.ScheduleUID,false,null,required,0m,0m,0m);
         CreativeEnergyMeeting? meeting=null;

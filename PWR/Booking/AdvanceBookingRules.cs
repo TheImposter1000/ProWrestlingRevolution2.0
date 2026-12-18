@@ -1,3 +1,4 @@
+using PWR.Gameplay.Preferences;
 using PWR.Validation;
 namespace PWR.Booking;
 
@@ -80,7 +81,12 @@ public static class AdvanceBookingRules
 
     // Private planning is unaffected. Final policy evaluates actual announcement fulfillment; no penalty amount here.
     public static AdvanceBookingEffects Effects(bool enabled,bool announced,bool occurred)=>
-        !enabled||!announced?new(false,false,false):new(true,!occurred,!occurred);
+        Effects(enabled,enabled,announced,occurred);
+    public static AdvanceBookingEffects Effects(bool bonuses,bool penalties,bool announced,bool occurred)=>
+        new(bonuses&&announced,penalties&&announced&&!occurred,penalties&&announced&&!occurred);
+    public static AdvanceBookingEffects Effects(PlayerPreferenceContext preferences,int companyUID,bool announced,bool occurred)=>
+        Effects(PlayerPreferenceRules.Enabled(preferences,companyUID,PlayerPreference.AdvanceBookingBonuses),
+            PlayerPreferenceRules.Enabled(preferences,companyUID,PlayerPreference.AdvanceBookingPenalties),announced,occurred);
 
     public static AdvanceSegment Move(AdvanceSegment segment,ScheduledShow destination,DateOnly date)=>
         CanPlan(destination,date)?segment with {ScheduleUID=destination.ScheduleUID}:

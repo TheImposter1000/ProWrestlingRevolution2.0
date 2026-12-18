@@ -81,7 +81,7 @@ public static class MatchWorkerRules
         IndividualFocus focus,decimal actualMinutes,bool tag,bool battleRoyal,bool allOut,bool slowBuild,bool script,bool stealShow,
         Func<decimal,decimal> drawVariation,Func<MatchWorker,decimal,decimal> durationPolicy,decimal eligibleExecutionPenalty,
         Func<MatchWorker,decimal,decimal> moralePolicy,Func<decimal,IReadOnlyList<decimal>,decimal> combine,
-        IReadOnlySet<int>? attributes=null,decimal attributePerformance=0m)
+        IReadOnlySet<int>? attributes=null,decimal attributePerformance=0m,bool fatigueEffects=true,bool ringRustEffects=true)
     {
         if(!worker.Available||worker.UID<=0||actualMinutes<0m||allOut&&slowBuild||eligibleExecutionPenalty<0m)
             throw new InvalidOperationException("Invalid wrestler execution.");
@@ -93,7 +93,7 @@ public static class MatchWorkerRules
         decimal comfortable=durationPolicy(worker,ComfortableMinutes(worker.Stamina)*(tag?1.50m:1m)*(allOut?.50m:slowBuild?1.25m:1m));
         decimal mitigation=1m-Mitigation(worker.Experience);
         decimal stamina=StaminaPenalty(actualMinutes,comfortable,battleRoyal)*(focus.Protect?.50m:1m)*mitigation;
-        decimal fatigue=FatigueOrRust(worker.Fatigue),rust=FatigueOrRust(worker.RingRust)*mitigation;
+        decimal fatigue=fatigueEffects?FatigueOrRust(worker.Fatigue):0m,rust=ringRustEffects?FatigueOrRust(worker.RingRust)*mitigation:0m;
         decimal health=HealthPenalty(worker),morale=moralePolicy(worker,MoraleModifier(worker.Morale)),inexperience=Inexperience(worker.Experience);
         decimal execution=eligibleExecutionPenalty*mitigation;
         if(attributes is not null)

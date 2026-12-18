@@ -1,3 +1,4 @@
+using PWR.Gameplay.Preferences;
 using PWR.Booking;
 using PWR.Gameplay.ChildCompanies;
 using PWR.Gameplay.CompanySizes;
@@ -137,7 +138,7 @@ public static class OverallShowRatingRules
             (a.Reason is AnnouncementChangeReason.UnavoidableAbsence or AnnouncementChangeReason.InjuryOrIllness?.50m:1m)));
     }
 
-    public static ShowRatingResult Evaluate(ShowRatingInput input,IReadOnlySet<int> processedScheduleUIDs)
+    public static ShowRatingResult Evaluate(ShowRatingInput input,IReadOnlySet<int> processedScheduleUIDs,PlayerPreferenceContext? preferences=null)
     {
         var show=input.Show;var segments=input.Segments;
         if(show.Status!=ScheduledShowStatus.Completed||show.ScheduleUID<=0||show.CompanyUID<=0||
@@ -163,14 +164,15 @@ public static class OverallShowRatingRules
         decimal expected=input.RatioCategory==ShowRatioCategory.Event?input.EventMatchRatio:input.TVMatchRatio;
         var missing=Requirements(input.Product).Where(r=>!segments.Any(s=>s.Kind==ShowSegmentKind.Match&&s.AimOutcome==AimOutcome.Success&&Satisfies(r,s.Aim!.Value))).ToArray();
         int missingStories=Math.Max(0,StorylinesRequired(input.Size.CurrentSize,input.Product)-segments.SelectMany(s=>s.ActiveStorylineUIDs).Distinct().Count());
+        bool Enabled(PlayerPreference preference,bool legacy=true)=>PlayerPreferenceRules.Enabled(preferences,show.CompanyUID,preference,legacy);
         var modifiers=new List<RatingModifier>();var feedback=new List<string>();
         void Penalty(string name,decimal amount,string message){if(amount>0m){modifiers.Add(new(name,-amount));feedback.Add(message);}}
-        Penalty("Match Ratio",MatchRatioPenalty(ratio,expected),"The show did not meet the Product's expected Match Ratio.");
-        foreach(var aim in missing)Penalty("Required Match Aim: "+aim,.05m,"The show did not successfully execute the required "+aim+" Match Aim.");
-        Penalty("Storyline coverage",missingStories*.05m,"The show featured too few active storylines.");
+        if(Enabled(PlayerPreference.MatchRatioRequirements))Penalty("Match Ratio",MatchRatioPenalty(ratio,expected),"The show did not meet the Product's expected Match Ratio.");
+        if(Enabled(PlayerPreference.MatchAimRequirements))foreach(var aim in missing)Penalty("Required Match Aim: "+aim,.05m,"The show did not successfully execute the required "+aim+" Match Aim.");
+        if(Enabled(PlayerPreference.StorylineRequirements))Penalty("Storyline coverage",missingStories*.05m,"The show featured too few active storylines.");
         Penalty("Commentary provision",CommentaryPenalty(input.IsBroadcast,input.CommentatorCount),"The broadcast had insufficient commentary provision.");
-        Penalty("Production quality",ProductionPenalty(input.Production,input.Companies,input.IsBroadcast),"Production quality fell below eligible rivals.");
-        Penalty("Undelivered announcements",PrebookingPenalty(input.PrebookingConsequences,show.ScheduleUID,input.Announcements,input.AdvertisedRegionalPopularity),
+        if(Enabled(PlayerPreference.ProductionQualityPenalties))Penalty("Production quality",ProductionPenalty(input.Production,input.Companies,input.IsBroadcast),"Production quality fell below eligible rivals.");
+        Penalty("Undelivered announcements",PrebookingPenalty(Enabled(PlayerPreference.AdvanceBookingPenalties,input.PrebookingConsequences),show.ScheduleUID,input.Announcements,input.AdvertisedRegionalPopularity),
             "The show failed to deliver publicly advertised content.");
         decimal final=MatchRatingRules.FinalSegment(basis,modifiers);
         return new(show.ScheduleUID,show.CompanyUID,matches[0].UID,Array.AsReadOnly(matches.Select(m=>m.UID).ToArray()),
