@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (46 open)
+## System checklist (47 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -249,6 +249,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 **Source:** [Implementation/schema](../Gameplay/Investments/CORPORATE-BUILDINGS-IMPLEMENTATION.md); gameplay decisions CB-01–06 (PWR-prefixed in the decision register).
 
 ### PWR-DB-020 | 012 Storylines
+
+**029 update:** Keep existing Storyline management/history structures separate from Feuds. Reconcile approved company-control conversion and historical/segment/participant links, actual Heat mapping and private drafts/plans under DB-047; no new Storyline schema authorized by 029.
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
@@ -616,6 +618,22 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Source:** [028 implementation](../Gameplay/Incidents/IMPLEMENTATION.md); BI-01–09, WB-01–05.
 
+### PWR-DB-047 | 029 Feuds
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** No additional starting definition or physical change approved; inspect actual applicable references and starting narrative mappings if present.
+
+**Save MDB:** Retain separate tblFeud and tblFeudHistory, distinct from the existing Storyline tables (DB-020). Proposed tblFeudParticipants association links the actual Feud UID and original Worker UID without the legacy four-worker limit. Preserve Worker1UID through Worker4UID until equivalent associations are verified; preserve all historical participants, inspect whether separate historical relation is required. Reuse company, championship and worker references. Verify existing start/end information, public recap/stakes mapping, actual keys/constraints/types/nulls/defaults, history, stable identity, source transaction and checkpoint linkage. No physical changes or extra fields authorized.
+
+**Earlier recorded mappings, not physically verified:** tblFeud: UID, CompanyUID, Worker1UID through Worker4UID, MajorShows, MaximumMonths, FeudLevel, FeudStartDate, TagTeamBreakup, FeudRecap, RefreshText, Count1, Count2, Count3, ThisShow. tblFeudHistory: UID, CompanyUID, Worker1UID through Worker4UID, FeudStartDate, FeudEndDate, MonthsLeft. Do not assign numeric meanings or remove legacy fields without approved inspection.
+
+**System data:** No additional Feud progression lookup, rating or calculation catalogue approved.
+
+**Reconciliation / exclusions:** Transfer introduced ongoing narratives on authorized company control change once; preserve original date, public context, participants, stakes, histories and reward checkpoints. Do not maintain duplicate active records or require private former-player creative plans. Draft/held/transitioned handling, Heat/Level and identity/history mappings pending. In-memory receipt/archival representation is not a physical new table proposal. No new Heat formula, five-stage system, or full second Storyline editor. See FE-01–07, SL-01/02/15.
+
+**Source:** [029 implementation](../Gameplay/Feuds/IMPLEMENTATION.md), approved 029 specification.
+
 ## Shared descriptive text storage requirement (not an additional gameplay system)
 
 - [ ] **PWR-DB-TEXT-01** — Verify every editable long-form biography, profile, description, narrative and free-form notes field in Default and Save and applicable editable catalogue data. Application limit: 5,000 characters inclusive per field. Use existing Long Text/Memo fields where adequate; any actual short-field conversion or provider/parameter binding change must follow inspected, approved mapping and backed-up migration tests. Access Short Text is not a Text(5000) storage design. Inventory actual field names/types/validation rules; check long multiline and non-ASCII round-trip at full length and rejected over-limit writes without truncation. Review historical data exceeding 5,000 or source fields too narrow explicitly; preserve source text and do not silently discard/trim it. Existing short names, paths, IDs, codes and generated/read-only historical outputs keep their own storage requirements. No new table, schema or actual MDB change authorized by this rule alone. See PWR-TEXT-01 and DEVELOPMENT.md.
@@ -892,6 +910,7 @@ Source: [Podcasts/IMPLEMENTATION.md](../Gameplay/Podcasts/IMPLEMENTATION.md)
 Default: starting podcasts, hosts and distribution agreements; event definition HasCountdownShow/HasPostShow Yes/No. Save: all gameplay records, occurrence flags and histories. Explicit codes: PodcastType 0 Interviews/1 Event Coverage; format 0 Audio Only/1 Audio and Video; episode context 0 Standard/1 Pre Show/2 Post Show; participant 0 Host/1 Guest; agreement 0 Distribution/1 Acquisition. Supplementary type 0 Countdown/1 Event Post Show retained in domain; old proposed supplementary history/participant types superseded, operational storage pending. Other enum values are not confirmed storage codes. Resolve planned episode storage, acquisition/ownership history, post show outcomes and checkpoints using approved architecture, not silently add fields. No MDB or UI changes. See PWR-PC-01 through 10 and PWR-ES-01 through 05 in permanent register. Five tests supplied; compilation and execution unverified.
 
 ## Resolution history
+December 18, 2026: DB-047 added for 029 Feuds; 47 open system bundles. DB-020 cross-referenced; physical schema and conversion persistence unverified. No MDB changes.
 December 18, 2026: DB-046 added for 028 Backstage Incidents; 46 open system bundles. DB-007 logical Behaviour supersession recorded; no physical MDB modifications.
 
 No physical schema inspections or migrations completed for this baseline. All initial 35 system bundles and shared prerequisites remain open. Initial register created from current repository documentation; 020C supersession and cross-system reuse explicitly recorded. Record later changes here without deleting old requirements or silently marking them resolved.
