@@ -65,18 +65,21 @@ public sealed class WorkerAndHistoryRulesTests
     public void BehaviourIsGlobalAndDailyProcessingIsIdempotent()
     {
         var initial=new WorkerBehaviour(10,0m,0,0,0,0,0);
-        var first=WorkerBehaviourRules.React(initial,new(10,1,7,"Discipline"),(_,_)=>BehaviourReaction.MajorPositive,(_,_)=>2m,(_,_)=>2).Behaviour;
-        var second=WorkerBehaviourRules.React(first,new(10,2,8,"Discipline"),(_,_)=>BehaviourReaction.MinorNegative,(_,_)=>1m,(_,_)=>0).Behaviour;
+        var first=WorkerBehaviourRules.React(initial,new(10,1,7,"Discipline"),BehaviourReaction.MajorPositive,true)!.Behaviour;
+        var second=WorkerBehaviourRules.React(first,new(10,2,8,"Discipline"),BehaviourReaction.MinorNegative,true)!.Behaviour;
         Assert.AreEqual(1,second.MajorPositive);
         Assert.AreEqual(1,second.MinorNegative);
-        Assert.AreEqual(2,second.BestBehaviour);
+        Assert.AreEqual(30,second.BestBehaviour);
+        Assert.AreEqual(2m,second.OverallBehaviour);
         Assert.IsFalse(WorkerBehaviourRules.AllowsIncident(second,BehaviourIncidentCategory.ApplicableNegativeConduct));
         Assert.IsTrue(WorkerBehaviourRules.AllowsIncident(second,BehaviourIncidentCategory.Injury));
         Assert.IsTrue(WorkerBehaviourRules.AllowsIncident(second,BehaviourIncidentCategory.LegitimateCreativeDisagreement));
         var day=WorkerBehaviourRules.ProcessDay(new[]{second},Date,Date.AddDays(1));
-        Assert.AreEqual(1,day.Records.Single().BestBehaviour);
-        Assert.AreEqual(1,WorkerBehaviourRules.ProcessDay(day.Records,day.ProcessedThrough,Date.AddDays(1)).Records.Single().BestBehaviour);
+        Assert.AreEqual(29,day.Records.Single().BestBehaviour);
+        Assert.AreEqual(29,WorkerBehaviourRules.ProcessDay(day.Records,day.ProcessedThrough,Date.AddDays(1)).Records.Single().BestBehaviour);
         var next=WorkerBehaviourRules.ProcessDay(day.Records,day.ProcessedThrough,Date.AddDays(2));
+        Assert.IsFalse(WorkerBehaviourRules.AllowsIncident(next.Records.Single(),BehaviourIncidentCategory.ApplicableNegativeConduct));
+        for(int i=3;i<=30;i++)next=WorkerBehaviourRules.ProcessDay(next.Records,next.ProcessedThrough,Date.AddDays(i));
         Assert.IsTrue(WorkerBehaviourRules.AllowsIncident(next.Records.Single(),BehaviourIncidentCategory.ApplicableNegativeConduct));
         Assert.AreEqual(1,WorkerBehaviourRules.PermittedAttributeChanges(new[]{new AttributeChange(1,true,false),new AttributeChange(2,false,true)}).Count);
         Assert.AreSame(initial,WorkerBehaviourRules.EnsureRecord(10,new[]{initial},_=>throw new InvalidOperationException()));

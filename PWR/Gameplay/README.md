@@ -6,3 +6,5 @@ Maintain the separate [permanent database change register](../Database/PENDING-D
 016 Company Power Structure design complete (7/7); 016D Head of Talent Relations still requires its own rule implementation, and all runtime integrations remain subject to the permanent registers. 016G supersedes former direct appointment Atmosphere overlap policy.
 
 027: [Worker Relationships](Relationships/IMPLEMENTATION.md) adds independent global pair progression, relationship projections, employment interest, and qualified Morale integration. Actual events, physical storage, 016D selection and runtime remain pending.
+
+028: [Backstage Incidents](Incidents/IMPLEMENTATION.md) adds the domain generation, intervention, discipline, court, collective and publicity rules, plus approved 008 Behaviour numeric supersessions. Actual event generation/selection, contextual reactions, 016D role, persistence and operational bindings remain pending. Next gameplay review: 014 Worker Chemistry.

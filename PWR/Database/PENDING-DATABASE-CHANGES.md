@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (45 open)
+## System checklist (46 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -87,6 +87,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 **Source:** [Implementation/schema](../Gameplay/RULES-003-008.md); gameplay decisions WA-01–05 (PWR-prefixed in the decision register).
 
 ### PWR-DB-007 | 008 Worker Behaviour
+
+**028 supersession:** Logical initial Overall Behaviour 50 for newly initialized records only, range 0–100, four existing counters increment by one, ±1/±3 changes, 7/30 day maximum renewal. Reuse original tblBehave and existing global daily/event checkpoint; verify actual physical fields/types and preserve existing saved values. DB-046; BI-06.
 
 **016E update:** 016E Travel Organiser needs the actual existing Overall Behaviour range/projection; no new reliability stat. Actual Behaviour changes only through existing incidents. DB-043.
 
@@ -600,6 +602,20 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Source:** [027 domain implementation](../Gameplay/Relationships/IMPLEMENTATION.md); PWR-WR-01–13. No physical migration authorized or applied.
 
+### PWR-DB-046 | 028 Backstage Incidents
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default MDB:** Verify existing starting world references and policy/worker/Attribute configuration; no generated incidents, hidden field additions or starting history inferred.
+
+**Save MDB:** Inspect tblPendingBackstageIncident, tblLockerRoom, tblCompanyBackstage, tblMorale, tblBehave, tblWorkerRelationship and tblAttribute; reconcile existing identities, actual source/occurrence/date/company/show, participants and directional roles, significance, lifecycle, actual decision maker, authority, action, outcomes, knowledge and distinct recipient/effect checkpoints. Reuse existing financial, contract, absence, health, decision, news and history storage. Verify all types, keys, null/default semantics, indexes, uniqueness and backfill; no physical names beyond referenced existing tables authorized.
+
+**System data:** Reconcile existing incident/discipline/significance labels and lookups against actual System definitions, retaining original IDs; semantic C# enums are not verified storage codes.
+
+**Reconciliation / exclusions:** DB-007 Behaviour values superseded logically only; DB-036 collective factors and expiry, DB-037 Attributes, DB-041 Morale, DB-042/043/044 management, DB-045 Relationships remain authoritative. No duplicate Morale/Relationship/Behaviour/Atmosphere/Health/Chemistry engine, no new physical schema, no fixed fine or suspension, no physical migration. Preserve actual history after expiry and commit canonical origin/purpose/recipient scope atomically with owning state; no reroll on load. 016D full appointment rule service remains outstanding.
+
+**Source:** [028 implementation](../Gameplay/Incidents/IMPLEMENTATION.md); BI-01–09, WB-01–05.
+
 ## Shared descriptive text storage requirement (not an additional gameplay system)
 
 - [ ] **PWR-DB-TEXT-01** — Verify every editable long-form biography, profile, description, narrative and free-form notes field in Default and Save and applicable editable catalogue data. Application limit: 5,000 characters inclusive per field. Use existing Long Text/Memo fields where adequate; any actual short-field conversion or provider/parameter binding change must follow inspected, approved mapping and backed-up migration tests. Access Short Text is not a Text(5000) storage design. Inventory actual field names/types/validation rules; check long multiline and non-ASCII round-trip at full length and rejected over-limit writes without truncation. Review historical data exceeding 5,000 or source fields too narrow explicitly; preserve source text and do not silently discard/trim it. Existing short names, paths, IDs, codes and generated/read-only historical outputs keep their own storage requirements. No new table, schema or actual MDB change authorized by this rule alone. See PWR-TEXT-01 and DEVELOPMENT.md.
@@ -876,6 +892,7 @@ Source: [Podcasts/IMPLEMENTATION.md](../Gameplay/Podcasts/IMPLEMENTATION.md)
 Default: starting podcasts, hosts and distribution agreements; event definition HasCountdownShow/HasPostShow Yes/No. Save: all gameplay records, occurrence flags and histories. Explicit codes: PodcastType 0 Interviews/1 Event Coverage; format 0 Audio Only/1 Audio and Video; episode context 0 Standard/1 Pre Show/2 Post Show; participant 0 Host/1 Guest; agreement 0 Distribution/1 Acquisition. Supplementary type 0 Countdown/1 Event Post Show retained in domain; old proposed supplementary history/participant types superseded, operational storage pending. Other enum values are not confirmed storage codes. Resolve planned episode storage, acquisition/ownership history, post show outcomes and checkpoints using approved architecture, not silently add fields. No MDB or UI changes. See PWR-PC-01 through 10 and PWR-ES-01 through 05 in permanent register. Five tests supplied; compilation and execution unverified.
 
 ## Resolution history
+December 18, 2026: DB-046 added for 028 Backstage Incidents; 46 open system bundles. DB-007 logical Behaviour supersession recorded; no physical MDB modifications.
 
 No physical schema inspections or migrations completed for this baseline. All initial 35 system bundles and shared prerequisites remain open. Initial register created from current repository documentation; 020C supersession and cross-system reuse explicitly recorded. Record later changes here without deleting old requirements or silently marking them resolved.
 
