@@ -10,11 +10,13 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (48 open)
+## System checklist (49 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
 ### PWR-DB-001 | 001 Advance Booking
+
+**031 update:** Reuse existing scheduled UID and booking/ticket state for all Event nights, associated TV replacement and moves; approved edition grouping DB-049. No separate announcement/scheduling tables.
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
@@ -360,6 +362,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-028 | 019 Company Popularity
 
+**031 update:** Five Intent codes replace former lookup; read actual pre-show Event Importance and apply positive growth factor once. DB-049.
+
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
 
 **Default MDB:** Retain 72 original whole-number regional fields; verify event classifications and geographic IDs. No Default fraction fields.
@@ -650,6 +654,22 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Source:** [030 implementation](../Gameplay/TagTeams/IMPLEMENTATION.md), approved 030 specification.
 
+### PWR-DB-049 | 031 Events
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unchanged.**
+
+**Source metadata:** 031 specification reports inspected PWRSave.mdb tblEvent (27 fields): UID Long, Name Text, Company Long, Logo Text, Brand Long, FixVenue Long, FixAreaRegion Integer, AvoidHolidays Byte, EventType Byte, AssociatedTVShow Long, Status Byte, Schedule Byte, PositioningShift Integer, BaseMonth Byte, NextScheduled Date/Time, MultiDayEvent Date/Time, Revives Date/Time, GoesDormant Date/Time, Length Integer, Intent Byte, Importance Byte, SeasonFinale Boolean, StartOfTour Boolean, EndOfTour Boolean, NamePostfix Byte, NextPostfixNumber Integer, AIInstructions Byte. Verify Default and actual Save before migration; retain all original fields/identities.
+
+**Approved changes:** Importance Byte to Decimal (0–100, preserve fractions); add ImportanceGrowthYear Integer and ImportanceGrowthThisYear Decimal (0–4 actual positive annual growth), reset annual counter without altering permanent Importance. Apply new five Intent codes 1 Regular,2 Special,3 Major,4 Flagship,5 Throwaway without legacy conversion. Schedule 1 Annual,2 Monthly,3 Weekly,4 One Time,5 Biweekly,6 Bimonthly,7 Quarterly,8 Semiannual. Length 60–480 by 30. Preserve existing two EventType codes, optional AssociatedTVShow and SeasonFinale Boolean. No EventClassification, SchedulePattern, ScheduleAnchorDate or Event biography column.
+
+**tblDailyShowSchedule:** Existing reported UID Long, CompanyUID Long, PlayerControlled Byte, EventUID Long, TVShowUID Long, ShowOrder Byte, ShowImportance Long, Influence Long, TapingOrder Byte, ScheduledDate Date/Time. Add only approved EventEditionUID Long (first existing schedule UID in each edition) and EventNight Byte (1–3). Ordinary TV no edition; associated TV special references both EventUID and TVShowUID on same original UID. Retain 001 booking/ticket/announcement relationships.
+
+**tblShowHistory:** Reuse reported 16 existing fields RecordName Text, UID Integer, ShowName Text, Company Long, ShowType Byte, ShowUID Long, Brand Long, ShowDate Date/Time, BroadcastDate Date/Time, Region Integer, Venue Long, Attendance Long, OverallRating Integer, SellOut Boolean, ShowDuration Integer, ShowDescription Memo. Preserve historical snapshots and 5,000-character descriptive convention; verify ShowUID/ShowType mapping, retained edition grouping, scheduled classification lock, completed edition receipt and durable atomic completion. No new history fields/table approved; propose minimal reconciliation if necessary.
+
+**Exclusions:** No separate Event, Edition, Importance or history table; no added legacy Intent mapping; no extra recurrence fields. Existing Supplementary Programmes and Advance Booking requirements remain independent. EV-01–10, CP-02, AB-05.
+
+**Source:** [031 implementation](../Gameplay/Events/IMPLEMENTATION.md), approved 031 specification.
+
 ## Shared descriptive text storage requirement (not an additional gameplay system)
 
 - [ ] **PWR-DB-TEXT-01** — Verify every editable long-form biography, profile, description, narrative and free-form notes field in Default and Save and applicable editable catalogue data. Application limit: 5,000 characters inclusive per field. Use existing Long Text/Memo fields where adequate; any actual short-field conversion or provider/parameter binding change must follow inspected, approved mapping and backed-up migration tests. Access Short Text is not a Text(5000) storage design. Inventory actual field names/types/validation rules; check long multiline and non-ASCII round-trip at full length and rejected over-limit writes without truncation. Review historical data exceeding 5,000 or source fields too narrow explicitly; preserve source text and do not silently discard/trim it. Existing short names, paths, IDs, codes and generated/read-only historical outputs keep their own storage requirements. No new table, schema or actual MDB change authorized by this rule alone. See PWR-TEXT-01 and DEVELOPMENT.md.
@@ -926,6 +946,7 @@ Source: [Podcasts/IMPLEMENTATION.md](../Gameplay/Podcasts/IMPLEMENTATION.md)
 Default: starting podcasts, hosts and distribution agreements; event definition HasCountdownShow/HasPostShow Yes/No. Save: all gameplay records, occurrence flags and histories. Explicit codes: PodcastType 0 Interviews/1 Event Coverage; format 0 Audio Only/1 Audio and Video; episode context 0 Standard/1 Pre Show/2 Post Show; participant 0 Host/1 Guest; agreement 0 Distribution/1 Acquisition. Supplementary type 0 Countdown/1 Event Post Show retained in domain; old proposed supplementary history/participant types superseded, operational storage pending. Other enum values are not confirmed storage codes. Resolve planned episode storage, acquisition/ownership history, post show outcomes and checkpoints using approved architecture, not silently add fields. No MDB or UI changes. See PWR-PC-01 through 10 and PWR-ES-01 through 05 in permanent register. Five tests supplied; compilation and execution unverified.
 
 ## Resolution history
+December 18, 2026: DB-049 records 031 approved decimal Importance, two annual growth fields and two scheduled edition grouping fields; 49 open system bundles. No physical database changes.
 December 18, 2026: DB-048 added for 030 Tag Teams; 48 open system bundles. Approved exact three-field composite key specification retained; no physical MDB changes.
 December 18, 2026: DB-047 added for 029 Feuds; 47 open system bundles. DB-020 cross-referenced; physical schema and conversion persistence unverified. No MDB changes.
 December 18, 2026: DB-046 added for 028 Backstage Incidents; 46 open system bundles. DB-007 logical Behaviour supersession recorded; no physical MDB modifications.

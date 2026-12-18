@@ -3,11 +3,12 @@ using PWR.Booking;
 using PWR.Gameplay.Broadcasting;
 using PWR.Gameplay.ChildCompanies;
 using PWR.Gameplay.CompanySizes;
+using PWR.Gameplay.Events;
 
 namespace PWR.Gameplay.CompanyPopularity;
 
-// Only the four event classification codes are proposed storage codes; show types are domain values.
-public enum EventClassification : byte { Regular=1,Special=2,Major=3,Flagship=4 }
+// 031: approved five Intent codes; show types are separate domain values.
+public enum EventClassification : byte { Regular=1,Special=2,Major=3,Flagship=4,Throwaway=5 }
 public enum PopularityShowType { RegularEvent,SpecialEvent,MajorEvent,FlagshipEvent,ATelevision,BTelevision,Touring,Throwaway,House }
 public enum PopularityBroadcastStatus { Live,Taped }
 public sealed record RegionalCompanyPopularity(int RegionUID,int Popularity,decimal Balance);
@@ -29,7 +30,7 @@ public sealed record CompanyPopularityPostShowResult(int ScheduleUID,bool Applie
 public static class CompanyPopularityRules
 {
     // TODO(PWR-CP-01): Reconcile original region IDs/fields and proposed Save-only decimal balances.
-    // TODO(PWR-CP-02): Confirm event classification restrictions, Event Importance, rating precision and delayed events.
+    // TODO(PWR-CP-02): Bind approved 031 Event Intent and pre-show Importance; rating precision and delayed events remain pending.
     // TODO(PWR-CP-03): Finalize viewership/buyrate effectiveness, authorized regional rights and equal-coverage selection.
     // TODO(PWR-CP-04): Finalize Television taping where first episode is not Live; actual session/date mapping.
     // TODO(PWR-CP-05): 024 approves shared StandardSpillover map; floor rounding/propagation/remainder policy still pending.
@@ -75,6 +76,7 @@ public static class CompanyPopularityRules
     {
         EventClassification.Regular=>PopularityShowType.RegularEvent,EventClassification.Special=>PopularityShowType.SpecialEvent,
         EventClassification.Major=>PopularityShowType.MajorEvent,EventClassification.Flagship=>PopularityShowType.FlagshipEvent,
+        EventClassification.Throwaway=>PopularityShowType.Throwaway,
         _=>throw new ArgumentOutOfRangeException(nameof(classification))
     };
     public static decimal ShowMultiplier(PopularityShowType type)=>type switch
@@ -91,11 +93,18 @@ public static class CompanyPopularityRules
         if(difference is <0 or >100)throw new ArgumentOutOfRangeException(nameof(difference));
         return difference switch {<=5=>0m,<=10=>.25m,<=20=>.50m,<=30=>.75m,_=>1m};
     }
-    public static decimal PerformanceAdjustedBase(CompanySize size,PopularityShowType type,int finalRating,int regionalPopularity)
+    public static decimal PerformanceAdjustedBase(CompanySize size,PopularityShowType type,int finalRating,int regionalPopularity,decimal? eventImportance=null)
     {
         if(finalRating is <0 or >100||regionalPopularity is <0 or >100)throw new ArgumentOutOfRangeException(nameof(finalRating));
         int difference=finalRating-regionalPopularity;
-        return BaseModifier(size)*ShowMultiplier(type)*PerformanceMultiplier(Math.Abs(difference))*Math.Sign(difference);
+        decimal ordinary=BaseModifier(size)*ShowMultiplier(type)*PerformanceMultiplier(Math.Abs(difference))*Math.Sign(difference);
+        if(eventImportance.HasValue)
+        {
+            if(type is not (PopularityShowType.RegularEvent or PopularityShowType.SpecialEvent or PopularityShowType.MajorEvent or PopularityShowType.FlagshipEvent or PopularityShowType.Throwaway))
+                throw new ArgumentException("Event Importance applies only to Event Intent.");
+            return EventImportanceRules.PositiveGrowth(ordinary,eventImportance.Value);
+        }
+        return ordinary;
     }
     public static PopularityBroadcastStatus BroadcastStatus(DateOnly recorded,DateOnly broadcast)
     {
@@ -175,7 +184,7 @@ public static class CompanyPopularityRules
         Func<IReadOnlyList<RegionalBroadcastExposure>,RegionalBroadcastExposure> chooseTied,
         Func<RegionalBroadcastExposure,decimal> unresolvedDelayedPolicy,
         Func<IReadOnlyList<RegionalCompanyPopularity>,IReadOnlyDictionary<int,int>> spilloverFloors,
-        Func<CompanySize,CompanySize,CompanySize> declinePolicy,string companyName,bool playerControlled,bool newsEnabled,bool emailEnabled)
+        Func<CompanySize,CompanySize,CompanySize> declinePolicy,string companyName,bool playerControlled,bool newsEnabled,bool emailEnabled,EventPopularityContext? eventContext=null)
     {
         state=PreserveSaved(state,geography);
         CompanySizeRules.PreserveSaved(size);
@@ -185,6 +194,14 @@ public static class CompanyPopularityRules
             throw new InvalidOperationException("Use authoritative completed show and company data.");
         if(processedScheduleUIDs.Contains(show.ScheduleUID))
             return new(show.ScheduleUID,false,state,Array.Empty<RegionalPopularityAdjustment>(),null,null);
+        if(eventContext is not null)
+        {
+            var night=eventContext.Night;
+            if(night.Show.ScheduleUID!=show.ScheduleUID||night.Show.CompanyUID!=show.CompanyUID||night.Show.ShowDate!=show.ShowDate||
+                EventType(night.Intent)!=type)
+                throw new InvalidOperationException("Use the Event edition's single actual occurrence and Intent.");
+            _=EventImportanceRules.Benefits(eventContext.PreShowImportance);
+        }
         var sources=broadcasts.ToArray();
         if(sources.Any(b=>b.BroadcasterUID<=0||!geography.ContainsKey(b.RegionUID)||!Enum.IsDefined(b.Coverage))||
             sources.Select(b=>(b.BroadcasterUID,b.RegionUID)).Distinct().Count()!=sources.Length)
@@ -192,7 +209,7 @@ public static class CompanyPopularityRules
         var directAndBroadcast=new Dictionary<int,(decimal Direct,decimal Broadcast)>();
         var intermediate=state.Regions.Select(region=>
         {
-            decimal a=PerformanceAdjustedBase(size.CurrentSize,type,finalRating,region.Popularity);
+            decimal a=PerformanceAdjustedBase(size.CurrentSize,type,finalRating,region.Popularity,eventContext?.PreShowImportance);
             decimal direct=region.RegionUID==show.Region?a:0m;
             decimal broadcast=0m;
             if(a!=0m)
@@ -233,10 +250,10 @@ public static class CompanyPopularityRules
         IEnumerable<RegionalBroadcastExposure> broadcasts,IReadOnlySet<int> processedScheduleUIDs,
         Func<IReadOnlyList<RegionalBroadcastExposure>,RegionalBroadcastExposure> chooseTied,
         Func<RegionalBroadcastExposure,decimal> unresolvedDelayedPolicy,Func<decimal,int> roundFractionalFloor,
-        Func<CompanySize,CompanySize,CompanySize> declinePolicy,string companyName,bool playerControlled,bool newsEnabled,bool emailEnabled)=>
+        Func<CompanySize,CompanySize,CompanySize> declinePolicy,string companyName,bool playerControlled,bool newsEnabled,bool emailEnabled,EventPopularityContext? eventContext=null)=>
         CompleteShow(show,state,size,homeRegion,geography,type,finalRating,broadcasts,processedScheduleUIDs,chooseTied,
             unresolvedDelayedPolicy,regions=>StandardSpillover.CompanyFloors(regions,geography,roundFractionalFloor),
-            declinePolicy,companyName,playerControlled,newsEnabled,emailEnabled);
+            declinePolicy,companyName,playerControlled,newsEnabled,emailEnabled,eventContext);
 
     // UI-facing projection deliberately omits every fractional balance and calculation multiplier.
     public static PopularityRecap CreateRecap(IEnumerable<RegionalPopularityAdjustment> adjustments,IReadOnlyDictionary<int,string> geography)
