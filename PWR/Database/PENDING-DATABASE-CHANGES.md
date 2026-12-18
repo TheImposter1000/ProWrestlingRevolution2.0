@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (50 open)
+## System checklist (51 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -684,6 +684,12 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Source:** [032B implementation](../Gameplay/Decisions/IMPLEMENTATION.md), approved 032B specification.
 
+### PWR-DB-051 | 032C Game Advancement (reuse only)
+
+- [ ] Verify existing physical mappings and transactional integration. Status: **Open; no structural change approved.**
+
+**Save MDB:** Reuse tblGameInfo CurrentGameDate, GameStartDate, GamePhase, GameStage, PreProcessingComplete, StopForMail, ReturnToOffice as reported in 032C inspected source. Verify actual types, original phase/stage codes, preprocessing semantics, valid resume state and transaction boundaries. Logical AM/PM domain values are not physical codes. 032D owns preferences. Use existing schedule, Decisions, Mail, source-specific progress/processing state, history and transactions. Persist successful PM source effects and rollover with appropriate existing checkpoints; no duplicate processing, date, calendar, advancement table, universal history table, saved destination, cancellation flag or indicator. Preserve AM/PM and actual stage on load; do not restart old operation. No Default changes. GA-01–06 / DE-05.
+
 ## Shared descriptive text storage requirement (not an additional gameplay system)
 
 - [ ] **PWR-DB-TEXT-01** — Verify every editable long-form biography, profile, description, narrative and free-form notes field in Default and Save and applicable editable catalogue data. Application limit: 5,000 characters inclusive per field. Use existing Long Text/Memo fields where adequate; any actual short-field conversion or provider/parameter binding change must follow inspected, approved mapping and backed-up migration tests. Access Short Text is not a Text(5000) storage design. Inventory actual field names/types/validation rules; check long multiline and non-ASCII round-trip at full length and rejected over-limit writes without truncation. Review historical data exceeding 5,000 or source fields too narrow explicitly; preserve source text and do not silently discard/trim it. Existing short names, paths, IDs, codes and generated/read-only historical outputs keep their own storage requirements. No new table, schema or actual MDB change authorized by this rule alone. See PWR-TEXT-01 and DEVELOPMENT.md.
@@ -960,6 +966,7 @@ Source: [Podcasts/IMPLEMENTATION.md](../Gameplay/Podcasts/IMPLEMENTATION.md)
 Default: starting podcasts, hosts and distribution agreements; event definition HasCountdownShow/HasPostShow Yes/No. Save: all gameplay records, occurrence flags and histories. Explicit codes: PodcastType 0 Interviews/1 Event Coverage; format 0 Audio Only/1 Audio and Video; episode context 0 Standard/1 Pre Show/2 Post Show; participant 0 Host/1 Guest; agreement 0 Distribution/1 Acquisition. Supplementary type 0 Countdown/1 Event Post Show retained in domain; old proposed supplementary history/participant types superseded, operational storage pending. Other enum values are not confirmed storage codes. Resolve planned episode storage, acquisition/ownership history, post show outcomes and checkpoints using approved architecture, not silently add fields. No MDB or UI changes. See PWR-PC-01 through 10 and PWR-ES-01 through 05 in permanent register. Five tests supplied; compilation and execution unverified.
 
 ## Resolution history
+December 18, 2026: DB-051 records 032C reuse-only tblGameInfo and source-specific persistence verification. 51 open system bundles; no schema changes authorized.
 December 18, 2026: DB-050 records 032B reuse of six pending source tables and two conditional candidates; no generic decision table or exact additions approved. 50 open system bundles. Neither MDB modified.
 December 18, 2026: DB-049 records 031 approved decimal Importance, two annual growth fields and two scheduled edition grouping fields; 49 open system bundles. No physical database changes.
 December 18, 2026: DB-048 added for 030 Tag Teams; 48 open system bundles. Approved exact three-field composite key specification retained; no physical MDB changes.
