@@ -6,6 +6,7 @@ using PWR.Booking;
 using PWR.Gameplay.Commentary;
 using PWR.Gameplay.Management;
 using PWR.Gameplay.Storylines;
+using PWR.Gameplay.TagTeams;
 
 namespace PWR.Gameplay.Ratings;
 
@@ -82,7 +83,7 @@ public static class MatchRatingRules
         int top=(int)Math.Ceiling(sorted.Length*.20m);
         return sorted.Take(top).Average(p=>p.Crowd)*.60m+sorted.Skip(top).Average(p=>p.Crowd)*.40m;
     }
-    public static decimal TagBonus(decimal experience)=>MatchWorkerRules.Band(experience)*.01m;
+    public static decimal TagBonus(decimal experience)=>TagExperienceRules.Bonus(experience);
     public static decimal SellingPenalty(decimal selling,decimal wrestling)
     {
         decimal gap=MatchWorkerRules.Score(wrestling)-MatchWorkerRules.Score(selling);
@@ -277,7 +278,7 @@ public static class MatchRatingRules
         {
             var weights=Weights(rated,false,notes.OpenMatch,dominant);
             var used=new HashSet<int>();
-            foreach(var pair in m.TagExperience)
+            foreach(var pair in TagExperienceRules.NormalizeRatingPairs(m.TagExperience))
             {
                 var a=m.Workers.Single(w=>w.UID==pair.Worker1);var b=m.Workers.Single(w=>w.UID==pair.Worker2);
                 if(a.Side!=b.Side||!used.Add(a.UID)||!used.Add(b.UID))throw new InvalidOperationException("Resolve overlapping team experience before evaluation.");

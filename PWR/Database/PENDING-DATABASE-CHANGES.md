@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (47 open)
+## System checklist (48 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -372,6 +372,8 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 ### PWR-DB-029 | 020A Match Ratings
 
+**030 update:** Read shared tblTagTeamExperience before match rating, update after actual completion through DB-048. Preserve separate Chemistry and existing weighted contribution. Resolve overlapping pair aggregation before runtime.
+
 **016E update:** 016E ordinary producer/referee workload loss reduction consumes actual show supervision, no new permanent staff Skill or rating fields. DB-043.
 
 - [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
@@ -633,6 +635,20 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 **Reconciliation / exclusions:** Transfer introduced ongoing narratives on authorized company control change once; preserve original date, public context, participants, stakes, histories and reward checkpoints. Do not maintain duplicate active records or require private former-player creative plans. Draft/held/transitioned handling, Heat/Level and identity/history mappings pending. In-memory receipt/archival representation is not a physical new table proposal. No new Heat formula, five-stage system, or full second Storyline editor. See FE-01–07, SL-01/02/15.
 
 **Source:** [029 implementation](../Gameplay/Feuds/IMPLEMENTATION.md), approved 029 specification.
+
+### PWR-DB-048 | 030 Tag Teams
+
+- [ ] Reconcile and verify database requirements. Status: **Open; physical schema unverified.**
+
+**Default and Save MDB:** Retain tblTagTeam: UID, RecordName, TeamName, Partner1, Partner2, Company (optional; blank global), TeamType (1–6), Formed, Disbanded, Reformed, Manager, Finisher, FinisherDescription, Biography. Verify actual physical names/types, optional conventions and 5,000-character descriptive capacity. Existing Experience is a legacy migration source only; do not retire until validated. Preserve original team IDs, ordered partner references and all identity/history rows.
+
+**Approved new tblTagTeamExperience: exactly three fields:** Worker1 (required integer reference, lower original Worker ID), Worker2 (required integer reference, higher original Worker ID), Experience (required exact decimal 0–100 supporting 0.05 increments and fractional values). Composite primary key (Worker1, Worker2); no UID, Company, TeamUID, name, classification, manager, match count or receipt field. Verify actual Access types and enforce distinct valid references, canonical order, uniqueness and range. Each save has its own mutable world-wide shared pair ledger initialized from its selected Default. No physical modification performed.
+
+**Migration:** Normalize all legacy partner IDs. Identical values collapse into one authoritative row. Conflicting, invalid or unreadable values or references require explicit report and resolution; preserve source rows, no max/average/sum or silent repair. Dry-run rule report provided. Validate retrieval from every team identity before retiring legacy field. Existing match completion transaction/checkpoint must handle once-only updates; no extra columns authorized in the three-field table. Preserve shared values when identity changes or becomes inactive.
+
+**Reconciliation / exclusions:** Existing 020A weighted pair contribution, separate Chemistry and UID217 Attribute logic; overlapping rating aggregation pending. No stable/relationship/morale changes or added numerical AI rules. Actual editor, AI and finalized match integration pending TT-01–07.
+
+**Source:** [030 implementation](../Gameplay/TagTeams/IMPLEMENTATION.md), approved 030 specification.
 
 ## Shared descriptive text storage requirement (not an additional gameplay system)
 
@@ -910,6 +926,7 @@ Source: [Podcasts/IMPLEMENTATION.md](../Gameplay/Podcasts/IMPLEMENTATION.md)
 Default: starting podcasts, hosts and distribution agreements; event definition HasCountdownShow/HasPostShow Yes/No. Save: all gameplay records, occurrence flags and histories. Explicit codes: PodcastType 0 Interviews/1 Event Coverage; format 0 Audio Only/1 Audio and Video; episode context 0 Standard/1 Pre Show/2 Post Show; participant 0 Host/1 Guest; agreement 0 Distribution/1 Acquisition. Supplementary type 0 Countdown/1 Event Post Show retained in domain; old proposed supplementary history/participant types superseded, operational storage pending. Other enum values are not confirmed storage codes. Resolve planned episode storage, acquisition/ownership history, post show outcomes and checkpoints using approved architecture, not silently add fields. No MDB or UI changes. See PWR-PC-01 through 10 and PWR-ES-01 through 05 in permanent register. Five tests supplied; compilation and execution unverified.
 
 ## Resolution history
+December 18, 2026: DB-048 added for 030 Tag Teams; 48 open system bundles. Approved exact three-field composite key specification retained; no physical MDB changes.
 December 18, 2026: DB-047 added for 029 Feuds; 47 open system bundles. DB-020 cross-referenced; physical schema and conversion persistence unverified. No MDB changes.
 December 18, 2026: DB-046 added for 028 Backstage Incidents; 46 open system bundles. DB-007 logical Behaviour supersession recorded; no physical MDB modifications.
 
