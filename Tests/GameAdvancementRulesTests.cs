@@ -1,3 +1,4 @@
+using PWR.Gameplay.GameSettings;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PWR.Gameplay.Decisions;
 using PWR.Simulation;
@@ -23,6 +24,9 @@ public sealed class GameAdvancementRulesTests
         public bool PauseForPlayer;
         public bool Fail;
         public int Entered,MailAcknowledgments;
+        public List<CompletedBoundarySaveRequest> Saves=new();
+        public ValueTask SaveCompletedBoundaryAsync(CompletedBoundarySaveRequest request)
+        {Assert.AreEqual(State.Clock,request.CompletedAM);Saves.Add(request);return ValueTask.CompletedTask;}
         public ValueTask<IAsyncDisposable> AcquireAdvancementLeaseAsync()=>ValueTask.FromResult<IAsyncDisposable>(new Lease());
         public ValueTask<AdvanceSnapshot> ReadAsync()=>ValueTask.FromResult(State);
         public ValueTask EnterPMAsync(GameClock expectedAM,AdvanceMode mode)
@@ -128,5 +132,31 @@ public sealed class GameAdvancementRulesTests
         w.Fail=false;w.PauseForPlayer=true;
         var waiting=await c.RunAsync(AdvanceMode.Single);
         Assert.AreEqual(AdvanceStopReason.PlayerWorkflow,waiting.Reasons);Assert.AreEqual(1,w.Entered);
+    }
+    [TestMethod]
+    public async Task MailMasterSwitchConsumesDeliveryWithoutBypassingMandatoryStops()
+    {
+        var w=new World();w.State=w.State with {StopForMail=false,ReturnToOffice=false};
+        w.DuringPM=x=>{if(x.Processed.Count==0)x.State=x.State with {NewImportantMailOrigins=new[]{"mail"}};};
+        var c=new GameAdvancementController(w);
+        var result=await c.RunAsync(AdvanceMode.Multi,new(AdvanceDestination.CustomDays,2));
+        Assert.AreEqual(AdvanceStopReason.Destination,result.Reasons);
+        Assert.AreEqual(ManagementLanding.News,result.Landing);Assert.AreEqual(1,w.MailAcknowledgments);
+        Assert.AreEqual(2,w.Saves.Count);
+        w.State=w.State with {StopForMail=true,ReturnToOffice=true,Decisions=new[]{Matter()},PlayerShowDates=new[]{w.State.Clock.CurrentGameDate}};
+        var blocked=await c.RunAsync(AdvanceMode.Multi,new(AdvanceDestination.Unlimited));
+        Assert.AreEqual(AdvanceStopReason.Decision|AdvanceStopReason.PlayerShow,blocked.Reasons);
+        Assert.AreEqual(ManagementLanding.CompanyOffice,blocked.Landing);Assert.AreEqual(2,w.Entered);
+    }
+    [TestMethod]
+    public async Task AnnualBackupIndependentOfAutoSaveAtCompletedYearBoundary()
+    {
+        var w=new World();w.State=Snapshot(new DateOnly(2026,12,31)) with {AutoSave=false,AnnualBackup=true};
+        var c=new GameAdvancementController(w);
+        await c.RunAsync(AdvanceMode.Single);
+        Assert.AreEqual(1,w.Saves.Count);Assert.IsFalse(w.Saves[0].AutoSave);
+        Assert.AreEqual((int?)2027,w.Saves[0].AnnualBackupYear);
+        await c.RunAsync(AdvanceMode.Single);
+        Assert.AreEqual(1,w.Saves.Count);
     }
 }

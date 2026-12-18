@@ -1,3 +1,4 @@
+using PWR.Gameplay.GameSettings;
 using PWR.Gameplay.Decisions;
 
 namespace PWR.Simulation;
@@ -18,17 +19,17 @@ public sealed record GameClock(DateOnly CurrentGameDate,DateOnly GameStartDate,G
 // Source Mail supplies new eligible delivery identities, never all unread messages.
 public sealed record AdvanceSnapshot(GameClock Clock,DecisionPlayerScope Player,IReadOnlyList<DecisionCandidate> Decisions,
     IReadOnlyList<DateOnly> PlayerShowDates,IReadOnlyList<string> NewImportantMailOrigins,bool EligibleDiaryAlert,
-    bool IndependentRestrictionsAllow);
+    bool IndependentRestrictionsAllow,bool StopForMail=true,bool ReturnToOffice=false,bool AutoSave=true,bool AnnualBackup=true);
 public sealed record AdvanceSelection(AdvanceDestination Option,int? Days=null);
 public sealed record AdvancePlan(AdvanceMode Mode,DateOnly StartDate,DateOnly? TargetDate,AdvanceSelection? Selection);
 public sealed record AdvanceProgress(GameClock Clock,DateOnly? TargetDate,int CompletedDays,int? TotalDays);
-public sealed record AdvanceResult(GameClock Clock,AdvanceStopReason Reasons,int CompletedDays);
+public sealed record AdvanceResult(GameClock Clock,AdvanceStopReason Reasons,int CompletedDays,ManagementLanding? Landing=null);
 
 public static class GameAdvancementRules
 {
     // TODO(PWR-GA-01): verify tblGameInfo phase/stage/preprocessing mapping and exact saved continuation.
     // TODO(PWR-GA-02): confirm calendar edge conventions, maximum days and Next Show with no target.
-    // TODO(PWR-GA-03): use authoritative schedule and 032B/032A/032F state; preferences remain 032D.
+    // TODO(PWR-GA-03): use authoritative schedule and 032B/032A/032F state; StopForMail and ReturnToOffice resolved in 032H; actual mappings pending.
     public static void Validate(GameClock clock)
     {
         if(clock.CurrentGameDate<clock.GameStartDate||!Enum.IsDefined(clock.Phase))
@@ -80,7 +81,7 @@ public static class GameAdvancementRules
             // Re-read schedule each boundary; even already pre-booked shows require AM management.
             if(snapshot.PlayerShowDates.Contains(date))reasons|=AdvanceStopReason.PlayerShow;
             if(plan.TargetDate.HasValue&&date>=plan.TargetDate.Value)reasons|=AdvanceStopReason.Destination;
-            if(snapshot.NewImportantMailOrigins.Count>0)reasons|=AdvanceStopReason.ImportantMail;
+            if(GameSettingsRules.InterruptForImportantMail(snapshot.StopForMail,true,snapshot.NewImportantMailOrigins.Count>0))reasons|=AdvanceStopReason.ImportantMail;
             if(snapshot.EligibleDiaryAlert)reasons|=AdvanceStopReason.DiaryAlert;
             if(manualRequested)reasons|=AdvanceStopReason.Manual;
         }

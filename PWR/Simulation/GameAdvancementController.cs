@@ -1,3 +1,4 @@
+using PWR.Gameplay.GameSettings;
 namespace PWR.Simulation;
 
 // The world implementation owns all durable state, source ordering, show interactions, actual
@@ -17,6 +18,9 @@ public interface IAdvancementWorld
     // Mark only actual just-generated eligible Mail delivery identities handled; preserve messages.
     // The source Mail system owns its own idempotent transaction and load reconciliation.
     ValueTask AcknowledgeImportantMailAsync(GameClock expectedAM,IReadOnlyList<string> deliveryOrigins);
+    // Safe fully completed boundary only; active save and separate yearly recovery copy are independent.
+    // Source must persist/checkpoint idempotently and reconcile actual failure/recovery on load.
+    ValueTask SaveCompletedBoundaryAsync(CompletedBoundarySaveRequest request);
 }
 public sealed record PMProcessingResult(GameClock Clock,bool RequiresPlayerWorkflow);
 
@@ -52,7 +56,7 @@ public sealed class GameAdvancementController
             await using var lease=await _world.AcquireAdvancementLeaseAsync();
             var snapshot=await _world.ReadAsync();
             var plan=GameAdvancementRules.Plan(snapshot,mode,selection);
-            int days=0;
+            int days=0;GameClock? completedPM=null;
             while(true)
             {
                 GameAdvancementRules.Validate(snapshot.Clock);
@@ -60,18 +64,25 @@ public sealed class GameAdvancementController
                 if(snapshot.Clock.Phase==GamePhase.AM)
                 {
                     var reasons=GameAdvancementRules.AtAM(snapshot,plan,ManualRequested,days);
-                    if(reasons!=AdvanceStopReason.None)
+                    // Consume newly delivered notification state even when interruption is disabled or Single Advance.
+                    // Preserve messages and all actual source decisions; calculate reasons before acknowledgement.
+                    if(snapshot.NewImportantMailOrigins.Count>0)
+                        await _world.AcknowledgeImportantMailAsync(snapshot.Clock,
+                            Array.AsReadOnly(snapshot.NewImportantMailOrigins.Distinct(StringComparer.Ordinal).ToArray()));
+                    if(completedPM is not null)
                     {
-                        if(reasons.HasFlag(AdvanceStopReason.ImportantMail))
-                            await _world.AcknowledgeImportantMailAsync(snapshot.Clock,
-                                Array.AsReadOnly(snapshot.NewImportantMailOrigins.Distinct(StringComparer.Ordinal).ToArray()));
-                        return new(snapshot.Clock,reasons,days);
+                        var request=GameSettingsRules.CompletedBoundary(completedPM,snapshot.Clock,snapshot.AutoSave,snapshot.AnnualBackup);
+                        if(request.AutoSave||request.AnnualBackupYear.HasValue)
+                            await _world.SaveCompletedBoundaryAsync(request);
+                        completedPM=null;
                     }
+                    if(reasons!=AdvanceStopReason.None)
+                        return new(snapshot.Clock,reasons,days,GameSettingsRules.Landing(snapshot.ReturnToOffice));
                     // Source must revalidate authoritative state at the transaction boundary.
                     // A manual request accepted before the next cycle begins cannot be skipped.
                     bool stop;
                     lock(_sync)stop=_stopRequested&&_multi;
-                    if(stop)return new(snapshot.Clock,AdvanceStopReason.Manual,days);
+                    if(stop)return new(snapshot.Clock,AdvanceStopReason.Manual,days,GameSettingsRules.Landing(snapshot.ReturnToOffice));
                     PWR.Gameplay.Decisions.DecisionRules.RequireAdvancementAllowed(snapshot.Player,snapshot.Decisions,
                         snapshot.IndependentRestrictionsAllow);
                     var am=snapshot.Clock;
@@ -97,7 +108,7 @@ public sealed class GameAdvancementController
                 }
                 if(snapshot.Clock!=new GameClock(pm.CurrentGameDate.AddDays(1),pm.GameStartDate,GamePhase.AM))
                     throw new InvalidOperationException("Complete one PM and roll over to the next AM exactly once.");
-                days=checked(days+1);
+                days=checked(days+1);completedPM=pm;
                 // Re-read and evaluate every stop together at next AM. Do not auto-resume.
             }
         }
