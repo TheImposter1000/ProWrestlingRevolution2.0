@@ -14,8 +14,9 @@ public sealed class CompanyRelationshipRulesTests
     private static RelationshipChange Action(int actor,int recipient,RelationshipAction action,IEnumerable<CompanyRelationship> rows,
         bool accepted=true,bool player=true,int? receiving=null)
     {
-        int next=100,history=200;
-        return CompanyRelationshipRules.Apply(1,actor,recipient,action,Date,rows,Companies(),new HashSet<int>(),accepted,player,
+        var existing = rows.ToArray();
+        int next = existing.Select(row => row.UID).DefaultIfEmpty(0).Max(), history = 200;
+        return CompanyRelationshipRules.Apply(1,actor,recipient,action,Date,existing,Companies(),new HashSet<int>(),accepted,player,
             true,true,()=>++next,()=>++history,receivingPermissionCompany:receiving);
     }
 

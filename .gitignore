@@ -13,3 +13,7 @@ TestResults/
 # Never commit player saves.
 /Database/Save Game/*
 !/Database/Save Game/.gitkeep
+
+# Per-database runtime saves and interrupted creation staging folders.
+/Database/**/SaveGames/
+/Database/.pwr-create-*/

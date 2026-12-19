@@ -5,17 +5,35 @@ namespace PWR.ViewModels;
 public sealed class MainViewModel : ViewModelBase
 {
     private ViewModelBase _currentPage;
-    public ViewModelBase CurrentPage { get => _currentPage; private set => Set(ref _currentPage, value); }
+    public ViewModelBase CurrentPage
+    {
+        get => _currentPage;
+        private set
+        {
+            if (Set(ref _currentPage, value))
+                IsEditorFrameworkVisible = value is EditorViewModel;
+        }
+    }
+    private bool _isEditorFrameworkVisible;
+    public bool IsEditorFrameworkVisible { get => _isEditorFrameworkVisible; private set => Set(ref _isEditorFrameworkVisible, value); }
     public ICommand HomeCommand { get; }
     public ICommand DatabaseCommand { get; }
     public ICommand EditorCommand { get; }
+    public ICommand NewGameCommand { get; }
+    public ICommand LoadGameCommand { get; }
+    public ICommand OptionsCommand { get; }
+    public ICommand SkinSelectorCommand { get; }
+    public ICommand AchievementsCommand { get; }
+    public ICommand CreditsCommand { get; }
 
     public MainViewModel(AccessDatabaseService database, FileDialogService dialogs, DiagnosticLog log, Action exit)
     {
         var diagnostics = new DatabaseViewModel(database, dialogs, log);
         HomeCommand = new RelayCommand(() => CurrentPage = _home);
         DatabaseCommand = new RelayCommand(() => CurrentPage = diagnostics);
-        var editor = new MenuPageViewModel("Editor", "The editor interface has not yet been implemented.", HomeCommand, DatabaseCommand);
+        var editorDatabases = new EditorDatabaseService();
+        var editorDialogs = new EditorDialogService(editorDatabases, log);
+        var editor = new EditorViewModel(editorDialogs.CreateDatabase, HomeCommand, DatabaseCommand, editorDatabases, database, log);
         var newGame = new MenuPageViewModel("New Game", "New game initialization awaits the approved database mapping.", HomeCommand);
         var loadGame = new MenuPageViewModel("Load Game", "Save game loading has not yet been implemented.", HomeCommand);
         OptionsViewModel? options = null;
@@ -24,18 +42,22 @@ public sealed class MainViewModel : ViewModelBase
         var skinSelector = new MenuPageViewModel("Skin Selector", "Skin selection awaits its approved interface and functionality.", returnToOptions);
         var achievements = new MenuPageViewModel("Achievements", "Achievements await their approved specifications.", returnToOptions);
         var credits = new MenuPageViewModel("Credits", "Credits await their approved content.", returnToOptions);
+        NewGameCommand = new RelayCommand(() => CurrentPage = newGame);
+        LoadGameCommand = new RelayCommand(() => CurrentPage = loadGame);
+        OptionsCommand = returnToOptions;
+        SkinSelectorCommand = new RelayCommand(() => CurrentPage = skinSelector);
+        AchievementsCommand = new RelayCommand(() => CurrentPage = achievements);
+        CreditsCommand = new RelayCommand(() => CurrentPage = credits);
         options = new OptionsViewModel(
             new RelayCommand(() => CurrentPage = databaseSelector),
-            new RelayCommand(() => CurrentPage = skinSelector),
-            new RelayCommand(() => CurrentPage = achievements),
-            new RelayCommand(() => CurrentPage = credits),
-            HomeCommand);
-        EditorCommand = new RelayCommand(() => CurrentPage = editor);
+            SkinSelectorCommand, AchievementsCommand, CreditsCommand, HomeCommand);
+        EditorCommand = new RelayCommand(() =>
+        {
+            editor.RefreshDatabases();
+            CurrentPage = editor;
+        });
         _home = new HomeViewModel(
-            new RelayCommand(() => CurrentPage = newGame),
-            new RelayCommand(() => CurrentPage = loadGame),
-            EditorCommand,
-            returnToOptions,
+            NewGameCommand, LoadGameCommand, EditorCommand, OptionsCommand,
             new RelayCommand(exit));
         _currentPage = _home;
     }

@@ -1,3 +1,5 @@
+using PWR.Gameplay.Preferences;
+using PWR.Gameplay.Morale;
 using PWR.Booking;
 using PWR.Gameplay.History;
 
@@ -67,8 +69,9 @@ public static class BookingTeamRules
     };
     public static CreativeEnergyMeeting CalculateMeeting(BookingTeam team,IReadOnlyDictionary<int,decimal> skills,
         Func<int,decimal,decimal> individualContribution,
-        Func<IReadOnlyList<int>,decimal,decimal> collectiveContribution)
+        Func<IReadOnlyList<int>,decimal,decimal> collectiveContribution,MoraleSnapshot? morale=null)
     {
+        if(morale is not null&&morale.CompanyUID!=team.CompanyUID)throw new ArgumentException("Morale snapshot company mismatch.");
         var workers=Participants(team);
         if(workers.Count>6||workers.Distinct().Count()!=workers.Count||workers.Any(w=>w<=0))
             throw new ArgumentException("Invalid meeting participants.");
@@ -77,7 +80,7 @@ public static class BookingTeamRules
         {
             decimal skill=skills[w];
             if(skill is <0m or >100m)throw new ArgumentOutOfRangeException(nameof(skills));
-            decimal adjusted=individualContribution(w,skill);
+            decimal adjusted=individualContribution(w,morale?.Contribution(w,skill)??skill);
             if(adjusted<0m)throw new InvalidOperationException("Negative individual CE.");
             return new BookingMemberContribution(w,skill,adjusted);
         }).ToArray();
@@ -107,12 +110,12 @@ public static class BookingTeamRules
     // Once per date generation, but every qualifying occurrence pays its own requirement.
     public static ShowCreativeEnergyResult ProcessPreShow(CreativeEnergyState state,ScheduledShow show,
         DateOnly date,decimal scheduledMinutes,bool qualifies,IReadOnlySet<int> processedScheduleUIDs,
-        Func<CreativeEnergyMeeting> calculateMeeting)
+        Func<CreativeEnergyMeeting> calculateMeeting,PlayerPreferenceContext? preferences=null)
     {
         if(state.CompanyUID<=0||state.CompanyUID!=show.CompanyUID||show.ScheduleUID<=0||show.ShowDate!=date||
             show.Status!=ScheduledShowStatus.Scheduled||state.Balance<0m||state.LastMeeting>date)
             throw new InvalidOperationException("Invalid meeting occurrence.");
-        decimal required=Requirement(scheduledMinutes,qualifies);
+        decimal required=Requirement(scheduledMinutes,qualifies&&PlayerPreferenceRules.Enabled(preferences,show.CompanyUID,PlayerPreference.CreativeEnergyRequirements));
         if(!qualifies||processedScheduleUIDs.Contains(show.ScheduleUID))
             return new(state,show.ScheduleUID,false,null,required,0m,0m,0m);
         CreativeEnergyMeeting? meeting=null;

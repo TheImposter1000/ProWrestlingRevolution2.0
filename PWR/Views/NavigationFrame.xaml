@@ -1,0 +1,101 @@
+<UserControl x:Class="PWR.Views.NavigationFrame"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:views="clr-namespace:PWR.Views"
+ xmlns:services="clr-namespace:PWR.Services"
+ Width="1620" Height="844" ClipToBounds="True">
+ <UserControl.Resources>
+  <!-- The supplied skin contains the icon artwork. Real buttons provide hit targets,
+       keyboard navigation, focus feedback and accessible names. -->
+  <Style x:Key="SkinHitButton" TargetType="Button">
+   <Setter Property="Width" Value="56"/>
+   <Setter Property="Height" Value="54"/>
+   <Setter Property="Margin" Value="0"/>
+   <Setter Property="Padding" Value="0"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="Target" Background="{TemplateBinding Background}" CornerRadius="4" BorderThickness="1" BorderBrush="Transparent"/>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Target" Property="Background" Value="#25FFFFFF"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Target" Property="Background" Value="#45C52233"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Target" Property="BorderBrush" Value="White"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Cursor" Value="Arrow"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="TopHitButton" TargetType="Button" BasedOn="{StaticResource SkinHitButton}">
+   <Setter Property="Width" Value="44"/>
+   <Setter Property="Height" Value="44"/>
+  </Style>
+ </UserControl.Resources>
+ <Grid Background="#17181B">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="1540"/></Grid.ColumnDefinitions>
+  <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="700"/><RowDefinition Height="80"/></Grid.RowDefinitions>
+  <Canvas Grid.RowSpan="3" Width="80" Height="844" ClipToBounds="True">
+   <Image Width="80" Height="844" Stretch="Fill" IsHitTestVisible="False">
+    <Image.Style>
+     <Style TargetType="Image">
+      <Setter Property="Source" Value="{x:Static services:SkinAssets.NavigationSidebar}"/>
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding ShowBack, RelativeSource={RelativeSource AncestorType={x:Type views:NavigationFrame}}}" Value="True">
+        <Setter Property="Source" Value="{x:Static services:SkinAssets.NavigationSidebarBack}"/>
+       </DataTrigger>
+      </Style.Triggers>
+     </Style>
+    </Image.Style>
+   </Image>
+   <Button Canvas.Left="12" Canvas.Top="75" ToolTip="Back" AutomationProperties.Name="Back"
+           Command="{Binding BackCommand, RelativeSource={RelativeSource AncestorType={x:Type views:NavigationFrame}}}">
+    <Button.Style>
+     <Style TargetType="Button" BasedOn="{StaticResource SkinHitButton}">
+      <Setter Property="Visibility" Value="Visible"/>
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding ShowBack, RelativeSource={RelativeSource AncestorType={x:Type views:NavigationFrame}}}" Value="False">
+        <Setter Property="Visibility" Value="Collapsed"/>
+       </DataTrigger>
+      </Style.Triggers>
+     </Style>
+    </Button.Style>
+   </Button>
+   <Button Canvas.Left="12" Canvas.Top="144" Style="{StaticResource SkinHitButton}" ToolTip="New Game" AutomationProperties.Name="New Game"
+           Command="{Binding DataContext.NewGameCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+   <Button Canvas.Left="12" Canvas.Top="213" Style="{StaticResource SkinHitButton}" ToolTip="Load Game" AutomationProperties.Name="Load Game"
+           Command="{Binding DataContext.LoadGameCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+   <Button Canvas.Left="12" Canvas.Top="281" Style="{StaticResource SkinHitButton}" ToolTip="Database Editor" AutomationProperties.Name="Database Editor"
+           Command="{Binding DataContext.EditorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+   <Button Canvas.Left="12" Canvas.Top="349" Style="{StaticResource SkinHitButton}" ToolTip="Options" AutomationProperties.Name="Options"
+           Command="{Binding DataContext.OptionsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+   <Button Canvas.Left="12" Canvas.Top="419" Style="{StaticResource SkinHitButton}" ToolTip="Skin Selector" AutomationProperties.Name="Skin Selector"
+           Command="{Binding DataContext.SkinSelectorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+   <Button Canvas.Left="12" Canvas.Top="629" Style="{StaticResource SkinHitButton}" ToolTip="Achievements" AutomationProperties.Name="Achievements"
+           Command="{Binding DataContext.AchievementsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+   <Button Canvas.Left="12" Canvas.Top="695" Style="{StaticResource SkinHitButton}" ToolTip="Credits" AutomationProperties.Name="Credits"
+           Command="{Binding DataContext.CreditsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+  </Canvas>
+  <Canvas Grid.Column="1" Width="1540" Height="64" ClipToBounds="True">
+   <Image Width="1540" Height="64" Source="{x:Static services:SkinAssets.NavigationTopBar}" Stretch="Fill" IsHitTestVisible="False"/>
+   <Border Width="1372" Height="64" Background="Transparent" MouseLeftButtonDown="TopBar_MouseLeftButtonDown"/>
+   <TextBlock Canvas.Left="600" Canvas.Top="13" Width="340" Height="38" TextAlignment="Center"
+              FontSize="19" FontWeight="SemiBold" Foreground="#17181B" Padding="0,6,0,0"
+              Text="{Binding PageTitle, RelativeSource={RelativeSource AncestorType={x:Type views:NavigationFrame}}}"
+              IsHitTestVisible="False"/>
+   <Button Canvas.Left="1376" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Help"
+           AutomationProperties.Name="Help" Click="Help_Click"/>
+   <Button Canvas.Left="1425" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Minimize"
+           AutomationProperties.Name="Minimize" Click="Minimize_Click"/>
+   <Button Canvas.Left="1474" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Close"
+           AutomationProperties.Name="Close" Click="Close_Click"/>
+  </Canvas>
+  <ContentPresenter Grid.Column="1" Grid.Row="1"
+     Content="{Binding Workspace, RelativeSource={RelativeSource AncestorType={x:Type views:NavigationFrame}}}"/>
+  <Grid Grid.Column="1" Grid.Row="2" ClipToBounds="True">
+   <Image Source="{x:Static services:SkinAssets.NavigationLowerBar}" Stretch="Fill" IsHitTestVisible="False"/>
+   <ContentPresenter Content="{Binding LowerBarContent, RelativeSource={RelativeSource AncestorType={x:Type views:NavigationFrame}}}"/>
+  </Grid>
+ </Grid>
+</UserControl>

@@ -55,8 +55,7 @@ public sealed class FoundationTests
         var home = (HomeViewModel)shell.CurrentPage;
         foreach (var (command, title) in new[]
         {
-            (home.NewGameCommand, "New Game"), (home.LoadGameCommand, "Load Game"),
-            (home.EditorCommand, "Editor")
+            (home.NewGameCommand, "New Game"), (home.LoadGameCommand, "Load Game")
         })
         {
             command.Execute(null);
@@ -65,6 +64,19 @@ public sealed class FoundationTests
             page.BackCommand.Execute(null);
             Assert.AreSame(home, shell.CurrentPage);
         }
+        home.EditorCommand.Execute(null);
+        var editor = (EditorViewModel)shell.CurrentPage;
+        Assert.IsTrue(shell.IsEditorFrameworkVisible);
+        editor.DiagnosticsCommand.Execute(null);
+        Assert.IsInstanceOfType<DatabaseViewModel>(shell.CurrentPage);
+        Assert.IsFalse(shell.IsEditorFrameworkVisible);
+        shell.EditorCommand.Execute(null);
+        Assert.AreSame(editor, shell.CurrentPage);
+        Assert.IsTrue(shell.IsEditorFrameworkVisible);
+        editor.BackCommand.Execute(null);
+        Assert.AreSame(home, shell.CurrentPage);
+        Assert.IsFalse(shell.IsEditorFrameworkVisible);
+
         home.OptionsCommand.Execute(null);
         var options = (OptionsViewModel)shell.CurrentPage;
         foreach (var (command, title) in new[]

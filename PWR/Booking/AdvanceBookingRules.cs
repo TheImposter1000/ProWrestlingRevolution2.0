@@ -1,3 +1,5 @@
+using PWR.Gameplay.Preferences;
+using PWR.Validation;
 namespace PWR.Booking;
 
 public enum ScheduledShowStatus { Scheduled,Completed,Cancelled } // Domain values; MDB ShowStatus codes unverified.
@@ -11,13 +13,13 @@ public sealed record ScheduledShow(int ScheduleUID,int CompanyUID,int ProgrammeU
     int? TargetCompanyUID=null,int? TargetShowUID=null);
 public sealed record AdvanceParticipant(int? WorkerUID,bool Revealed);
 public sealed record AdvanceMatchDetails(int MatchTypeUID,int DurationSeconds,IReadOnlyList<AdvanceParticipant> Competitors,
-    IReadOnlyList<int> ChampionshipUIDs,IReadOnlyList<string> RoadAgentNotes);
+    IReadOnlyList<int> ChampionshipUIDs,IReadOnlyList<string> ProducerNotes);
 public sealed record AdvanceAnglePart(string Name,int DurationSeconds,IReadOnlyList<int> WorkerUIDs,
     IReadOnlyList<string> Roles,string Location,string Type,bool Live,string ContentType);
 public sealed record AdvanceAngleDetails(IReadOnlyList<AdvanceAnglePart> Parts,int Importance,bool Dialogue,string? Output,bool PreserveOutput);
 public sealed record AdvanceSegment(int UID,int ScheduleUID,string Name,AdvanceSegmentKind Kind,bool Announced,
     DateOnly? AnnouncedDate,DateOnly CreatedDate,AdvanceMatchDetails? Match,AdvanceAngleDetails? Angle);
-public sealed record BookingIssue(int WorkerUID,string Message,string RoadAgentName);
+public sealed record BookingIssue(int WorkerUID,string Message,string ProducerName);
 public sealed record TicketSaleResult(ScheduledShow Show,int NewTickets,decimal NewRevenue,bool Applied);
 public sealed record AdvanceBookingEffects(bool AttendanceBonus,bool AttendancePenalty,bool ShowRatingPenalty);
 
@@ -52,13 +54,14 @@ public static class AdvanceBookingRules
         return new(uid,show.ScheduleUID,name,AdvanceSegmentKind.Match,false,null,date,
             details with {Competitors=Array.AsReadOnly(details.Competitors.ToArray()),
                 ChampionshipUIDs=Array.AsReadOnly(details.ChampionshipUIDs.ToArray()),
-                RoadAgentNotes=Array.AsReadOnly(details.RoadAgentNotes.ToArray())},null);
+                ProducerNotes=Array.AsReadOnly(details.ProducerNotes.ToArray())},null);
     }
 
     public static AdvanceSegment CreateAngle(int uid,ScheduledShow show,string name,DateOnly date,AdvanceAngleDetails details)
     {
         if(!CanPlan(show,date)||details.Parts.Count is <1 or >5||details.Parts.Any(p=>p.DurationSeconds<0||p.Roles.Count!=p.WorkerUIDs.Count))
             throw new InvalidOperationException("Invalid advance angle.");
+        DescriptiveTextRules.Validate(details.Output,nameof(details.Output));
         var parts=details.Parts.Select(p=>p with {WorkerUIDs=Array.AsReadOnly(p.WorkerUIDs.ToArray()),Roles=Array.AsReadOnly(p.Roles.ToArray())}).ToArray();
         return new(uid,show.ScheduleUID,name,AdvanceSegmentKind.Angle,false,null,date,null,
             details with {Parts=Array.AsReadOnly(parts)});
@@ -78,7 +81,12 @@ public static class AdvanceBookingRules
 
     // Private planning is unaffected. Final policy evaluates actual announcement fulfillment; no penalty amount here.
     public static AdvanceBookingEffects Effects(bool enabled,bool announced,bool occurred)=>
-        !enabled||!announced?new(false,false,false):new(true,!occurred,!occurred);
+        Effects(enabled,enabled,announced,occurred);
+    public static AdvanceBookingEffects Effects(bool bonuses,bool penalties,bool announced,bool occurred)=>
+        new(bonuses&&announced,penalties&&announced&&!occurred,penalties&&announced&&!occurred);
+    public static AdvanceBookingEffects Effects(PlayerPreferenceContext preferences,int companyUID,bool announced,bool occurred)=>
+        Effects(PlayerPreferenceRules.Enabled(preferences,companyUID,PlayerPreference.AdvanceBookingBonuses),
+            PlayerPreferenceRules.Enabled(preferences,companyUID,PlayerPreference.AdvanceBookingPenalties),announced,occurred);
 
     public static AdvanceSegment Move(AdvanceSegment segment,ScheduledShow destination,DateOnly date)=>
         CanPlan(destination,date)?segment with {ScheduleUID=destination.ScheduleUID}:

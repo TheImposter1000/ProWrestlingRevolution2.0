@@ -116,4 +116,22 @@ public sealed class OwnedBroadcastingRulesTests
         Assert.AreEqual(100m,WrestlingLibraryRules.Value(new(20,5,Array.Empty<decimal>(),Array.Empty<int>()),(_,_)=>100m,_=>0m));
         Assert.AreEqual(100m,WrestlingLibraryRules.CatalogueValue(new[]{l,l},_=>100m));
     }
+    [TestMethod]
+    public void BroadcasterProfileAndProgrammeEpisodeDescriptionUseSharedLimit()
+    {
+        var text=new string('a',5000);
+        var b=Create(BroadcastType.InternetSubscription);
+        var proposed=b.Definition with {Profile=text};
+        var coverage=new Dictionary<AllianceArea,CoverageLevel>{{AllianceArea.Canada,CoverageLevel.Tiny}};
+        Assert.AreEqual(text,OwnedBroadcasterRules.Establish(proposed,CompanySize.National,Date,10000000m,
+            coverage,Geography(),SubscriptionPrice.Standard,_=>BroadcasterSize.Big).Broadcaster.Definition.Profile);
+        Assert.ThrowsExactly<ArgumentException>(()=>OwnedBroadcasterRules.Establish(proposed with {Profile=text+"!"},CompanySize.National,Date,10000000m,
+            coverage,Geography(),SubscriptionPrice.Standard,_=>BroadcasterSize.Big));
+        var p=OriginalProgrammingRules.CreateProgramme(b,1,"Series",text,OriginalProgrammingType.Documentary,ProductionFormat.RecurringSeries,new[]{10},Date);
+        Assert.AreEqual(text,p.Description);
+        Assert.ThrowsExactly<ArgumentException>(()=>OriginalProgrammingRules.CreateProgramme(b,2,"Series",text+"!",OriginalProgrammingType.Documentary,ProductionFormat.RecurringSeries,new[]{10},Date));
+        var ep=Episode(1) with {Description=text};
+        Assert.AreEqual(text,OriginalProgrammingRules.CreateSeason(p,b,1,ProductionMethod.FullSeason,new[]{ep}).Episodes.Single().Description);
+        Assert.ThrowsExactly<ArgumentException>(()=>OriginalProgrammingRules.CreateSeason(p,b,2,ProductionMethod.FullSeason,new[]{ep with {Description=text+"!"}}));
+    }
 }

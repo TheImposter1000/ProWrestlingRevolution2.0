@@ -1,10 +1,12 @@
+using PWR.Validation;
+using PWR.Gameplay.Momentum;
 namespace PWR.Gameplay.Storylines;
 
 public static class StorylineLifecycleRules
 {
     // TODO(PWR-SL-01): Verify Default/Save schema, lookup codes, legacy Points/Alignment migration and starting data.
     // TODO(PWR-SL-02): Finalize initial Heat and Fan Success, including imported ongoing stories and past payoff evidence.
-    // TODO(PWR-SL-06): Finalize individual Fan Success and final Momentum calculations, no repeated segment rewards.
+    // TODO(PWR-SL-06): Finalize individual Fan Success; 025 implements final Momentum award, no repeated segment rewards.
     // TODO(PWR-SL-07): Finalize explained/unexplained departure consequences by role, importance and audience investment.
     // TODO(PWR-SL-08): Finalize hold/stagnation decay and recovery, product pacing and elapsed-time accounting.
     // TODO(PWR-SL-09): Finalize overall reception and Fan Loyalty, including abandonment and expectations.
@@ -33,6 +35,7 @@ public static class StorylineLifecycleRules
     {
         if(uid<=0||companyUID<=0||string.IsNullOrWhiteSpace(name)||!Enum.IsDefined(type))
             throw new ArgumentException("Invalid storyline.");
+        DescriptiveTextRules.Validate(description,nameof(description));
         var rows=participants.Select(p=>new StorylineParticipant(p.WorkerUID,p.Role,ParticipantStatus.Active,date,null,0,0)).ToArray();
         ValidateParticipants(rows);
         return new(uid,companyUID,name,description,type,date,StorylineStatus.Draft,StorylineStage.Introduction,
@@ -192,4 +195,14 @@ public static class StorylineLifecycleRules
             Participants=Array.AsReadOnly(rows)};
         return new(final,awards.AsReadOnly(),loyalty);
     }
+
+    // 025: approved Fan Success/role calculation, existing departure/conclusion once-only state unchanged.
+    public static StorylineDepartureResult PermanentlyDepartWithMomentum(Storyline story,int worker,DateOnly date,
+        SegmentReference? explanation,Func<StorylineParticipant,decimal> missingFanSuccess,
+        Func<Storyline,StorylineParticipant,int> unexplainedHeatEvaluator,Func<Storyline,IReadOnlyList<HeatSample>,decimal> averageEvaluator)=>
+        PermanentlyDepart(story,worker,date,explanation,p=>WorkerMomentumRules.StorylineAward(p,missingFanSuccess),
+            unexplainedHeatEvaluator,averageEvaluator);
+    public static StorylineConclusionResult ConcludeWithMomentum(Storyline story,StorylineStatus conclusion,DateOnly date,
+        bool hasConnectedSuccessor,Func<Storyline,StorylineStatus,decimal> loyaltyEvaluator,Func<StorylineParticipant,decimal> missingFanSuccess)=>
+        Conclude(story,conclusion,date,hasConnectedSuccessor,loyaltyEvaluator,p=>WorkerMomentumRules.StorylineAward(p,missingFanSuccess));
 }

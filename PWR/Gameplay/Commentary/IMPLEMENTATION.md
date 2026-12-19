@@ -1,16 +1,5 @@
-# 015 Commentary Experience
+# 015 Commentary Experience, revised by 020A
 
-Separate from Chemistry and individual skills. Original CommentaryExperienceDraft.cs and CommentaryExperienceEditorView.xaml.cs confirm codes, thresholds, worker selection, unordered duplicate checking and RecordName length 255. Physical MDB schema unverified.
+Section 020A explicitly supersedes the previous appearance thresholds and qualitative rating penalties. Keep storage codes 1–4: Very Low 0–100 completed shows, Low 101–250, Adequate 251–500, Excellent 501+. Effective commentary skill bonuses 0/+2/+4/+6. No negative experience modifier. Use strongest pairing, no bonus for solo; maximum three distinct commentators, highest Play By Play and Colour separately. Actual completed shows increment every unordered pair once, including voluntary nonbroadcast appearances. No decay. MatchStaffRules combines independent Commentating With Chemistry points with experience points, clamps skills and evaluates both skills against preliminary Segment Rating for broadcast shows only.
 
-| Code | Level | Completed shows together | Proposed starting count | Rating effect |
-|---|---|---|---:|---|
-| 1 | Very Low | 1 to 25 | 1 | Moderate penalty |
-| 2 | Low | 26 to 75 | 26 | Minor penalty |
-| 3 | Adequate | 76 to 150 | 76 | No modifier |
-| 4 | Excellent | 151 or more | 151 | Moderate bonus |
-
-Rules implement assignment validation (zero to three distinct workers), unordered pair identity, classification, explicit proposed new game initialization, exact save count preservation, highest Play By Play and Colour separately, strongest shared pair, qualitative effects, and actual completed show processing. Three commentators produce three increments. No employer-specific experience or decay. Solo receives no shared modifier. Both skills may come from one worker. Nonbroadcast assignments develop experience and individual skill eligibility, but do not generate commentary rating effects. Missing commentary penalty condition depends only on actual occurrence broadcast status.
-
-Technical conventions pending review: pre-completion experience evaluation, zero appearances unclassified with numerical treatment unresolved, invalid/duplicate saved pairings rejected rather than silently repaired. Preserve existing record names/order/UID; new pair canonicalized and named by supplied policy. Existing exact counts never reset on loading. Caller provides actual workers, global UID allocator and durable processed ScheduleUIDs; persist updates and skill development atomically with existing checkpoint. No separate processing ledger.
-
-Reuse tblCommentaryExperience, with proposed ShowsTogether Long Integer in Save only. No Default addition; initial counts remain provisional. Retain original editor. Actual assignments, AI, Chemistry, skill effects and numeric modifiers remain integration work. Five tests added; compilation and execution unverified. See PWR-CE-01 through PWR-CE-05 in [permanent register](../PENDING-DECISIONS.md). No MDB or interface changes.
+Proposed revised new-game initialization minimums 0/101/251/501 (approval pending); no stored record created for a never-used new pair until first completion. Existing exact counts must not reset; reclassification of old saved rows requires approved migration. Preserve existing tblCommentaryExperience fields and proposed Save-only ShowsTogether Long Integer. Actual missing broadcast commentary penalty remains pending Show Ratings. See PWR-CE-01–05 and PWR-MR-06. No MDB changes.

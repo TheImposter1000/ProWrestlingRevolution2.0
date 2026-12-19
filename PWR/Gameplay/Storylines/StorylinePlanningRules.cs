@@ -1,3 +1,4 @@
+using PWR.Validation;
 namespace PWR.Gameplay.Storylines;
 
 public static class StorylinePlanningRules
@@ -67,6 +68,7 @@ public static class StorylinePlanningRules
     {
         if(uid<=0||StorylineLifecycleRules.IsConcluded(story.Status)||string.IsNullOrWhiteSpace(name))
             throw new InvalidOperationException("Invalid private plan.");
+        DescriptiveTextRules.Validate(description,nameof(description));
         return new(uid,story.UID,name,description,date,scheduleUID,Array.AsReadOnly(workers.Distinct().ToArray()),PlanStatus.Planned);
     }
 
@@ -74,6 +76,7 @@ public static class StorylinePlanningRules
         int? scheduleUID,IEnumerable<int> workers)
     {
         if(plan.Status!=PlanStatus.Planned||string.IsNullOrWhiteSpace(name))throw new InvalidOperationException("Only unexecuted plans can be edited.");
+        DescriptiveTextRules.Validate(description,nameof(description));
         return plan with {Name=name,Description=description,PlannedDate=date,ScheduleUID=scheduleUID,
             WorkerUIDs=Array.AsReadOnly(workers.Distinct().ToArray())};
     }

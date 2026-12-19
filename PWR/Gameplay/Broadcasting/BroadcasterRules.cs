@@ -146,7 +146,8 @@ public static class BroadcasterRules
         return new System.Collections.ObjectModel.ReadOnlyDictionary<int,decimal>(result);
     }
 
-    // Provisional tables from the approved design, not automatic gains.
+    // 019 approves these base modifiers and regional coverage percentages.
+    // Coverage is not broadcaster overall size or actual audience reach.
     public static decimal BaseGrowthCeiling(CompanySize size) => size switch
     {
         CompanySize.Local => .45m, CompanySize.Territorial => .40m, CompanySize.Regional => .35m,
@@ -154,19 +155,17 @@ public static class BroadcasterRules
         CompanySize.Global => .15m, _ => throw new ArgumentOutOfRangeException(nameof(size))
     };
 
-    public static decimal PopularityMultiplier(BroadcasterSize size) => size switch
+    public static decimal PopularityMultiplier(CoverageLevel coverage)
     {
-        BroadcasterSize.Tiny => 1.25m, BroadcasterSize.VerySmall => 1.50m, BroadcasterSize.Small => 2m,
-        BroadcasterSize.Medium => 3m, BroadcasterSize.Big => 4m, BroadcasterSize.VeryBig => 6m,
-        BroadcasterSize.Huge => 8m, BroadcasterSize.Enormous => 10m,
-        _ => throw new ArgumentOutOfRangeException(nameof(size))
-    };
+        ValidateCoverage((int)coverage);
+        return (int)coverage*.05m;
+    }
 
+    // Caller must filter distribution rights and applicable broadcasters before calling.
     public static decimal StrongestRegionalMultiplier(int regionId, IEnumerable<BroadcasterDefinition> carryingShow)
     {
-        // Zero means no broadcast exposure; the live event/spillover channels are separate.
-        return carryingShow.Where(b => b.RegionalCoverage.GetValueOrDefault(regionId) > 0)
-            .Select(b => PopularityMultiplier(b.Size)).DefaultIfEmpty(0m).Max();
+        return carryingShow.Select(b=>PopularityMultiplier((CoverageLevel)b.RegionalCoverage.GetValueOrDefault(regionId)))
+            .DefaultIfEmpty(0m).Max();
     }
 
     public static bool CompeteForScheduledAudience(BroadcastTimeSlot first, BroadcastTimeSlot second,

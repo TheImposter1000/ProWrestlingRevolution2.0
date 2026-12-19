@@ -128,10 +128,32 @@ public static class CreativeIdeaRules
         var idea=Generate(uid,state.CompanyUID,name,type,averageSkill,restricted,date,weights,roll,inclusiveDraw);
         return new(state with {Balance=state.Balance-cost},idea);
     }
+    // 023: quality revision for supported idea types; frequency and success conversion unchanged.
+    // TODO(PWR-GI-15): Match Idea is not an existing type; do not reinterpret Creative Finish or Character Idea.
+    public static decimal WorkerIdeaQuality(CreativeIdeaType type,decimal experience,decimal psychology)
+    {
+        if(experience is <0m or >100m||psychology is <0m or >100m)throw new ArgumentOutOfRangeException();
+        return type switch
+        {
+            CreativeIdeaType.GimmickIdea=>.60m*experience+.40m*psychology,
+            CreativeIdeaType.AngleIdea or CreativeIdeaType.StorylineIdea=>.60m*psychology+.40m*experience,
+            _=>throw new InvalidOperationException("No revised quality formula approved for this idea type.")
+        };
+    }
+    public static CreativeIdea GenerateWorkerIdea(int uid,int company,int worker,string name,CreativeIdeaType type,
+        decimal experience,decimal psychology,bool contracted,bool approvedCreativeAttributeOpportunity,DateOnly date,IEnumerable<CreativeIdea> stored,
+        Func<decimal,IReadOnlyList<decimal>> weights,Func<decimal> roll,Func<int,int,int> inclusiveDraw)
+    {
+        if(worker<=0||!contracted||!approvedCreativeAttributeOpportunity)throw new InvalidOperationException("No worker idea opportunity.");
+        ValidateNew(uid,company,name,stored);
+        return Generate(uid,company,name,type,WorkerIdeaQuality(type,experience,psychology),worker,date,weights,roll,inclusiveDraw);
+    }
     public static CreativeIdea GenerateWorkerIdea(int uid,int company,int worker,string name,CreativeIdeaType type,
         decimal relevantSkill,bool contracted,bool approvedCreativeAttributeOpportunity,DateOnly date,IEnumerable<CreativeIdea> stored,
         Func<decimal,IReadOnlyList<decimal>> weights,Func<decimal> roll,Func<int,int,int> inclusiveDraw)
     {
+        if(type is CreativeIdeaType.GimmickIdea or CreativeIdeaType.AngleIdea or CreativeIdeaType.StorylineIdea)
+            throw new InvalidOperationException("Supply Experience and Psychology for this worker-generated idea.");
         if(worker<=0||!contracted||!approvedCreativeAttributeOpportunity)throw new InvalidOperationException("No worker idea opportunity.");
         ValidateNew(uid,company,name,stored);
         return Generate(uid,company,name,type,relevantSkill,worker,date,weights,roll,inclusiveDraw);

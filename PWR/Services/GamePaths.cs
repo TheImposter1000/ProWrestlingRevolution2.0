@@ -12,4 +12,5 @@ public static class GamePaths
     public static string Pictures => Path.Combine(Root, "Pictures");
     public static string Skins => Path.Combine(Root, "Skins");
     public static string System => Path.Combine(Root, "System");
+    public static string DefaultDatabaseTemplate => Path.Combine(System, "PWRDefault.mdb");
 }

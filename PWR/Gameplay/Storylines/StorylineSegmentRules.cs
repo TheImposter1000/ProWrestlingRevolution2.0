@@ -1,3 +1,4 @@
+using PWR.Validation;
 namespace PWR.Gameplay.Storylines;
 
 public static class StorylineSegmentRules
@@ -95,6 +96,7 @@ public static class StorylineSegmentRules
             !Enum.IsDefined(segment.Reference.Kind)||!Enum.IsDefined(association.Type)||
             segment.Date<story.CreatedOn||segment.Date<story.LastActiveOn)
             throw new InvalidOperationException("Invalid completed storyline segment.");
+        DescriptiveTextRules.Validate(association.Description,nameof(association.Description));
         StorylineLifecycleRules.Rating(segment.Rating);
         bool introduction=story.Status==StorylineStatus.Draft;
         if(introduction&&(!association.Meaningful||association.TargetStage.HasValue&&association.TargetStage!=StorylineStage.Introduction||

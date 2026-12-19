@@ -15,3 +15,15 @@ BookingTeamRules.cs validates Head Booker plus at most five distinct contracted 
 CreativeIdeaRules.cs implements costs 50 Finish, 40 Angle, 50 Gimmick, 40 Storyline, 40 Character; independent weighted Success bands using supplied skill policy, named provisional interpolation/clamping, 70/30 restriction and independent weighted expiration; purchased draft consumes CE, no refund; worker ideas free and generator-restricted. Stored collection, unique case-insensitive names up to 50 chars, descriptive Success display, Assistant expiration warning, one idea per action/one assignment per idea, actual restriction revalidation and single outcome draw. Successful and failed deployments return consumption instruction; mismatched restriction returns no effect/consumption. Caller must remove consumed idea and clear assignments with actual effect transaction. No generated scripts, hidden numeric Success display, or separate result interface. Character ideas use same action pipeline without show requirement. Exact effect magnitudes, AI, creative attributes, morale, booking skill gains, relationships and reports remain deferred. Draft persistence and validation against authoritative action/worker data outstanding.
 
 Reuse tblCompanyPower HeadBooker, BookingTeam1–5 and worker fields HeadBookerBookingReputation, HeadBookerBookingSkill, HeadBookerMinimumAge, HeadBookerHiringPreference, HeadBookerFiringPreference, HeadBookerTitleReigns, HeadBookerSpecialism. Proposed Save CreativeEnergy Long Integer default 0, LastBookingTeamMeeting Date/Time only if no existing checkpoint. Proposed tblIdea: UID AutoNumber; CompanyUID Long Integer; Name Short Text(50); IdeaType Byte; Success Byte; Restriction Long Integer (0 unrestricted); Expires Date/Time. Pending assignments in actual creative action records; no new editor for runtime ideas. Preserve existing show reports and four match measurements: Crowd Heat at End, Wrestling Rating, Crowd Rating, Segment Rating. No actual show engine changes here. See BT-01–05 and CI2-01–06. Nine automated tests authored; compilation and execution unverified.
+
+## 016C
+
+See [Locker Room Leaders and Chief Enforcers](LOCKER-ROOM-IMPLEMENTATION.md) for the approved standalone rules, shared 021/026/008 and additive wage demand integration boundaries and unresolved 016D/Relationships/Incidents/AI/persistence dependencies. No physical database changes.
+
+## 016E
+
+See [Senior Officials and Backstage Staff](SENIOR-STAFF-IMPLEMENTATION.md) for the independently approved rule implementation and unresolved 016D/relationship/incident/contract/AI/MDB integrations. The separate Morale Officer is now implemented at the rule layer in 016G.
+
+## 016G
+
+See [Morale Officer](MORALE-OFFICER-IMPLEMENTATION.md) for the approved rules and shared direct Atmosphere resolver. All seven sections of 016 are design complete, not runtime complete. The 016D Head of Talent Relations rule service remains outstanding.
