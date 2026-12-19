@@ -42,7 +42,7 @@ public sealed class EditorViewModel : ViewModelBase
     private void Filter()
     {
         Records = _allRecords.Where(x => x.Contains(Search, StringComparison.OrdinalIgnoreCase)).ToArray();
-        RecordCount = $"Displaying {Records.Count} of {_allRecords.Length} items";
+        RecordCount = $"Displaying {Records.Count} of {_allRecords.Length} Items";
     }
     private void LoadRecords()
     {
