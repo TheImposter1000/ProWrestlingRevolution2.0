@@ -9,15 +9,15 @@
  </views:NavigationFrame.Workspace>
  <views:NavigationFrame.LowerBarContent>
  <StackPanel Margin="12,2">
- <UniformGrid Rows="1" Columns="10" Height="38">
+ <UniformGrid Rows="1" Columns="8" Height="38">
  <Button Content="Create Database" Command="{Binding CreateDatabaseCommand}" Style="{StaticResource Action}"/>
  <Button Content="Database Details" IsEnabled="False" Style="{StaticResource Action}"/>
  <Button Content="Data Check" IsEnabled="False" Style="{StaticResource Action}"/>
- <Button Content="Diagnostics" Command="{Binding DiagnosticsCommand}" Style="{StaticResource Action}"/>
+ 
  <Button Content="New Pic Folder" IsEnabled="False" Style="{StaticResource Action}"/>
  <Button Content="Install A Mod" IsEnabled="False" Style="{StaticResource Action}"/>
  <Button Content="Clear Database" IsEnabled="False" Style="{StaticResource Action}"/>
- <Button Content="Delete Database" IsEnabled="False" Style="{StaticResource Action}"/><Button Content="Quick Fill" IsEnabled="False" Style="{StaticResource Action}"/><Button Content="Refresh" Command="{Binding RefreshCommand}" Style="{StaticResource Action}"/>
+ <Button Content="Delete Database" IsEnabled="False" Style="{StaticResource Action}"/><Button Content="Quick Fill" IsEnabled="False" Style="{StaticResource Action}"/>
  </UniformGrid>
  <TextBlock Text="{Binding SelectedDatabase.Name, StringFormat=Database: {0}}" Foreground="#CCCCCC" FontSize="13" Margin="4,6,0,0"/>
  </StackPanel>
