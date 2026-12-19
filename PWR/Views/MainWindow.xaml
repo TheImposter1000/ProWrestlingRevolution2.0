@@ -4,7 +4,7 @@
  xmlns:vm="clr-namespace:PWR.ViewModels"
  xmlns:views="clr-namespace:PWR.Views"
  xmlns:services="clr-namespace:PWR.Services"
- Title="Pro Wrestling Revolution" Width="1672" Height="941" MinWidth="760" MinHeight="480"
+ Title="Pro Wrestling Revolution" Width="1620" Height="844" MinWidth="760" MinHeight="480"
  WindowStartupLocation="CenterScreen" Background="Black"
  WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
  <Window.Resources>
@@ -21,38 +21,8 @@
   </DataTemplate>
  </Window.Resources>
  <Viewbox Stretch="Uniform" StretchDirection="Both">
-  <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
-   <Image Source="{x:Static services:SkinAssets.DatabaseBackground}" Stretch="Fill" IsHitTestVisible="False">
-    <Image.Style>
-     <Style TargetType="Image">
-      <Setter Property="Visibility" Value="Collapsed"/>
-      <Style.Triggers>
-       <DataTrigger Binding="{Binding IsEditorFrameworkVisible}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-      </Style.Triggers>
-     </Style>
-    </Image.Style>
-   </Image>
-   <!-- Use the permanent 1620 x 844 interface canvas without independent axis scaling.
-        A small overlap beneath the graphic prevents black seams at the frame edges. -->
-   <Border Margin="26,50,26,47" Background="{StaticResource WindowBrush}" ClipToBounds="True">
-    <Grid Width="1620" Height="844" ClipToBounds="True">
-     <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
-    </Grid>
-   </Border>
-   <Image x:Name="ApplicationFrame" Stretch="Fill" IsHitTestVisible="False"
-          Focusable="False" SnapsToDevicePixels="True">
-    <Image.Style>
-     <Style TargetType="Image">
-      <Setter Property="Visibility" Value="Visible"/>
-      <Style.Triggers>
-       <Trigger Property="Source" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
-      </Style.Triggers>
-     </Style>
-    </Image.Style>
-   </Image>
-   <!-- Only the top frame is draggable; the active interface keeps normal input. -->
-   <Border Height="50" VerticalAlignment="Top" Background="Transparent"
-           MouseLeftButtonDown="Frame_MouseLeftButtonDown"/>
+  <Grid Width="1620" Height="844" Background="Black" ClipToBounds="True">
+   <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
   </Grid>
  </Viewbox>
 </Window>
