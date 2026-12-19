@@ -232,9 +232,9 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Default MDB:** Proposed tblCompany.HasCorporateHeadquarters Yes/No, reuse equivalent; preserve starting ownership.
 
-**Save MDB:** Same flag; proposed CorporateHeadquartersConstructionDate nullable Date/Time; reuse Prestige, Influence, Administrative Expenses and monthly marker.
+**Save MDB:** Same flag; proposed CorporateHeadquartersConstructionDate nullable Date/Time; reuse Prestige, Administrative Expenses and monthly marker. Company Influence and its investment modifiers withdrawn.
 
-**Reconciliation / exclusions:** No separate headquarters table; starting ownership no duplicate construction or award.
+**Reconciliation / exclusions:** No separate headquarters table; starting ownership no duplicate construction or award. December 18 approved removal: remove tblCompany.Influence in both MDBs wherever present after inspecting actual physical schema, references and migration/backup. Do not move old values into Prestige or introduce a replacement statistic. Verify legacy tblDailyShowSchedule.Influence dependency separately; its reported presence is not evidence of a distinct approved mechanic or authorization to drop that separate column without reconciliation.
 
 **Source:** [Implementation/schema](../Gameplay/Investments/CORPORATE-BUILDINGS-IMPLEMENTATION.md); gameplay decisions CB-01–06 (PWR-prefixed in the decision register).
 
@@ -244,7 +244,7 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Default MDB:** Reuse tblCompany.HOF and tblHallOfFame; verify induction codes and ownership.
 
-**Save MDB:** Reuse HOF, Prestige, base Influence, induction history, Administrative Expenses/monthly marker.
+**Save MDB:** Reuse HOF, Prestige, induction history, Administrative Expenses/monthly marker. Company Influence and its investment modifiers withdrawn.
 
 **Reconciliation / exclusions:** No additional Hall of Fame table/fields; shared building processing DB-018.
 
@@ -850,11 +850,11 @@ Source: [Investments/CORPORATE-BUILDINGS-IMPLEMENTATION.md](../Gameplay/Investme
 |---|---|---|
 | HOF | Existing company fields | Reuse, verify physical type |
 | Prestige | Existing company fields | Reuse, verify precision |
-| Influence | Existing company fields | Reuse, verify base/derived semantics |
+| Influence | tblCompany in either MDB if present | Approved removal; physical dependency/migration verification pending |
 | HasCorporateHeadquarters | Both | Proposed Yes/No; reuse equivalent if present |
 | CorporateHeadquartersConstructionDate | Save | Proposed nullable Date/Time; reuse equivalent if present |
 
-No additional Hall of Fame fields or tables. No separate headquarters table. Reuse existing Administrative Expenses and construction expenditure accounting. Editor may specify starting ownership of both buildings once integrated. No database or interface modifications now. See [permanent decision register](../Gameplay/PENDING-DECISIONS.md) PWR-CB-01 through PWR-CB-06 and corresponding source TODOs. Five automated tests supplied; actual Windows compilation and test execution unverified.
+No additional Hall of Fame fields or tables. No separate headquarters table. Reuse existing Administrative Expenses and construction expenditure accounting. Editor may specify starting ownership of both buildings once integrated. No database or interface modifications now. See [permanent decision register](../Gameplay/PENDING-DECISIONS.md) PWR-CB-01–03 and CB-05–06 and corresponding source TODOs; CB-04 closed by removal. Five automated tests supplied; actual Windows compilation and test execution unverified.
 
 ### PWR-DB-020 schema details
 
@@ -988,6 +988,7 @@ Source: [Podcasts/IMPLEMENTATION.md](../Gameplay/Podcasts/IMPLEMENTATION.md)
 Default: starting podcasts, hosts and distribution agreements; event definition HasCountdownShow/HasPostShow Yes/No. Save: all gameplay records, occurrence flags and histories. Explicit codes: PodcastType 0 Interviews/1 Event Coverage; format 0 Audio Only/1 Audio and Video; episode context 0 Standard/1 Pre Show/2 Post Show; participant 0 Host/1 Guest; agreement 0 Distribution/1 Acquisition. Supplementary type 0 Countdown/1 Event Post Show retained in domain; old proposed supplementary history/participant types superseded, operational storage pending. Other enum values are not confirmed storage codes. Resolve planned episode storage, acquisition/ownership history, post show outcomes and checkpoints using approved architecture, not silently add fields. No MDB or UI changes. See PWR-PC-01 through 10 and PWR-ES-01 through 05 in permanent register. Five tests supplied; compilation and execution unverified.
 
 ## Resolution history
+December 18, 2026: Approved removal of Company Influence from tblCompany wherever present; DB-018/019 updated rather than creating duplicate bundle. Removed building Influence calculation and modifiers in code, retain Prestige awards and costs. Physical MDB migration and separate legacy schedule field dependency verification pending. No other influence terminology or mechanics removed.
 December 18, 2026: DB-053 records approved 38-field tblGameInfo proposal (three removals, one rename, seven additions), player-owned AutoSave retained. 53 open system bundles; neither MDB modified.
 December 18, 2026: DB-052 records 032D 33-field tblPlayerInfo proposal (19 Boolean additions and three renames/replacements); 52 open system bundles. Neither MDB modified.
 December 18, 2026: DB-051 records 032C reuse-only tblGameInfo and source-specific persistence verification. 51 open system bundles; no schema changes authorized.

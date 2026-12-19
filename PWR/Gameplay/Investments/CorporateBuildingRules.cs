@@ -7,7 +7,7 @@ public enum CorporateBuilding { Headquarters, PhysicalHallOfFame }
 public sealed record CorporateBuildingState(int CompanyUID,bool HasCorporateHeadquarters,
     DateOnly? CorporateHeadquartersConstructionDate,bool HasPhysicalHallOfFame,decimal Prestige);
 public readonly record struct CorporateBuildingTerms(decimal ConstructionCost,decimal MonthlyAdministrativeExpense,
-    decimal PrestigeIncreaseFraction,decimal InfluenceIncreaseFraction,int MinimumInductees);
+    decimal PrestigeIncreaseFraction,int MinimumInductees);
 public sealed record CorporateConstructionResult(CorporateBuildingState Company,CorporateBuilding Building,
     decimal ConstructionExpense,decimal PrestigeIncrease,decimal FundsAfter);
 public readonly record struct CorporateAdministrativeResult(int CompanyUID,DateOnly ProcessingMonth,
@@ -15,16 +15,15 @@ public readonly record struct CorporateAdministrativeResult(int CompanyUID,DateO
 
 public static class CorporateBuildingRules
 {
-    // TODO(PWR-CB-01): Verify existing tblCompany.HOF, Prestige, Influence and equivalent headquarters fields.
+    // TODO(PWR-CB-01): Verify existing tblCompany.HOF, Prestige and equivalent headquarters fields; remove obsolete company Influence through DB-018/019 migration.
     // TODO(PWR-CB-02): Finalize Hall of Fame inductee counting from actual company-specific induction records.
     // TODO(PWR-CB-03): Confirm Prestige storage precision and rounding; preserve relative percentage calculation.
-    // TODO(PWR-CB-04): Approve combined additive influence proposal and integrate base Influence Score calculation.
     // TODO(PWR-CB-05): Finalize monthly administrative posting date/proration and durable finance checkpoint.
     // TODO(PWR-CB-06): Finalize AI purchasing decisions, company editor/new game and Investments integration.
     public static CorporateBuildingTerms Terms(CorporateBuilding building)=>building switch
     {
-        CorporateBuilding.Headquarters=>new(15_000_000m,25_000m,.10m,.25m,0),
-        CorporateBuilding.PhysicalHallOfFame=>new(10_000_000m,15_000m,.05m,.15m,15),
+        CorporateBuilding.Headquarters=>new(15_000_000m,25_000m,.10m,0),
+        CorporateBuilding.PhysicalHallOfFame=>new(10_000_000m,15_000m,.05m,15),
         _=>throw new ArgumentOutOfRangeException(nameof(building))
     };
 
@@ -79,23 +78,6 @@ public static class CorporateBuildingRules
     public static decimal AdditionalMonthlyAdministration(CorporateBuildingState company)=>
         (company.HasCorporateHeadquarters?Terms(CorporateBuilding.Headquarters).MonthlyAdministrativeExpense:0m)+
         (company.HasPhysicalHallOfFame?Terms(CorporateBuilding.PhysicalHallOfFame).MonthlyAdministrativeExpense:0m);
-
-    // Explicit provisional additive model; final approval remains PWR-CB-04.
-    public static decimal ProposedAdditiveInfluenceFraction(CorporateBuildingState company)=>
-        (company.HasCorporateHeadquarters?Terms(CorporateBuilding.Headquarters).InfluenceIncreaseFraction:0m)+
-        (company.HasPhysicalHallOfFame?Terms(CorporateBuilding.PhysicalHallOfFame).InfluenceIncreaseFraction:0m);
-
-    // Daily Simulation supplies the unmodified base every time. Do not write the result
-    // back as the base score. For both buildings the combination policy is explicit.
-    public static decimal EffectiveInfluence(decimal baseInfluence,CorporateBuildingState company,
-        Func<CorporateBuildingState,decimal> combinedModifierPolicy)
-    {
-        if(baseInfluence<0m)throw new ArgumentOutOfRangeException(nameof(baseInfluence));
-        decimal modifier=company.HasCorporateHeadquarters&&company.HasPhysicalHallOfFame
-            ?combinedModifierPolicy(company):ProposedAdditiveInfluenceFraction(company);
-        if(modifier<0m)throw new InvalidOperationException("Invalid combined influence modifier.");
-        return baseInfluence*(1m+modifier);
-    }
 
     private static DateOnly MonthStart(DateOnly date)=>new(date.Year,date.Month,1);
 

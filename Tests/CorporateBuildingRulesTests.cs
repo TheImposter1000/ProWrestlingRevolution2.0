@@ -47,19 +47,15 @@ public sealed class CorporateBuildingRulesTests
     }
 
     [TestMethod]
-    public void ExistingBuildingsDoNotTriggerConstructionRewardsAndInfluenceDoesNotAccumulate()
+    public void ExistingBuildingsDoNotTriggerConstructionRewards()
     {
         var existing=Company(50m) with {HasCorporateHeadquarters=true,HasPhysicalHallOfFame=true};
         Assert.AreEqual(existing,CorporateBuildingRules.PreserveExistingOwnership(existing));
         Assert.IsNull(existing.CorporateHeadquartersConstructionDate);
         Assert.AreEqual(40_000m,CorporateBuildingRules.AdditionalMonthlyAdministration(existing));
-        Assert.AreEqual(.40m,CorporateBuildingRules.ProposedAdditiveInfluenceFraction(existing));
-        Assert.AreEqual(140m,CorporateBuildingRules.EffectiveInfluence(100m,existing,CorporateBuildingRules.ProposedAdditiveInfluenceFraction));
-        Assert.AreEqual(140m,CorporateBuildingRules.EffectiveInfluence(100m,existing,CorporateBuildingRules.ProposedAdditiveInfluenceFraction));
-        Assert.AreEqual(125m,CorporateBuildingRules.EffectiveInfluence(100m,existing with {HasPhysicalHallOfFame=false},
-            _=>throw new InvalidOperationException()));
-        Assert.AreEqual(115m,CorporateBuildingRules.EffectiveInfluence(100m,existing with {HasCorporateHeadquarters=false},
-            _=>throw new InvalidOperationException()));
+        Assert.AreEqual(50m,CorporateBuildingRules.PreserveExistingOwnership(existing).Prestige);
+        Assert.AreEqual(.10m,CorporateBuildingRules.Terms(CorporateBuilding.Headquarters).PrestigeIncreaseFraction);
+        Assert.AreEqual(.05m,CorporateBuildingRules.Terms(CorporateBuilding.PhysicalHallOfFame).PrestigeIncreaseFraction);
     }
 
     [TestMethod]
