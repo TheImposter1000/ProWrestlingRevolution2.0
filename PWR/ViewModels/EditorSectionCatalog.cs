@@ -24,7 +24,8 @@ public static class EditorSectionCatalog
         new("tblBroadcaster", "Broadcaster"),
         new("tblBroadcastingAgreement", "Broadcasting Agreement"),
         new("tblChemistry", "Chemistry"),
-        new("tblCommentaryExperience", "Company Experience"),
+        new("tblCommentaryExperience", "Commentary Experience"),
+        new("tblCompany", "Company"),
         new("tblCompanyRelationship", "Company Relationship"),
         new("tblContract", "Contracts"),
         new("tblEndOfYearAwards", "End Of Year Awards"),
@@ -71,11 +72,10 @@ public static class EditorSectionCatalog
         new("tblWorker", "Worker"),
     ];
 
-    // Three previously independent sections were omitted in the revised
-    // 52-item list. Retain their identities, but do not add unrequested entries.
+    // Two previously independent sections were omitted from the user's
+    // 53-item list. Preserve them for review without adding dropdown entries.
     private static readonly EditorSection[] DeferredEntries =
     [
-        new("tblCompany", "Companies"),
         new("tblTagTeamExperience", "Tag Team Experience"),
         new("tblGenerateTitle", "Title Names"),
     ];

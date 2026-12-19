@@ -5,7 +5,7 @@ All editable long-form biographies, profiles, descriptions and notes use `PWR.Va
 
 ## Current Section dropdown labels and order (December 19, 2026)
 
-The Current Section dropdown and Database Summary use the 52 user-specified entries below in this exact order rather than applying a fresh alphabetical sort. The application hides unavailable tables if the selected MDB lacks them. This is an interface label and ordering change only, not a schema migration or implementation of the individual editors.
+The Current Section dropdown and Database Summary use the 53 user-specified entries below in this exact order rather than applying a fresh alphabetical sort. The application hides unavailable tables if the selected MDB lacks them. This is an interface label and ordering change only, not a schema migration or implementation of the individual editors.
 
 1. Alliance Members: `tblAllianceMembership`.
 2. Alliance: `tblAlliance`.
@@ -14,55 +14,54 @@ The Current Section dropdown and Database Summary use the 52 user-specified entr
 5. Broadcaster: `tblBroadcaster`.
 6. Broadcasting Agreement: `tblBroadcastingAgreement`.
 7. Chemistry: `tblChemistry`.
-8. Company Experience: `tblCommentaryExperience`.
-9. Company Relationship: `tblCompanyRelationship`.
-10. Contracts: `tblContract`.
-11. End Of Year Awards: `tblEndOfYearAwards`.
-12. End Of Year Company Awards: `tblEndOfYearCompanyAwards`.
-13. Events: `tblEvent`.
-14. Excursions: `tblExcursion`.
-15. Free Pictures: `tblFreePics`.
-16. Gimmick Ideas: `tblGimmick`.
-17. Graduates: `tblGraduate`.
-18. Hall of Immortals: `tblHallOfImmortals`.
-19. Hall of Fame: `tblHallOfFame`.
-20. Injuries: `tblInjury`.
-21. Injury History: `tblInjuryHistory`.
-22. Mask And Hair History: `tblMaskHairHistory`.
-23. Match Types: `tblMatchType`.
-24. Media Group: `tblMediaGroup`.
-25. Movesets: `tblMoveSet`.
-26. Moves: `tblWrestlingMove`.
-27. Narrative: `tblNarrative`.
-28. On This Day: `tblOnThisDay`.
-29. Podcast: `tblPodcast`.
-30. Podcast Agreement: `tblPodcastAgreement`.
-31. Power 500: `tblPower500`.
-32. Scandals: `tblScandal`.
-33. Show History: `tblShowHistory`.
-34. Show Names: `tblGenerateShow`.
-35. Sponsorship: `tblCompanySponsorship`.
-36. Stables: `tblStable`.
-37. Stable Names: `tblGenerateStable`.
-38. Starting Absences: `tblStartAway`.
-39. Starting Injuries: `tblStartInjury`.
-40. Starting Morale: `tblStartingMorale`.
-41. Starting Storylines: `tblStartStoryline`.
-42. Tag Teams: `tblTagTeam`.
-43. Tag Team Names: `tblGenerateTeam`.
-44. Title: `tblTitleBelt`.
-45. Title Lineage: `tblTitleLineage`.
-46. Training Facilities: `tblTrainingFacility`.
-47. Tribute Shows: `tblTribute`.
-48. TV Show: `tblTVShow`.
-49. Venues and Location: `tblVenuesAndLocations`.
-50. Worker Names: `tblGenerateName`.
-51. Worker Relationship: `tblWorkerRelationship`.
-52. Worker: `tblWorker`.
+8. Commentary Experience: `tblCommentaryExperience`.
+9. Company: `tblCompany`.
+10. Company Relationship: `tblCompanyRelationship`.
+11. Contracts: `tblContract`.
+12. End Of Year Awards: `tblEndOfYearAwards`.
+13. End Of Year Company Awards: `tblEndOfYearCompanyAwards`.
+14. Events: `tblEvent`.
+15. Excursions: `tblExcursion`.
+16. Free Pictures: `tblFreePics`.
+17. Gimmick Ideas: `tblGimmick`.
+18. Graduates: `tblGraduate`.
+19. Hall of Immortals: `tblHallOfImmortals`.
+20. Hall of Fame: `tblHallOfFame`.
+21. Injuries: `tblInjury`.
+22. Injury History: `tblInjuryHistory`.
+23. Mask And Hair History: `tblMaskHairHistory`.
+24. Match Types: `tblMatchType`.
+25. Media Group: `tblMediaGroup`.
+26. Movesets: `tblMoveSet`.
+27. Moves: `tblWrestlingMove`.
+28. Narrative: `tblNarrative`.
+29. On This Day: `tblOnThisDay`.
+30. Podcast: `tblPodcast`.
+31. Podcast Agreement: `tblPodcastAgreement`.
+32. Power 500: `tblPower500`.
+33. Scandals: `tblScandal`.
+34. Show History: `tblShowHistory`.
+35. Show Names: `tblGenerateShow`.
+36. Sponsorship: `tblCompanySponsorship`.
+37. Stables: `tblStable`.
+38. Stable Names: `tblGenerateStable`.
+39. Starting Absences: `tblStartAway`.
+40. Starting Injuries: `tblStartInjury`.
+41. Starting Morale: `tblStartingMorale`.
+42. Starting Storylines: `tblStartStoryline`.
+43. Tag Teams: `tblTagTeam`.
+44. Tag Team Names: `tblGenerateTeam`.
+45. Title: `tblTitleBelt`.
+46. Title Lineage: `tblTitleLineage`.
+47. Training Facilities: `tblTrainingFacility`.
+48. Tribute Shows: `tblTribute`.
+49. TV Show: `tblTVShow`.
+50. Venues and Location: `tblVenuesAndLocations`.
+51. Worker Names: `tblGenerateName`.
+52. Worker Relationship: `tblWorkerRelationship`.
+53. Worker: `tblWorker`.
 
-The user provided the label "Company Experience". This currently maps to `tblCommentaryExperience` because that is the existing experience table and the list does not include Commentary Experience separately. This association remains subject to explicit review before its dedicated editor is implemented.
-
-The revised list does not include Companies (`tblCompany`), Tag Team Experience (`tblTagTeamExperience`), or Title Names (`tblGenerateTitle`). Their independent-table classifications are retained in `DeferredSections`, but they are not displayed or summarized until the user requests them again. Attached tables retain their previously approved parent assignments and do not appear in the dropdown. `tblInfo` and `tblGameAreaStatus` remain in Database Details, not Current Section.
+The revised list omits Tag Team Experience (`tblTagTeamExperience`) and Title Names (`tblGenerateTitle`). Their previously independent classifications remain in `DeferredSections`, but neither is displayed or summarized unless explicitly requested. `tblCompany` is included as Company and `tblCommentaryExperience` is included as Commentary Experience. Attached tables retain their approved parent assignments and do not appear in the dropdown. `tblInfo` and `tblGameAreaStatus` remain part of Database Details, outside Current Section.
 
 Minor spelling errors in the provided list have been normalized for UI readability: Excursions, Sponsorship, Starting Absences, and Training Facilities. No other entry was renamed beyond the supplied names.
 
