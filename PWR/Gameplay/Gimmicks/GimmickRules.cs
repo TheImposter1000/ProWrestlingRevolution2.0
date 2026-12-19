@@ -59,7 +59,7 @@ public static class GimmickRules
     public static GimmickStatus Status(decimal consumed,decimal lifespan)
     {
         if(consumed<0m||lifespan<=0m)throw new ArgumentOutOfRangeException();
-        return consumed/lifespan switch {<.10m=>GimmickStatus.BrandNew,<1m=>GimmickStatus.Established,<1.5m=>GimmickStatus.Stale,_=>GimmickStatus.VeryStale};
+        return (consumed/lifespan) switch {<.10m=>GimmickStatus.BrandNew,<1m=>GimmickStatus.Established,<1.5m=>GimmickStatus.Stale,_=>GimmickStatus.VeryStale};
     }
     public static decimal RatingModifier(GimmickClass rating)=>rating switch
     {GimmickClass.Awful=>-.20m,GimmickClass.Poor=>-.10m,GimmickClass.Average=>0m,GimmickClass.VeryGood=>.05m,GimmickClass.Great=>.10m,GimmickClass.Legendary=>.20m,_=>throw new InvalidOperationException("Random is initialization only.")};
