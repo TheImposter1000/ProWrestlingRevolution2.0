@@ -21,6 +21,6 @@ The published folder includes the .NET runtime; Access Runtime is a separate Win
 
 ## Current scope
 
-The solution includes the WPF shell, shared XAML styles, centralized view model navigation, read-only Access diagnostics, logging and initial unit tests. The two original MDB files have not yet been supplied or inspected. New Game and gameplay are deliberately not implemented until the default-to-save mapping is approved. Never treat the default database as a live save, or assume that default and save schemas are identical.
+The solution includes the WPF shell, shared XAML styles, centralized view model navigation, read-only Access diagnostics, logging and initial unit tests. The user-supplied default MDB is the master editor template, installed locally as `System/PWRDefault.mdb`; the template-copy service creates a separate editable database without overwriting existing files. Actual editor screens, database selection and physical schema inspection remain pending. New Game and operational gameplay remain pending the approved default-to-save mapping and integration. Never treat the default database as a live save, or assume that default and save schemas are identical.
 
 See DEVELOPMENT.md for permanent development rules. No MDB schema changes or unapproved gameplay mechanics are permitted.

@@ -1,8 +1,8 @@
 # Database boundary
 
-Only read-only table discovery is implemented. Keep all Access connections and approved future queries in this folder. Actual default and save MDB files are not included. They are intentionally ignored by Git until a deliberate decision is made about distributing the approved default and save template. Never use a player's live save as the template.
+Read-only Access table discovery and the editor database template-copy service are implemented. Keep all Access connections and approved future queries in this folder. The user-supplied master template belongs at `System/PWRDefault.mdb`, alongside the application icon; place it there in the local source/install. MDB files remain ignored by Git. Never use a player's live save as the template or edit the master template.
 
-Next: obtain the original files, inspect table and column metadata, compare structures, and approve new save initialization. No schema change or game-world writes are implemented.
+New Database in the editor must create a separate byte-for-byte copy of the master template before any editing. The caller supplies the destination MDB path in an existing directory; editor database folder/filename conventions and interfaces remain to be approved. Existing files must never be overwritten by creation. New Game is a separate workflow requiring an approved default-to-save mapping. The supplied MDB was identified as an Access file; physical table/column inspection via ACE and editor write operations remain pending. No schema changes.
 
 
 [Permanent database change register](PENDING-DATABASE-CHANGES.md): all 45 gameplay systems, including 026, 027, 016C, 016E and 016G, Default/Save/System storage requirements, proposed schema and reconciliation prerequisites. Maintain this alongside the gameplay decision register on every subsequent specification. No migration applied. Shared descriptive text storage reconciliation (PWR-DB-TEXT-01) requires verifying adequate existing Long Text/Memo storage for the approved 5,000-character editable text limit; no physical migration applied.
