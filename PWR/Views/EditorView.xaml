@@ -23,35 +23,7 @@
  </UserControl.Resources>
  <views:NavigationFrame PageTitle="Database Editor" ShowBack="True" BackCommand="{Binding BackCommand}" HelpText="Select a database and section to browse its records. Dedicated editing screens are not yet available.">
  <views:NavigationFrame.Workspace>
- <Canvas Width="1540" Height="700" ClipToBounds="True" Background="#191A1C">
- <Image Source="{x:Static services:SkinAssets.DatabaseEditor}" Width="1540" Height="700" Stretch="Fill" IsHitTestVisible="False"/>
- <StackPanel Canvas.Left="18" Canvas.Top="20" Width="236">
- <TextBlock Text="Current Database" Foreground="#E9D65C" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
- <ComboBox ItemsSource="{Binding AvailableDatabases}" SelectedItem="{Binding SelectedDatabase}" DisplayMemberPath="Name" Height="32" Margin="0,0,0,18"/>
- <TextBlock Text="Current Section" Foreground="White" FontSize="16" Margin="0,0,0,8"/>
- <ComboBox ItemsSource="{Binding Sections}" DisplayMemberPath="Name" SelectedValuePath="Table" SelectedValue="{Binding SelectedTable, Mode=TwoWay}" Height="32" Margin="0,0,0,20"/>
- <Button Content="Add New Item" Style="{StaticResource Action}" IsEnabled="False"/>
- <Button Content="Delete Item(s)" Style="{StaticResource Action}" IsEnabled="False"/>
- <Button Content="Import Items" Style="{StaticResource Action}" IsEnabled="False" Margin="0,24,0,8"/>
- <Button Content="External Editing" Style="{StaticResource Action}" IsEnabled="False"/>
- </StackPanel>
- <StackPanel Canvas.Left="18" Canvas.Top="450" Width="236">
- <Button Content="Search" Click="Search_Click" Style="{StaticResource Action}"/>
- <Button Content="Worker Name Search" Style="{StaticResource Action}" IsEnabled="False"/>
- <Button Content="Select All" Style="{StaticResource Action}" Click="SelectAll_Click"/>
- <Button Content="Clear Selection" Style="{StaticResource Action}" Click="Clear_Click"/>
- <Button Content="Invert Selection" Style="{StaticResource Action}" Click="Invert_Click"/>
- </StackPanel>
- <TextBlock Canvas.Left="285" Canvas.Top="8" Text="{Binding RecordCount}" Foreground="White" FontSize="14"/><TextBlock x:Name="HighlightedCount" Canvas.Left="285" Canvas.Top="25" Text="0 highlighted" Foreground="#B8B8BC" FontSize="12"/>
- <TextBox x:Name="RecordSearch" Canvas.Left="285" Canvas.Top="43" Width="222" Height="30" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search records"/>
- <Button Canvas.Left="511" Canvas.Top="43" Width="78" Height="30" Content="Search" Style="{StaticResource Action}" Click="Search_Click"/><Button Canvas.Left="593" Canvas.Top="43" Width="94" Height="30" Content="Toggle List" Style="{StaticResource Action}" Click="ToggleList_Click"/><ListBox x:Name="RecordList" SelectionMode="Extended" SelectionChanged="RecordList_SelectionChanged" Canvas.Left="285" Canvas.Top="91" Width="402" Height="550" ItemsSource="{Binding Records}" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="15" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
- <TextBlock Canvas.Left="285" Canvas.Top="650" Width="402" Text="Select records to highlight them." Foreground="#B8B8BC" FontSize="13" TextWrapping="Wrap"/><TabControl SelectedIndex="0" Canvas.Left="724" Canvas.Top="47" Width="793" Height="609" Background="#191A1C" BorderThickness="0">
- <TabItem Header="Database Summary">
- <ListBox ItemsSource="{Binding Summary}" Background="#191A1C" Foreground="White" BorderThickness="0" FontSize="15"/>
- </TabItem>
- <TabItem Header="Whiteboard"><TextBox AcceptsReturn="True" TextWrapping="Wrap" IsReadOnly="True" Text="Whiteboard notes will be available here." Margin="8"/></TabItem>
- </TabControl>
- </Canvas>
+ <views:EditorWorkspace/>
  </views:NavigationFrame.Workspace>
  <views:NavigationFrame.LowerBarContent>
  <StackPanel Margin="12,2">
