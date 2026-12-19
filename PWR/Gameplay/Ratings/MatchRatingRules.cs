@@ -149,7 +149,7 @@ public static class MatchRatingRules
     {
         if(actual<0m||minimum<=0m)throw new ArgumentException("Invalid duration.");
         if(battleRoyal)return 100m;
-        return actual/minimum switch {<.20m=>40m,<.40m=>60m,<.60m=>75m,<.80m=>85m,<1m=>95m,_=>100m};
+        return (actual / minimum) switch {<.20m=>40m,<.40m=>60m,<.60m=>75m,<.80m=>85m,<1m=>95m,_=>100m};
     }
     public static decimal SlowBuildPenalty(decimal minutes)=>minutes switch {<5m=>.20m,<10m=>.15m,<15m=>.10m,<20m=>.05m,_=>0m};
     public static decimal FinalSegment(decimal preliminary,IEnumerable<RatingModifier> modifiers)=>

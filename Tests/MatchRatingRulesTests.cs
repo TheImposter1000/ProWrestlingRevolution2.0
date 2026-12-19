@@ -39,6 +39,19 @@ public sealed class MatchRatingRulesTests
         Assert.AreEqual(0m,MatchRatingRules.FinalSegment(50m,new[]{new RatingModifier("Penalty",-2m)}));
     }
     [TestMethod]
+    public void DurationCeilingUsesTheFractionOfTheProductMinimum()
+    {
+        foreach (var (minutes, ceiling) in new[]
+        {
+            (0m, 40m), (1.99m, 40m), (2m, 60m), (4m, 75m), (6m, 85m),
+            (8m, 95m), (9.99m, 95m), (10m, 100m), (15m, 100m)
+        })
+        {
+            Assert.AreEqual(ceiling, MatchRatingRules.DurationCeiling(minutes, 10m, false));
+            Assert.AreEqual(ceiling, MatchRatingRules.DurationCeiling(2m * minutes, 20m, false));
+        }
+    }
+    [TestMethod]
     public void IndividualPerformanceBandsAndProtection()
     {
         Assert.AreEqual(2m,MatchWorkerRules.VariationLimit(100m,false,false));
