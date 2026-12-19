@@ -4,7 +4,7 @@ using PWR.Services;
 
 namespace PWR.ViewModels;
 
-public sealed record EditorSection(string Table, string Name);
+public sealed record EditorSection(string Table, string Name) { public override string ToString() => Name; }
 public sealed class EditorViewModel : ViewModelBase
 {
     private readonly EditorDatabaseService _databases;
