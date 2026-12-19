@@ -153,7 +153,7 @@ public sealed class BackstageIncidentRulesTests
             (BackstageIncidentType.LateArrival,BackstagePolicy.ThreeHourArrival,.015m),
             (BackstageIncidentType.UnauthorizedDeparture,BackstagePolicy.StayUntilFinalMatch,.0075m),
             (BackstageIncidentType.DressCodeViolation,BackstagePolicy.DressCode,.0225m),
-            (BackstageIncidentType.UnauthorizedGuest,BackstagePolicy.NoOutsidersAllowed,.0075m)};
+            (BackstageIncidentType.UnauthorizedGuest,BackstagePolicy.NoOutsiders,.0075m)};
         foreach(var (type,policy,expected) in cases)
         {
             var active=new BackstagePolicies(1,new HashSet<BackstagePolicy>{policy});
