@@ -36,7 +36,7 @@
         A small overlap beneath the graphic prevents black seams at the frame edges. -->
    <Border Margin="26,50,26,47" Background="{StaticResource WindowBrush}" ClipToBounds="True">
     <Grid Width="1620" Height="844" ClipToBounds="True">
-     <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+     <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"><ContentControl.Style><Style TargetType="ContentControl"><Style.Triggers><DataTrigger Binding="{Binding IsEditorFrameworkVisible}" Value="True"><Setter Property="RenderTransformOrigin" Value="0.5,0.5"/><Setter Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97"/></Setter.Value></Setter></DataTrigger></Style.Triggers></Style></ContentControl.Style></ContentControl>
     </Grid>
    </Border>
    <Image x:Name="ApplicationFrame" Stretch="Fill" IsHitTestVisible="False"
