@@ -17,7 +17,7 @@ public partial class EditorWorkspace : UserControl
     private void RecordList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (HighlightedCount is not null && RecordList is not null)
-            HighlightedCount.Text = $"{RecordList.SelectedItems.Count} highlighted";
+            HighlightedCount.Text = $", {RecordList.SelectedItems.Count} Items Highlighted";
     }
     private void ToggleList_Click(object sender, RoutedEventArgs e)
     {
