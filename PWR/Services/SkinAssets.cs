@@ -13,10 +13,10 @@ public static class SkinAssets
     public static BitmapSource? MediumSelected { get; } = Load("Buttons", "PWR_Button_Medium_Selected.png");
     public static BitmapSource? MediumDisabled { get; } = Load("Buttons", "PWR_Button_Medium_Disabled.png");
 
-    public static BitmapSource? NavigationSidebar { get; } = Load("SideBars", "Navigation.png");
-    public static BitmapSource? NavigationSidebarBack { get; } = Load("SideBars", "NavigationBack.png");
-    public static BitmapSource? NavigationTopBar { get; } = Load("TopBars", "Navigation.png");
-    public static BitmapSource? NavigationLowerBar { get; } = Load("LowerBars", "Navigation.png");
+    public static BitmapSource? NavigationSidebar { get; } = Load("SideBars", "TitleScreen.png");
+    public static BitmapSource? NavigationSidebarBack { get; } = Load("SideBars", "TitleScreen__Alt.png");
+    public static BitmapSource? NavigationTopBar { get; } = Load("TopBars", "TitleScreen.png");
+    public static BitmapSource? NavigationLowerBar { get; } = Load("LowerBars", "TitleScreen.png");
     public static BitmapSource? DatabaseBackground { get; } = Load("Backgrounds", "Database_Background.png");
     public static BitmapSource? DatabaseEditor { get; } = Load("Backgrounds", "Database_Editor.png");
 
