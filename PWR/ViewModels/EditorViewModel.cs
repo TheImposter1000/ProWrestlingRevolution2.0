@@ -4,7 +4,6 @@ using PWR.Services;
 
 namespace PWR.ViewModels;
 
-public sealed record EditorSection(string Table, string Name) { public override string ToString() => Name; }
 public sealed class EditorViewModel : ViewModelBase
 {
     private readonly EditorDatabaseService _databases;
@@ -55,21 +54,6 @@ public sealed class EditorViewModel : ViewModelBase
         catch (Exception ex) { InspectionStatus = ex.Message; _log.Write("Unable to read editor records", ex); }
         Filter();
     }
-    private static readonly Dictionary<string,string> SectionNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["tblAlliance"]="Alliances", ["tblAlternative"]="Alter Egos", ["tblAngleHistory"]="Angle History",
-        ["tblBroadcaster"]="Broadcasters", ["tblBroadcastingAgreement"]="Broadcasting Agreements",
-        ["tblCompany"]="Companies", ["tblWorker"]="Workers", ["tblContract"]="Contracts",
-        ["tblEvent"]="Events", ["tblTitle"]="Championships", ["tblChampionship"]="Championships",
-        ["tblChemistry"]="Chemistry", ["tblCommentaryExperience"]="Commentary Experience",
-        ["tblCommercialBrand"]="Commercial Brands", ["tblCompanyRelationship"]="Company Relationships",
-        ["tblTagTeam"]="Tag Teams", ["tblStable"]="Stables", ["tblVenue"]="Venues",
-        ["tblTVShow"]="TV Shows", ["tblPower500"]="Power 500", ["tblScandal"]="Scandals",
-        ["tblStartingAbsence"]="Starting Absences", ["tblStartingStoryline"]="Starting Storylines",
-        ["tblInjury"]="Injuries", ["tblMatchType"]="Match Types", ["tblMove"]="Moves",
-        ["tblMoveSet"]="Move Sets", ["tblNarrative"]="Narratives", ["tblEra"]="Eras",
-        ["tblTrainingFacility"]="Training Facilities", ["tblMediaGroup"]="Media Groups"
-    };
     public string CreationStatus { get => _creationStatus; private set => Set(ref _creationStatus, value); }
     public string InspectionStatus { get => _inspectionStatus; private set => Set(ref _inspectionStatus, value); }
     public ICommand CreateDatabaseCommand { get; }
@@ -132,7 +116,7 @@ public sealed class EditorViewModel : ViewModelBase
         {
             var inspection = _access.Inspect(database.DefaultDatabasePath);
             Tables = inspection.Tables;
-            Sections = Tables.Where(SectionNames.ContainsKey).Select(t => new EditorSection(t, SectionNames[t])).OrderBy(s => s.Name).ToArray();
+            Sections = EditorSectionCatalog.ForTables(Tables);
             Summary = Sections.Select(s => $"{s.Name}: {_access.CountEditorSection(database.DefaultDatabasePath, s.Table):N0} Items").ToArray();
             InspectionStatus = "Select a section to browse records.";
             SelectedTable = Sections.FirstOrDefault()?.Table;
