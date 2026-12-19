@@ -29,7 +29,8 @@
  <ComboBox ItemsSource="{Binding Sections}" DisplayMemberPath="Name" SelectedValuePath="Table" SelectedValue="{Binding SelectedTable, Mode=TwoWay}" Height="32" Margin="0,0,0,20"/>
  <Button Content="Add New Item" Style="{StaticResource Action}" IsEnabled="False"/>
  <Button Content="Delete Item(s)" Style="{StaticResource Action}" IsEnabled="False"/>
- <Button Content="Import Items" Style="{StaticResource Action}" IsEnabled="False" Margin="0,24,0,8"/>
+ <Button Content="Copy Items" IsEnabled="False"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Action}"><Style.Triggers><DataTrigger Binding="{Binding SelectedTable}" Value="tblScandal"><Setter Property="Visibility" Value="Hidden"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+ <Button Content="Import Items" Style="{StaticResource Action}" IsEnabled="False"/>
  <Button Content="External Editing" Style="{StaticResource Action}" IsEnabled="False"/>
  </StackPanel>
  <StackPanel Canvas.Left="18" Canvas.Top="450" Width="236">

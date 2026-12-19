@@ -10,15 +10,15 @@
   <Style x:Key="TitlePrimaryButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
    <Setter Property="Width" Value="336"/>
    <Setter Property="Height" Value="56"/>
-   <Setter Property="FontSize" Value="24"/>
-   <Setter Property="FontWeight" Value="Bold"/>
+   <Setter Property="FontSize" Value="32"/>
+   <Setter Property="FontWeight" Value="Normal"/>
    <Setter Property="Margin" Value="12,0"/>
    <Setter Property="UseLayoutRounding" Value="True"/>
   </Style>
   <Style x:Key="TitleSecondaryButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
    <Setter Property="Width" Value="264"/>
    <Setter Property="Height" Value="44"/>
-   <Setter Property="FontSize" Value="20"/>
+   <Setter Property="FontSize" Value="26"/>
    <Setter Property="Margin" Value="12,0"/>
    <Setter Property="UseLayoutRounding" Value="True"/>
   </Style>

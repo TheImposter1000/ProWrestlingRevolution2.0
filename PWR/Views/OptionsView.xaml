@@ -9,7 +9,7 @@
   <Style x:Key="OptionsMenuButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
    <Setter Property="Width" Value="336"/>
    <Setter Property="Height" Value="56"/>
-   <Setter Property="FontSize" Value="23"/>
+   <Setter Property="FontSize" Value="30"/>
    <Setter Property="Margin" Value="0,0,0,14"/>
   </Style>
  </UserControl.Resources>
@@ -21,7 +21,7 @@
    <Button Content="Skin Selector" Command="{Binding SkinSelectorCommand}" Style="{StaticResource OptionsMenuButton}"/>
    <Button Content="Achievements" Command="{Binding AchievementsCommand}" Style="{StaticResource OptionsMenuButton}"/>
    <Button Content="Credits" Command="{Binding CreditsCommand}" Style="{StaticResource OptionsMenuButton}"/>
-   <Button Content="Back" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}" Margin="0,18,0,0"/>
+   <Button Content="Back" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}" FontSize="26" Margin="0,18,0,0"/>
   </StackPanel>
  </Grid>
 </UserControl>
