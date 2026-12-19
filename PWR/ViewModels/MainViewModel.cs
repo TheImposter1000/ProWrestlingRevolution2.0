@@ -15,7 +15,8 @@ public sealed class MainViewModel : ViewModelBase
         var diagnostics = new DatabaseViewModel(database, dialogs, log);
         HomeCommand = new RelayCommand(() => CurrentPage = _home);
         DatabaseCommand = new RelayCommand(() => CurrentPage = diagnostics);
-        var editor = new MenuPageViewModel("Editor", "The editor interface has not yet been implemented.", HomeCommand, DatabaseCommand);
+        var editorDialogs = new EditorDialogService(new EditorDatabaseService(), log);
+        var editor = new EditorViewModel(editorDialogs.CreateDatabase, HomeCommand, DatabaseCommand);
         var newGame = new MenuPageViewModel("New Game", "New game initialization awaits the approved database mapping.", HomeCommand);
         var loadGame = new MenuPageViewModel("Load Game", "Save game loading has not yet been implemented.", HomeCommand);
         OptionsViewModel? options = null;

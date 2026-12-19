@@ -3,6 +3,13 @@ using PWR.Services;
 
 namespace PWR.Database;
 
+public sealed record EditorDatabase(string Name,string FolderPath)
+{
+    public string DefaultDatabasePath => Path.Combine(FolderPath,"PWRDefault.mdb");
+    public string IntrosPath => Path.Combine(FolderPath,"Intros");
+    public string SaveGamesPath => Path.Combine(FolderPath,"SaveGames");
+}
+
 /// <summary>Creates an independent editor database from the immutable installed template.</summary>
 public sealed class EditorDatabaseService
 {
@@ -16,7 +23,59 @@ public sealed class EditorDatabaseService
         _templatePath = Path.GetFullPath(templatePath);
     }
 
-    // Folder layout and UI naming are owned by the editor creation workflow.
+    // Validate one Windows directory name, never a path or a device name.
+    public static string ValidateDatabaseName(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        var normalized=name.Trim();
+        if(normalized is "." or ".."||normalized.EndsWith('.')||
+            normalized.IndexOfAny(Path.GetInvalidFileNameChars())>=0||
+            normalized.Any(c=>c<32||"<>:\"/\\|?*".Contains(c)))
+            throw new ArgumentException("Enter a valid database name, not a file path.");
+        var stem=normalized.Split('.')[0].TrimEnd().ToUpperInvariant();
+        if(stem is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$"||
+            (stem.StartsWith("COM",StringComparison.Ordinal)||stem.StartsWith("LPT",StringComparison.Ordinal))&&
+            stem.Length==4&&"123456789¹²³".Contains(stem[3]))
+            throw new ArgumentException("That name is reserved by Windows.");
+        return normalized;
+    }
+
+    public EditorDatabase CreateNamedDatabase(string name)=>CreateNamedDatabase(name,GamePaths.Database);
+
+    // Publish the complete new folder at once. Existing databases are never merged or replaced.
+    // The optional root is for explicit installations/tests, not player-supplied path traversal.
+    public EditorDatabase CreateNamedDatabase(string name,string databaseRoot)
+    {
+        var validName=ValidateDatabaseName(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(databaseRoot);
+        var root=Path.GetFullPath(databaseRoot);
+        var destination=Path.Combine(root,validName);
+        if(!File.Exists(_templatePath))
+            throw new FileNotFoundException("The master PWRDefault.mdb template is missing.",_templatePath);
+        Directory.CreateDirectory(root);
+        if(Directory.EnumerateFileSystemEntries(root).Any(p=>
+            string.Equals(Path.GetFileName(p),validName,StringComparison.OrdinalIgnoreCase)))
+            throw new IOException("A database or folder with that name already exists.");
+
+        var staged=Path.Combine(root,$".pwr-create-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(staged);
+        try
+        {
+            var draft=new EditorDatabase(validName,staged);
+            Directory.CreateDirectory(draft.IntrosPath);
+            Directory.CreateDirectory(draft.SaveGamesPath);
+            CreateDatabase(draft.DefaultDatabasePath);
+            Directory.Move(staged,destination);
+            return new EditorDatabase(validName,destination);
+        }
+        finally
+        {
+            if(Directory.Exists(staged))
+                Directory.Delete(staged,true);
+        }
+    }
+
+    // Low-level template copy used by the named creation workflow.
     // Do not overwrite any existing database, modify the template, or create a gameplay save.
     public string CreateDatabase(string destinationPath)
     {
