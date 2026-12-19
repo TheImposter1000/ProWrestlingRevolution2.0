@@ -46,7 +46,6 @@
       <Setter Property="Visibility" Value="Visible"/>
       <Style.Triggers>
        <Trigger Property="Source" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
-       <DataTrigger Binding="{Binding IsEditorFrameworkVisible}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
       </Style.Triggers>
      </Style>
     </Image.Style>
