@@ -24,7 +24,7 @@
  <Canvas Width="1540" Height="700" ClipToBounds="True" Background="Transparent">
  <Image Source="{x:Static services:SkinAssets.DatabaseEditor}" Width="1540" Height="700" Stretch="Fill" IsHitTestVisible="False"/>
  <StackPanel Canvas.Left="18" Canvas.Top="20" Width="236">
- <TextBlock Text="{Binding SelectedDatabase.Name, TargetNullValue=No database selected}" Foreground="White" FontFamily="{StaticResource HeaderFont}" FontSize="24" Margin="0,0,0,18"/>
+ <TextBlock Text="{Binding SelectedDatabase.Name, TargetNullValue=No database selected}" Foreground="White" FontFamily="{StaticResource HeaderFont}" FontSize="28" TextAlignment="Center" Margin="0,0,0,18"/>
  <TextBlock Text="Current Section" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="16" Margin="0,0,0,8"/>
  <ComboBox ItemsSource="{Binding Sections}" DisplayMemberPath="Name" SelectedValuePath="Table" SelectedValue="{Binding SelectedTable, Mode=TwoWay}" Height="32" Margin="0,0,0,20"/>
  <Button Content="Add New Item" Style="{StaticResource Action}" IsEnabled="False"/>
