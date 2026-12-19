@@ -40,7 +40,7 @@ Current status: source foundation only. Windows build and actual MDB integration
 
 ## Editor skin framework
 
-The editor uses the supplied 1672 × 941 full screen background and a shared 1620 × 844 navigation frame. The existing application frame remains in use outside the editor. The four navigation assets and editor workspace are independent PNGs (converted from the supplied WebP artwork without scaling):
+The editor uses the supplied 1672 × 941 full screen background and a shared 1620 × 844 navigation frame. The existing application frame remains visible on every page, including the editor. The four navigation assets and editor workspace are independent PNGs (converted from the supplied WebP artwork without scaling):
 
 | Runtime path | Native dimensions |
 | --- | --- |
@@ -53,4 +53,4 @@ The editor uses the supplied 1672 × 941 full screen background and a shared 162
 
 NavigationFrame supplies a reusable workspace, contextual lower bar, title, help text and optional Back button. Icon hit targets assume the original skin icon coordinates; replacement skins must preserve them. The editor selects the back-enabled sidebar and the existing application commands drive navigation. The other sidebar variant is available for future pages.
 
-The editor discovers named database folders with a PWRDefault.mdb, selects the newly created database automatically, and reads user table names via the existing read-only Access inspection service. It does not write records, invent table mappings or modify either system MDB. Record editing and global preferences remain separate work. The master template must be supplied in System/PWRDefault.mdb; matching Windows Access Runtime is required to inspect MDB tables.
+The editor discovers named database folders with a PWRDefault.mdb, selects the newly created database automatically, and uses a provisional explicit section-name mapping, reads records and counts from the selected database, and filters records by display name. Unmapped tables remain in diagnostics; dedicated editors, selection actions and Whiteboard persistence are not implemented. It does not write records, invent table mappings or modify either system MDB. Record editing and global preferences remain separate work. The master template must be supplied in System/PWRDefault.mdb; matching Windows Access Runtime is required to inspect MDB tables.

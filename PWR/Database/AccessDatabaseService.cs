@@ -16,6 +16,39 @@ public sealed class AccessDatabaseService
         return fullPath;
     }
 
+    public (string[] Records, int Count) ReadEditorSection(string path, string table)
+    {
+        if (!Inspect(path).Tables.Contains(table, StringComparer.OrdinalIgnoreCase))
+            throw new ArgumentException("Unknown editor section.");
+        var builder = new OleDbConnectionStringBuilder { Provider = "Microsoft.ACE.OLEDB.12.0", DataSource = ValidateMdbPath(path) };
+        builder["Mode"] = "Read";
+        using var connection = new OleDbConnection(builder.ConnectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT * FROM [" + table.Replace("]", "]]") + "]";
+        using var reader = command.ExecuteReader();
+        var names = Enumerable.Range(0, reader.FieldCount).ToDictionary(i => reader.GetName(i), i => i, StringComparer.OrdinalIgnoreCase);
+        var label = new[] { "Name", "RecordName", "WorkerName", "CompanyName", "Title", "EventName", "ShortName" }.FirstOrDefault(names.ContainsKey);
+        var records = new List<string>();
+        while (reader.Read())
+        {
+            string? value = label is null ? null : Convert.ToString(reader.GetValue(names[label]));
+            records.Add(string.IsNullOrWhiteSpace(value) ? "Record " + (records.Count + 1) : value);
+        }
+        return (records.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(), records.Count);
+    }
+
+    public int CountEditorSection(string path, string table)
+    {
+        var builder = new OleDbConnectionStringBuilder { Provider = "Microsoft.ACE.OLEDB.12.0", DataSource = ValidateMdbPath(path) };
+        builder["Mode"] = "Read";
+        using var connection = new OleDbConnection(builder.ConnectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM [" + table.Replace("]", "]]") + "]";
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
     public DatabaseInspection Inspect(string path)
     {
         var fullPath = ValidateMdbPath(path);
