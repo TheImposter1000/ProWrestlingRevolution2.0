@@ -27,7 +27,6 @@ public partial class MainWindow : Window
         if (File.Exists(borderPath))
         {
             ApplicationFrame.Source = LoadImage(borderPath);
-            ApplicationFrame.Visibility = Visibility.Visible;
         }
     }
 

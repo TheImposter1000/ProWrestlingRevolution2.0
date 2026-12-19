@@ -113,4 +113,29 @@ public sealed class EditorDatabaseServiceTests
         }
         finally {Directory.Delete(directory,true);}
     }
+    [TestMethod]
+    public void ListDatabasesShowsPublishedFoldersOnly()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var master = Path.Combine(directory, "PWRDefault.mdb");
+            File.WriteAllBytes(master, new byte[] { 1 });
+            var root = Path.Combine(directory, "Database");
+            var service = new EditorDatabaseService(master);
+            Assert.AreEqual(0, service.ListDatabases(root).Count);
+            service.CreateNamedDatabase("Zulu", root);
+            service.CreateNamedDatabase("Alpha", root);
+            Directory.CreateDirectory(Path.Combine(root, "Intros"));
+            Directory.CreateDirectory(Path.Combine(root, "Unrelated"));
+            var staged = Path.Combine(root, ".pwr-create-test");
+            Directory.CreateDirectory(staged);
+            File.Copy(master, Path.Combine(staged, "PWRDefault.mdb"));
+            var found = service.ListDatabases(root);
+            CollectionAssert.AreEqual(new[] { "Alpha", "Zulu" }, found.Select(d => d.Name).ToArray());
+            Assert.AreEqual(Path.Combine(root, "Alpha", "PWRDefault.mdb"), found[0].DefaultDatabasePath);
+        }
+        finally { Directory.Delete(directory, true); }
+    }
 }

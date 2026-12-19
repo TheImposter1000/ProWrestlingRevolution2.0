@@ -23,6 +23,23 @@ public sealed class EditorDatabaseService
         _templatePath = Path.GetFullPath(templatePath);
     }
 
+    // Only published database folders appear in the editor. The System template,
+    // staging folders, legacy shared folders and unrelated directories are excluded.
+    public IReadOnlyList<EditorDatabase> ListDatabases() => ListDatabases(GamePaths.Database);
+
+    public IReadOnlyList<EditorDatabase> ListDatabases(string databaseRoot)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(databaseRoot);
+        var root = Path.GetFullPath(databaseRoot);
+        if (!Directory.Exists(root)) return Array.Empty<EditorDatabase>();
+        return Directory.EnumerateDirectories(root)
+            .Where(path => !Path.GetFileName(path).StartsWith(".pwr-create-", StringComparison.OrdinalIgnoreCase))
+            .Select(path => new EditorDatabase(Path.GetFileName(path), path))
+            .Where(database => File.Exists(database.DefaultDatabasePath))
+            .OrderBy(database => database.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
     // Validate one Windows directory name, never a path or a device name.
     public static string ValidateDatabaseName(string name)
     {
