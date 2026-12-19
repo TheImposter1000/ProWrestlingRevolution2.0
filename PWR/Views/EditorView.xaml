@@ -15,6 +15,25 @@
    <Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="FontSize" Value="16"/>
   </Style>
+      <Style x:Key="EditorSectionRow" TargetType="ListBoxItem">
+       <Setter Property="Padding" Value="8,6"/>
+       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+       <Setter Property="Foreground" Value="#ECECED"/>
+       <Setter Property="Template">
+        <Setter.Value>
+         <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
+           <ContentPresenter/>
+          </Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#303236"/></Trigger>
+           <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#6A202B"/></Trigger>
+           <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#BBBBBB"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </Setter.Value>
+       </Setter>
+      </Style>
  </UserControl.Resources>
  <views:NavigationFrame PageTitle="Database Editor" ShowBack="True" BackCommand="{Binding BackCommand}"
   HelpText="Create a new database from the master template, or select an installed database. Select a table to identify the section. Record editing will be added separately.">
@@ -34,30 +53,10 @@
     <!-- Middle panel: real user-table names from the selected MDB, never example data. -->
     <TextBlock Canvas.Left="286" Canvas.Top="47" Text="Database sections" Style="{StaticResource EditorLabel}"/>
     <ListBox Canvas.Left="285" Canvas.Top="91" Width="402" Height="583" ItemsSource="{Binding Tables}"
-             SelectedItem="{Binding SelectedTable, Mode=TwoWay}" AutomationProperties.Name="Database sections"
+             SelectedItem="{Binding SelectedTable, Mode=TwoWay}" ItemContainerStyle="{StaticResource EditorSectionRow}" AutomationProperties.Name="Database sections"
              Background="Transparent" BorderThickness="0" Foreground="#ECECED" FontSize="16"
              ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
-     <ListBox.ItemContainerStyle>
-      <Style TargetType="ListBoxItem">
-       <Setter Property="Padding" Value="8,6"/>
-       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-       <Setter Property="Foreground" Value="#ECECED"/>
-       <Setter Property="Template">
-        <Setter.Value>
-         <ControlTemplate TargetType="ListBoxItem">
-          <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
-           <ContentPresenter/>
-          </Border>
-          <ControlTemplate.Triggers>
-           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#303236"/></Trigger>
-           <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#6A202B"/></Trigger>
-           <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#BBBBBB"/></Trigger>
-          </ControlTemplate.Triggers>
-         </ControlTemplate>
-        </Setter.Value>
-       </Setter>
-      </Style>
-     </ListBox.ItemContainerStyle>
+
      <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"/></DataTemplate></ListBox.ItemTemplate>
     </ListBox>
 
