@@ -4,7 +4,7 @@
  <Grid Background="#151515">
   <Grid.Resources><BooleanToVisibilityConverter x:Key="BoolVisibility"/></Grid.Resources>
   <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="680">
-   <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="Bold" Foreground="White" TextAlignment="Center"/>
+   <TextBlock Text="{Binding Title}" FontFamily="{StaticResource HeaderFont}" FontSize="32" FontWeight="Bold" Foreground="White" TextAlignment="Center"/>
    <TextBlock Text="{Binding Message}" FontSize="18" Foreground="#CCCCCC" TextAlignment="Center" TextWrapping="Wrap" Margin="0,20,0,26"/>
    <Button Content="Database Diagnostics" Command="{Binding DiagnosticsCommand}" Style="{StaticResource PwrMenuButton}"
            Visibility="{Binding HasDiagnostics, Converter={StaticResource BoolVisibility}}"/>

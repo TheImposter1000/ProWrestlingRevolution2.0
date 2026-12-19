@@ -25,7 +25,7 @@
  </UserControl.Resources>
  <Grid Background="Black" ClipToBounds="True">
   <Image Source="{x:Static services:SkinAssets.TitleScreen}" Stretch="UniformToFill" IsHitTestVisible="False"/>
-  <TextBlock Text="PRO WRESTLING REVOLUTION" FontSize="48" FontWeight="Bold" Foreground="White"
+  <TextBlock Text="PRO WRESTLING REVOLUTION" FontFamily="{StaticResource HeaderFont}" FontSize="48" FontWeight="Bold" Foreground="White"
              HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,150,0,0">
    <TextBlock.Style>
     <Style TargetType="TextBlock">
