@@ -4,7 +4,7 @@
  xmlns:services="clr-namespace:PWR.Services">
  <UserControl.Resources>
  <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
- <Setter Property="Width" Value="236"/><Setter Property="Height" Value="36"/><Setter Property="FontSize" Value="14"/><Setter Property="Margin" Value="0,0,0,8"/>
+ <Setter Property="Width" Value="236"/><Setter Property="Height" Value="36"/><Setter Property="FontSize" Value="20"/><Setter Property="Margin" Value="0,0,0,8"/>
  </Style>
  <Style TargetType="TextBox">
  <Setter Property="Background" Value="#222428"/><Setter Property="Foreground" Value="#F2F2F2"/><Setter Property="CaretBrush" Value="White"/><Setter Property="BorderBrush" Value="#55565B"/><Setter Property="Padding" Value="6,3"/><Setter Property="FontSize" Value="14"/>
@@ -19,13 +19,13 @@
  <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False"><Border Background="#222428" BorderBrush="#55565B" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"><ScrollViewer MaxHeight="350"><ItemsPresenter/></ScrollViewer></Border></Popup>
  </Grid></ControlTemplate></Setter.Value></Setter>
  </Style>
- <Style x:Key="PanelTab" TargetType="RadioButton"><Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/><Setter Property="Foreground" Value="#DDDDDD"/><Setter Property="FontSize" Value="15"/><Setter Property="Padding" Value="14,5"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="TabSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="White"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ <Style x:Key="PanelTab" TargetType="RadioButton"><Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/><Setter Property="Foreground" Value="#DDDDDD"/><Setter Property="FontSize" Value="20"/><Setter Property="Padding" Value="14,5"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="TabSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="White"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
  </UserControl.Resources>
  <Canvas Width="1540" Height="700" ClipToBounds="True" Background="Transparent">
  <Image Source="{x:Static services:SkinAssets.DatabaseEditor}" Width="1540" Height="700" Stretch="Fill" IsHitTestVisible="False"/>
  <StackPanel Canvas.Left="18" Canvas.Top="20" Width="236">
  <TextBlock Text="{Binding SelectedDatabase.Name, TargetNullValue=No database selected}" Foreground="White" FontFamily="{StaticResource HeaderFont}" FontSize="28" TextAlignment="Center" Margin="0,0,0,18"/>
- <TextBlock Text="Current Section" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="16" Margin="0,0,0,8"/>
+ <TextBlock Text="Current Section" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="20" Margin="0,0,0,8"/>
  <ComboBox ItemsSource="{Binding Sections}" DisplayMemberPath="Name" SelectedValuePath="Table" SelectedValue="{Binding SelectedTable, Mode=TwoWay}" Height="32" Margin="0,0,0,20"/>
  <Button Content="Add New Item" Style="{StaticResource Action}" IsEnabled="False"/>
  <Button Content="Delete Item(s)" Style="{StaticResource Action}" IsEnabled="False"/>
@@ -41,7 +41,7 @@
  </StackPanel>
  <StackPanel Canvas.Left="285" Canvas.Top="15" Width="402" Orientation="Horizontal"><TextBlock Text="{Binding RecordCount}" Foreground="White" FontSize="14"/><TextBlock x:Name="HighlightedCount" Text=", 0 Items Highlighted" Foreground="White" FontSize="14"/></StackPanel>
  <TextBox x:Name="RecordSearch" Canvas.Left="285" Canvas.Top="43" Width="202" Height="30" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search records"/>
- <Button Canvas.Left="491" Canvas.Top="43" Width="78" Height="30" Margin="0" Content="Search" Style="{StaticResource Action}" Click="Search_Click"/><Button Canvas.Left="573" Canvas.Top="43" Width="114" Height="30" Margin="0" Content="Toggle List" Style="{StaticResource Action}" Click="ToggleList_Click"/><ListBox x:Name="RecordList" SelectionMode="Extended" SelectionChanged="RecordList_SelectionChanged" Canvas.Left="285" Canvas.Top="91" Width="402" Height="550" ItemsSource="{Binding Records}" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="15" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Hidden"/>
+ <Button Canvas.Left="491" Canvas.Top="43" Width="78" Height="30" Margin="0" FontSize="18" Content="Search" Style="{StaticResource Action}" Click="Search_Click"/><Button Canvas.Left="573" Canvas.Top="43" Width="126" Height="30" Margin="0" FontSize="18" Content="Toggle List" Style="{StaticResource Action}" Click="ToggleList_Click"/><ListBox x:Name="RecordList" SelectionMode="Extended" SelectionChanged="RecordList_SelectionChanged" Canvas.Left="285" Canvas.Top="91" Width="402" Height="550" ItemsSource="{Binding Records}" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="15" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Hidden"/>
  <TextBlock Canvas.Left="285" Canvas.Top="650" Width="402" Text="Select records to highlight them." Foreground="#B8B8BC" FontSize="13" TextWrapping="Wrap"/><StackPanel Canvas.Left="724" Canvas.Top="47" Orientation="Horizontal">
  <RadioButton x:Name="SummaryTab" GroupName="EditorPanel" IsChecked="True" Content="Database Summary" Style="{StaticResource PanelTab}"/>
  <RadioButton GroupName="EditorPanel" Content="Whiteboard" Style="{StaticResource PanelTab}"/>
