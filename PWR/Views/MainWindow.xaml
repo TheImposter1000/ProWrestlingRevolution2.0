@@ -4,7 +4,7 @@
  xmlns:vm="clr-namespace:PWR.ViewModels"
  xmlns:views="clr-namespace:PWR.Views"
  xmlns:services="clr-namespace:PWR.Services"
- Title="Pro Wrestling Revolution" Width="1620" Height="844" MinWidth="760" MinHeight="480"
+ FontFamily="{StaticResource BodyFont}" Title="Pro Wrestling Revolution" Width="1620" Height="844" MinWidth="760" MinHeight="480"
  WindowStartupLocation="CenterScreen" Background="Black"
  WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
  <Window.Resources>

@@ -4,7 +4,7 @@
  xmlns:services="clr-namespace:PWR.Services"
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
- mc:Ignorable="d" d:DesignWidth="1620" d:DesignHeight="844">
+ mc:Ignorable="d" d:DesignWidth="1620" d:DesignHeight="844" FontFamily="{StaticResource BodyFont}">
  <UserControl.Resources>
   <Style x:Key="OptionsMenuButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
    <Setter Property="Width" Value="336"/>
