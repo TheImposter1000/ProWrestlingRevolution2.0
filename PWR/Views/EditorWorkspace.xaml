@@ -15,17 +15,17 @@
  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
  <Grid><ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" ClickMode="Press">
  <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="#222428" BorderBrush="#55565B" BorderThickness="1"><TextBlock Text="▼" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0"/></Border></ControlTemplate></ToggleButton.Template>
- </ToggleButton><ContentPresenter Margin="8,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+ </ToggleButton><ContentPresenter Margin="8,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}}"/>
  <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False"><Border Background="#222428" BorderBrush="#55565B" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"><ScrollViewer MaxHeight="350"><ItemsPresenter/></ScrollViewer></Border></Popup>
  </Grid></ControlTemplate></Setter.Value></Setter>
  </Style>
- <Style TargetType="TabItem"><Setter Property="Foreground" Value="#EEEEEE"/><Setter Property="FontSize" Value="15"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem"><Border x:Name="TabSurface" Background="#26272B" BorderBrush="#44454A" BorderThickness="1" Padding="16,6"><ContentPresenter ContentSource="Header" HorizontalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="#37383D"/><Setter TargetName="TabSurface" Property="BorderBrush" Value="#D52232"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ <Style x:Key="PanelTab" TargetType="RadioButton"><Setter Property="Foreground" Value="#DDDDDD"/><Setter Property="FontSize" Value="15"/><Setter Property="Padding" Value="14,5"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="TabSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="TabSurface" Property="BorderBrush" Value="#D52232"/><Setter Property="Foreground" Value="White"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="#22FFFFFF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
  </UserControl.Resources>
  <Canvas Width="1540" Height="700" ClipToBounds="True" Background="#191A1C">
  <Image Source="{x:Static services:SkinAssets.DatabaseEditor}" Width="1540" Height="700" Stretch="Fill" IsHitTestVisible="False"/>
  <StackPanel Canvas.Left="18" Canvas.Top="20" Width="236">
  <TextBlock Text="Current Database" Foreground="#E9D65C" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
- <ComboBox ItemsSource="{Binding AvailableDatabases}" SelectedItem="{Binding SelectedDatabase}" DisplayMemberPath="Name" Height="32" Margin="0,0,0,18"/>
+ <TextBlock Text="{Binding SelectedDatabase.Name, TargetNullValue=No database selected}" Foreground="White" FontSize="18" Margin="0,0,0,18"/>
  <TextBlock Text="Current Section" Foreground="White" FontSize="16" Margin="0,0,0,8"/>
  <ComboBox ItemsSource="{Binding Sections}" DisplayMemberPath="Name" SelectedValuePath="Table" SelectedValue="{Binding SelectedTable, Mode=TwoWay}" Height="32" Margin="0,0,0,20"/>
  <Button Content="Add New Item" Style="{StaticResource Action}" IsEnabled="False"/>
@@ -40,14 +40,16 @@
  <Button Content="Clear Selection" Style="{StaticResource Action}" Click="Clear_Click"/>
  <Button Content="Invert Selection" Style="{StaticResource Action}" Click="Invert_Click"/>
  </StackPanel>
- <TextBlock Canvas.Left="285" Canvas.Top="8" Text="{Binding RecordCount}" Foreground="White" FontSize="14"/><TextBlock x:Name="HighlightedCount" Canvas.Left="285" Canvas.Top="25" Text="0 highlighted" Foreground="#B8B8BC" FontSize="12"/>
+ <Grid Canvas.Left="285" Canvas.Top="15" Width="402"><TextBlock Text="{Binding RecordCount}" Foreground="White" FontSize="14" HorizontalAlignment="Left"/><TextBlock x:Name="HighlightedCount" Text="0 highlighted" Foreground="White" FontSize="14" HorizontalAlignment="Right"/></Grid>
  <TextBox x:Name="RecordSearch" Canvas.Left="285" Canvas.Top="43" Width="222" Height="30" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search records"/>
  <Button Canvas.Left="511" Canvas.Top="43" Width="78" Height="30" Content="Search" Style="{StaticResource Action}" Click="Search_Click"/><Button Canvas.Left="593" Canvas.Top="43" Width="94" Height="30" Content="Toggle List" Style="{StaticResource Action}" Click="ToggleList_Click"/><ListBox x:Name="RecordList" SelectionMode="Extended" SelectionChanged="RecordList_SelectionChanged" Canvas.Left="285" Canvas.Top="91" Width="402" Height="550" ItemsSource="{Binding Records}" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="15" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
- <TextBlock Canvas.Left="285" Canvas.Top="650" Width="402" Text="Select records to highlight them." Foreground="#B8B8BC" FontSize="13" TextWrapping="Wrap"/><TabControl SelectedIndex="0" Canvas.Left="724" Canvas.Top="47" Width="793" Height="609" Background="#191A1C" BorderThickness="0">
- <TabItem Header="Database Summary">
- <ListBox ItemsSource="{Binding Summary}" Background="#191A1C" Foreground="White" BorderThickness="0" FontSize="15"/>
- </TabItem>
- <TabItem Header="Whiteboard"><TextBox AcceptsReturn="True" TextWrapping="Wrap" IsReadOnly="True" Text="Whiteboard notes will be available here." Margin="8"/></TabItem>
- </TabControl>
+ <TextBlock Canvas.Left="285" Canvas.Top="650" Width="402" Text="Select records to highlight them." Foreground="#B8B8BC" FontSize="13" TextWrapping="Wrap"/><StackPanel Canvas.Left="724" Canvas.Top="47" Orientation="Horizontal">
+ <RadioButton x:Name="SummaryTab" GroupName="EditorPanel" IsChecked="True" Content="Database Summary" Style="{StaticResource PanelTab}"/>
+ <RadioButton GroupName="EditorPanel" Content="Whiteboard" Style="{StaticResource PanelTab}"/>
+ </StackPanel>
+ <Grid Canvas.Left="724" Canvas.Top="83" Width="793" Height="573">
+ <ListBox ItemsSource="{Binding Summary}" Background="Transparent" Foreground="White" BorderThickness="0" FontSize="15"><ListBox.Style><Style TargetType="ListBox"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=SummaryTab}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ListBox.Style></ListBox>
+ <TextBlock Text="Whiteboard notes are not yet available." Foreground="#B8B8BC" Margin="8"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=SummaryTab}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+ </Grid>
  </Canvas>
 </UserControl>
