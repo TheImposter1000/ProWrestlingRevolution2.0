@@ -3,12 +3,13 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using PWR.Database;
+using PWR.Editor;
 
 namespace PWR.ViewModels;
 
 /// <summary>
-/// Presentation over actual tblContract records. Display labels never become
-/// database columns and do not change the saved contract schema.
+/// User-facing contract list backed by the current tblContract row. The contract
+/// controls are defined by the actual PWRDefault tblContract column names.
 /// </summary>
 public sealed record WorkerContractListItem(
     WorkerSectionRow Record, string Company, string ContractType,
@@ -19,85 +20,146 @@ public sealed record WorkerContractPanel(
 
 public static class WorkerContractPresentation
 {
+    // Deliberate field placement, not automatic guesses from fragments of a
+    // database column name. UID and Employee are keys owned by the database
+    // service and are not editable form fields.
+    public static IReadOnlyList<(string Title, string[] Columns)> Layout { get; } =
+    [
+        ("CONTRACT DETAILS", ["Employer", "ContractType", "ContractBegins",
+            "ExpiresIn", "Exclusive", "Touring"]),
+        ("ROSTER ASSIGNMENTS", ["Push", "Alignment", "LastTurn", "CompetesIn",
+            "Brand", "Division", "Manager", "Momentum", "RosterUsage",
+            "IntendedRole", "ShowsControl"]),
+        ("FINANCIAL TERMS", ["Pay", "Wage", "Downside", "AppearancesLeft",
+            "BonusType", "BonusAmount", "MerchandiseCut"]),
+        ("GIMMICK & PRESENTATION", ["Gimmick", "GimmickBasis",
+            "GimmickRating", "GimmickStatus", "Mask", "Moveset"]),
+        ("WORKER ROLES", ["Wrestler", "PartTime", "RoleManager", "Personality",
+            "PlayByPlay", "ColourCommentator", "Referee", "Producer"]),
+        ("CONTRACTUAL CLAUSES", ["IronClad", "OnLoan", "Developmental",
+            "CreativeControl", "HiringVeto", "WageMatching", "TravelCover"]),
+        ("WORKER IDENTITY", ["Name", "ShortName", "Picture"]),
+        ("BIOGRAPHY", ["Biography"])
+    ];
+
+    public static IReadOnlyDictionary<string, string> Labels { get; } =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Employer"] = "Company", ["ContractType"] = "Contract Type",
+            ["ContractBegins"] = "Contract Begins", ["ExpiresIn"] = "Expires In",
+            ["Exclusive"] = "Exclusive", ["Touring"] = "Touring",
+            ["Push"] = "Push", ["Alignment"] = "Alignment",
+            ["LastTurn"] = "Last Turn", ["CompetesIn"] = "Competes In",
+            ["Brand"] = "Brand", ["Division"] = "Division",
+            ["Manager"] = "Manager", ["Momentum"] = "Momentum",
+            ["RosterUsage"] = "Roster Usage", ["IntendedRole"] = "Intended Role",
+            ["ShowsControl"] = "Shows Control", ["Pay"] = "Pay Type",
+            ["Wage"] = "Wage", ["Downside"] = "Downside Guarantee",
+            ["AppearancesLeft"] = "Appearances Left", ["BonusType"] = "Bonus Type",
+            ["BonusAmount"] = "Bonus Amount", ["MerchandiseCut"] = "Merchandise Cut",
+            ["Gimmick"] = "Gimmick", ["GimmickBasis"] = "Gimmick Basis",
+            ["GimmickRating"] = "Gimmick Rating", ["GimmickStatus"] = "Gimmick Status",
+            ["Mask"] = "Mask", ["Moveset"] = "Moveset",
+            ["Wrestler"] = "Wrestler", ["PartTime"] = "Part Time",
+            ["RoleManager"] = "Manager", ["Personality"] = "Personality",
+            ["PlayByPlay"] = "Play by Play", ["ColourCommentator"] = "Color",
+            ["Referee"] = "Referee", ["Producer"] = "Producer",
+            ["IronClad"] = "Iron Clad", ["OnLoan"] = "On Loan",
+            ["Developmental"] = "Developmental", ["CreativeControl"] = "Creative Control",
+            ["HiringVeto"] = "Hiring Veto", ["WageMatching"] = "Wage Matching",
+            ["TravelCover"] = "Travel Covered", ["Name"] = "Contract Name",
+            ["ShortName"] = "Short Name", ["Picture"] = "Picture",
+            ["Biography"] = "Biography"
+        };
+
+    private static readonly HashSet<string> ExpectedColumns =
+        Layout.SelectMany(section => section.Columns)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    public static IReadOnlyList<string> UnmappedColumns(IEnumerable<WorkerGeneralField> fields) =>
+        fields.Select(field => field.Column)
+            .Where(column => !ExpectedColumns.Contains(column))
+            .ToArray();
+
+    public static IReadOnlyList<WorkerContractPanel> Panels(
+        IEnumerable<WorkerGeneralField> fields)
+    {
+        var dictionary = fields.ToDictionary(field => field.Column,
+            StringComparer.OrdinalIgnoreCase);
+        return Layout.Select(section => new WorkerContractPanel(section.Title,
+            section.Columns.Where(dictionary.ContainsKey)
+                .Select(column => dictionary[column]).ToArray())).ToArray();
+    }
+
     public static IReadOnlyList<WorkerContractListItem> Selection(
-        IEnumerable<WorkerSectionRow> records) => records.Select(row =>
+        IEnumerable<WorkerSectionRow> records,
+        IReadOnlyList<WorkerOption>? employers = null) => records.Select(row =>
             new WorkerContractListItem(
                 row,
-                Value(row, "CompanyName", "EmployerName", "EmployerInitials",
-                    "CompanyInitials", "CompanyUID", "CompanyID", "Company", "Employer"),
-                Value(row, "ContractType", "DealType", "AgreementType",
-                    "EmploymentType", "Type"),
-                Value(row, "StartDate", "ContractStart", "DateStarted",
-                    "DateSigned", "Start"),
-                Value(row, "EndDate", "ExpiryDate", "ExpirationDate",
-                    "ContractEnd", "Expires"),
-                Value(row, "ContractStatus", "Status", "IsActive", "Active"))
+                EmployerName(row, employers),
+                ContractType(row),
+                Date(row, "ContractBegins"),
+                Expiration(row),
+                Status(row))
         ).ToArray();
+
+    private static string EmployerName(WorkerSectionRow row,
+        IReadOnlyList<WorkerOption>? employers)
+    {
+        var raw = Raw(row, "Employer");
+        if (raw is not null && int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
+            NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
+        {
+            var name = employers?.FirstOrDefault(option => option.Code == id)?.Label;
+            if (!string.IsNullOrWhiteSpace(name)) return name;
+            return "Company #" + id.ToString(CultureInfo.InvariantCulture);
+        }
+        return Value(row, "EmployerInitials", "CompanyName", "EmployerName");
+    }
+
+    private static string ContractType(WorkerSectionRow row)
+    {
+        // The Byte codes have not been certified against the PWR lookup table.
+        // Display the real stored value rather than inventing a Written/Handshake
+        // mapping that could misidentify every existing contract.
+        var raw = Raw(row, "ContractType");
+        return raw is null ? "Not set" : "Type " +
+            Convert.ToString(raw, CultureInfo.InvariantCulture);
+    }
+
+    private static string Date(WorkerSectionRow row, string field)
+    {
+        var raw = Raw(row, field);
+        if (raw is DateTime date) return date.ToString("d", CultureInfo.CurrentCulture);
+        return raw is null ? "Not set" :
+            Convert.ToString(raw, CultureInfo.CurrentCulture) ?? "Not set";
+    }
+
+    private static string Expiration(WorkerSectionRow row)
+    {
+        var raw = Raw(row, "ExpiresIn");
+        return raw is null ? "Not set" :
+            Convert.ToString(raw, CultureInfo.InvariantCulture) ?? "Not set";
+    }
+
+    private static string Status(WorkerSectionRow row)
+    {
+        // The default database has no separately approved contract Status field.
+        // Do not infer one from expiry duration without the game date.
+        return "Database contract";
+    }
+
+    private static object? Raw(WorkerSectionRow row, string field) =>
+        row.Values.TryGetValue(field, out var raw) && raw is not DBNull ? raw : null;
 
     private static string Value(WorkerSectionRow row, params string[] names)
     {
         foreach (var name in names)
         {
-            if (!row.Values.TryGetValue(name, out var value) || value is null
-                || value is DBNull)
-                continue;
-            if (value is DateTime date)
-                return date.ToString("d", CultureInfo.CurrentCulture);
-            if (value is bool enabled)
-                return enabled ? "Yes" : "No";
-            var text = Convert.ToString(value, CultureInfo.CurrentCulture);
-            if (!string.IsNullOrWhiteSpace(text))
-                return text;
+            var raw = Raw(row, name);
+            if (raw is not null && !string.IsNullOrWhiteSpace(Convert.ToString(raw)))
+                return Convert.ToString(raw, CultureInfo.CurrentCulture)!;
         }
         return "Not set";
     }
-
-    public static IReadOnlyList<WorkerContractPanel> Panels(
-        IEnumerable<WorkerGeneralField> fields)
-    {
-        var buckets = Enumerable.Range(0, 8)
-            .Select(_ => new List<WorkerGeneralField>()).ToArray();
-        foreach (var field in fields)
-            buckets[PanelIndex(field.Column)].Add(field);
-        string[] titles =
-        [
-            "CONTRACT DETAILS", "FINANCIAL TERMS", "DATES & DURATION",
-            "POSITION & EXPECTATIONS", "RESTRICTIONS", "APPEARANCES",
-            "CONTRACT OPTIONS", "OTHER TERMS"
-        ];
-        return titles.Select((title, index) =>
-            new WorkerContractPanel(title, buckets[index])).ToArray();
-    }
-
-    private static int PanelIndex(string column)
-    {
-        var c = column.ToLowerInvariant();
-        if (Has(c, "company", "employer", "promotion", "agreementtype",
-            "contracttype", "dealtype", "contractname", "employmenttype"))
-            return 0;
-        if (Has(c, "wage", "salary", "payment", "payper", "payrate",
-            "bonus", "guarantee", "downside", "amount", "income",
-            "merchandise", "royalty", "expense", "financial"))
-            return 1;
-        if (Has(c, "start", "enddate", "expiry", "expire", "expiration",
-            "signeddate", "length", "duration", "months", "years",
-            "renewaldate", "contractend", "dateend"))
-            return 2;
-        if (Has(c, "push", "position", "role", "brand", "creative",
-            "morale", "perception", "usage", "promised", "expectation"))
-            return 3;
-        if (Has(c, "exclusive", "restriction", "outside", "compete",
-            "noncompete", "territory", "permission", "availability"))
-            return 4;
-        if (Has(c, "appearance", "event", "shows", "match", "booking",
-            "datesper", "minimumdate", "schedule"))
-            return 5;
-        if (Has(c, "option", "clause", "control", "renew",
-            "termination", "notice", "release", "extension"))
-            return 6;
-        return 7;
-    }
-
-    private static bool Has(string text, params string[] parts) =>
-        parts.Any(text.Contains);
 }
