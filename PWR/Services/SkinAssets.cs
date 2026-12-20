@@ -54,6 +54,35 @@ public static class SkinAssets
 
     private static BitmapSource? Load(string folder, string name)
     {
+        // FieldPack is part of the application, not an optional loose skin.
+        // Loading its embedded original PNGs prevents an absent output-folder
+        // copy from silently replacing the supplied art with a fallback border.
+        if (folder == "Buttons" &&
+            (name.StartsWith("PWR_TextField_", StringComparison.Ordinal) ||
+             name.StartsWith("PWR_Dropdown_", StringComparison.Ordinal) ||
+             name.StartsWith("PWR_NumberField_", StringComparison.Ordinal) ||
+             name.StartsWith("PWR_Multiline_", StringComparison.Ordinal) ||
+             name.StartsWith("PWR_Checkbox_", StringComparison.Ordinal) ||
+             name.StartsWith("PWR_Radio_", StringComparison.Ordinal)))
+        {
+            try
+            {
+                var uri = new Uri("/PWR;component/Skins/Buttons/" + name,
+                    UriKind.Relative);
+                var embedded = new BitmapImage();
+                embedded.BeginInit();
+                embedded.UriSource = uri;
+                embedded.CacheOption = BitmapCacheOption.OnLoad;
+                embedded.EndInit();
+                embedded.Freeze();
+                return embedded;
+            }
+            catch (Exception ex)
+            {
+                new DiagnosticLog().Write("Unable to load embedded FieldPack graphic: " + name, ex);
+            }
+        }
+
         var path = Path.Combine(GamePaths.Skins, folder, name);
         try
         {
