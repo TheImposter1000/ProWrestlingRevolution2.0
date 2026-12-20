@@ -10,39 +10,7 @@
  Width="1672" Height="941" Background="#0C0D12" Foreground="White" FontFamily="{StaticResource BodyFont}">
 
     <UserControl.Resources>
-        <Style x:Key="SkillsBottomButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <skin:PwrFieldSurface x:Name="Surface"
-                             Skin="{x:Static services:SkinAssets.MultilineNormal}"
-                             RightSlice="4"
-                             IsHitTestVisible="False"/>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Skin"
-                Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Surface" Property="Skin"
-                Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        
     </UserControl.Resources>
  <Canvas Width="1672" Height="941" ClipToBounds="True" Background="#0B0C10">
     <Border Canvas.Left="13" Canvas.Top="25" Width="396" Height="532" Background="#101116" BorderBrush="#66666C" BorderThickness="1.4"/>
@@ -240,7 +208,7 @@
          except while the user actively chooses a different section. -->
         <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="911"
             Width="92" Height="24" Content="WORKER SECTIONS" FontSize="13"
-            Style="{StaticResource SkillsBottomButton}"
+            Style="{StaticResource PwrWorkerButton}"
             Click="WorkerSections_Click" ToolTip="Switch between worker editor sections" HorizontalAlignment="Center" VerticalAlignment="Top"/>
         <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
            DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
@@ -256,7 +224,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Button Content="{Binding Label}" Command="{Binding Command}"
-                                    Style="{StaticResource SkillsBottomButton}" Width="211" Height="39"
+                                    Style="{StaticResource PwrWorkerButton}" Width="211" Height="39"
                                     FontSize="15" Margin="0,0,0,4"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -267,9 +235,9 @@
         <Button Canvas.Left="124" Canvas.Top="911" Width="88" Height="24"
             Content="SAVE" FontSize="13" Command="{Binding SaveCommand}"
             IsEnabled="{Binding Available}"
-            Style="{StaticResource SkillsBottomButton}" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.305,0.437"/>
+            Style="{StaticResource PwrWorkerButton}" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.305,0.437"/>
         <Button Canvas.Left="218" Canvas.Top="911" Width="92" Height="24"
             Content="BACK" FontSize="13" Command="{Binding BackCommand}"
-            Style="{StaticResource SkillsBottomButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            Style="{StaticResource PwrWorkerButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
  </Canvas>
 </UserControl>
