@@ -13,7 +13,8 @@ public sealed class WorkerGeneralLayoutTests
         {
             WorkerGeneralLayout.Personal, WorkerGeneralLayout.Background,
             WorkerGeneralLayout.Physical, WorkerGeneralLayout.Roles,
-            WorkerGeneralLayout.Status, WorkerGeneralLayout.Locations,
+            WorkerGeneralLayout.Status, WorkerGeneralLayout.StatusStorage,
+            WorkerGeneralLayout.Locations,
             WorkerGeneralLayout.Languages, WorkerGeneralLayout.Other
         };
         var columns = groups.SelectMany(group => group.Select(field => field.Column)).ToArray();
@@ -34,9 +35,12 @@ public sealed class WorkerGeneralLayoutTests
                 "PlayByPlay", "Color", "Referee", "Producer" },
             WorkerGeneralLayout.Roles.Select(f => f.Column).ToArray());
         CollectionAssert.AreEqual(
-            new[] { "User", "Regen", "Active", "Dead", "LeftTheBusiness",
-                "Deceased", "Retired", "NonWrestler", "Famous" },
+            new[] { "User", "Regen" },
             WorkerGeneralLayout.Status.Select(f => f.Column).ToArray());
+        CollectionAssert.AreEqual(
+            new[] { "Active", "LeftTheBusiness", "Deceased", "Dead",
+                "Retired", "NonWrestler", "Famous" },
+            WorkerGeneralLayout.StatusStorage.Select(f => f.Column).ToArray());
         CollectionAssert.AreEqual(
             new[] { "USA", "Canada", "Mexico", "SouthAmerica", "Japan", "UK", "Europe",
                 "OZ", "India", "ContinentalAsia", "Africa" },
