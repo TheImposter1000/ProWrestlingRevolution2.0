@@ -31,21 +31,8 @@ public partial class EditorWorkspace : UserControl
 
     private void OpenWorker(object? uid)
     {
-        if (DataContext is not EditorViewModel model || !model.IsWorkerSection ||
-            model.SelectedDatabase is null) return;
-        try
-        {
-            var dialog = new WorkerGeneralWindow(model.SelectedDatabase.DefaultDatabasePath, uid)
-            {
-                Owner = Window.GetWindow(this)
-            };
-            if (dialog.ShowDialog() == true) model.RefreshWorkerRecords();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(Window.GetWindow(this), ex.Message, "Worker Editor",
-                MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        if (DataContext is EditorViewModel model && model.IsWorkerSection)
+            model.OpenWorker?.Invoke(uid);
     }
     private void SelectAll_Click(object sender, RoutedEventArgs e) => RecordList.SelectAll();
     private void Clear_Click(object sender, RoutedEventArgs e) => RecordList.UnselectAll();

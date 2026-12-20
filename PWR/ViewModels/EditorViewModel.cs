@@ -85,6 +85,8 @@ public sealed class EditorViewModel : ViewModelBase
         LoadRecords();
         Summary = Sections.Select(s => $"{s.Name}: {_access.CountEditorSection(SelectedDatabase.DefaultDatabasePath, s.Table):N0} Items").ToArray();
     }
+    public Action<object?>? OpenWorker { get; set; }
+    public void SetWorkerError(string message) => InspectionStatus = message;
     public string CreationStatus { get => _creationStatus; private set => Set(ref _creationStatus, value); }
     public string InspectionStatus { get => _inspectionStatus; private set => Set(ref _inspectionStatus, value); }
     public ICommand CreateDatabaseCommand { get; }

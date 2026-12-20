@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows.Input;
 using System.Globalization;
 using System.IO;
 using System.Windows.Media.Imaging;
@@ -108,6 +109,10 @@ public static class WorkerGeneralLayout
 public sealed class WorkerGeneralViewModel : ViewModelBase
 {
     private readonly WorkerGeneralDatabaseService _database;
+    private readonly Action _back;
+    private readonly Action _saved;
+    public ICommand BackCommand { get; }
+    public ICommand SaveCommand { get; }
     private readonly Dictionary<string, WorkerGeneralField> _fields;
     private object? _workerUid;
     private string _biography = "";
@@ -168,8 +173,12 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     public bool PictureColumnExists => _pictureColumnExists;
     public string Caption => IsExisting ? "EDIT WORKER" : "NEW WORKER";
 
-    public WorkerGeneralViewModel(string databasePath, object? workerUid)
+    public WorkerGeneralViewModel(string databasePath, object? workerUid, Action back, Action saved)
     {
+        _back = back;
+        _saved = saved;
+        BackCommand = new RelayCommand(() => _back());
+        SaveCommand = new RelayCommand(() => { if (TrySave()) _saved(); });
         _database = new WorkerGeneralDatabaseService(databasePath);
         _workerUid = workerUid;
         Personal = Create(WorkerGeneralLayout.Personal);

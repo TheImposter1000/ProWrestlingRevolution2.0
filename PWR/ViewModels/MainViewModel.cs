@@ -34,6 +34,26 @@ public sealed class MainViewModel : ViewModelBase
         var editorDatabases = new EditorDatabaseService();
         var editorDialogs = new EditorDialogService(editorDatabases, log);
         var editor = new EditorViewModel(editorDialogs.CreateDatabase, HomeCommand, DatabaseCommand, editorDatabases, database, log);
+        editor.OpenWorker = uid =>
+        {
+            if (editor.SelectedDatabase is null) return;
+            try
+            {
+                CurrentPage = new WorkerGeneralViewModel(
+                    editor.SelectedDatabase.DefaultDatabasePath, uid,
+                    () => CurrentPage = editor,
+                    () =>
+                    {
+                        editor.RefreshWorkerRecords();
+                        CurrentPage = editor;
+                    });
+            }
+            catch (Exception ex)
+            {
+                log.Write("Unable to open worker editor", ex);
+                editor.SetWorkerError(ex.Message);
+            }
+        };
         var newGame = new MenuPageViewModel("New Game", "New game initialization awaits the approved database mapping.", HomeCommand);
         var loadGame = new MenuPageViewModel("Load Game", "Save game loading has not yet been implemented.", HomeCommand);
         OptionsViewModel? options = null;
