@@ -1,15 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.IO;
-using System.Windows.Input;
-using Microsoft.Win32;
-using PWR.Services;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using PWR.ViewModels;
-using PWR.Editor;
 
 namespace PWR.Views;
 
@@ -20,53 +15,6 @@ public partial class WorkerGeneralView : UserControl
         InitializeComponent();
         if (DesignerProperties.GetIsInDesignMode(this))
             DataContext = new WorkerGeneralDesignData();
-    }
-
-    private void Portrait_Click(object sender, MouseButtonEventArgs e)
-    {
-        if (DataContext is not WorkerGeneralViewModel worker) return;
-        try
-        {
-            var peopleFolder = Path.Combine(GamePaths.Pictures, "People");
-            Directory.CreateDirectory(peopleFolder);
-            var chooser = new OpenFileDialog
-            {
-                Title = "Select Worker Portrait",
-                Filter = "PNG images (*.png)|*.png|JPEG images (*.jpg;*.jpeg)|*.jpg;*.jpeg",
-                InitialDirectory = peopleFolder,
-                CheckFileExists = true,
-                Multiselect = false
-            };
-            if (chooser.ShowDialog() != true) return;
-
-            var source = Path.GetFullPath(chooser.FileName);
-            var name = Path.GetFileName(source);
-            var destination = Path.GetFullPath(Path.Combine(peopleFolder, name));
-            if (!string.Equals(source, destination, StringComparison.OrdinalIgnoreCase))
-            {
-                if (File.Exists(destination))
-                {
-                    var stem = Path.GetFileNameWithoutExtension(name);
-                    var ext = Path.GetExtension(name);
-                    var index = 1;
-                    do
-                    {
-                        name = stem + "_" + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ext;
-                        destination = Path.Combine(peopleFolder, name);
-                        index++;
-                    }
-                    while (File.Exists(destination));
-                }
-                File.Copy(source, destination, overwrite: false);
-            }
-            worker.PictureName = name;
-            e.Handled = true;
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show("Unable to select portrait. " + ex.Message,
-                "Worker Editor", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
     }
 
     private void WorkerDateButton_Click(object sender, RoutedEventArgs e)
@@ -84,16 +32,12 @@ public partial class WorkerGeneralView : UserControl
 // Designer-only preview. Never opens a database or writes game data.
 public sealed class WorkerGeneralDesignData
 {
-    public string PictureName { get; set; } = "worker_portrait.png";
-    public string Biography { get; set; } = "Sample worker biography.";
+    public string Caption => "NEW WORKER";
+    public string PictureName => "worker_portrait.png";
+    public string Biography => "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
     public string BiographyCount => "132 / 5,000";
     public string Error => "";
     public object? Portrait => null;
-    public bool IsExisting => true;
-    public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; } =
-        WorkerSectionCatalog.Sections.Select(section =>
-            new WorkerEditorNavigationItem(section.Key, section.Label,
-                new RelayCommand(() => { }))).ToArray();
 
     public IReadOnlyList<WorkerGeneralField> Personal { get; } = Make(WorkerGeneralLayout.Personal);
     public IReadOnlyList<WorkerGeneralField> Background { get; } = Make(WorkerGeneralLayout.Background);
@@ -102,10 +46,10 @@ public sealed class WorkerGeneralDesignData
     public IReadOnlyList<WorkerGeneralField> Status { get; } = Make(WorkerGeneralLayout.Status, true);
     public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
     public IReadOnlyList<string> InRingStatusOptions { get; } = ["Active", "Retired", "Not a Wrestler"];
-    public IReadOnlyList<WorkerOption> FameOptions { get; } = WorkerEditorLookups.Famous;
+    public IReadOnlyList<int> FameOptions { get; } = Enumerable.Range(0, 256).ToArray();
     public string GameStatus { get; set; } = "Active";
     public string InRingStatus { get; set; } = "Active";
-    public int FameLevel { get; set; } = 1;
+    public int FameLevel { get; set; }
     public bool FameAvailable => true;
     public IReadOnlyList<WorkerGeneralField> Locations { get; } = Make(WorkerGeneralLayout.Locations, true);
     public IReadOnlyList<WorkerGeneralField> Languages { get; } = Make(WorkerGeneralLayout.Languages);
@@ -128,7 +72,7 @@ public sealed class WorkerGeneralDesignData
                     ? typeof(int) : typeof(string);
             object? value = flags ? d.Column is "Wrestler" or "Active" or "USA"
                 : type == typeof(DateTime) ? d.Column == "Born" ? new DateTime(1990, 5, 12) : null
-                : type == typeof(int) ? d.Column.StartsWith("Speak", StringComparison.OrdinalIgnoreCase) ? 4 : 75 : d.Column switch
+                : type == typeof(int) ? 75 : d.Column switch
                 {
                     "Name" => "Sample Wrestler",
                     "Short Name" => "Sample",
@@ -165,11 +109,9 @@ public sealed class WorkerGeneralDesignField
     public bool IsDate { get; set; }
     public bool IsNumber { get; set; }
     public bool IsSelection { get; set; }
-    public bool IsCodedSelection { get; set; }
-    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection && !IsCodedSelection;
+    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection;
     public DateTime? Date { get; set; }
     public IReadOnlyList<string> Options { get; set; } = Array.Empty<string>();
-    public IReadOnlyList<WorkerOption> CodeOptions { get; set; } = WorkerEditorLookups.LanguageProficiency;
-    public int? SelectedCode { get; set; } = 4;
-    public IReadOnlyList<WorkerOption> LanguageOptions => WorkerEditorLookups.LanguageProficiency;
+    public IReadOnlyList<string> LanguageOptions { get; } =
+        Enumerable.Range(0, 101).Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 }
