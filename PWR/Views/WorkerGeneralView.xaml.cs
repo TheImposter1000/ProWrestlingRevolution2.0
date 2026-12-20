@@ -33,8 +33,8 @@ public partial class WorkerGeneralView : UserControl
 public sealed class WorkerGeneralDesignData
 {
     public string Caption => "NEW WORKER";
-    public string PictureName => "worker_portrait.png";
-    public string Biography => "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
+    public string PictureName { get; set; } = "worker_portrait.png";
+    public string Biography { get; set; } = "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
     public string BiographyCount => "132 / 5,000";
     public string Error => "";
     public object? Portrait => null;
@@ -44,6 +44,13 @@ public sealed class WorkerGeneralDesignData
     public IReadOnlyList<WorkerGeneralField> Physical { get; } = Make(WorkerGeneralLayout.Physical);
     public IReadOnlyList<WorkerGeneralField> Roles { get; } = Make(WorkerGeneralLayout.Roles, true);
     public IReadOnlyList<WorkerGeneralField> Status { get; } = Make(WorkerGeneralLayout.Status, true);
+    public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
+    public IReadOnlyList<string> InRingStatusOptions { get; } = ["Active", "Retired", "Not a Wrestler"];
+    public IReadOnlyList<int> FameOptions { get; } = Enumerable.Range(0, 256).ToArray();
+    public string GameStatus { get; set; } = "Active";
+    public string InRingStatus { get; set; } = "Active";
+    public int FameLevel { get; set; }
+    public bool FameAvailable => true;
     public IReadOnlyList<WorkerGeneralField> Locations { get; } = Make(WorkerGeneralLayout.Locations, true);
     public IReadOnlyList<WorkerGeneralField> Languages { get; } = Make(WorkerGeneralLayout.Languages);
     public IReadOnlyList<WorkerGeneralField> Other { get; } = Make(WorkerGeneralLayout.Other);
