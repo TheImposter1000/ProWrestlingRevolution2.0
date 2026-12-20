@@ -1,0 +1,196 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using PWR.Database;
+using PWR.Validation;
+
+namespace PWR.ViewModels;
+
+public sealed class WorkerGeneralField : ViewModelBase
+{
+    private string _text = "";
+    private bool _checked;
+    private bool _available;
+    private bool _isBoolean;
+
+    public string Column { get; }
+    public string Label { get; }
+    public string Text { get => _text; set => Set(ref _text, value); }
+    public bool Checked { get => _checked; set => Set(ref _checked, value); }
+    public bool Available { get => _available; set => Set(ref _available, value); }
+    public bool IsBoolean { get => _isBoolean; set => Set(ref _isBoolean, value); }
+    public WorkerGeneralField(string column, string label, bool boolean = false)
+    {
+        Column = column;
+        Label = label;
+        IsBoolean = boolean;
+    }
+
+    public void Load(object? value, Type columnType)
+    {
+        Available = true;
+        IsBoolean = columnType == typeof(bool);
+        if (IsBoolean)
+            Checked = value is not null && value is not DBNull && Convert.ToBoolean(value, CultureInfo.InvariantCulture);
+        else
+            Text = value is null or DBNull ? "" :
+                value is DateTime d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) :
+                Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+    }
+}
+
+public static class WorkerGeneralLayout
+{
+    public static IReadOnlyList<(string Column, string Label)> Personal { get; } =
+    [
+        ("Name", "Name"), ("Short Name", "Short Name"), ("Born", "Born"),
+        ("Debut", "Debut"), ("Death", "Death"), ("Sexuality", "Sexuality"),
+        ("OrganicBio", "Organic Bio"), ("Hair", "Hair")
+    ];
+    public static IReadOnlyList<(string Column, string Label)> Background { get; } =
+    [
+        ("Race", "Race"), ("Gender", "Gender"), ("Nationality", "Nationality"),
+        ("Pronouns", "Pronouns"), ("BasedIn", "Based In"), ("Hometown", "Hometown")
+    ];
+    public static IReadOnlyList<(string Column, string Label)> Physical { get; } =
+    [
+        ("CompetesAgainst", "Competes Against"), ("Relationship", "Relationship"),
+        ("BodyType", "Body Type"), ("WorkerHeight", "Height"),
+        ("WorkerWeight", "Weight"), ("WorkerMinWeight", "Minimum Weight"),
+        ("WorkerMaxWeight", "Maximum Weight")
+    ];
+    public static IReadOnlyList<(string Column, string Label)> Roles { get; } =
+    [
+        ("Wrestler", "Wrestler"), ("Part_Time", "Part Time"), ("Manager", "Manager"),
+        ("Personality", "Personality"), ("PlayByPlay", "Play by Play"),
+        ("Color", "Color"), ("Referee", "Referee"), ("Producer", "Producer")
+    ];
+    public static IReadOnlyList<(string Column, string Label)> Status { get; } =
+    [
+        ("User", "User"), ("Regen", "Regen"), ("Active", "Active"),
+        ("Dead", "Dead"), ("LeftTheBusiness", "Left Business"),
+        ("Deceased", "Deceased"), ("Retired", "Retired"),
+        ("NonWrestler", "Nonwrestler"), ("Famous", "Famous")
+    ];
+    public static IReadOnlyList<(string Column, string Label)> Locations { get; } =
+    [
+        ("Canada", "Canada"), ("Mexico", "Mexico"),
+        ("SouthAmerica", "South America"), ("Japan", "Japan"),
+        ("Europe", "Europe"), ("India", "India"),
+        ("ContinentalAsia", "Continental Asia"), ("Africa", "Africa")
+    ];
+    public static IReadOnlyList<(string Column, string Label)> Languages { get; } =
+    [
+        ("Speak_English", "English"), ("Speak_Japanese", "Japanese"),
+        ("Speak_French", "French"), ("Speak_Spanish", "Spanish"),
+        ("Speak_Mediterranean", "Mediterranean"), ("Speak_Germanic", "Germanic"),
+        ("Speak_Slavic", "Slavic"), ("Speaks_Hindi", "Hindi")
+    ];
+    public static IReadOnlyList<(string Column, string Label)> Other { get; } =
+    [
+        ("Style", "Style"), ("Loyalty", "Loyalty"), ("LoyalStrength", "Loyalty Strength"),
+        ("LoyaltyType", "Loyalty Type"), ("Moveset", "Moveset"), ("Mask", "Mask"),
+        ("Age_Matures", "Age Matures"), ("Age_Declines", "Age Declines"),
+        ("Age_Relevant", "Age Relevant"), ("Age_Retirement", "Age Retirement"),
+        ("FaceGimmicks", "Face Gimmicks"), ("FaceGimmicks_Basis", "Face Basis"),
+        ("HeelGimmicks", "Heel Gimmicks"), ("HeelGimmicks_Basis", "Heel Basis"),
+        ("CareerGoals", "Career Goals")
+    ];
+}
+
+public sealed class WorkerGeneralViewModel : ViewModelBase
+{
+    private readonly WorkerGeneralDatabaseService _database;
+    private readonly Dictionary<string, WorkerGeneralField> _fields;
+    private object? _workerUid;
+    private string _biography = "";
+    private string _pictureName = "";
+    private string _error = "";
+    private bool _isSaving;
+    private bool _pictureColumnExists;
+
+    private static WorkerGeneralField[] Create(IReadOnlyList<(string Column, string Label)> definitions) =>
+        definitions.Select(d => new WorkerGeneralField(d.Column, d.Label)).ToArray();
+
+    public IReadOnlyList<WorkerGeneralField> Personal { get; }
+    public IReadOnlyList<WorkerGeneralField> Background { get; }
+    public IReadOnlyList<WorkerGeneralField> Physical { get; }
+    public IReadOnlyList<WorkerGeneralField> Roles { get; }
+    public IReadOnlyList<WorkerGeneralField> Status { get; }
+    public IReadOnlyList<WorkerGeneralField> Locations { get; }
+    public IReadOnlyList<WorkerGeneralField> Languages { get; }
+    public IReadOnlyList<WorkerGeneralField> Other { get; }
+    public string Biography
+    {
+        get => _biography;
+        set
+        {
+            if (Set(ref _biography, value))
+                Set(ref _biographyCount, $"{DescriptiveTextRules.CharacterCount(value):N0} / {DescriptiveTextRules.MaxCharacters:N0}", nameof(BiographyCount));
+        }
+    }
+    private string _biographyCount = $"0 / {DescriptiveTextRules.MaxCharacters:N0}";
+    public string BiographyCount => _biographyCount;
+    public string PictureName { get => _pictureName; set => Set(ref _pictureName, value); }
+    public string Error { get => _error; private set => Set(ref _error, value); }
+    public bool IsSaving { get => _isSaving; private set => Set(ref _isSaving, value); }
+    public bool IsExisting => _workerUid is not null;
+    public object? WorkerUid => _workerUid;
+    public bool PictureColumnExists => _pictureColumnExists;
+    public string Caption => IsExisting ? "EDIT WORKER" : "NEW WORKER";
+
+    public WorkerGeneralViewModel(string databasePath, object? workerUid)
+    {
+        _database = new WorkerGeneralDatabaseService(databasePath);
+        _workerUid = workerUid;
+        Personal = Create(WorkerGeneralLayout.Personal);
+        Background = Create(WorkerGeneralLayout.Background);
+        Physical = Create(WorkerGeneralLayout.Physical);
+        Roles = Create(WorkerGeneralLayout.Roles);
+        Status = Create(WorkerGeneralLayout.Status);
+        Locations = Create(WorkerGeneralLayout.Locations);
+        Languages = Create(WorkerGeneralLayout.Languages);
+        Other = Create(WorkerGeneralLayout.Other);
+        _fields = new[] { Personal, Background, Physical, Roles, Status, Locations, Languages, Other }
+            .SelectMany(group => group).ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
+        Load();
+    }
+
+    private void Load()
+    {
+        var record = _database.Read(_workerUid);
+        foreach (var field in _fields.Values)
+        {
+            if (record.WorkerColumnTypes.TryGetValue(field.Column, out var type))
+                field.Load(record.Values.TryGetValue(field.Column, out var value) ? value : null, type);
+        }
+        _pictureColumnExists = record.WorkerColumnTypes.ContainsKey("Picture");
+        PictureName = record.Values.TryGetValue("Picture", out var picture) && picture is not DBNull
+            ? Convert.ToString(picture, CultureInfo.InvariantCulture) ?? "" : "";
+        Biography = record.Biography;
+    }
+
+    public bool TrySave()
+    {
+        if (IsSaving) return false;
+        IsSaving = true;
+        Error = "";
+        try
+        {
+            if (string.IsNullOrWhiteSpace(_fields["Name"].Text))
+                throw new ArgumentException("A worker name is required.");
+            DescriptiveTextRules.Validate(Biography, nameof(Biography));
+            var values = _fields.Values.Where(f => f.Available).ToDictionary(
+                f => f.Column, f => f.IsBoolean ? (object)f.Checked : f.Text,
+                StringComparer.OrdinalIgnoreCase);
+            if (_pictureColumnExists) values["Picture"] = PictureName;
+            _workerUid = _database.Save(_workerUid, values, Biography);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Error = ex.Message;
+            return false;
+        }
+        finally { IsSaving = false; }
+    }
+}
