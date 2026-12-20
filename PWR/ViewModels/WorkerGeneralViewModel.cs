@@ -116,7 +116,9 @@ public sealed class WorkerGeneralField : ViewModelBase
             value = Column.Equals("USA", StringComparison.OrdinalIgnoreCase) ? true
                 : Column.Equals("Speak_English", StringComparison.OrdinalIgnoreCase) ? 5
                 : Column.Equals("WorkerHeight", StringComparison.OrdinalIgnoreCase) ? 70
-                : isDropdown ? 1 : IsWeightColumn(Column) ? 60
+                : isDropdown ? 1 : (Column.Equals("WorkerWeight", StringComparison.OrdinalIgnoreCase)
+                    || Column.Equals("WorkerMinWeight", StringComparison.OrdinalIgnoreCase)
+                    || Column.Equals("WorkerMaxWeight", StringComparison.OrdinalIgnoreCase)) ? 60
                 : WorkerEditorDefaults.Resolve(Column, columnType, codedOptions);
         }
         Available = true;
