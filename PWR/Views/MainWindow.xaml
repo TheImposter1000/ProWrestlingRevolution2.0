@@ -22,7 +22,7 @@
   </DataTemplate>
  </Window.Resources>
  <!-- All full-screen pages share the application's native 1672 x 941 canvas. -->
- <Viewbox Stretch="Uniform" StretchDirection="Uniform">
+ <Viewbox Stretch="Uniform" StretchDirection="Both">
   <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
    <ContentControl Content="{Binding CurrentPage}"
                    HorizontalContentAlignment="Stretch"
