@@ -13,6 +13,7 @@
   <DataTemplate DataType="{x:Type vm:MenuPageViewModel}"><views:MenuPageView/></DataTemplate>
   <DataTemplate DataType="{x:Type vm:EditorViewModel}"><views:EditorView/></DataTemplate>
   <DataTemplate DataType="{x:Type vm:WorkerGeneralViewModel}"><views:WorkerGeneralView/></DataTemplate>
+  <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}"><views:WorkerSectionView/></DataTemplate>
   <DataTemplate DataType="{x:Type vm:DatabaseViewModel}">
    <DockPanel Margin="28">
     <Button DockPanel.Dock="Bottom" Content="Back to Editor" HorizontalAlignment="Left" Margin="0,12,0,0"
