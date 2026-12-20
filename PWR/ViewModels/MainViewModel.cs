@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using System.Windows;
 using PWR.Database;
 using PWR.Services;
 namespace PWR.ViewModels;
@@ -36,7 +37,12 @@ public sealed class MainViewModel : ViewModelBase
         var editor = new EditorViewModel(editorDialogs.CreateDatabase, HomeCommand, DatabaseCommand, editorDatabases, database, log);
         editor.OpenWorker = uid =>
         {
-            if (editor.SelectedDatabase is null) return;
+            if (editor.SelectedDatabase is null)
+            {
+                MessageBox.Show("Select an editor database before adding a worker.",
+                    "Worker Editor", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
             try
             {
                 CurrentPage = new WorkerGeneralViewModel(
@@ -52,6 +58,8 @@ public sealed class MainViewModel : ViewModelBase
             {
                 log.Write("Unable to open worker editor", ex);
                 editor.SetWorkerError(ex.Message);
+                MessageBox.Show("The Worker General screen could not open.\n\n" + ex.Message,
+                    "Worker Editor", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         };
         var newGame = new MenuPageViewModel("New Game", "New game initialization awaits the approved database mapping.", HomeCommand);

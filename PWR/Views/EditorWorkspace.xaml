@@ -29,7 +29,7 @@
  <TextBlock Text="{Binding SelectedDatabase.Name, TargetNullValue=No database selected}" Foreground="White" FontFamily="{StaticResource HeaderFont}" FontSize="28" TextAlignment="Center" Margin="0,0,0,18"/>
  <TextBlock Text="Current Section" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="20" Margin="0,0,0,8"/>
  <ComboBox ItemsSource="{Binding Sections}" DisplayMemberPath="Name" SelectedValuePath="Table" SelectedValue="{Binding SelectedTable, Mode=TwoWay}" Height="32" Margin="0,0,0,20"/>
- <Button Content="Add New Item" Style="{StaticResource Action}" IsEnabled="{Binding IsWorkerSection}" Click="AddNewItem_Click"/>
+ <Button Content="Add New Item" Style="{StaticResource Action}" IsEnabled="{Binding IsWorkerSection}" Click="AddNewItem_Click" FocusVisualStyle="{x:Null}"/>
  <Button Content="Delete Item(s)" Style="{StaticResource Action}" IsEnabled="False"/>
  <Button Content="Copy Items" IsEnabled="False"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource Action}"><Style.Triggers><DataTrigger Binding="{Binding SelectedTable}" Value="tblScandal"><Setter Property="Visibility" Value="Hidden"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
  <Button Content="Import Items" Style="{StaticResource Action}" IsEnabled="False"/>
