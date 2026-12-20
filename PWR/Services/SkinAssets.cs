@@ -18,6 +18,27 @@ public static class SkinAssets
     public static BitmapSource? IncrementGlyph { get; } = Load("Buttons", "PWR_IncrementGlyph.png");
     public static BitmapSource? DecrementGlyph { get; } = Load("Buttons", "PWR_DecrementGlyph.png");
 
+    // Complete universal PWR FieldPack, preserved in its original Skins/Buttons directory.
+    // Surfaces are nine-slice rendered by PwrFieldSurface to preserve pixel borders and corners.
+    public static BitmapSource? TextFieldNormal { get; } = Load("Buttons", "PWR_TextField_Normal.png");
+    public static BitmapSource? TextFieldFocused { get; } = Load("Buttons", "PWR_TextField_Focused.png");
+    public static BitmapSource? TextFieldDisabled { get; } = Load("Buttons", "PWR_TextField_Disabled.png");
+    public static BitmapSource? TextFieldReadonly { get; } = Load("Buttons", "PWR_TextField_Readonly.png");
+    public static BitmapSource? MultilineNormal { get; } = Load("Buttons", "PWR_Multiline_Normal.png");
+    public static BitmapSource? MultilineFocused { get; } = Load("Buttons", "PWR_Multiline_Focused.png");
+    public static BitmapSource? DropdownNormal { get; } = Load("Buttons", "PWR_Dropdown_Normal.png");
+    public static BitmapSource? DropdownFocused { get; } = Load("Buttons", "PWR_Dropdown_Focused.png");
+    public static BitmapSource? DropdownDisabled { get; } = Load("Buttons", "PWR_Dropdown_Disabled.png");
+    public static BitmapSource? NumberFieldNormal { get; } = Load("Buttons", "PWR_NumberField_Normal.png");
+    public static BitmapSource? NumberFieldFocused { get; } = Load("Buttons", "PWR_NumberField_Focused.png");
+    public static BitmapSource? NumberFieldDisabled { get; } = Load("Buttons", "PWR_NumberField_Disabled.png");
+    public static BitmapSource? CheckboxUnchecked { get; } = Load("Buttons", "PWR_Checkbox_Unchecked.png");
+    public static BitmapSource? CheckboxChecked { get; } = Load("Buttons", "PWR_Checkbox_Checked.png");
+    public static BitmapSource? CheckboxDisabled { get; } = Load("Buttons", "PWR_Checkbox_Disabled.png");
+    public static BitmapSource? CheckboxDisabledChecked { get; } = Load("Buttons", "PWR_Checkbox_DisabledChecked.png");
+    public static BitmapSource? RadioUnselected { get; } = Load("Buttons", "PWR_Radio_Unselected.png");
+    public static BitmapSource? RadioSelected { get; } = Load("Buttons", "PWR_Radio_Selected.png");
+
     public static BitmapSource? NavigationSidebar { get; } = Load("SideBars", "TitleScreen.png");
     public static BitmapSource? NavigationSidebarBack { get; } = Load("SideBars", "TitleScreen__Alt.png");
     public static BitmapSource? NavigationTopBar { get; } = Load("TopBars", "TitleScreen.png");
