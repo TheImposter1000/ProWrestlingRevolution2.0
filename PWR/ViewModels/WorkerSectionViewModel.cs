@@ -70,13 +70,13 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     }
     public IReadOnlyList<WorkerGeneralField> ContractUnmappedFields =>
         WorkerContractPresentation.UnmappedColumns(Fields)
-            .Select(column => Fields.First(field =>
-                field.Column.Equals(column, StringComparison.OrdinalIgnoreCase)))
+            .Select(column => Fields.First(entry =>
+                entry.Column.Equals(column, StringComparison.OrdinalIgnoreCase)))
             .ToArray();
     public bool HasUnmappedContractFields => ContractUnmappedFields.Count > 0;
     public string ContractSchemaNotice => HasUnmappedContractFields
         ? "Additional database columns: " +
-            string.Join(", ", ContractUnmappedFields.Select(field => field.Column))
+            string.Join(", ", ContractUnmappedFields.Select(entry => entry.Column))
         : "";
     public WorkerContractListItem? SelectedContract
     {
@@ -113,8 +113,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             if (!Set(ref _fields, value)) return;
             if (_employerField is not null)
                 _employerField.PropertyChanged -= EmployerChanged;
-            _employerField = value.FirstOrDefault(field =>
-                field.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase));
+            _employerField = value.FirstOrDefault(entry =>
+                entry.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase));
             if (_employerField is not null)
                 _employerField.PropertyChanged += EmployerChanged;
             UpdateContractCompany();
