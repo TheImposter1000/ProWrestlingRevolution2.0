@@ -4,6 +4,11 @@ using PWR.Services;
 
 namespace PWR.ViewModels;
 
+public sealed record EditorRecord(string Name, object? WorkerUid)
+{
+    public override string ToString() => Name;
+}
+
 public sealed class EditorViewModel : ViewModelBase
 {
     private readonly EditorDatabaseService _databases;
@@ -28,31 +33,57 @@ public sealed class EditorViewModel : ViewModelBase
     }
     private IReadOnlyList<EditorSection> _sections = Array.Empty<EditorSection>();
     private IReadOnlyList<string> _summary = Array.Empty<string>();
-    private IReadOnlyList<string> _records = Array.Empty<string>();
-    private string[] _allRecords = Array.Empty<string>();
+    private IReadOnlyList<EditorRecord> _records = Array.Empty<EditorRecord>();
+    private EditorRecord[] _allRecords = Array.Empty<EditorRecord>();
+    private bool _isWorkerSection;
     private string _search = "";
     private string _recordCount = "";
     public IReadOnlyList<EditorSection> Sections { get => _sections; private set => Set(ref _sections, value); }
     public IReadOnlyList<string> Summary { get => _summary; private set => Set(ref _summary, value); }
-    public IReadOnlyList<string> Records { get => _records; private set => Set(ref _records, value); }
+    public IReadOnlyList<EditorRecord> Records { get => _records; private set => Set(ref _records, value); }
+    public bool IsWorkerSection { get => _isWorkerSection; private set => Set(ref _isWorkerSection, value); }
     public string RecordCount { get => _recordCount; private set => Set(ref _recordCount, value); }
     public string Search { get => _search; set { if (Set(ref _search, value)) Filter(); } }
-    public string? SelectedTable { get => _selectedTable; set { if (Set(ref _selectedTable, value)) LoadRecords(); } }
+    public string? SelectedTable
+    {
+        get => _selectedTable;
+        set
+        {
+            if (Set(ref _selectedTable, value))
+            {
+                IsWorkerSection = string.Equals(value, "tblWorker", StringComparison.OrdinalIgnoreCase);
+                LoadRecords();
+            }
+        }
+    }
     private void Filter()
     {
-        Records = _allRecords.Where(x => x.Contains(Search, StringComparison.OrdinalIgnoreCase)).ToArray();
+        Records = _allRecords.Where(x => x.Name.Contains(Search, StringComparison.OrdinalIgnoreCase)).ToArray();
         RecordCount = $"Displaying {Records.Count} of {_allRecords.Length} Items";
     }
     private void LoadRecords()
     {
-        _allRecords = Array.Empty<string>();
+        _allRecords = Array.Empty<EditorRecord>();
         try
         {
             if (SelectedDatabase is not null && SelectedTable is not null)
-                _allRecords = _access.ReadEditorSection(SelectedDatabase.DefaultDatabasePath, SelectedTable).Records;
+            {
+                if (IsWorkerSection)
+                    _allRecords = new WorkerGeneralDatabaseService(SelectedDatabase.DefaultDatabasePath)
+                        .List().Select(w => new EditorRecord(w.Name, w.Uid)).ToArray();
+                else
+                    _allRecords = _access.ReadEditorSection(SelectedDatabase.DefaultDatabasePath, SelectedTable)
+                        .Records.Select(name => new EditorRecord(name, null)).ToArray();
+            }
         }
         catch (Exception ex) { InspectionStatus = ex.Message; _log.Write("Unable to read editor records", ex); }
         Filter();
+    }
+    public void RefreshWorkerRecords()
+    {
+        if (!IsWorkerSection || SelectedDatabase is null) return;
+        LoadRecords();
+        Summary = Sections.Select(s => $"{s.Name}: {_access.CountEditorSection(SelectedDatabase.DefaultDatabasePath, s.Table):N0} Items").ToArray();
     }
     public string CreationStatus { get => _creationStatus; private set => Set(ref _creationStatus, value); }
     public string InspectionStatus { get => _inspectionStatus; private set => Set(ref _inspectionStatus, value); }

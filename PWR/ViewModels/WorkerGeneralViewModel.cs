@@ -1,5 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using System.Windows.Media.Imaging;
+using PWR.Services;
 using PWR.Database;
 using PWR.Validation;
 
@@ -130,7 +133,27 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     }
     private string _biographyCount = $"0 / {DescriptiveTextRules.MaxCharacters:N0}";
     public string BiographyCount => _biographyCount;
-    public string PictureName { get => _pictureName; set => Set(ref _pictureName, value); }
+    private BitmapSource? _portrait;
+    public BitmapSource? Portrait { get => _portrait; private set => Set(ref _portrait, value); }
+    public string PictureName
+    {
+        get => _pictureName;
+        set
+        {
+            if (!Set(ref _pictureName, value)) return;
+            Portrait = null;
+            var path = Path.Combine(GamePaths.Pictures, "People", Path.GetFileName(value ?? ""));
+            if (string.IsNullOrWhiteSpace(value) || !File.Exists(path)) return;
+            try
+            {
+                using var stream = File.OpenRead(path);
+                var bitmap = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                bitmap.Freeze();
+                Portrait = bitmap;
+            }
+            catch { /* A missing or invalid portrait must not block worker editing. */ }
+        }
+    }
     public string Error { get => _error; private set => Set(ref _error, value); }
     public bool IsSaving { get => _isSaving; private set => Set(ref _isSaving, value); }
     public bool IsExisting => _workerUid is not null;

@@ -97,7 +97,7 @@
       </TextBox.Style>
      </TextBox>
      <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding Available}"
-               Style="{StaticResource WorkerFlag}" HorizontalAlignment="Left"
+               HorizontalAlignment="Left"
                VerticalAlignment="Center" Visibility="Collapsed">
       <CheckBox.Style>
        <Style TargetType="CheckBox" BasedOn="{StaticResource WorkerFlag}">
