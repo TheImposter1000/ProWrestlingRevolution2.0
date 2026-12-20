@@ -16,6 +16,12 @@
     <None Include="../PWR/Views/WorkerSectionView.xaml"
           Link="WorkerSectionView.xaml"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../PWR/Views/WorkerSkillsView.xaml"
+          Link="WorkerSkillsView.xaml"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../PWR/Views/WorkerPopularityView.xaml"
+          Link="WorkerPopularityView.xaml"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="../PWR/Views/MainWindow.xaml"
           Link="MainWindow.xaml"
           CopyToOutputDirectory="PreserveNewest" />
