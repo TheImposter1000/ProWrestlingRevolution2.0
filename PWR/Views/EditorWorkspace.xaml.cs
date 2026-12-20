@@ -9,11 +9,24 @@ public partial class EditorWorkspace : UserControl
 
     private void AddNewItem_Click(object sender, RoutedEventArgs e) => OpenWorker(null);
 
-    private void RecordList_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    // Left-click opens a worker. Right-click toggles highlighting for later bulk actions.
+    private void RecordList_LeftClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (DataContext is EditorViewModel model && model.IsWorkerSection &&
-            RecordList.SelectedItem is EditorRecord record && record.WorkerUid is not null)
-            OpenWorker(record.WorkerUid);
+        if (DataContext is not EditorViewModel model || !model.IsWorkerSection) return;
+        var item = ItemsControl.ContainerFromElement(RecordList, e.OriginalSource as DependencyObject) as ListBoxItem;
+        if (item?.DataContext is not EditorRecord record || record.WorkerUid is null) return;
+        e.Handled = true;
+        RecordList.UnselectAll();
+        OpenWorker(record.WorkerUid);
+    }
+
+    private void RecordList_RightClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (DataContext is not EditorViewModel model || !model.IsWorkerSection) return;
+        var item = ItemsControl.ContainerFromElement(RecordList, e.OriginalSource as DependencyObject) as ListBoxItem;
+        if (item is null) return;
+        e.Handled = true;
+        item.IsSelected = !item.IsSelected;
     }
 
     private void OpenWorker(object? uid)
