@@ -186,7 +186,7 @@
           </ControlTemplate>
          </DatePickerTextBox.Template>
         </DatePickerTextBox>
-        <Button x:Name="PART_Button" Grid.Column="1" Background="Transparent"
+        <Button x:Name="CalendarLaunchButton" Grid.Column="1" Click="WorkerDateButton_Click" ToolTip="Choose date" Background="Transparent"
                 BorderThickness="0" Padding="0" Margin="0" Focusable="False"
                 FocusVisualStyle="{x:Null}">
          <Button.Template>
@@ -201,11 +201,7 @@
          </Button.Template>
         </Button>
        </Grid>
-       <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" StaysOpen="False">
-        <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1">
-         <Calendar x:Name="PART_Calendar" Background="#18191D" Foreground="#F1F2F3"/>
-        </Border>
-       </Popup>
+
       </Grid>
       <ControlTemplate.Triggers>
        <Trigger Property="IsKeyboardFocusWithin" Value="True">

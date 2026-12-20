@@ -72,7 +72,6 @@
            Command="{Binding DataContext.OptionsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
    <Button Canvas.Left="12" Canvas.Top="419" Style="{StaticResource SkinHitButton}" ToolTip="Skin Selector" AutomationProperties.Name="Skin Selector"
            Command="{Binding DataContext.SkinSelectorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
-   <Button Canvas.Left="12" Canvas.Top="488" Style="{StaticResource SkinHitButton}" ToolTip="Calendar" AutomationProperties.Name="Calendar" Click="Calendar_Click"/>
    <Button Canvas.Left="12" Canvas.Top="629" Style="{StaticResource SkinHitButton}" ToolTip="Achievements" AutomationProperties.Name="Achievements"
            Command="{Binding DataContext.AchievementsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
    <Button Canvas.Left="12" Canvas.Top="695" Style="{StaticResource SkinHitButton}" ToolTip="Credits" AutomationProperties.Name="Credits"
