@@ -54,7 +54,7 @@ try {
     foreach ($file in $files | Where-Object { $_.EndsWith(".xaml") }) {
         $source = Join-Path $repository $file
         try {
-            [xml]$null = Get-Content -LiteralPath $source -Raw
+            [xml]$document = Get-Content -LiteralPath $source -Raw
         }
         catch {
             throw "The restored XAML is malformed: $file. $($_.Exception.Message)"
