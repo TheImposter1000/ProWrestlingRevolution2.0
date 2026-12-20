@@ -2,7 +2,7 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:services="clr-namespace:PWR.Services"
- Width="1620" Height="844" Background="#101114"
+ Width="1672" Height="941" Background="#101114"
  FontFamily="{StaticResource BodyFont}" Foreground="#F1F2F3"
  UseLayoutRounding="True">
  <UserControl.Resources>
@@ -77,10 +77,188 @@
    </Setter>
   </Style>
 
+  <!-- Editable dark selection control: native WPF text entry, keyboard and popup behavior. -->
+  <Style x:Key="WorkerCombo" TargetType="{x:Type ComboBox}">
+   <Setter Property="Height" Value="32"/>
+   <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+   <Setter Property="FontSize" Value="14"/>
+   <Setter Property="Foreground" Value="#F1F2F3"/>
+   <Setter Property="Background" Value="#111216"/>
+   <Setter Property="BorderBrush" Value="#47494F"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="ItemContainerStyle">
+    <Setter.Value>
+     <Style TargetType="ComboBoxItem">
+      <Setter Property="Background" Value="#18191D"/>
+      <Setter Property="Foreground" Value="#F1F2F3"/>
+      <Setter Property="Padding" Value="7,5"/>
+      <Style.Triggers>
+       <Trigger Property="IsHighlighted" Value="True"><Setter Property="Background" Value="#653A40"/></Trigger>
+       <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#73323B"/></Trigger>
+      </Style.Triggers>
+     </Style>
+    </Setter.Value>
+   </Setter>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="{x:Type ComboBox}">
+      <Grid>
+       <Border x:Name="Surface" Background="#111216" BorderBrush="#47494F"
+               BorderThickness="1" CornerRadius="3"/>
+       <Grid Margin="1">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="29"/></Grid.ColumnDefinitions>
+        <ContentPresenter x:Name="ContentSite" Margin="7,0,0,0" VerticalAlignment="Center"
+                          Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
+        <TextBox x:Name="PART_EditableTextBox" Grid.Column="0"
+                 Margin="6,0,0,0" Background="Transparent" Foreground="#F1F2F3"
+                 CaretBrush="White" BorderThickness="0" Padding="0"
+                 FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}"
+                 VerticalContentAlignment="Center" Visibility="Collapsed"
+                 FocusVisualStyle="{x:Null}"/>
+        <ToggleButton Grid.Column="1" Focusable="False" FocusVisualStyle="{x:Null}"
+                      IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+         <ToggleButton.Template>
+          <ControlTemplate TargetType="ToggleButton">
+           <Border BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent">
+            <Path Width="10" Height="5" Stretch="Fill" Fill="#E8E9EC"
+                  Data="M 0,0 L 10,0 L 5,5 Z" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+           </Border>
+          </ControlTemplate>
+         </ToggleButton.Template>
+        </ToggleButton>
+       </Grid>
+       <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom"
+              IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False"
+              PopupAnimation="Fade">
+        <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1"
+                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+         <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+          <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+         </ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsEditable" Value="True">
+        <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+       </Trigger>
+       <Trigger Property="IsKeyboardFocusWithin" Value="True">
+        <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
+       </Trigger>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Surface" Property="BorderBrush" Value="#92939A"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Surface" Property="Background" Value="#222327"/>
+        <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
+  <!-- DatePicker is explicitly templated to prevent white system textbox backgrounds. -->
+  <Style x:Key="WorkerDatePicker" TargetType="{x:Type DatePicker}">
+   <Setter Property="Height" Value="32"/>
+   <Setter Property="Background" Value="#111216"/>
+   <Setter Property="Foreground" Value="#F1F2F3"/>
+   <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+   <Setter Property="FontSize" Value="14"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="{x:Type DatePicker}">
+      <Grid>
+       <Border x:Name="Surface" Background="#111216" BorderBrush="#47494F"
+               BorderThickness="1" CornerRadius="3"/>
+       <Grid Margin="1">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="29"/></Grid.ColumnDefinitions>
+        <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="5,0,0,0"
+                           Background="Transparent" Foreground="#F1F2F3"
+                           BorderThickness="0" Padding="2,0" FontSize="14"
+                           VerticalContentAlignment="Center">
+         <DatePickerTextBox.Template>
+          <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
+           <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
+                         VerticalAlignment="Center"/>
+          </ControlTemplate>
+         </DatePickerTextBox.Template>
+        </DatePickerTextBox>
+        <Button x:Name="PART_Button" Grid.Column="1" Background="Transparent"
+                BorderThickness="0" Padding="0" Margin="0" Focusable="False"
+                FocusVisualStyle="{x:Null}">
+         <Button.Template>
+          <ControlTemplate TargetType="Button">
+           <Border BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent">
+            <Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+             <Border BorderBrush="#E8E9EC" BorderThickness="1" CornerRadius="1" Margin="1,3,1,1"/>
+             <Rectangle Fill="#E8E9EC" Height="3" VerticalAlignment="Top" Margin="2,5,2,0"/>
+            </Grid>
+           </Border>
+          </ControlTemplate>
+         </Button.Template>
+        </Button>
+       </Grid>
+       <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" StaysOpen="False">
+        <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1">
+         <Calendar x:Name="PART_Calendar" Background="#18191D" Foreground="#F1F2F3"/>
+        </Border>
+       </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsKeyboardFocusWithin" Value="True">
+        <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="Surface" Property="Background" Value="#222327"/>
+        <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
+  <!-- Scrollbar uses PWR's palette instead of the Windows white scrollbar. -->
+  <Style x:Key="WorkerScrollBar" TargetType="{x:Type ScrollBar}">
+   <Setter Property="Width" Value="12"/>
+   <Setter Property="Background" Value="#17181C"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="{x:Type ScrollBar}">
+      <Border Background="#17181C" Width="12">
+       <Track x:Name="PART_Track" IsDirectionReversed="True">
+        <Track.DecreaseRepeatButton>
+         <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False"
+                       BorderThickness="0" Background="Transparent"/>
+        </Track.DecreaseRepeatButton>
+        <Track.Thumb>
+         <Thumb Background="#62646C" BorderThickness="0">
+          <Thumb.Template>
+           <ControlTemplate TargetType="{x:Type Thumb}">
+            <Border Background="#62646C" CornerRadius="3" Margin="2,1"/>
+           </ControlTemplate>
+          </Thumb.Template>
+         </Thumb>
+        </Track.Thumb>
+        <Track.IncreaseRepeatButton>
+         <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False"
+                       BorderThickness="0" Background="Transparent"/>
+        </Track.IncreaseRepeatButton>
+       </Track>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource WorkerScrollBar}"/>
+
   <DataTemplate x:Key="GeneralField">
-   <StackPanel Width="199" Height="51" Margin="0,0,8,3"
+   <StackPanel Width="199" Height="51" Margin="0"
                ToolTip="{Binding Column}">
-    <TextBlock Text="{Binding Label}" FontSize="13" Height="19" Foreground="#D8D9DC"/>
+    <TextBlock Text="{Binding Label}" FontSize="13" Height="19" TextTrimming="CharacterEllipsis" Foreground="#D8D9DC"/>
     <Grid>
      <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
               IsEnabled="{Binding Available}">
@@ -106,10 +284,9 @@
       </TextBox.Style>
      </TextBox>
      <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                 IsEnabled="{Binding Available}" Background="#111216" Foreground="#F1F2F3"
-                 Height="30">
+                 IsEnabled="{Binding Available}" Style="{StaticResource WorkerDatePicker}">
       <DatePicker.Style>
-       <Style TargetType="DatePicker">
+       <Style TargetType="DatePicker" BasedOn="{StaticResource WorkerDatePicker}">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers><DataTrigger Binding="{Binding IsDate}" Value="True">
          <Setter Property="Visibility" Value="Visible"/>
@@ -118,11 +295,10 @@
       </DatePicker.Style>
      </DatePicker>
      <ComboBox ItemsSource="{Binding Options}" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-               IsEditable="True" IsTextSearchEnabled="False" Height="30" FontSize="14"
-               Background="#111216" Foreground="#F1F2F3"
+               IsEditable="True" IsTextSearchEnabled="False" Style="{StaticResource WorkerCombo}"
                IsEnabled="{Binding Available}">
       <ComboBox.Style>
-       <Style TargetType="ComboBox">
+       <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerCombo}">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers><DataTrigger Binding="{Binding IsSelection}" Value="True">
          <Setter Property="Visibility" Value="Visible"/>
@@ -151,14 +327,14 @@
   <DataTemplate x:Key="FlagField">
    <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
              IsEnabled="{Binding Available}" Style="{StaticResource WorkerFlag}"
-             Margin="0,0,0,6" Height="22" ToolTip="{Binding Column}"/>
+             Margin="0" Height="24" ToolTip="{Binding Column}"/>
   </DataTemplate>
   <DataTemplate x:Key="LanguageField">
    <StackPanel Width="196" Height="28" Orientation="Horizontal">
-    <TextBlock Text="{Binding Label}" Width="112" FontSize="13"
+    <TextBlock Text="{Binding Label}" Width="119" FontSize="13"
                Foreground="#F1F2F3" VerticalAlignment="Center"/>
     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-             Style="{StaticResource WorkerTextInput}" Width="69" Height="26"
+             Style="{StaticResource WorkerTextInput}" Width="67" Height="26"
              FontSize="13" IsEnabled="{Binding Available}"
              AutomationProperties.Name="{Binding Label}"/>
    </StackPanel>
@@ -168,8 +344,7 @@
   <ItemsPanelTemplate x:Key="FourColumns"><UniformGrid Columns="4"/></ItemsPanelTemplate>
  </UserControl.Resources>
 
- <Viewbox Stretch="Uniform" StretchDirection="Both">
-  <Grid Width="1672" Height="941" Background="#111216">
+ <Grid Width="1672" Height="941" Background="#111216">
    <Image Source="{x:Static services:SkinAssets.WorkerEditor}"
           Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
    <Canvas>
@@ -196,15 +371,28 @@
     <!-- Upper left. Portrait occupies the user's existing artwork photo well. -->
     <TextBlock Canvas.Left="275" Canvas.Top="64" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <Image Canvas.Left="296" Canvas.Top="114" Width="151" Height="150"
+    <Image Canvas.Left="296" Canvas.Top="113" Width="151" Height="151"
            Source="{Binding Portrait}" Stretch="UniformToFill"/>
     <TextBlock Canvas.Left="298" Canvas.Top="279" Text="Picture file"
                FontSize="13" Foreground="#D8D9DC"/>
     <TextBox Canvas.Left="298" Canvas.Top="299" Width="149" Height="30"
              Style="{StaticResource WorkerTextInput}" Text="{Binding PictureName, UpdateSourceTrigger=PropertyChanged}"/>
-    <ItemsControl Canvas.Left="461" Canvas.Top="108" Width="445" Height="238"
-                  ItemsSource="{Binding Personal}" ItemTemplate="{StaticResource GeneralField}"
-                  ItemsPanel="{StaticResource FlowFields}"/>
+    <ContentControl Canvas.Left="463" Canvas.Top="105" Width="199" Height="51"
+                    Content="{Binding Personal[0]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="679" Canvas.Top="105" Width="199" Height="51"
+                    Content="{Binding Personal[1]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="463" Canvas.Top="163" Width="199" Height="51"
+                    Content="{Binding Personal[2]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="679" Canvas.Top="163" Width="199" Height="51"
+                    Content="{Binding Personal[3]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="463" Canvas.Top="221" Width="199" Height="51"
+                    Content="{Binding Personal[4]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="679" Canvas.Top="221" Width="199" Height="51"
+                    Content="{Binding Personal[5]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="463" Canvas.Top="279" Width="199" Height="51"
+                    Content="{Binding Personal[6]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="679" Canvas.Top="279" Width="199" Height="51"
+                    Content="{Binding Personal[7]}" ContentTemplate="{StaticResource GeneralField}"/>
 
     <!-- Biography comes solely from tblWorkerBio, linked via WorkerUID. -->
     <TextBlock Canvas.Left="932" Canvas.Top="64" Width="700" TextAlignment="Center" Text="BIOGRAPHY"
@@ -212,7 +400,7 @@
     <TextBlock Canvas.Left="1462" Canvas.Top="72" Width="151"
                Text="{Binding BiographyCount}" HorizontalAlignment="Right"
                TextAlignment="Right" FontSize="14" Foreground="#C4C5C9"/>
-    <TextBox Canvas.Left="951" Canvas.Top="111" Width="662" Height="229"
+    <TextBox Canvas.Left="951" Canvas.Top="110" Width="662" Height="230"
              Style="{StaticResource WorkerTextInput}" Text="{Binding Biography, UpdateSourceTrigger=PropertyChanged}"
              AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap"
              VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
@@ -221,54 +409,73 @@
     <!-- Middle left. -->
     <TextBlock Canvas.Left="275" Canvas.Top="379" Width="441" TextAlignment="Center" Text="BACKGROUND"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <ItemsControl Canvas.Left="294" Canvas.Top="425" Width="421" Height="243"
-                  ItemsSource="{Binding Background}" ItemTemplate="{StaticResource GeneralField}"
-                  ItemsPanel="{StaticResource FlowFields}"/>
+    <ContentControl Canvas.Left="294" Canvas.Top="417" Width="199" Height="51"
+                    Content="{Binding Background[0]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="507" Canvas.Top="417" Width="199" Height="51"
+                    Content="{Binding Background[1]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="294" Canvas.Top="483" Width="199" Height="51"
+                    Content="{Binding Background[2]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="507" Canvas.Top="483" Width="199" Height="51"
+                    Content="{Binding Background[3]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="294" Canvas.Top="549" Width="199" Height="51"
+                    Content="{Binding Background[4]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="507" Canvas.Top="549" Width="199" Height="51"
+                    Content="{Binding Background[5]}" ContentTemplate="{StaticResource GeneralField}"/>
 
     <!-- Middle center. -->
     <TextBlock Canvas.Left="729" Canvas.Top="379" Width="445" TextAlignment="Center" Text="PHYSICAL &amp; RELATIONSHIP"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <ItemsControl Canvas.Left="746" Canvas.Top="423" Width="420" Height="249"
-                  ItemsSource="{Binding Physical}" ItemTemplate="{StaticResource GeneralField}"
-                  ItemsPanel="{StaticResource FlowFields}"/>
+    <ContentControl Canvas.Left="748" Canvas.Top="416" Width="199" Height="51"
+                    Content="{Binding Physical[0]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="961" Canvas.Top="416" Width="199" Height="51"
+                    Content="{Binding Physical[1]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="748" Canvas.Top="476" Width="199" Height="51"
+                    Content="{Binding Physical[2]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="961" Canvas.Top="476" Width="199" Height="51"
+                    Content="{Binding Physical[3]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="748" Canvas.Top="536" Width="199" Height="51"
+                    Content="{Binding Physical[4]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="961" Canvas.Top="536" Width="199" Height="51"
+                    Content="{Binding Physical[5]}" ContentTemplate="{StaticResource GeneralField}"/>
+    <ContentControl Canvas.Left="748" Canvas.Top="596" Width="199" Height="51"
+                    Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}"/>
 
     <!-- Middle right, fixed checkbox groups. -->
     <TextBlock Canvas.Left="1186" Canvas.Top="379" Width="447" TextAlignment="Center" Text="ROLES &amp; STATUS"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <TextBlock Canvas.Left="1204" Canvas.Top="422" Text="Roles" FontSize="14"
                FontWeight="SemiBold" Foreground="#F1F2F3"/>
-    <ItemsControl Canvas.Left="1204" Canvas.Top="445" Width="410" Height="84"
+    <ItemsControl Canvas.Left="1204" Canvas.Top="440" Width="410" Height="84"
                   ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
                   ItemsPanel="{StaticResource ThreeColumns}"/>
-    <TextBlock Canvas.Left="1204" Canvas.Top="539" Text="Status" FontSize="14"
+    <TextBlock Canvas.Left="1204" Canvas.Top="543" Text="Status" FontSize="14"
                FontWeight="SemiBold" Foreground="#F1F2F3"/>
-    <ItemsControl Canvas.Left="1204" Canvas.Top="562" Width="410" Height="100"
+    <ItemsControl Canvas.Left="1204" Canvas.Top="566" Width="410" Height="87"
                   ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
                   ItemsPanel="{StaticResource ThreeColumns}"/>
 
     <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
     <TextBlock Canvas.Left="275" Canvas.Top="704" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <TextBlock Canvas.Left="295" Canvas.Top="748" Text="Locations" FontSize="14"
+    <TextBlock Canvas.Left="294" Canvas.Top="739" Text="Locations" FontSize="14"
                FontWeight="SemiBold" Foreground="White"/>
-    <ItemsControl Canvas.Left="295" Canvas.Top="769" Width="794" Height="76"
+    <ItemsControl Canvas.Left="294" Canvas.Top="758" Width="798" Height="73"
                   ItemsSource="{Binding Locations}" ItemTemplate="{StaticResource FlagField}"
                   ItemsPanel="{StaticResource FourColumns}"/>
-    <TextBlock Canvas.Left="295" Canvas.Top="846" Text="Languages" FontSize="14"
+    <TextBlock Canvas.Left="294" Canvas.Top="831" Text="Languages" FontSize="14"
                FontWeight="SemiBold" Foreground="White"/>
-    <ItemsControl Canvas.Left="295" Canvas.Top="865" Width="795" Height="58"
+    <ItemsControl Canvas.Left="294" Canvas.Top="851" Width="798" Height="58"
                   ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageField}"
                   ItemsPanel="{StaticResource FourColumns}"/>
 
     <!-- Bottom right: remaining tblWorker columns in a scrollable panel. -->
     <TextBlock Canvas.Left="1125" Canvas.Top="704" Width="508" TextAlignment="Center" Text="OTHER INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <ScrollViewer Canvas.Left="1142" Canvas.Top="746" Width="470" Height="154"
+    <ScrollViewer Canvas.Left="1142" Canvas.Top="746" Width="470" Height="157"
                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
      <ItemsControl ItemsSource="{Binding Other}" ItemTemplate="{StaticResource GeneralField}"
                    ItemsPanel="{StaticResource FlowFields}"/>
     </ScrollViewer>
    </Canvas>
-  </Grid>
- </Viewbox>
+ </Grid>
 </UserControl>
