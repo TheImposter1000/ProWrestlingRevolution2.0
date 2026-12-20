@@ -65,7 +65,7 @@ public sealed class WorkerGeneralLayoutTests
         Assert.IsTrue(language.IsCodedSelection);
         Assert.AreEqual("4", language.Text);
         Assert.AreEqual(6, language.LanguageOptions.Count);
-        Assert.AreEqual("No Proficiency", language.LanguageOptions[0].Label);
+        Assert.AreEqual("None", language.LanguageOptions[0].Label);
         Assert.AreEqual("Native", language.LanguageOptions[5].Label);
     }
 
