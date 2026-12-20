@@ -137,11 +137,13 @@ public sealed class WorkerGeneralDesignData
         {
             var field = new WorkerGeneralField(d.Column, d.Label, flags);
             var type = flags ? typeof(bool) : DateColumns.Contains(d.Column) ? typeof(DateTime)
+                : d.Column == "Hometown" ? typeof(byte)
                 : (NumberColumns.Contains(d.Column) || d.Column == "BasedIn") || d.Column.StartsWith("Speak_", StringComparison.OrdinalIgnoreCase)
                     || d.Column.StartsWith("Speaks_", StringComparison.OrdinalIgnoreCase)
                     ? typeof(int) : typeof(string);
             object? value = flags ? d.Column is "Wrestler" or "Active" or "USA"
                 : d.Column == "BasedIn" ? 16
+                : d.Column == "Hometown" ? (byte)8 // San Diego in the South West hometown codebook.
                 : type == typeof(DateTime) ? d.Column == "Born" ? new DateTime(1990, 5, 12) : null
                 : type == typeof(int)
                     ? d.Column.StartsWith("Speak", StringComparison.OrdinalIgnoreCase) ? 4 : 75
