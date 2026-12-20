@@ -475,17 +475,41 @@
     <ContentControl Canvas.Left="748" Canvas.Top="596" Width="199" Height="51"
                     Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}"/>
 
-            <!-- Middle right, fixed checkbox groups. -->
+            <!-- Middle right. Roles can overlap; User and Regen remain independent checkboxes. -->
             <TextBlock Canvas.Left="1284" Canvas.Top="381" Width="280" TextAlignment="Center" Text="ROLES &amp; STATUS"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
+            <TextBlock Canvas.Left="1204" Canvas.Top="416" Text="Roles" FontSize="14"
+                FontWeight="SemiBold" Foreground="#F1F2F3"/>
             <ItemsControl Canvas.Left="1218" Canvas.Top="440" Width="410" Height="84"
-                  ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource ThreeColumns}"/>
-    <TextBlock Canvas.Left="1204" Canvas.Top="543" Text="Status" FontSize="14"
-               FontWeight="SemiBold" Foreground="#F1F2F3"/>
-    <ItemsControl Canvas.Left="1204" Canvas.Top="566" Width="410" Height="87"
-                  ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource ThreeColumns}"/>
+                ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
+                ItemsPanel="{StaticResource ThreeColumns}"/>
+            <ItemsControl Canvas.Left="1218" Canvas.Top="530" Width="410" Height="25"
+                ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
+                ItemsPanel="{StaticResource ThreeColumns}"/>
+
+            <!-- Separate mutually exclusive Game and In-Ring statuses. -->
+            <TextBlock Canvas.Left="1204" Canvas.Top="561" Text="Game Status" FontSize="13"
+                Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1204" Canvas.Top="582" Width="199"
+                Style="{StaticResource WorkerCombo}" IsEditable="False"
+                ItemsSource="{Binding GameStatusOptions}"
+                SelectedItem="{Binding GameStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock Canvas.Left="1417" Canvas.Top="561" Text="In-Ring Status" FontSize="13"
+                Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1417" Canvas.Top="582" Width="199"
+                Style="{StaticResource WorkerCombo}" IsEditable="False"
+                ItemsSource="{Binding InRingStatusOptions}"
+                SelectedItem="{Binding InRingStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <!-- Fame uses its original byte value rather than a checkbox. -->
+            <TextBlock Canvas.Left="1204" Canvas.Top="632" Text="Fame Level" FontSize="13"
+                Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1204" Canvas.Top="653" Width="199"
+                Style="{StaticResource WorkerCombo}" IsEditable="False"
+                IsEnabled="{Binding FameAvailable}"
+                ItemsSource="{Binding FameOptions}"
+                SelectedItem="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
             <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
             <TextBlock Canvas.Left="275" Canvas.Top="712" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
