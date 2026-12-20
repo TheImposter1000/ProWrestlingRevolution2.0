@@ -80,7 +80,7 @@
   </Style>
 
   <DataTemplate x:Key="GeneralField">
-   <StackPanel Width="208" Height="51" Margin="0,0,9,3"
+   <StackPanel Width="199" Height="51" Margin="0,0,8,3"
                ToolTip="{Binding Column}">
     <TextBlock Text="{Binding Label}" FontSize="13" Height="19" Foreground="#D8D9DC"/>
     <Grid>
@@ -120,7 +120,7 @@
              Margin="0,0,0,6" Height="22" ToolTip="{Binding Column}"/>
   </DataTemplate>
   <DataTemplate x:Key="LanguageField">
-   <StackPanel Width="196" Height="32" Orientation="Horizontal">
+   <StackPanel Width="196" Height="28" Orientation="Horizontal">
     <TextBlock Text="{Binding Label}" Width="112" FontSize="13"
                Foreground="#F1F2F3" VerticalAlignment="Center"/>
     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
