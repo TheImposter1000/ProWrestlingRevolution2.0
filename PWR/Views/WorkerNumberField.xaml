@@ -6,7 +6,7 @@
  xmlns:skin="clr-namespace:PWR.Resources"
  Height="32" MinWidth="55" FontFamily="{StaticResource BodyFont}">
  <UserControl.Resources>
-  <Style x:Key="PwrNumberArrowButton" TargetType="Button">
+  <Style x:Key="PwrNumberArrowButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
    <Setter Property="Padding" Value="0"/>
    <Setter Property="Margin" Value="0"/>
    <Setter Property="MinHeight" Value="0"/>
