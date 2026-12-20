@@ -292,6 +292,14 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         if (!Available) return;
         try
         {
+            // Do not save a partially mapped popularity record. Region labels
+            // are a presentation layer over the exact Over1..Over72 MDB columns.
+            if (Section.Key == "popularity"
+                && !WorkerSpecializedLayouts.HasCompletePopularitySchema(
+                    _schema.Columns.Select(column => column.Name)))
+                throw new InvalidOperationException(
+                    "The selected database does not contain all 72 Over fields. " +
+                    "Popularity changes were not written.");
             ValidateAttributeAssignment();
             ValidateNumericRatings();
             var edits = Fields.Where(field => SelectedRecord is null || field.IsDirty)
