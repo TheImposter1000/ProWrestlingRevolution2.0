@@ -19,6 +19,7 @@ public static class SkinAssets
     public static BitmapSource? NavigationLowerBar { get; } = Load("LowerBars", "TitleScreen.png");
     public static BitmapSource? DatabaseBackground { get; } = Load("Backgrounds", "Database_Background.png");
     public static BitmapSource? DatabaseEditor { get; } = Load("Backgrounds", "Database_Editor.png");
+    public static BitmapSource? WorkerEditor { get; } = Load("Backgrounds", "Worker_Editor.png");
 
     private static BitmapSource? Load(string folder, string name)
     {
