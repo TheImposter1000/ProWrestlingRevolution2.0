@@ -24,23 +24,22 @@
   </Style>
  </UserControl.Resources>
  <Grid>
-  <!-- The actual 112x32 number-field sprite contains both arrows.
-       Keep its right 21px unscaled when the field changes width. -->
-  <skin:PwrFieldSurface RightSlice="21">
-   <skin:PwrFieldSurface.Style>
-    <Style TargetType="{x:Type skin:PwrFieldSurface}">
-     <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldNormal}"/>
+  <!-- Original FieldPack image, with transparent click targets over its built-in arrows. -->
+  <Image Stretch="Fill" IsHitTestVisible="False">
+   <Image.Style>
+    <Style TargetType="Image">
+     <Setter Property="Source" Value="{x:Static services:SkinAssets.NumberFieldNormal}"/>
      <Style.Triggers>
       <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType={x:Type local:WorkerNumberField}}}" Value="True">
-       <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldFocused}"/>
+       <Setter Property="Source" Value="{x:Static services:SkinAssets.NumberFieldFocused}"/>
       </DataTrigger>
       <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType={x:Type local:WorkerNumberField}}}" Value="False">
-       <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldDisabled}"/>
+       <Setter Property="Source" Value="{x:Static services:SkinAssets.NumberFieldDisabled}"/>
       </DataTrigger>
      </Style.Triggers>
     </Style>
-   </skin:PwrFieldSurface.Style>
-  </skin:PwrFieldSurface>
+   </Image.Style>
+  </Image>
   <Grid Margin="1">
    <Grid.ColumnDefinitions>
     <ColumnDefinition Width="*"/>
