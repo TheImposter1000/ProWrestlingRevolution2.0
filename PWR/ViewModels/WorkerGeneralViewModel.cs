@@ -113,7 +113,9 @@ public sealed class WorkerGeneralField : ViewModelBase
                 && (codedOptions is { Count: > 0 }
                     || Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
                     || WorkerEditorLookups.ByDatabaseField.ContainsKey(Column));
-            value = Column.Equals("WorkerHeight", StringComparison.OrdinalIgnoreCase) ? 70
+            value = Column.Equals("USA", StringComparison.OrdinalIgnoreCase) ? true
+                : Column.Equals("Speak_English", StringComparison.OrdinalIgnoreCase) ? 5
+                : Column.Equals("WorkerHeight", StringComparison.OrdinalIgnoreCase) ? 70
                 : isDropdown ? 1 : IsWeightColumn(Column) ? 60
                 : WorkerEditorDefaults.Resolve(Column, columnType, codedOptions);
         }
