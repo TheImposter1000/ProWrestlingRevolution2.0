@@ -14,6 +14,8 @@ public sealed class WorkerGeneralField : ViewModelBase
     private bool _checked;
     private bool _available;
     private bool _isBoolean;
+    private string _originalText = "";
+    private bool _originalChecked;
 
     public string Column { get; }
     public string Label { get; }
@@ -21,6 +23,7 @@ public sealed class WorkerGeneralField : ViewModelBase
     public bool Checked { get => _checked; set => Set(ref _checked, value); }
     public bool Available { get => _available; set => Set(ref _available, value); }
     public bool IsBoolean { get => _isBoolean; set => Set(ref _isBoolean, value); }
+    public bool IsDirty => IsBoolean ? Checked != _originalChecked : Text != _originalText;
     public WorkerGeneralField(string column, string label, bool boolean = false)
     {
         Column = column;
@@ -38,6 +41,8 @@ public sealed class WorkerGeneralField : ViewModelBase
             Text = value is null or DBNull ? "" :
                 value is DateTime d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) :
                 Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+        _originalText = Text;
+        _originalChecked = Checked;
     }
 }
 
@@ -110,6 +115,8 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     private string _error = "";
     private bool _isSaving;
     private bool _pictureColumnExists;
+    private string _originalPictureName = "";
+    private string _originalBiography = "";
 
     private static WorkerGeneralField[] Create(IReadOnlyList<(string Column, string Label)> definitions, bool checkboxes = false) =>
         definitions.Select(d => new WorkerGeneralField(d.Column, d.Label, checkboxes)).ToArray();
@@ -190,6 +197,8 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         PictureName = record.Values.TryGetValue("Picture", out var picture) && picture is not DBNull
             ? Convert.ToString(picture, CultureInfo.InvariantCulture) ?? "" : "";
         Biography = record.Biography;
+        _originalBiography = Biography;
+        _originalPictureName = PictureName;
     }
 
     public bool TrySave()
@@ -201,12 +210,14 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         {
             if (string.IsNullOrWhiteSpace(_fields["Name"].Text))
                 throw new ArgumentException("A worker name is required.");
-            DescriptiveTextRules.Validate(Biography, nameof(Biography));
-            var values = _fields.Values.Where(f => f.Available).ToDictionary(
+            var writingBiography = !IsExisting || Biography != _originalBiography;
+            if (writingBiography) DescriptiveTextRules.Validate(Biography, nameof(Biography));
+            var values = _fields.Values.Where(f => f.Available && (!IsExisting || f.IsDirty)).ToDictionary(
                 f => f.Column, f => f.IsBoolean ? (object)f.Checked : f.Text,
                 StringComparer.OrdinalIgnoreCase);
-            if (_pictureColumnExists) values["Picture"] = PictureName;
-            _workerUid = _database.Save(_workerUid, values, Biography);
+            if (_pictureColumnExists && (!IsExisting || PictureName != _originalPictureName))
+                values["Picture"] = PictureName;
+            _workerUid = _database.Save(_workerUid, values, writingBiography ? Biography : null);
             return true;
         }
         catch (Exception ex)

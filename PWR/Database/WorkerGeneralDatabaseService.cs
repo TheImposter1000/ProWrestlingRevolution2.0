@@ -149,9 +149,10 @@ public sealed class WorkerGeneralDatabaseService
         return command;
     }
 
-    public object Save(object? uid, IReadOnlyDictionary<string, object> submitted, string biography)
+    public object Save(object? uid, IReadOnlyDictionary<string, object> submitted, string? biography)
     {
-        PWR.Validation.DescriptiveTextRules.Validate(biography, "Biography");
+        if (biography is not null)
+            PWR.Validation.DescriptiveTextRules.Validate(biography, "Biography");
         using var connection = Open(writable: true);
         var workerColumns = Columns(connection, "tblWorker");
         var bioColumns = Columns(connection, "tblWorkerBio");
@@ -163,8 +164,8 @@ public sealed class WorkerGeneralDatabaseService
         var changes = submitted.Where(kv => workerColumns.ContainsKey(kv.Key))
             .Select(kv => (Column: workerColumns[kv.Key], Value: ConvertInput(kv.Value, workerColumns[kv.Key].Type, kv.Key)))
             .ToList();
-        if (!changes.Any(x => x.Column.Name.Equals("Name", StringComparison.OrdinalIgnoreCase) &&
-                              x.Value is string s && !string.IsNullOrWhiteSpace(s)))
+        if (uid is null && !changes.Any(x => x.Column.Name.Equals("Name", StringComparison.OrdinalIgnoreCase) &&
+                                             x.Value is string s && !string.IsNullOrWhiteSpace(s)))
             throw new ArgumentException("A worker name is required.");
 
         using var transaction = connection.BeginTransaction();
@@ -196,7 +197,7 @@ public sealed class WorkerGeneralDatabaseService
                         id.Type, CultureInfo.InvariantCulture);
                 }
             }
-            else
+            else if (changes.Count > 0)
             {
                 using var update = Command(connection, transaction,
                     "UPDATE [tblWorker] SET " + string.Join(", ", changes.Select(x => Quote(x.Column.Name) + "=?")) +
@@ -206,6 +207,7 @@ public sealed class WorkerGeneralDatabaseService
             }
 
             if (uid is null) throw new InvalidOperationException("WorkerUID could not be determined.");
+            if (biography is not null)
             using (var existing = Command(connection, transaction,
                        "SELECT COUNT(*) FROM [tblWorkerBio] WHERE [WorkerUID]=?", [uid]))
             {
