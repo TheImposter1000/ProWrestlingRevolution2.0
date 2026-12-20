@@ -85,6 +85,13 @@ public partial class WorkerGeneralView : UserControl
 // Designer-only preview. Never opens a database or writes game data.
 public sealed class WorkerGeneralDesignData
 {
+    // Preview the actual worker section buttons without requiring a saved worker.
+    public bool IsExisting => true;
+    public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; } =
+        WorkerSectionCatalog.Sections.Select(section =>
+            new WorkerEditorNavigationItem(section.Key, section.Label,
+                new RelayCommand(() => { }))).ToArray();
+
     public string Caption => "NEW WORKER";
     public string PictureName { get; set; } = "worker_portrait.png";
     public string Biography { get; set; } = "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
