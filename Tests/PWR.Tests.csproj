@@ -22,6 +22,12 @@
     <None Include="../PWR/Views/WorkerPopularityView.xaml"
           Link="WorkerPopularityView.xaml"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../PWR/Views/WorkerContractSelectionView.xaml"
+          Link="WorkerContractSelectionView.xaml"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../PWR/Views/WorkerContractEditorView.xaml"
+          Link="WorkerContractEditorView.xaml"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="../PWR/Views/WorkerNumberField.xaml"
           Link="WorkerNumberField.xaml"
           CopyToOutputDirectory="PreserveNewest" />
