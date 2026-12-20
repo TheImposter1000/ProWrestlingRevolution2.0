@@ -122,7 +122,11 @@ public sealed class WorkerGeneralField : ViewModelBase
         if (IsDate) Date = value is DateTime date ? date : null;
         if (IsCodedSelection)
         {
-            var approved = codedOptions ?? WorkerEditorLookups.GetOptions(Column);
+            // Hometown options depend on Based In and are populated by
+            // WorkerHometownBinding after all worker fields have loaded.
+            var approved = codedOptions ??
+                (Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
+                    ? Array.Empty<WorkerOption>() : WorkerEditorLookups.GetOptions(Column));
             var storedCode = int.TryParse(Text, NumberStyles.Integer, CultureInfo.InvariantCulture,
                 out var numericCode) ? numericCode : (int?)null;
             CodeOptions = approved.Any(option => option.Code == storedCode)
