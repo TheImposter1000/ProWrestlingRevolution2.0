@@ -148,7 +148,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             .Select(column =>
             {
                 var field = new WorkerGeneralField(column.Name, Label(column.Name));
-                record?.Values.TryGetValue(column.Name, out var value);
+                object? value = null;
+                if (record is not null) record.Values.TryGetValue(column.Name, out value);
                 field.Load(value, column.Type, codedOptions: ApprovedOptions(Section.Table, column.Name));
                 return field;
             }).ToArray();
