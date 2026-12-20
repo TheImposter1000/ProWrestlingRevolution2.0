@@ -38,6 +38,11 @@ public sealed class WorkerGeneralDesignData
     public string BiographyCount => "132 / 5,000";
     public string Error => "";
     public object? Portrait => null;
+    public bool IsExisting => true;
+    public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; } =
+        WorkerSectionCatalog.Sections.Select(section =>
+            new WorkerEditorNavigationItem(section.Key, section.Label,
+                new RelayCommand(() => { }))).ToArray();
 
     public IReadOnlyList<WorkerGeneralField> Personal { get; } = Make(WorkerGeneralLayout.Personal);
     public IReadOnlyList<WorkerGeneralField> Background { get; } = Make(WorkerGeneralLayout.Background);
