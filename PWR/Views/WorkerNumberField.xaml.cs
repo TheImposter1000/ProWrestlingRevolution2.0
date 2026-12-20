@@ -23,8 +23,23 @@ public partial class WorkerNumberField : UserControl
         set => SetValue(TextProperty, value);
     }
 
-    public decimal Minimum { get; set; } = 0m;
-    public decimal Maximum { get; set; } = 100m;
+    public static readonly DependencyProperty MinimumProperty =
+        DependencyProperty.Register(nameof(Minimum), typeof(decimal), typeof(WorkerNumberField),
+            new PropertyMetadata(0m));
+    public static readonly DependencyProperty MaximumProperty =
+        DependencyProperty.Register(nameof(Maximum), typeof(decimal), typeof(WorkerNumberField),
+            new PropertyMetadata(100m));
+
+    public decimal Minimum
+    {
+        get => (decimal)GetValue(MinimumProperty);
+        set => SetValue(MinimumProperty, value);
+    }
+    public decimal Maximum
+    {
+        get => (decimal)GetValue(MaximumProperty);
+        set => SetValue(MaximumProperty, value);
+    }
     public decimal Step { get; set; } = 1m;
 
     public WorkerNumberField() => InitializeComponent();
