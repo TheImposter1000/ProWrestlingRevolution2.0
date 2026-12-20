@@ -3,6 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:local="clr-namespace:PWR.Views"
  xmlns:services="clr-namespace:PWR.Services"
+ xmlns:skin="clr-namespace:PWR.Resources"
  Height="32" MinWidth="55" FontFamily="{StaticResource BodyFont}">
  <UserControl.Resources>
   <Style x:Key="PwrNumberArrowButton" TargetType="Button">
@@ -35,31 +36,29 @@
   </Style>
  </UserControl.Resources>
  <Grid>
-  <!-- FieldPack calls for a native variable-width border rather than distorted
-       112px PNG artwork, with its original increment/decrement glyphs. -->
-  <Border CornerRadius="3" BorderThickness="1">
-   <Border.Style>
-    <Style TargetType="Border">
-     <Setter Property="Background" Value="#111216"/>
-     <Setter Property="BorderBrush" Value="#47494F"/>
+  <!-- The actual 112x32 number-field sprite contains both arrows.
+       Keep its right 21px unscaled when the field changes width. -->
+  <skin:PwrFieldSurface RightSlice="21">
+   <skin:PwrFieldSurface.Style>
+    <Style TargetType="{x:Type skin:PwrFieldSurface}">
+     <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldNormal}"/>
      <Style.Triggers>
       <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType={x:Type local:WorkerNumberField}}}" Value="True">
-       <Setter Property="BorderBrush" Value="#E32A35"/>
+       <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldFocused}"/>
       </DataTrigger>
       <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType={x:Type local:WorkerNumberField}}}" Value="False">
-       <Setter Property="Background" Value="#222327"/>
-       <Setter Property="BorderBrush" Value="#37383D"/>
+       <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldDisabled}"/>
       </DataTrigger>
      </Style.Triggers>
     </Style>
-   </Border.Style>
-  </Border>
+   </skin:PwrFieldSurface.Style>
+  </skin:PwrFieldSurface>
   <Grid Margin="1">
    <Grid.ColumnDefinitions>
     <ColumnDefinition Width="*"/>
     <ColumnDefinition Width="18"/>
    </Grid.ColumnDefinitions>
-   <TextBox Grid.Column="0" Height="Auto" Margin="2,0,0,0" Padding="0"
+   <TextBox Grid.Column="0" Style="{x:Null}" Height="Auto" Margin="2,0,0,0" Padding="0"
             Background="Transparent" BorderThickness="0" Foreground="#F1F2F3"
             CaretBrush="#F1F2F3" FontFamily="{StaticResource BodyFont}"
             FontSize="13" VerticalContentAlignment="Center"
@@ -72,13 +71,11 @@
     </Grid.RowDefinitions>
     <Button Grid.Row="0" Style="{StaticResource PwrNumberArrowButton}"
             Click="Increment_Click" ToolTip="Increase rating">
-     <Image Width="12" Height="12" Stretch="Uniform"
-            Source="{x:Static services:SkinAssets.IncrementGlyph}"/>
+     
     </Button>
     <Button Grid.Row="1" Style="{StaticResource PwrNumberArrowButton}"
             Click="Decrement_Click" ToolTip="Decrease rating">
-     <Image Width="12" Height="12" Stretch="Uniform"
-            Source="{x:Static services:SkinAssets.DecrementGlyph}"/>
+     
     </Button>
    </Grid>
   </Grid>
