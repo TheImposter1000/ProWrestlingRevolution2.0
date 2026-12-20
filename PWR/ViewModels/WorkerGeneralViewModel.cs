@@ -22,6 +22,10 @@ public sealed class WorkerGeneralField : ViewModelBase
     private IReadOnlyList<string> _options = Array.Empty<string>();
     private string _originalText = "";
     private bool _originalChecked;
+    // The saved language proficiency remains numeric; the editor offers selectable values.
+    private static readonly IReadOnlyList<string> LanguageProficiencies =
+        Enumerable.Range(0, 101).Select(n => n.ToString(CultureInfo.InvariantCulture)).ToArray();
+    public IReadOnlyList<string> LanguageOptions => LanguageProficiencies;
 
     private static readonly HashSet<string> SelectionColumns = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -105,12 +109,19 @@ public static class WorkerGeneralLayout
         ("Personality", "Personality"), ("PlayByPlay", "Play by Play"),
         ("Color", "Color"), ("Referee", "Referee"), ("Producer", "Producer")
     ];
+    // Only these two are independently editable status checkboxes.
     public static IReadOnlyList<(string Column, string Label)> Status { get; } =
     [
-        ("User", "User"), ("Regen", "Regen"), ("Active", "Active"),
-        ("Dead", "Dead"), ("LeftTheBusiness", "Left Business"),
-        ("Deceased", "Deceased"), ("Retired", "Retired"),
-        ("NonWrestler", "Nonwrestler"), ("Famous", "Famous")
+        ("User", "User"), ("Regen", "Regen")
+    ];
+    // Stored database columns behind the two exclusive status selectors and Fame.
+    // Keep them registered so they do not get added to Other Information.
+    public static IReadOnlyList<(string Column, string Label)> StatusStorage { get; } =
+    [
+        ("Active", "Active"), ("LeftTheBusiness", "Left the Business"),
+        ("Deceased", "Deceased"), ("Dead", "Dead"),
+        ("Retired", "Retired"), ("NonWrestler", "Not a Wrestler"),
+        ("Famous", "Fame")
     ];
     public static IReadOnlyList<(string Column, string Label)> Locations { get; } =
     [
@@ -154,6 +165,29 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     private bool _pictureColumnExists;
     private string _originalPictureName = "";
     private string _originalBiography = "";
+    private string _gameStatus = "Active";
+    private string _inRingStatus = "Active";
+    private int _fameLevel;
+    private bool _fameAvailable;
+    private string _originalGameStatus = "Active";
+    private string _originalInRingStatus = "Active";
+    private int _originalFameLevel;
+
+    public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
+    public IReadOnlyList<string> InRingStatusOptions { get; } = ["Active", "Retired", "Not a Wrestler"];
+    // Fame is a byte field. No descriptive labels are assumed without an approved scale.
+    public IReadOnlyList<int> FameOptions { get; } = Enumerable.Range(0, 256).ToArray();
+    public string GameStatus { get => _gameStatus; set => Set(ref _gameStatus, value); }
+    public string InRingStatus { get => _inRingStatus; set => Set(ref _inRingStatus, value); }
+    public int FameLevel
+    {
+        get => _fameLevel;
+        set
+        {
+            if (value is >= 0 and <= 255) Set(ref _fameLevel, value);
+        }
+    }
+    public bool FameAvailable { get => _fameAvailable; private set => Set(ref _fameAvailable, value); }
 
     private static WorkerGeneralField[] Create(IReadOnlyList<(string Column, string Label)> definitions, bool checkboxes = false) =>
         definitions.Select(d => new WorkerGeneralField(d.Column, d.Label, checkboxes)).ToArray();
@@ -163,6 +197,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     public IReadOnlyList<WorkerGeneralField> Physical { get; }
     public IReadOnlyList<WorkerGeneralField> Roles { get; }
     public IReadOnlyList<WorkerGeneralField> Status { get; }
+    public IReadOnlyList<WorkerGeneralField> StatusStorage { get; }
     public IReadOnlyList<WorkerGeneralField> Locations { get; }
     public IReadOnlyList<WorkerGeneralField> Languages { get; }
     public IReadOnlyList<WorkerGeneralField> Other { get; private set; }
@@ -218,10 +253,13 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         Physical = Create(WorkerGeneralLayout.Physical);
         Roles = Create(WorkerGeneralLayout.Roles, checkboxes: true);
         Status = Create(WorkerGeneralLayout.Status, checkboxes: true);
+        StatusStorage = WorkerGeneralLayout.StatusStorage
+            .Select(d => new WorkerGeneralField(d.Column, d.Label,
+                !d.Column.Equals("Famous", StringComparison.OrdinalIgnoreCase))).ToArray();
         Locations = Create(WorkerGeneralLayout.Locations, checkboxes: true);
         Languages = Create(WorkerGeneralLayout.Languages);
         Other = Create(WorkerGeneralLayout.Other);
-        _fields = new[] { Personal, Background, Physical, Roles, Status, Locations, Languages, Other }
+        _fields = new[] { Personal, Background, Physical, Roles, Status, StatusStorage, Locations, Languages, Other }
             .SelectMany(group => group).ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
         Load();
     }
@@ -248,12 +286,34 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
             _fields.Add(field.Column, field);
         }
         Other = Other.Concat(extra).ToArray();
+
+        GameStatus = FieldFlag("Deceased") || FieldFlag("Dead") ? "Deceased"
+            : FieldFlag("LeftTheBusiness") ? "Left the Business" : "Active";
+        InRingStatus = FieldFlag("Retired") ? "Retired"
+            : FieldFlag("NonWrestler") ? "Not a Wrestler" : "Active";
+        FameAvailable = _fields["Famous"].Available;
+        FameLevel = FameAvailable &&
+            int.TryParse(_fields["Famous"].Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var fame)
+                ? Math.Clamp(fame, 0, 255) : 0;
+        _originalGameStatus = GameStatus;
+        _originalInRingStatus = InRingStatus;
+        _originalFameLevel = FameLevel;
+
         _pictureColumnExists = record.WorkerColumnTypes.ContainsKey("Picture");
         PictureName = record.Values.TryGetValue("Picture", out var picture) && picture is not DBNull
             ? Convert.ToString(picture, CultureInfo.InvariantCulture) ?? "" : "";
         Biography = record.Biography;
         _originalBiography = Biography;
         _originalPictureName = PictureName;
+    }
+
+    private bool FieldFlag(string column) =>
+        _fields.TryGetValue(column, out var field) && field.Available && field.Checked;
+
+    private void SetStoredFlag(IDictionary<string, object> values, string column, bool value)
+    {
+        if (_fields.TryGetValue(column, out var field) && field.Available)
+            values[column] = value;
     }
 
     public bool TrySave()
@@ -270,6 +330,24 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
             var values = _fields.Values.Where(f => f.Available && f.IsDirty).ToDictionary(
                 f => f.Column, f => f.IsBoolean ? (object)f.Checked : f.Text,
                 StringComparer.OrdinalIgnoreCase);
+
+            // A single chosen game status replaces contradictory stored flags.
+            // Dead mirrors Deceased for databases that use either legacy field.
+            if (!IsExisting || GameStatus != _originalGameStatus)
+            {
+                SetStoredFlag(values, "Active", GameStatus == "Active");
+                SetStoredFlag(values, "LeftTheBusiness", GameStatus == "Left the Business");
+                SetStoredFlag(values, "Deceased", GameStatus == "Deceased");
+                SetStoredFlag(values, "Dead", GameStatus == "Deceased");
+            }
+            if (!IsExisting || InRingStatus != _originalInRingStatus)
+            {
+                SetStoredFlag(values, "Retired", InRingStatus == "Retired");
+                SetStoredFlag(values, "NonWrestler", InRingStatus == "Not a Wrestler");
+            }
+            if (FameAvailable && (!IsExisting || FameLevel != _originalFameLevel))
+                values["Famous"] = FameLevel.ToString(CultureInfo.InvariantCulture);
+
             if (_pictureColumnExists && PictureName != _originalPictureName)
                 values["Picture"] = PictureName;
             _workerUid = _database.Save(_workerUid, values, writingBiography ? Biography : null);
