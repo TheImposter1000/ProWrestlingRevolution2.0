@@ -39,6 +39,13 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private WorkerGeneralField? _employerField;
     private string _contractCompanyName = "No company selected";
     private BitmapSource? _contractCompanyLogo;
+    private BitmapSource? _contractWorkerPortrait;
+    private WorkerGeneralRecord? _contractWorkerGeneral;
+    public BitmapSource? ContractWorkerPortrait
+    {
+        get => _contractWorkerPortrait;
+        private set => Set(ref _contractWorkerPortrait, value);
+    }
 
     private IReadOnlyList<WorkerOption> _employeeOptions = [];
     private int? _selectedEmployeeUid;
@@ -152,16 +159,60 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
             return;
 
-        // Employee is tblContract's foreign key to tblWorker.WorkerUID.
-        // Always resolve its display name from Worker General, independently
-        // of whether the contract has an employer or the company has a logo.
+        // Shared identity is read from Worker General, not from a contract
+        // employer, company logo, or a potentially empty tblContract record.
+        var general = new WorkerGeneralDatabaseService(_databasePath).Read(_workerUid);
+        _contractWorkerGeneral = general;
         var uid = Convert.ToInt32(_workerUid, CultureInfo.InvariantCulture);
-        var worker = new WorkerGeneralDatabaseService(_databasePath)
-            .List().FirstOrDefault(item =>
-                Convert.ToInt32(item.Uid, CultureInfo.InvariantCulture) == uid);
-        EmployeeOptions = [new WorkerOption(uid, worker?.Name ?? "Worker #" +
-            uid.ToString(CultureInfo.InvariantCulture))];
+        var name = general.Values.TryGetValue("Name", out var rawName)
+            ? Convert.ToString(rawName, CultureInfo.CurrentCulture) : null;
+        EmployeeOptions = [new WorkerOption(uid, string.IsNullOrWhiteSpace(name)
+            ? "Worker #" + uid.ToString(CultureInfo.InvariantCulture) : name)];
         SelectedEmployeeUid = uid;
+
+        ContractWorkerPortrait = null;
+        if (!general.Values.TryGetValue("Picture", out var rawPicture)) return;
+        var filename = Convert.ToString(rawPicture, CultureInfo.CurrentCulture);
+        if (string.IsNullOrWhiteSpace(filename)) return;
+        var path = Path.Combine(GamePaths.Pictures, "People", Path.GetFileName(filename));
+        if (!File.Exists(path)) return;
+        try
+        {
+            using var stream = File.OpenRead(path);
+            var portrait = BitmapFrame.Create(stream,
+                BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            portrait.Freeze();
+            ContractWorkerPortrait = portrait;
+        }
+        catch (Exception) { /* Missing portrait must not block contract editing. */ }
+    }
+
+    private static readonly IReadOnlyDictionary<string, string> SharedContractColumns =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Name"] = "Name",
+            ["ShortName"] = "ShortName",
+            ["Picture"] = "Picture",
+            ["Wrestler"] = "Wrestler",
+            ["PartTime"] = "PartTime",
+            ["RoleManager"] = "Manager",
+            ["Personality"] = "Personality",
+            ["PlayByPlay"] = "PlayByPlay",
+            ["ColourCommentator"] = "Color",
+            ["Referee"] = "Referee",
+            ["Producer"] = "Producer",
+            ["Mask"] = "Mask",
+            ["Moveset"] = "Moveset"
+        };
+
+    private object? SharedContractValue(string column)
+    {
+        if (_contractWorkerGeneral is null) return null;
+        if (column.Equals("Biography", StringComparison.OrdinalIgnoreCase))
+            return _contractWorkerGeneral.Biography;
+        return SharedContractColumns.TryGetValue(column, out var source)
+            && _contractWorkerGeneral.Values.TryGetValue(source, out var value)
+                ? value : null;
     }
 
     private void UpdateContractCompany()
@@ -356,6 +407,11 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 var field = new WorkerGeneralField(column.Name, Label(column.Name));
                 object? value = null;
                 if (record is not null) record.Values.TryGetValue(column.Name, out value);
+                // Only inherit missing shared fields. Never replace a contract's
+                // existing values or its independent employment terms.
+                if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                    && (value is null || value is string text && text.Length == 0))
+                    value = SharedContractValue(column.Name);
                 var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
                     ? references : ApprovedOptions(Section.Table, column.Name);
                 field.Load(value, column.Type, codedOptions: coded);
