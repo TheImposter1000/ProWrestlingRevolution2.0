@@ -95,7 +95,7 @@ public sealed class WorkerSectionDatabaseService
         }
         string? foreignKey = section.MultipleRecords
             ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler")
-            : FindColumn(columns, "UID", "WorkerUID", "WorkerID");
+            : FindColumn(columns, "WorkerUID", "UID", "WorkerID");
         if (foreignKey is null)
             return new WorkerSectionData(section, "", "", columns, [],
                 section.Table + " has no verified worker identity column. No records were changed.");
@@ -231,7 +231,11 @@ public sealed class WorkerSectionDatabaseService
 
             if (!schema.Section.MultipleRecords)
             {
-                // Shared identity is the worker UID. No new independent identity is generated.
+                if (key.AutoIncrement && key.Name.Equals(schema.WorkerColumn,
+                    StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(
+                        "This worker table uses an automatic shared identity. A missing row cannot be created safely.");
+                // Shared one-to-one records are linked to the current worker.
                 rowKey = workerUid;
             }
             else if (!key.AutoIncrement)
