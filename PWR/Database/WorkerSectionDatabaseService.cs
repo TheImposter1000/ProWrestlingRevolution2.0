@@ -181,10 +181,13 @@ public sealed class WorkerSectionDatabaseService
             return new WorkerSectionData(section, "", "", [], [],
                 section.Label + " is unavailable because " + section.Table + " is not in the selected database.");
         }
-        string? foreignKey = section.MultipleRecords
-            ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler",
-                "Employee")
-            : FindColumn(columns, "WorkerUID", "UID", "WorkerID");
+        // tblContract has both Employee (worker foreign key) and Wrestler
+        // (a Yes/No role flag). Never mistake the Wrestler checkbox for the key.
+        string? foreignKey = section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            ? FindColumn(columns, "Employee", "WorkerUID", "WorkerID", "WorkerId")
+            : section.MultipleRecords
+                ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler")
+                : FindColumn(columns, "WorkerUID", "UID", "WorkerID");
         if (foreignKey is null)
             return new WorkerSectionData(section, "", "", columns, [],
                 section.Table + " has no verified worker identity column. No records were changed.");
