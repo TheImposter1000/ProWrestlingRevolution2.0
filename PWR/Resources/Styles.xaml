@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:services="clr-namespace:PWR.Services">
+ xmlns:services="clr-namespace:PWR.Services"
+ xmlns:skin="clr-namespace:PWR.Resources">
  <FontFamily x:Key="BodyFont">../System/Fonts/#Archivo, /PWR;component/Fonts/#Archivo, Archivo</FontFamily>
  <FontFamily x:Key="HeaderFont">../System/Fonts/#Brunson, /PWR;component/Fonts/#Brunson, Brunson, Archivo</FontFamily>
  <SolidColorBrush x:Key="WindowBrush" Color="#F2F4F7"/>
@@ -66,96 +67,228 @@
    </Setter.Value>
   </Setter>
  </Style>
- <!-- Shared PWR field-pack dropdown. Uses the approved arrow PNG and the
-      existing native control template so resized fields keep 1px outlines. -->
-        <Style x:Key="PwrFieldCombo" TargetType="{x:Type ComboBox}">
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="#F1F2F3"/>
-            <Setter Property="Background" Value="#111216"/>
-            <Setter Property="BorderBrush" Value="#47494F"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="ItemContainerStyle">
-                <Setter.Value>
-                    <Style TargetType="ComboBoxItem">
-                        <Setter Property="Background" Value="#18191D"/>
-                        <Setter Property="Foreground" Value="#F1F2F3"/>
-                        <Setter Property="Padding" Value="7,5"/>
-                        <Style.Triggers>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter Property="Background" Value="#653A40"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="#73323B"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Setter.Value>
-            </Setter>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ComboBox}">
-                        <Grid>
-                            <Border x:Name="Surface" Background="#111216" BorderBrush="#47494F"
-               BorderThickness="1" CornerRadius="3"/>
-                            <Grid Margin="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="29"/>
-                                </Grid.ColumnDefinitions>
-                                <ContentPresenter x:Name="ContentSite" Margin="7,0,0,0" VerticalAlignment="Center"
-                          Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
-                                <TextBox x:Name="PART_EditableTextBox" Grid.Column="0"
-                 Margin="6,0,0,0" Background="Transparent" Foreground="#F1F2F3"
-                 CaretBrush="White" BorderThickness="0" Padding="0"
-                 FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}"
-                 VerticalContentAlignment="Center" Visibility="Collapsed"
-                 FocusVisualStyle="{x:Null}"/>
-                                <ToggleButton Grid.Column="1" Focusable="False" FocusVisualStyle="{x:Null}"
-                      IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-                                    <ToggleButton.Template>
-                                        <ControlTemplate TargetType="ToggleButton">
-                                            <Border BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent">
-                                                <Image Width="16" Height="16" Stretch="Uniform"
-                   Source="{x:Static services:SkinAssets.DropdownGlyph}"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </ToggleButton.Template>
-                                </ToggleButton>
-                            </Grid>
-                            <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom"
-              IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False"
-              PopupAnimation="Fade">
-                                <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1"
-                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-                                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
-                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsEditable" Value="True">
-                                <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
-                                <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#92939A"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Surface" Property="Background" Value="#222327"/>
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+ <!-- The real FieldPack PNGs supply each state. PwrFieldSurface uses nine-slice
+      rendering to retain 3px corners and 1px outlines at every control width. -->
+ <Style x:Key="PwrTextField" TargetType="{x:Type TextBox}">
+  <Setter Property="Height" Value="32"/>
+  <Setter Property="Background" Value="Transparent"/>
+  <Setter Property="Foreground" Value="#F1F2F3"/>
+  <Setter Property="CaretBrush" Value="#F1F2F3"/>
+  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+  <Setter Property="FontSize" Value="14"/>
+  <Setter Property="Padding" Value="7,4"/>
+  <Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="{x:Type TextBox}">
+     <skin:PwrFieldSurface x:Name="Surface"
+              Skin="{x:Static services:SkinAssets.TextFieldNormal}">
+      <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                    Margin="{TemplateBinding Padding}"/>
+     </skin:PwrFieldSurface>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True">
+       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.TextFieldFocused}"/>
+      </Trigger>
+      <Trigger Property="IsReadOnly" Value="True">
+       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.TextFieldReadonly}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.TextFieldDisabled}"/>
+       <Setter Property="Foreground" Value="#8B8D94"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
 
+ <Style x:Key="PwrMultilineField" TargetType="{x:Type TextBox}"
+        BasedOn="{StaticResource PwrTextField}">
+  <Setter Property="Height" Value="160"/>
+  <Setter Property="Padding" Value="8,6"/>
+  <Setter Property="AcceptsReturn" Value="True"/>
+  <Setter Property="TextWrapping" Value="Wrap"/>
+  <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+  <Setter Property="VerticalContentAlignment" Value="Top"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="{x:Type TextBox}">
+     <skin:PwrFieldSurface x:Name="Surface"
+          Skin="{x:Static services:SkinAssets.MultilineNormal}">
+      <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                    Margin="{TemplateBinding Padding}"/>
+     </skin:PwrFieldSurface>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True">
+       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter Property="Opacity" Value="0.5"/>
+       <Setter Property="Foreground" Value="#8B8D94"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+
+ <Style x:Key="PwrFieldCombo" TargetType="{x:Type ComboBox}">
+  <Setter Property="Height" Value="32"/>
+  <Setter Property="Foreground" Value="#F1F2F3"/>
+  <Setter Property="Background" Value="Transparent"/>
+  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+  <Setter Property="FontSize" Value="14"/>
+  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  <Setter Property="ItemContainerStyle">
+   <Setter.Value>
+    <Style TargetType="ComboBoxItem">
+     <Setter Property="Background" Value="#18191D"/>
+     <Setter Property="Foreground" Value="#F1F2F3"/>
+     <Setter Property="Padding" Value="7,5"/>
+     <Style.Triggers>
+      <Trigger Property="IsHighlighted" Value="True">
+       <Setter Property="Background" Value="#653A40"/>
+      </Trigger>
+      <Trigger Property="IsSelected" Value="True">
+       <Setter Property="Background" Value="#73323B"/>
+      </Trigger>
+     </Style.Triggers>
+    </Style>
+   </Setter.Value>
+  </Setter>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="{x:Type ComboBox}">
+     <Grid>
+      <!-- Dropdown sprite already includes the 16px arrow and its divider. -->
+      <skin:PwrFieldSurface x:Name="Surface"
+             Skin="{x:Static services:SkinAssets.DropdownNormal}"
+             RightSlice="32"/>
+      <Grid Margin="1">
+       <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="29"/>
+       </Grid.ColumnDefinitions>
+       <ContentPresenter x:Name="ContentSite" Margin="7,0,0,0"
+           VerticalAlignment="Center"
+           Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
+       <TextBox x:Name="PART_EditableTextBox" Grid.Column="0"
+           Style="{x:Null}" Margin="6,0,0,0" Background="Transparent"
+           Foreground="#F1F2F3" CaretBrush="White"
+           BorderThickness="0" Padding="0"
+           FontSize="{TemplateBinding FontSize}"
+           FontFamily="{TemplateBinding FontFamily}"
+           VerticalContentAlignment="Center" Visibility="Collapsed"
+           FocusVisualStyle="{x:Null}"/>
+       <ToggleButton Grid.Column="1" Focusable="False"
+           FocusVisualStyle="{x:Null}" Background="Transparent"
+           IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+        <ToggleButton.Template>
+         <ControlTemplate TargetType="ToggleButton">
+          <Border Background="Transparent"/>
+         </ControlTemplate>
+        </ToggleButton.Template>
+       </ToggleButton>
+      </Grid>
+      <Popup x:Name="PART_Popup" AllowsTransparency="True"
+             Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+             Focusable="False" PopupAnimation="Fade">
+       <Border Background="#18191D" BorderBrush="#47494F"
+               BorderThickness="1"
+               MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+        <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+        </ScrollViewer>
+       </Border>
+      </Popup>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsEditable" Value="True">
+       <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
+       <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+      </Trigger>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True">
+       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.DropdownFocused}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.DropdownDisabled}"/>
+       <Setter Property="Foreground" Value="#8B8D94"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+
+ <Style x:Key="PwrCheckBox" TargetType="{x:Type CheckBox}">
+  <Setter Property="Foreground" Value="#F1F2F3"/>
+  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+  <Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="{x:Type CheckBox}">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Image x:Name="CheckGraphic" Width="24" Height="24" Stretch="None"
+             Source="{x:Static services:SkinAssets.CheckboxUnchecked}"/>
+      <ContentPresenter ContentSource="Content" Margin="5,0,0,0"
+                        VerticalAlignment="Center" RecognizesAccessKey="True"/>
+     </StackPanel>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxChecked}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxDisabled}"/>
+       <Setter Property="Foreground" Value="#8B8D94"/>
+      </Trigger>
+      <MultiTrigger>
+       <MultiTrigger.Conditions>
+        <Condition Property="IsChecked" Value="True"/>
+        <Condition Property="IsEnabled" Value="False"/>
+       </MultiTrigger.Conditions>
+       <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxDisabledChecked}"/>
+      </MultiTrigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+
+ <Style x:Key="PwrRadioButton" TargetType="{x:Type RadioButton}">
+  <Setter Property="Foreground" Value="#F1F2F3"/>
+  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+  <Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="{x:Type RadioButton}">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Image x:Name="RadioGraphic" Width="24" Height="24" Stretch="None"
+             Source="{x:Static services:SkinAssets.RadioUnselected}"/>
+      <ContentPresenter ContentSource="Content" Margin="5,0,0,0"
+                        VerticalAlignment="Center" RecognizesAccessKey="True"/>
+     </StackPanel>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="RadioGraphic" Property="Source" Value="{x:Static services:SkinAssets.RadioSelected}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter TargetName="RadioGraphic" Property="Opacity" Value="0.4"/>
+       <Setter Property="Foreground" Value="#8B8D94"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+
+ <!-- Universal defaults, with per-screen dimensions still controlled in XAML. -->
+ <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource PwrTextField}"/>
+ <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource PwrFieldCombo}"/>
+ <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource PwrCheckBox}"/>
+ <Style TargetType="{x:Type RadioButton}" BasedOn="{StaticResource PwrRadioButton}"/>
 
 </ResourceDictionary>
