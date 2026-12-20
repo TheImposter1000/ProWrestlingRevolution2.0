@@ -16,8 +16,8 @@ public partial class MainWindow : Window
         var scale = Math.Min(1.0, Math.Min(workArea.Width / 1672.0, workArea.Height / 941.0));
         MinWidth = Math.Min(MinWidth, 1672 * scale);
         MinHeight = Math.Min(MinHeight, 941 * scale);
-        Width = 1620 * scale;
-        Height = 844 * scale;
+        Width = 1672 * scale;
+        Height = 941 * scale;
 
         var iconPath = Path.Combine(GamePaths.System, "ProWrestlingRevolution.ico");
         if (File.Exists(iconPath))

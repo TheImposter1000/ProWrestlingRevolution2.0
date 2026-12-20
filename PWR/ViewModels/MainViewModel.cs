@@ -12,10 +12,15 @@ public sealed class MainViewModel : ViewModelBase
         private set
         {
             if (Set(ref _currentPage, value))
+            {
                 IsEditorFrameworkVisible = value is EditorViewModel;
                 IsWorkerPage = value is WorkerGeneralViewModel;
+                IsFullScreenPage = value is EditorViewModel or WorkerGeneralViewModel;
+            }
         }
     }
+    private bool _isFullScreenPage;
+    public bool IsFullScreenPage { get => _isFullScreenPage; private set => Set(ref _isFullScreenPage, value); }
     private bool _isWorkerPage;
     public bool IsWorkerPage { get => _isWorkerPage; private set => Set(ref _isWorkerPage, value); }
     private bool _isEditorFrameworkVisible;

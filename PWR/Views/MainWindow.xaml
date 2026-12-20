@@ -29,7 +29,7 @@
     <Style TargetType="Viewbox">
      <Setter Property="Visibility" Value="Visible"/>
      <Style.Triggers>
-      <DataTrigger Binding="{Binding IsWorkerPage}" Value="True">
+      <DataTrigger Binding="{Binding IsFullScreenPage}" Value="True">
        <Setter Property="Visibility" Value="Collapsed"/>
       </DataTrigger>
      </Style.Triggers>
@@ -39,13 +39,13 @@
     <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
    </Grid>
   </Viewbox>
-  <!-- Worker Editor artwork and controls have one native 1672 x 941 coordinate system. -->
+  <!-- Full bleed pages use the original 1672 x 941 artwork coordinate system. -->
   <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
    <ContentControl.Style>
     <Style TargetType="ContentControl">
      <Setter Property="Visibility" Value="Collapsed"/>
      <Style.Triggers>
-      <DataTrigger Binding="{Binding IsWorkerPage}" Value="True">
+      <DataTrigger Binding="{Binding IsFullScreenPage}" Value="True">
        <Setter Property="Visibility" Value="Visible"/>
       </DataTrigger>
      </Style.Triggers>
