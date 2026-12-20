@@ -429,7 +429,8 @@
             <TextBlock Canvas.Left="275" Canvas.Top="62" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <Image Canvas.Left="296" Canvas.Top="113" Width="151" Height="151"
-           Source="{Binding Portrait}" Stretch="UniformToFill"/>
+           Source="{Binding Portrait}" Stretch="UniformToFill" Cursor="Hand"
+           MouseLeftButtonUp="Portrait_Click" ToolTip="Click to select a worker portrait"/>
             <ContentControl Canvas.Left="463" Canvas.Top="105" Width="199" Height="51"
                     Content="{Binding Personal[0]}" ContentTemplate="{StaticResource GeneralField}"/>
             <ContentControl Canvas.Left="679" Canvas.Top="105" Width="199" Height="51"
