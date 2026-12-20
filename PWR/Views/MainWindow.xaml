@@ -13,7 +13,29 @@
   <DataTemplate DataType="{x:Type vm:MenuPageViewModel}"><views:MenuPageView/></DataTemplate>
   <DataTemplate DataType="{x:Type vm:EditorViewModel}"><views:EditorView/></DataTemplate>
   <DataTemplate DataType="{x:Type vm:WorkerGeneralViewModel}"><views:WorkerGeneralView/></DataTemplate>
-  <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}"><views:WorkerSectionView/></DataTemplate>
+  <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
+   <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+    <ContentControl.Style>
+     <Style TargetType="ContentControl">
+      <Setter Property="ContentTemplate">
+       <Setter.Value><DataTemplate><views:WorkerSectionView/></DataTemplate></Setter.Value>
+      </Setter>
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding Section.Key}" Value="skills">
+        <Setter Property="ContentTemplate">
+         <Setter.Value><DataTemplate><views:WorkerSkillsView/></DataTemplate></Setter.Value>
+        </Setter>
+       </DataTrigger>
+       <DataTrigger Binding="{Binding Section.Key}" Value="popularity">
+        <Setter Property="ContentTemplate">
+         <Setter.Value><DataTemplate><views:WorkerPopularityView/></DataTemplate></Setter.Value>
+        </Setter>
+       </DataTrigger>
+      </Style.Triggers>
+     </Style>
+    </ContentControl.Style>
+   </ContentControl>
+  </DataTemplate>
   <DataTemplate DataType="{x:Type vm:DatabaseViewModel}">
    <DockPanel Margin="28">
     <Button DockPanel.Dock="Bottom" Content="Back to Editor" HorizontalAlignment="Left" Margin="0,12,0,0"
