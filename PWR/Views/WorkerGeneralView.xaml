@@ -168,7 +168,7 @@
   <ItemsPanelTemplate x:Key="FourColumns"><UniformGrid Columns="4"/></ItemsPanelTemplate>
  </UserControl.Resources>
 
- <Viewbox Stretch="Uniform" StretchDirection="Uniform">
+ <Viewbox Stretch="Uniform" StretchDirection="Both">
   <Grid Width="1672" Height="941" Background="#111216">
    <Image Source="{x:Static services:SkinAssets.WorkerEditor}"
           Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
