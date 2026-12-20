@@ -25,6 +25,9 @@
     <None Include="../PWR/Views/WorkerNumberField.xaml"
           Link="WorkerNumberField.xaml"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../PWR/Views/EditorWorkspace.xaml"
+          Link="EditorWorkspace.xaml"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="../PWR/Resources/Styles.xaml"
           Link="PwrStyles.xaml"
           CopyToOutputDirectory="PreserveNewest" />
