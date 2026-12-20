@@ -232,7 +232,11 @@
        <Track x:Name="PART_Track" IsDirectionReversed="True">
         <Track.DecreaseRepeatButton>
          <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False"
-                       BorderThickness="0" Background="Transparent"/>
+                       BorderThickness="0" Background="Transparent">
+          <RepeatButton.Template>
+           <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
+          </RepeatButton.Template>
+         </RepeatButton>
         </Track.DecreaseRepeatButton>
         <Track.Thumb>
          <Thumb Background="#62646C" BorderThickness="0">
@@ -245,7 +249,11 @@
         </Track.Thumb>
         <Track.IncreaseRepeatButton>
          <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False"
-                       BorderThickness="0" Background="Transparent"/>
+                       BorderThickness="0" Background="Transparent">
+          <RepeatButton.Template>
+           <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
+          </RepeatButton.Template>
+         </RepeatButton>
         </Track.IncreaseRepeatButton>
        </Track>
       </Border>
