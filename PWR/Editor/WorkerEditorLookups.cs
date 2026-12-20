@@ -522,6 +522,15 @@ public static class WorkerEditorLookups
     public static IReadOnlyList<string> GetHometownsForRegion(int basedInCode) =>
         HometownsByRegion.TryGetValue(basedInCode, out var list) ? list : [];
 
+    // Hometown is a Byte stored relative to the worker's Based In region, not
+    // a city name. The ordered city list is the current PWR codebook: first
+    // item = 1, second = 2, etc. Never reorder an existing region's entries
+    // without migrating previously saved Byte values.
+    public static IReadOnlyList<WorkerOption> GetHometownCodeOptions(int basedInCode) =>
+        GetHometownsForRegion(basedInCode)
+            .Select((city, index) => new WorkerOption(index + 1, city))
+            .ToArray();
+
     public static IReadOnlyList<WorkerOption> Style { get; } = Create(
         (1, "Regular"),
         (2, "Entertainer"),
