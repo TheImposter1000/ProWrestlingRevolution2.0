@@ -14,8 +14,8 @@ public sealed class MainViewModel : ViewModelBase
             if (Set(ref _currentPage, value))
             {
                 IsEditorFrameworkVisible = value is EditorViewModel;
-                IsWorkerPage = value is WorkerGeneralViewModel;
-                IsFullScreenPage = value is EditorViewModel or WorkerGeneralViewModel;
+                IsWorkerPage = value is WorkerGeneralViewModel or WorkerSectionViewModel;
+                IsFullScreenPage = value is EditorViewModel or WorkerGeneralViewModel or WorkerSectionViewModel;
             }
         }
     }
@@ -53,14 +53,36 @@ public sealed class MainViewModel : ViewModelBase
             }
             try
             {
-                CurrentPage = new WorkerGeneralViewModel(
-                    editor.SelectedDatabase.DefaultDatabasePath, uid,
+                var databasePath = editor.SelectedDatabase.DefaultDatabasePath;
+                var general = new WorkerGeneralViewModel(
+                    databasePath, uid,
                     () => CurrentPage = editor,
                     () =>
                     {
                         editor.RefreshWorkerRecords();
                         CurrentPage = editor;
                     });
+                void OpenWorkerSection(string sectionKey)
+                {
+                    if (general.WorkerUid is not object workerKey) return;
+                    try
+                    {
+                        var section = new WorkerSectionViewModel(
+                            databasePath, workerKey, sectionKey,
+                            () => CurrentPage = general);
+                        section.NavigateSection = OpenWorkerSection;
+                        CurrentPage = section;
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Write("Unable to open worker section " + sectionKey, ex);
+                        editor.SetWorkerError(ex.Message);
+                        MessageBox.Show(ex.Message, "Worker Editor", MessageBoxButton.OK,
+                            MessageBoxImage.Error);
+                    }
+                }
+                general.NavigateSection = OpenWorkerSection;
+                CurrentPage = general;
             }
             catch (Exception ex)
             {
