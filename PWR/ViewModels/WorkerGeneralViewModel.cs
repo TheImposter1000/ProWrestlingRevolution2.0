@@ -177,10 +177,10 @@ public static class WorkerGeneralLayout
     ];
     public static IReadOnlyList<(string Column, string Label)> Condition { get; } =
     [
-        ("Head", "Head Condition"),
-        ("Body", "Body Condition"),
-        ("Arms", "Arms Condition"),
-        ("Legs", "Legs Condition")
+        ("HeadCondition", "Head Condition"),
+        ("BodyCondition", "Body Condition"),
+        ("ArmsCondition", "Arms Condition"),
+        ("LegsCondition", "Legs Condition")
     ];
     public static IReadOnlyList<(string Column, string Label)> Roles { get; } =
     [
@@ -370,6 +370,14 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
                     record.ReferenceOptions.TryGetValue(field.Column, out var references) ? references : null,
                     applyDefaults: !IsExisting);
         }
+        // Condition ratings belong to tblWorkerHealth, not tblWorker.
+        // Load them from the linked worker health record.
+        foreach (var field in Health)
+        {
+            if (record.HealthColumnTypes.TryGetValue(field.Column, out var healthType))
+                field.Load(record.HealthValues.TryGetValue(field.Column, out var value) ? value : null,
+                    healthType, applyDefaults: !IsExisting);
+        }
         // Real columns added to tblWorker are never silently discarded.
         var assigned = new HashSet<string>(_fields.Keys, StringComparer.OrdinalIgnoreCase)
             { "WorkerUID", "Picture" };
@@ -499,7 +507,13 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
 
             if (_pictureColumnExists && PictureName != _originalPictureName)
                 values["Picture"] = PictureName;
-            _workerUid = _database.Save(_workerUid, values, writingBiography ? Biography : null);
+            var healthValues = Health.Where(field => field.Available &&
+                (field.IsDirty || (!IsExisting && !string.IsNullOrWhiteSpace(field.Text))))
+                .ToDictionary(field => field.Column, field => (object)field.Text,
+                    StringComparer.OrdinalIgnoreCase);
+            // Health values are persisted in tblWorkerHealth within the same transaction.
+            _workerUid = _database.Save(_workerUid, values, writingBiography ? Biography : null,
+                healthValues);
             return true;
         }
         catch (Exception ex)
