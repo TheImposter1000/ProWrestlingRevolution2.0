@@ -6,6 +6,7 @@ using System.Windows.Media.Imaging;
 using PWR.Services;
 using PWR.Database;
 using PWR.Validation;
+using PWR.Editor;
 
 namespace PWR.ViewModels;
 
@@ -18,14 +19,15 @@ public sealed class WorkerGeneralField : ViewModelBase
     private bool _isDate;
     private bool _isNumber;
     private bool _isSelection;
+    private bool _isCodedSelection;
+    private int? _selectedCode;
+    private IReadOnlyList<WorkerOption> _codeOptions = Array.Empty<WorkerOption>();
     private DateTime? _date;
     private IReadOnlyList<string> _options = Array.Empty<string>();
     private string _originalText = "";
     private bool _originalChecked;
-    // The saved language proficiency remains numeric; the editor offers selectable values.
-    private static readonly IReadOnlyList<string> LanguageProficiencies =
-        Enumerable.Range(0, 101).Select(n => n.ToString(CultureInfo.InvariantCulture)).ToArray();
-    public IReadOnlyList<string> LanguageOptions => LanguageProficiencies;
+    // Language proficiency codes and labels come from the original PWR worker catalog.
+    public IReadOnlyList<WorkerOption> LanguageOptions => WorkerEditorLookups.LanguageProficiency;
 
     private static readonly HashSet<string> SelectionColumns = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -44,7 +46,18 @@ public sealed class WorkerGeneralField : ViewModelBase
     public bool IsDate { get => _isDate; private set => Set(ref _isDate, value); }
     public bool IsNumber { get => _isNumber; private set => Set(ref _isNumber, value); }
     public bool IsSelection { get => _isSelection; private set => Set(ref _isSelection, value); }
-    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection;
+    public bool IsCodedSelection { get => _isCodedSelection; private set => Set(ref _isCodedSelection, value); }
+    public IReadOnlyList<WorkerOption> CodeOptions { get => _codeOptions; private set => Set(ref _codeOptions, value); }
+    public int? SelectedCode
+    {
+        get => _selectedCode;
+        set
+        {
+            if (Set(ref _selectedCode, value))
+                Text = value?.ToString(CultureInfo.InvariantCulture) ?? "";
+        }
+    }
+    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection && !IsCodedSelection;
     public DateTime? Date
     {
         get => _date;
@@ -68,8 +81,10 @@ public sealed class WorkerGeneralField : ViewModelBase
         Available = true;
         IsBoolean = IsBoolean || columnType == typeof(bool);
         IsDate = !IsBoolean && columnType == typeof(DateTime);
-        IsSelection = !IsBoolean && !IsDate && SelectionColumns.Contains(Column);
-        IsNumber = !IsBoolean && !IsDate && !IsSelection && columnType != typeof(string);
+        IsCodedSelection = !IsBoolean && !IsDate && columnType != typeof(string)
+            && WorkerEditorLookups.ByDatabaseField.TryGetValue(Column, out _);
+        IsSelection = !IsBoolean && !IsDate && !IsCodedSelection && SelectionColumns.Contains(Column);
+        IsNumber = !IsBoolean && !IsDate && !IsSelection && !IsCodedSelection && columnType != typeof(string);
         Options = options ?? Array.Empty<string>();
         if (IsBoolean)
             Checked = value is not null && value is not DBNull && Convert.ToBoolean(value, CultureInfo.InvariantCulture);
@@ -78,6 +93,17 @@ public sealed class WorkerGeneralField : ViewModelBase
                 value is DateTime d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) :
                 Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
         if (IsDate) Date = value is DateTime date ? date : null;
+        if (IsCodedSelection)
+        {
+            var approved = WorkerEditorLookups.GetOptions(Column);
+            var storedCode = int.TryParse(Text, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                out var numericCode) ? numericCode : (int?)null;
+            CodeOptions = approved.Any(option => option.Code == storedCode)
+                ? approved
+                : approved.Concat(new[] { new WorkerOption(storedCode, $"Stored value ({Text})") }).ToArray();
+            SelectedCode = storedCode;
+        }
+        else CodeOptions = Array.Empty<WorkerOption>();
         _originalText = Text;
         _originalChecked = Checked;
     }
@@ -121,7 +147,8 @@ public static class WorkerGeneralLayout
         ("Active", "Active"), ("LeftTheBusiness", "Left the Business"),
         ("Deceased", "Deceased"), ("Dead", "Dead"),
         ("Retired", "Retired"), ("NonWrestler", "Not a Wrestler"),
-        ("Famous", "Fame")
+        ("Famous", "Fame"), ("GameStatus", "Game Status"),
+        ("InRingStatus", "In-Ring Status")
     ];
     public static IReadOnlyList<(string Column, string Label)> Locations { get; } =
     [
@@ -167,7 +194,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     private string _originalBiography = "";
     private string _gameStatus = "Active";
     private string _inRingStatus = "Active";
-    private int _fameLevel;
+    private int _fameLevel = 1;
     private bool _fameAvailable;
     private string _originalGameStatus = "Active";
     private string _originalInRingStatus = "Active";
@@ -176,7 +203,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
     public IReadOnlyList<string> InRingStatusOptions { get; } = ["Active", "Retired", "Not a Wrestler"];
     // Fame is a byte field. No descriptive labels are assumed without an approved scale.
-    public IReadOnlyList<int> FameOptions { get; } = Enumerable.Range(0, 256).ToArray();
+    public IReadOnlyList<WorkerOption> FameOptions { get; } = WorkerEditorLookups.Famous;
     public string GameStatus { get => _gameStatus; set => Set(ref _gameStatus, value); }
     public string InRingStatus { get => _inRingStatus; set => Set(ref _inRingStatus, value); }
     public int FameLevel
@@ -184,7 +211,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         get => _fameLevel;
         set
         {
-            if (value is >= 0 and <= 255) Set(ref _fameLevel, value);
+            if (value is >= 1 and <= 5) Set(ref _fameLevel, value);
         }
     }
     public bool FameAvailable { get => _fameAvailable; private set => Set(ref _fameAvailable, value); }
@@ -255,7 +282,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         Status = Create(WorkerGeneralLayout.Status, checkboxes: true);
         StatusStorage = WorkerGeneralLayout.StatusStorage
             .Select(d => new WorkerGeneralField(d.Column, d.Label,
-                !d.Column.Equals("Famous", StringComparison.OrdinalIgnoreCase))).ToArray();
+                d.Column is not ("Famous" or "GameStatus" or "InRingStatus"))).ToArray();
         Locations = Create(WorkerGeneralLayout.Locations, checkboxes: true);
         Languages = Create(WorkerGeneralLayout.Languages);
         Other = Create(WorkerGeneralLayout.Other);
@@ -287,14 +314,16 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         }
         Other = Other.Concat(extra).ToArray();
 
-        GameStatus = FieldFlag("Deceased") || FieldFlag("Dead") ? "Deceased"
-            : FieldFlag("LeftTheBusiness") ? "Left the Business" : "Active";
-        InRingStatus = FieldFlag("Retired") ? "Retired"
-            : FieldFlag("NonWrestler") ? "Not a Wrestler" : "Active";
+        GameStatus = StoredStatus("GameStatus", WorkerEditorLookups.GameStatus)
+            ?? (FieldFlag("Deceased") || FieldFlag("Dead") ? "Deceased"
+                : FieldFlag("LeftTheBusiness") ? "Left the Business" : "Active");
+        InRingStatus = StoredStatus("InRingStatus", WorkerEditorLookups.InRingStatus)
+            ?? (FieldFlag("Retired") ? "Retired"
+                : FieldFlag("NonWrestler") ? "Not a Wrestler" : "Active");
         FameAvailable = _fields["Famous"].Available;
         FameLevel = FameAvailable &&
             int.TryParse(_fields["Famous"].Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var fame)
-                ? Math.Clamp(fame, 0, 255) : 0;
+                && WorkerEditorLookups.Famous.Any(option => option.Code == fame) ? fame : 1;
         _originalGameStatus = GameStatus;
         _originalInRingStatus = InRingStatus;
         _originalFameLevel = FameLevel;
@@ -305,6 +334,14 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         Biography = record.Biography;
         _originalBiography = Biography;
         _originalPictureName = PictureName;
+    }
+
+    private string? StoredStatus(string column, IReadOnlyList<WorkerOption> options)
+    {
+        if (!_fields.TryGetValue(column, out var field) || !field.Available
+            || !int.TryParse(field.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var code))
+            return null;
+        return options.FirstOrDefault(option => option.Code == code)?.Label;
     }
 
     private bool FieldFlag(string column) =>
@@ -339,11 +376,17 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
                 SetStoredFlag(values, "LeftTheBusiness", GameStatus == "Left the Business");
                 SetStoredFlag(values, "Deceased", GameStatus == "Deceased");
                 SetStoredFlag(values, "Dead", GameStatus == "Deceased");
+                if (_fields["GameStatus"].Available)
+                    values["GameStatus"] = WorkerEditorLookups.GameStatus
+                        .First(option => option.Label == GameStatus).Code!.Value;
             }
             if (!IsExisting || InRingStatus != _originalInRingStatus)
             {
                 SetStoredFlag(values, "Retired", InRingStatus == "Retired");
                 SetStoredFlag(values, "NonWrestler", InRingStatus == "Not a Wrestler");
+                if (_fields["InRingStatus"].Available)
+                    values["InRingStatus"] = WorkerEditorLookups.InRingStatus
+                        .First(option => option.Label == InRingStatus).Code!.Value;
             }
             if (FameAvailable && (!IsExisting || FameLevel != _originalFameLevel))
                 values["Famous"] = FameLevel.ToString(CultureInfo.InvariantCulture);
