@@ -138,15 +138,27 @@ public static class WorkerContractPresentation
     private static string Expiration(WorkerSectionRow row)
     {
         var raw = Raw(row, "ExpiresIn");
-        return raw is null ? "Not set" :
-            Convert.ToString(raw, CultureInfo.InvariantCulture) ?? "Not set";
+        if (raw is null) return "Not set";
+        if (int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var duration)
+            && duration == -1) return "Ongoing";
+        return Convert.ToString(raw, CultureInfo.InvariantCulture) ?? "Not set";
     }
 
     private static string Status(WorkerSectionRow row)
     {
-        // The default database has no separately approved contract Status field.
-        // Do not infer one from expiry duration without the game date.
-        return "Database contract";
+        // tblContract has arrangement flags, but no standalone Active/Expired
+        // status that can be evaluated without the simulated game date.
+        static bool Enabled(WorkerSectionRow row, string name)
+        {
+            var value = Raw(row, name);
+            if (value is bool flag) return flag;
+            return value is not null && Convert.ToString(value, CultureInfo.InvariantCulture) == "1";
+        }
+        if (Enabled(row, "OnLoan")) return "On Loan";
+        if (Enabled(row, "Developmental")) return "Developmental";
+        if (Enabled(row, "Touring")) return "Touring";
+        return Enabled(row, "Exclusive") ? "Exclusive" : "Nonexclusive";
     }
 
     private static object? Raw(WorkerSectionRow row, string field) =>
