@@ -112,4 +112,6 @@ public sealed class WorkerGeneralDesignField
     public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection;
     public DateTime? Date { get; set; }
     public IReadOnlyList<string> Options { get; set; } = Array.Empty<string>();
+    public IReadOnlyList<string> LanguageOptions { get; } =
+        Enumerable.Range(0, 101).Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
 }
