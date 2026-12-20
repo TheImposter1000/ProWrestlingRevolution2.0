@@ -21,6 +21,7 @@
    </DockPanel>
   </DataTemplate>
  </Window.Resources>
+ <Viewbox Stretch="Uniform" StretchDirection="Both">
  <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
   <!-- Legacy 1620 x 844 pages remain proportionate until those screens are redesigned. -->
   <Viewbox Stretch="Uniform" StretchDirection="Both">
@@ -52,4 +53,5 @@
    </ContentControl.Style>
   </ContentControl>
  </Grid>
+ </Viewbox>
 </Window>
