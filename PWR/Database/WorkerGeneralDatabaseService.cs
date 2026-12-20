@@ -85,8 +85,9 @@ public sealed class WorkerGeneralDatabaseService
         var biographyColumns = Columns(connection, "tblWorkerBio");
         if (!biographyColumns.ContainsKey("WorkerUID"))
             throw new InvalidOperationException("Worker biography is missing WorkerUID.");
-        var textColumn = biographyColumns.Keys.SingleOrDefault(k => !k.Equals("WorkerUID", StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidOperationException("Expected WorkerUID and a biography field in tblWorkerBio.");
+        if (biographyColumns.Count != 2 || !biographyColumns.ContainsKey("Profile"))
+            throw new InvalidOperationException("tblWorkerBio must contain WorkerUID and Profile.");
+        const string textColumn = "Profile";
 
         var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
         if (uid is not null)
@@ -182,8 +183,9 @@ public sealed class WorkerGeneralDatabaseService
         using var connection = Open(writable: true);
         var workerColumns = Columns(connection, "tblWorker");
         var bioColumns = Columns(connection, "tblWorkerBio");
-        var bioField = bioColumns.Keys.SingleOrDefault(k => !k.Equals("WorkerUID", StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidOperationException("tblWorkerBio does not have exactly one biography field.");
+        if (bioColumns.Count != 2 || !bioColumns.ContainsKey("WorkerUID") || !bioColumns.ContainsKey("Profile"))
+            throw new InvalidOperationException("tblWorkerBio must contain WorkerUID and Profile.");
+        const string bioField = "Profile";
         if (!workerColumns.TryGetValue("WorkerUID", out var id))
             throw new InvalidOperationException("tblWorker is missing WorkerUID.");
 
