@@ -46,18 +46,40 @@ public sealed class WorkerHometownBinding : IDisposable
 
     private void Refresh(bool preserveExisting)
     {
-        if (!_hometown.Available || !_hometown.IsSelection) return;
+        if (!_hometown.Available) return;
 
-        IReadOnlyList<string> choices = RegionCode() is int code
+        if (_hometown.IsCodedSelection)
+        {
+            // The dropdown displays city labels, but stores region-relative
+            // numeric Byte codes. Look up the prior city before changing the
+            // option set so region changes can retain that same city if valid.
+            var priorCity = _hometown.CodeOptions
+                .FirstOrDefault(option => option.Code == _hometown.SelectedCode)?.Label;
+            IReadOnlyList<WorkerOption> choices = RegionCode() is int region
+                ? WorkerEditorLookups.GetHometownCodeOptions(region) : [];
+
+            int? nextCode = null;
+            if (!preserveExisting && !string.IsNullOrWhiteSpace(priorCity)
+                && !priorCity.StartsWith("Existing value (", StringComparison.Ordinal))
+                nextCode = choices.FirstOrDefault(option => option.Label.Equals(
+                    priorCity, StringComparison.OrdinalIgnoreCase))?.Code;
+
+            _hometown.UpdateCodeOptions(choices, preserveCurrent: preserveExisting);
+            if (!preserveExisting)
+                _hometown.SelectedCode = nextCode;
+            return;
+        }
+
+        if (!_hometown.IsSelection) return;
+        IReadOnlyList<string> textChoices = RegionCode() is int code
             ? WorkerEditorLookups.GetHometownsForRegion(code) : [];
 
         if (!preserveExisting && !string.IsNullOrWhiteSpace(_hometown.Text)
-            && !choices.Contains(_hometown.Text, StringComparer.OrdinalIgnoreCase))
+            && !textChoices.Contains(_hometown.Text, StringComparer.OrdinalIgnoreCase))
             _hometown.Text = "";
 
-        // For existing workers, keep an unlisted or custom hometown as a valid
-        // visible choice until the user actually changes the Based In region.
-        _hometown.UpdateOptions(choices, preserveExisting);
+        // String-backed legacy databases retain their original behavior.
+        _hometown.UpdateOptions(textChoices, preserveExisting);
     }
 
     public void Dispose() => _basedIn.PropertyChanged -= BasedInChanged;
