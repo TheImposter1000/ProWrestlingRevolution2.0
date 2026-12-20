@@ -21,37 +21,12 @@
    </DockPanel>
   </DataTemplate>
  </Window.Resources>
- <Viewbox Stretch="Uniform" StretchDirection="Both">
- <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
-  <!-- Legacy 1620 x 844 pages remain proportionate until those screens are redesigned. -->
-  <Viewbox Stretch="Uniform" StretchDirection="Both">
-   <Viewbox.Style>
-    <Style TargetType="Viewbox">
-     <Setter Property="Visibility" Value="Visible"/>
-     <Style.Triggers>
-      <DataTrigger Binding="{Binding IsFullScreenPage}" Value="True">
-       <Setter Property="Visibility" Value="Collapsed"/>
-      </DataTrigger>
-     </Style.Triggers>
-    </Style>
-   </Viewbox.Style>
-   <Grid Width="1620" Height="844">
-    <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
-   </Grid>
-  </Viewbox>
-  <!-- Full bleed pages use the original 1672 x 941 artwork coordinate system. -->
-  <ContentControl Content="{Binding CurrentPage}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-   <ContentControl.Style>
-    <Style TargetType="ContentControl">
-     <Setter Property="Visibility" Value="Collapsed"/>
-     <Style.Triggers>
-      <DataTrigger Binding="{Binding IsFullScreenPage}" Value="True">
-       <Setter Property="Visibility" Value="Visible"/>
-      </DataTrigger>
-     </Style.Triggers>
-    </Style>
-   </ContentControl.Style>
-  </ContentControl>
- </Grid>
+ <!-- All full-screen pages share the application's native 1672 x 941 canvas. -->
+ <Viewbox Stretch="Uniform" StretchDirection="Uniform">
+  <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
+   <ContentControl Content="{Binding CurrentPage}"
+                   HorizontalContentAlignment="Stretch"
+                   VerticalContentAlignment="Stretch"/>
+  </Grid>
  </Viewbox>
 </Window>

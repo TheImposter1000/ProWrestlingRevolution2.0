@@ -4,7 +4,7 @@
  xmlns:services="clr-namespace:PWR.Services"
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
- mc:Ignorable="d" d:DesignWidth="1620" d:DesignHeight="844" FontFamily="{StaticResource BodyFont}">
+ mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941" FontFamily="{StaticResource BodyFont}">
  <UserControl.Resources>
   <Style x:Key="OptionsMenuButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
    <Setter Property="Width" Value="336"/>
@@ -13,8 +13,8 @@
    <Setter Property="Margin" Value="0,0,0,14"/>
   </Style>
  </UserControl.Resources>
- <Grid Background="#171719" ClipToBounds="True">
-  <Image Source="{x:Static services:SkinAssets.OptionsScreen}" Stretch="UniformToFill" IsHitTestVisible="False"/>
+ <Grid Width="1672" Height="941" Background="#171719" ClipToBounds="True">
+  <Image Source="{x:Static services:SkinAssets.OptionsScreen}" Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
   <!-- Keep menu controls centered in the clear area of the arena artwork. -->
   <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,0" Width="460">
    <Button Content="Database Selector" Command="{Binding DatabaseSelectorCommand}" Style="{StaticResource OptionsMenuButton}"/>

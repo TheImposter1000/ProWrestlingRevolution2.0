@@ -4,7 +4,7 @@
  xmlns:services="clr-namespace:PWR.Services"
  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
- mc:Ignorable="d" d:DesignWidth="1620" d:DesignHeight="844" FontFamily="{StaticResource BodyFont}">
+ mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941" FontFamily="{StaticResource BodyFont}">
  <UserControl.Resources>
   <!-- Keep the supplied skin's 6:1 button proportions. -->
   <Style x:Key="TitlePrimaryButton" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
@@ -23,8 +23,8 @@
    <Setter Property="UseLayoutRounding" Value="True"/>
   </Style>
  </UserControl.Resources>
- <Grid Background="Black" ClipToBounds="True">
-  <Image Source="{x:Static services:SkinAssets.TitleScreen}" Stretch="UniformToFill" IsHitTestVisible="False"/>
+ <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
+  <Image Source="{x:Static services:SkinAssets.TitleScreen}" Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
   <TextBlock Text="PRO WRESTLING REVOLUTION" FontFamily="{StaticResource HeaderFont}" FontSize="48" FontWeight="Bold" Foreground="White"
              HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,150,0,0">
    <TextBlock.Style>
@@ -41,7 +41,7 @@
   <!-- Main game actions are prominent; supporting destinations sit on a separate row.
        The menu spans x=378..1242, well inside the red corner graphics,
        and occupies y=582..710, below the artwork's logo and subtitle. -->
-  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,134">
+  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,149">
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,28">
     <Button Content="New Game" Command="{Binding NewGameCommand}" Style="{StaticResource TitlePrimaryButton}"/>
     <Button Content="Load Game" Command="{Binding LoadGameCommand}" Style="{StaticResource TitlePrimaryButton}"/>
