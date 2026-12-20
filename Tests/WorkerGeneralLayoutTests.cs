@@ -101,6 +101,37 @@ public sealed class WorkerGeneralLayoutTests
     }
 
     [TestMethod]
+    public void FaceAndHeelGimmickNamesAreTextFieldsNotDropdowns()
+    {
+        foreach (var name in new[] { "FaceGimmicks", "HeelGimmicks" })
+        {
+            var field = new WorkerGeneralField(name, name);
+            // Prior distinct database values must not turn a free-text field
+            // back into a selection box.
+            field.Load("Original Gimmick", typeof(string),
+                new[] { "Old Gimmick", "Another Gimmick" });
+            Assert.IsTrue(field.IsPlainText, name + " must use a TextBox.");
+            Assert.IsFalse(field.IsSelection);
+            Assert.IsFalse(field.IsCodedSelection);
+            field.Text = "New Custom Gimmick";
+            Assert.IsTrue(field.IsDirty);
+            Assert.AreEqual("New Custom Gimmick", field.Text);
+        }
+    }
+
+    [TestMethod]
+    public void GimmickBasisFieldsRemainDropdowns()
+    {
+        foreach (var name in new[] { "FaceGimmicks_Basis", "HeelGimmicks_Basis" })
+        {
+            var field = new WorkerGeneralField(name, name);
+            field.Load((byte)1, typeof(byte));
+            Assert.IsTrue(field.IsCodedSelection, name + " must keep its basis dropdown.");
+            Assert.IsFalse(field.IsPlainText);
+        }
+    }
+
+    [TestMethod]
     public void BiographyUsesExistingTextLengthLimit()
     {
         Assert.AreEqual(5000, PWR.Validation.DescriptiveTextRules.MaxCharacters);
