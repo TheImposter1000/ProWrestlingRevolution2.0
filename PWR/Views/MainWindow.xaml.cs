@@ -13,9 +13,9 @@ public partial class MainWindow : Window
         InitializeComponent();
         // Fit the interface to the available desktop without changing its proportions.
         var workArea = SystemParameters.WorkArea;
-        var scale = Math.Min(1.0, Math.Min(workArea.Width / 1620.0, workArea.Height / 844.0));
-        MinWidth = Math.Min(MinWidth, 1620 * scale);
-        MinHeight = Math.Min(MinHeight, 844 * scale);
+        var scale = Math.Min(1.0, Math.Min(workArea.Width / 1672.0, workArea.Height / 941.0));
+        MinWidth = Math.Min(MinWidth, 1672 * scale);
+        MinHeight = Math.Min(MinHeight, 941 * scale);
         Width = 1620 * scale;
         Height = 844 * scale;
 

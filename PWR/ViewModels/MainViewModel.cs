@@ -13,8 +13,11 @@ public sealed class MainViewModel : ViewModelBase
         {
             if (Set(ref _currentPage, value))
                 IsEditorFrameworkVisible = value is EditorViewModel;
+                IsWorkerPage = value is WorkerGeneralViewModel;
         }
     }
+    private bool _isWorkerPage;
+    public bool IsWorkerPage { get => _isWorkerPage; private set => Set(ref _isWorkerPage, value); }
     private bool _isEditorFrameworkVisible;
     public bool IsEditorFrameworkVisible { get => _isEditorFrameworkVisible; private set => Set(ref _isEditorFrameworkVisible, value); }
     public ICommand HomeCommand { get; }
