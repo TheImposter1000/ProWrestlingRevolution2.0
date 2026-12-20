@@ -110,39 +110,7 @@
    </StackPanel>
   </DataTemplate>
   <ItemsPanelTemplate x:Key="WorkerSectionWrap"><WrapPanel/></ItemsPanelTemplate>
-        <Style x:Key="ContractBottomButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <skin:PwrFieldSurface x:Name="Surface"
-                             Skin="{x:Static services:SkinAssets.MultilineNormal}"
-                             RightSlice="4"
-                             IsHitTestVisible="False"/>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Skin"
-                Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Surface" Property="Skin"
-                Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+
  </UserControl.Resources>
  <Canvas Width="1672" Height="941" Background="#0B0C11" ClipToBounds="True">
   <!-- The eight panels follow the supplied 1672 by 941 contract artwork. -->
@@ -359,7 +327,7 @@
   <!-- Save and navigation sit below the contract panels, as on Skills. -->
   <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="911"
           Width="92" Height="24" Content="WORKER SECTIONS" FontSize="12"
-          Style="{StaticResource ContractBottomButton}"
+          Style="{StaticResource PwrMenuButton}"
           Click="WorkerSections_Click"/>
   <Popup x:Name="WorkerSectionsPopup"
          PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
@@ -375,7 +343,7 @@
       <ItemsControl.ItemTemplate>
        <DataTemplate>
         <Button Content="{Binding Label}" Command="{Binding Command}"
-                Style="{StaticResource ContractBottomButton}"
+                Style="{StaticResource PwrMenuButton}"
                 Width="211" Height="39" FontSize="15" Margin="0,0,0,4"/>
        </DataTemplate>
       </ItemsControl.ItemTemplate>
@@ -386,14 +354,14 @@
   <Button Canvas.Left="124" Canvas.Top="911" Width="88" Height="24"
           Content="SELECTION" FontSize="12"
           Command="{Binding ContractSelectionCommand}"
-          Style="{StaticResource ContractBottomButton}"/>
+          Style="{StaticResource PwrMenuButton}"/>
   <Button Canvas.Left="218" Canvas.Top="911" Width="92" Height="24"
           Content="SAVE" FontSize="13" Command="{Binding SaveCommand}"
           IsEnabled="{Binding Available}"
-          Style="{StaticResource ContractBottomButton}"/>
+          Style="{StaticResource PwrMenuButton}"/>
   <Button Canvas.Left="316" Canvas.Top="911" Width="92" Height="24"
           Content="BACK" FontSize="13" Command="{Binding BackCommand}"
-          Style="{StaticResource ContractBottomButton}"/>
+          Style="{StaticResource PwrMenuButton}"/>
   <TextBlock Canvas.Left="436" Canvas.Top="908" Width="1175" Height="32"
              Text="{Binding Status}" TextTrimming="CharacterEllipsis"
              VerticalAlignment="Center" Foreground="#BFC0C8" FontSize="12"/>
