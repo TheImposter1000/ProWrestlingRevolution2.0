@@ -76,11 +76,11 @@
        FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
     </Border>
     <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
-     <TextBlock Text="END DATE" VerticalAlignment="Center" TextAlignment="Center"
+     <TextBlock Text="EXPIRES IN" VerticalAlignment="Center" TextAlignment="Center"
        FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
     </Border>
     <Border Background="#292A32">
-     <TextBlock Text="STATUS" VerticalAlignment="Center" TextAlignment="Center"
+     <TextBlock Text="ARRANGEMENT" VerticalAlignment="Center" TextAlignment="Center"
        FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
     </Border>
    </UniformGrid>
