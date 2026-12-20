@@ -382,7 +382,7 @@
 
     <Grid Width="1672" Height="941" Background="#111216">
         <Image Source="{x:Static services:SkinAssets.WorkerEditor}"
-          Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
+          Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False" Margin="2,0,-2,0"/>
         <Canvas>
             <!-- Sidebar: stay on General, save or cancel without introducing other editor sections. -->
             <TextBlock Canvas.Left="20" Canvas.Top="715" Width="235" Height="104"
@@ -475,23 +475,23 @@
                 ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
                 ItemsPanel="{StaticResource ThreeColumns}"/>
 
-            <TextBlock Canvas.Left="1204" Canvas.Top="566" Text="Game Status" FontSize="13" Foreground="#D8D9DC"/>
-            <ComboBox Canvas.Left="1204" Canvas.Top="586" Width="199" Height="32"
+            <TextBlock Canvas.Left="1214" Canvas.Top="566" Text="Game Status" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <ComboBox Canvas.Left="1214" Canvas.Top="586" Width="199" Height="32"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 ItemsSource="{Binding GameStatusOptions}"
-                SelectedItem="{Binding GameStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Canvas.Left="1417" Canvas.Top="566" Text="In-Ring Status" FontSize="13" Foreground="#D8D9DC"/>
-            <ComboBox Canvas.Left="1417" Canvas.Top="586" Width="199" Height="32"
+                SelectedItem="{Binding GameStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <TextBlock Canvas.Left="1439" Canvas.Top="566" Text="In-Ring Status" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <ComboBox Canvas.Left="1437" Canvas.Top="586" Width="199" Height="32"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 ItemsSource="{Binding InRingStatusOptions}"
-                SelectedItem="{Binding InRingStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                SelectedItem="{Binding InRingStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-            <TextBlock Canvas.Left="1204" Canvas.Top="629" Text="Fame Level" FontSize="13" Foreground="#D8D9DC"/>
-            <ComboBox Canvas.Left="1204" Canvas.Top="648" Width="199" Height="30"
+            <TextBlock Canvas.Left="1218" Canvas.Top="629" Text="Fame Level" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <ComboBox Canvas.Left="1218" Canvas.Top="648" Width="199" Height="30"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 IsEnabled="{Binding FameAvailable}"
                 ItemsSource="{Binding FameOptions}"
-                SelectedItem="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                SelectedItem="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
             <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
             <TextBlock Canvas.Left="275" Canvas.Top="712" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
