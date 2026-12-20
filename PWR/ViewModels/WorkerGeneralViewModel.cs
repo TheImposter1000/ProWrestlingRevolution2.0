@@ -81,6 +81,17 @@ public sealed class WorkerGeneralField : ViewModelBase
         Options = choices.ToArray();
     }
 
+    // Refresh selectable numeric labels without rewriting the stored Byte code.
+    // Preserve an unknown legacy code as a visible option when initially loading.
+    public void UpdateCodeOptions(IEnumerable<WorkerOption> available, bool preserveCurrent = false)
+    {
+        var choices = available.ToList();
+        if (preserveCurrent && SelectedCode is int existing
+            && choices.All(option => option.Code != existing))
+            choices.Add(new WorkerOption(existing, $"Existing value ({existing})"));
+        CodeOptions = choices.ToArray();
+    }
+
     public bool IsDirty => IsBoolean ? Checked != _originalChecked : Text != _originalText;
     public WorkerGeneralField(string column, string label, bool boolean = false)
     {
@@ -97,6 +108,7 @@ public sealed class WorkerGeneralField : ViewModelBase
         IsDate = !IsBoolean && columnType == typeof(DateTime);
         IsCodedSelection = !IsBoolean && !IsDate && columnType != typeof(string)
             && (codedOptions is { Count: > 0 }
+                || Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
                 || WorkerEditorLookups.ByDatabaseField.ContainsKey(Column));
         IsSelection = !IsBoolean && !IsDate && !IsCodedSelection && SelectionColumns.Contains(Column);
         IsNumber = !IsBoolean && !IsDate && !IsSelection && !IsCodedSelection && columnType != typeof(string);
