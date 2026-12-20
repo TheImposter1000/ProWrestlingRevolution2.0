@@ -113,7 +113,7 @@ public sealed class WorkerGeneralField : ViewModelBase
                 && (codedOptions is { Count: > 0 }
                     || Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
                     || WorkerEditorLookups.ByDatabaseField.ContainsKey(Column));
-            value = isDropdown ? 1 : WorkerEditorDefaults.Resolve(Column, columnType, codedOptions);
+            value = isDropdown ? 1 : IsWeightColumn(Column) ? 60 : WorkerEditorDefaults.Resolve(Column, columnType, codedOptions);
         }
         Available = true;
         IsBoolean = IsBoolean || columnType == typeof(bool);
@@ -429,6 +429,34 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
             values[column] = value;
     }
 
+    private static bool IsWeightColumn(string column) =>
+        column.Equals("WorkerWeight", StringComparison.OrdinalIgnoreCase)
+        || column.Equals("WorkerMinWeight", StringComparison.OrdinalIgnoreCase)
+        || column.Equals("WorkerMaxWeight", StringComparison.OrdinalIgnoreCase);
+
+    private int? ReadWeight(string column)
+    {
+        if (!_fields.TryGetValue(column, out var field) || !field.Available)
+            return null;
+        if (!int.TryParse(field.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var weight)
+            || weight < 60 || weight > 850)
+            throw new ArgumentException($"{field.Label} must be a whole number between 60 and 850 pounds.");
+        return weight;
+    }
+
+    private void ValidateWeights()
+    {
+        var current = ReadWeight("WorkerWeight");
+        var minimum = ReadWeight("WorkerMinWeight");
+        var maximum = ReadWeight("WorkerMaxWeight");
+        if (minimum.HasValue && maximum.HasValue && minimum > maximum)
+            throw new ArgumentException("Minimum Weight cannot exceed Maximum Weight.");
+        if (current.HasValue && minimum.HasValue && current < minimum)
+            throw new ArgumentException("Current Weight cannot be below Minimum Weight.");
+        if (current.HasValue && maximum.HasValue && current > maximum)
+            throw new ArgumentException("Current Weight cannot exceed Maximum Weight.");
+    }
+
     public bool TrySave()
     {
         if (IsSaving) return false;
@@ -438,6 +466,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         {
             if (string.IsNullOrWhiteSpace(_fields["Name"].Text))
                 throw new ArgumentException("A worker name is required.");
+            ValidateWeights();
             var writingBiography = !IsExisting || Biography != _originalBiography;
             if (writingBiography) DescriptiveTextRules.Validate(Biography, nameof(Biography));
             var values = _fields.Values.Where(f => f.Available && (f.IsDirty || (!IsExisting &&
