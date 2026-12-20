@@ -60,7 +60,30 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public IReadOnlyList<WorkerGeneralField> Fields
     {
         get => _fields;
-        private set => Set(ref _fields, value);
+        private set
+        {
+            if (Set(ref _fields, value))
+                OnPropertyChanged(nameof(FieldMap));
+        }
+    }
+    // Dedicated Skills and Popularity screens bind by actual MDB field name.
+    // Missing fields show as disabled placeholders and can never be saved.
+    public IReadOnlyDictionary<string, WorkerGeneralField> FieldMap
+    {
+        get
+        {
+            var map = Fields.ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
+            var required = Section.Key switch
+            {
+                "skills" => WorkerSpecializedLayouts.SkillColumns,
+                "popularity" => WorkerSpecializedLayouts.PopularityColumns,
+                _ => Array.Empty<string>()
+            };
+            foreach (var column in required)
+                if (!map.ContainsKey(column))
+                    map[column] = new WorkerGeneralField(column, column);
+            return map;
+        }
     }
     public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
     public bool IsDirty => Fields.Any(entry => entry.IsDirty);
