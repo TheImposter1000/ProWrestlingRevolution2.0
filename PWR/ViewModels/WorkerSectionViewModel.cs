@@ -433,8 +433,23 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                     value = SharedContractValue(column.Name);
                 var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
                     ? references : ApprovedOptions(Section.Table, column.Name);
+                if (record is null && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+                {
+                    // New contracts start with code 1 for coded numeric fields.
+                    // Preserve inherited worker gimmicks and other populated shared values.
+                    // Financial amounts are intentionally left unset.
+                    if (column.Name.Equals("Wage", StringComparison.OrdinalIgnoreCase)
+                        || column.Name.Equals("Downside", StringComparison.OrdinalIgnoreCase))
+                        value = null;
+                    else if (value is null or DBNull
+                        && column.Type != typeof(string)
+                        && column.Type != typeof(DateTime)
+                        && column.Type != typeof(bool))
+                        value = 1;
+                }
                 field.Load(value, column.Type, codedOptions: coded,
-                    applyDefaults: record is null);
+                    applyDefaults: record is null
+                        && !Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase));
                 return field;
             }).ToArray();
         Status = record is null
