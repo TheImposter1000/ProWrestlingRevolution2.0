@@ -310,7 +310,8 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         {
             if (record.WorkerColumnTypes.TryGetValue(field.Column, out var type))
                 field.Load(record.Values.TryGetValue(field.Column, out var value) ? value : null, type,
-                    record.Options.TryGetValue(field.Column, out var options) ? options : null);
+                    record.Options.TryGetValue(field.Column, out var options) ? options : null,
+                    record.ReferenceOptions.TryGetValue(field.Column, out var references) ? references : null);
         }
         // Real columns added to tblWorker are never silently discarded.
         var assigned = new HashSet<string>(_fields.Keys, StringComparer.OrdinalIgnoreCase)
