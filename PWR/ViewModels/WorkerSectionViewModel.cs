@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.ComponentModel;
+using System.IO;
+using System.Windows.Media.Imaging;
+using PWR.Services;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
@@ -31,6 +35,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private bool _reloading;
     private bool _contractEditorOpen;
     private WorkerContractListItem? _selectedContract;
+    private WorkerGeneralField? _employerField;
+    private string _contractCompanyName = "No company selected";
+    private BitmapSource? _contractCompanyLogo;
 
     public WorkerSectionDefinition Section { get; }
     public object WorkerUid => _workerUid;
@@ -49,7 +56,28 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         }
     }
     public IReadOnlyList<WorkerContractListItem> ContractOptions =>
-        WorkerContractPresentation.Selection(Records);
+        WorkerContractPresentation.Selection(Records,
+            _schema.ReferenceOptions.TryGetValue("Employer", out var names) ? names : null);
+    public string ContractCompanyName
+    {
+        get => _contractCompanyName;
+        private set => Set(ref _contractCompanyName, value);
+    }
+    public BitmapSource? ContractCompanyLogo
+    {
+        get => _contractCompanyLogo;
+        private set => Set(ref _contractCompanyLogo, value);
+    }
+    public IReadOnlyList<WorkerGeneralField> ContractUnmappedFields =>
+        WorkerContractPresentation.UnmappedColumns(Fields)
+            .Select(column => Fields.First(field =>
+                field.Column.Equals(column, StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+    public bool HasUnmappedContractFields => ContractUnmappedFields.Count > 0;
+    public string ContractSchemaNotice => HasUnmappedContractFields
+        ? "Additional database columns: " +
+            string.Join(", ", ContractUnmappedFields.Select(field => field.Column))
+        : "";
     public WorkerContractListItem? SelectedContract
     {
         get => _selectedContract;
@@ -82,11 +110,59 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         get => _fields;
         private set
         {
-            if (Set(ref _fields, value))
-                OnPropertyChanged(nameof(FieldMap));
-                OnPropertyChanged(nameof(ContractPanels));
+            if (!Set(ref _fields, value)) return;
+            if (_employerField is not null)
+                _employerField.PropertyChanged -= EmployerChanged;
+            _employerField = value.FirstOrDefault(field =>
+                field.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase));
+            if (_employerField is not null)
+                _employerField.PropertyChanged += EmployerChanged;
+            UpdateContractCompany();
+            OnPropertyChanged(nameof(FieldMap));
+            OnPropertyChanged(nameof(ContractPanels));
+            OnPropertyChanged(nameof(ContractUnmappedFields));
+            OnPropertyChanged(nameof(HasUnmappedContractFields));
+            OnPropertyChanged(nameof(ContractSchemaNotice));
         }
     }
+    private void EmployerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(WorkerGeneralField.SelectedCode)
+            or nameof(WorkerGeneralField.Text))
+            UpdateContractCompany();
+    }
+
+    private void UpdateContractCompany()
+    {
+        ContractCompanyName = "No company selected";
+        ContractCompanyLogo = null;
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            || _employerField is null) return;
+        var code = _employerField.SelectedCode;
+        if (code is null && int.TryParse(_employerField.Text,
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
+            code = number;
+        if (code is null) return;
+        ContractCompanyName = _schema.ReferenceOptions.TryGetValue("Employer", out var names)
+            ? names.FirstOrDefault(option => option.Code == code)?.Label
+                ?? "Company #" + code.Value.ToString(CultureInfo.InvariantCulture)
+            : "Company #" + code.Value.ToString(CultureInfo.InvariantCulture);
+        if (!_schema.EmployerLogos.TryGetValue(code.Value, out var storedFile)
+            || string.IsNullOrWhiteSpace(storedFile)) return;
+        var safeFile = Path.GetFileName(storedFile);
+        var path = Path.Combine(GamePaths.Pictures, "Logos", safeFile);
+        if (!File.Exists(path)) return;
+        try
+        {
+            using var stream = File.OpenRead(path);
+            var image = BitmapFrame.Create(stream,
+                BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            image.Freeze();
+            ContractCompanyLogo = image;
+        }
+        catch (Exception) { /* A missing logo must not prevent contract editing. */ }
+    }
+
     // Dedicated Skills and Popularity screens bind by actual MDB field name.
     // Missing fields show as disabled placeholders and can never be saved.
     public IReadOnlyDictionary<string, WorkerGeneralField> FieldMap
@@ -159,6 +235,24 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private static IReadOnlyList<WorkerOption>? ApprovedOptions(string table, string field)
     {
+        if (table.Equals("tblContract", StringComparison.OrdinalIgnoreCase))
+        {
+            if (field.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
+                return WorkerEditorLookups.GimmickBasis;
+            if (field.Equals("GimmickRating", StringComparison.OrdinalIgnoreCase))
+                return [
+                    new WorkerOption(0, "Random"), new WorkerOption(1, "Awful"),
+                    new WorkerOption(2, "Poor"), new WorkerOption(3, "Average"),
+                    new WorkerOption(4, "Very Good"), new WorkerOption(5, "Great"),
+                    new WorkerOption(6, "Legendary")
+                ];
+            if (field.Equals("GimmickStatus", StringComparison.OrdinalIgnoreCase))
+                return [
+                    new WorkerOption(0, "Random"), new WorkerOption(1, "Brand New"),
+                    new WorkerOption(2, "Established"), new WorkerOption(3, "Stale"),
+                    new WorkerOption(4, "Very Stale")
+                ];
+        }
         if (table.Equals("tblAttribute", StringComparison.OrdinalIgnoreCase)
             && field.Equals("AttributeUID", StringComparison.OrdinalIgnoreCase))
             return WorkerAttributeRegistry.Definitions.Values
@@ -218,7 +312,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 var field = new WorkerGeneralField(column.Name, Label(column.Name));
                 object? value = null;
                 if (record is not null) record.Values.TryGetValue(column.Name, out value);
-                field.Load(value, column.Type, codedOptions: ApprovedOptions(Section.Table, column.Name));
+                var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
+                    ? references : ApprovedOptions(Section.Table, column.Name);
+                field.Load(value, column.Type, codedOptions: coded);
                 return field;
             }).ToArray();
         Status = record is null
