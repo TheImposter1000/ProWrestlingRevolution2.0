@@ -6,20 +6,13 @@
  <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
  <Setter Property="Width" Value="236"/><Setter Property="Height" Value="36"/><Setter Property="FontSize" Value="20"/><Setter Property="Margin" Value="0,0,0,8"/>
  </Style>
- <Style TargetType="TextBox">
- <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
- <Setter Property="Background" Value="#222428"/><Setter Property="Foreground" Value="#F2F2F2"/><Setter Property="CaretBrush" Value="White"/><Setter Property="BorderBrush" Value="#55565B"/><Setter Property="Padding" Value="6,3"/><Setter Property="FontSize" Value="14"/>
+ <Style TargetType="TextBox" BasedOn="{StaticResource PwrTextField}">
+  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+  <Setter Property="FontSize" Value="14"/>
  </Style>
- <Style TargetType="ComboBox">
- <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
- <Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="#222428"/><Setter Property="BorderBrush" Value="#55565B"/><Setter Property="FontSize" Value="14"/>
- <Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ComboBoxItem"><Setter Property="FontFamily" Value="{StaticResource BodyFont}"/><Setter Property="Background" Value="#222428"/><Setter Property="Foreground" Value="White"/><Style.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter Property="Background" Value="#663039"/></Trigger></Style.Triggers></Style></Setter.Value></Setter>
- <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
- <Grid><ToggleButton Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" ClickMode="Press">
- <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="#222428" BorderBrush="#55565B" BorderThickness="1"><TextBlock Text="▼" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0"/></Border></ControlTemplate></ToggleButton.Template>
- </ToggleButton><ContentPresenter Margin="8,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False" Content="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}}"/>
- <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False"><Border Background="#222428" BorderBrush="#55565B" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"><ScrollViewer MaxHeight="350"><ItemsPresenter/></ScrollViewer></Border></Popup>
- </Grid></ControlTemplate></Setter.Value></Setter>
+ <Style TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}">
+  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+  <Setter Property="FontSize" Value="14"/>
  </Style>
  <Style x:Key="PanelTab" TargetType="RadioButton"><Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/><Setter Property="Foreground" Value="#DDDDDD"/><Setter Property="FontSize" Value="20"/><Setter Property="Padding" Value="14,5"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="TabSurface" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="White"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
  </UserControl.Resources>
