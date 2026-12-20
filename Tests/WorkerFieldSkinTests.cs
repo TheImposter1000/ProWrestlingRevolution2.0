@@ -74,7 +74,7 @@ public sealed class WorkerFieldSkinTests
         StringAssert.Contains(styles, "SkinAssets.RadioUnselected");
         StringAssert.Contains(styles, "SkinAssets.RadioSelected");
         StringAssert.Contains(styles, "<Image x:Name=\"Surface\"");
-        Assert.IsFalse(styles.Contains("<skin:PwrFieldSurface", StringComparison.Ordinal));
+        StringAssert.Contains(styles, "<skin:PwrFieldSurface");
         StringAssert.Contains(styles, "Style x:Key=\"PwrTextField\"");
         StringAssert.Contains(styles, "Style x:Key=\"PwrMultilineField\"");
         StringAssert.Contains(styles, "SkinAssets.MediumNormal");
