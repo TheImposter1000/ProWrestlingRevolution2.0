@@ -22,14 +22,14 @@ public static class WorkerEditorDefaults
         if (approved is { Count: > 0 })
         {
             if (IsReference(column)) return null;
-            return approved.FirstOrDefault(option => option.Code == 0)?.Code
+            return approved.FirstOrDefault(option => option.Code == 1)?.Code
                 ?? approved.FirstOrDefault(option => option.Code.HasValue)?.Code;
         }
         if (IsReference(column)) return null;
         if (type == typeof(byte) || type == typeof(short) || type == typeof(int)
             || type == typeof(long) || type == typeof(float)
             || type == typeof(double) || type == typeof(decimal))
-            return 0;
+            return 1;
         return null;
     }
 
