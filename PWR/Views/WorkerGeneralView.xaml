@@ -95,7 +95,7 @@
       </TextBox.Style>
      </TextBox>
      <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-              IsEnabled="{Binding Available}" Visibility="Collapsed">
+              IsEnabled="{Binding Available}">
       <TextBox.Style>
        <Style TargetType="TextBox" BasedOn="{StaticResource WorkerTextInput}">
         <Setter Property="Visibility" Value="Collapsed"/>
@@ -107,7 +107,7 @@
      </TextBox>
      <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                  IsEnabled="{Binding Available}" Background="#111216" Foreground="#F1F2F3"
-                 Height="30" Visibility="Collapsed">
+                 Height="30">
       <DatePicker.Style>
        <Style TargetType="DatePicker">
         <Setter Property="Visibility" Value="Collapsed"/>
@@ -132,7 +132,7 @@
      </ComboBox>
      <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding Available}"
                HorizontalAlignment="Left"
-               VerticalAlignment="Center" Visibility="Collapsed">
+               VerticalAlignment="Center">
       <CheckBox.Style>
        <Style TargetType="CheckBox" BasedOn="{StaticResource WorkerFlag}">
         <Setter Property="Visibility" Value="Collapsed"/>
