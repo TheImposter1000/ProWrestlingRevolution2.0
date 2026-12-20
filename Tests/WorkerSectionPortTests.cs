@@ -1,0 +1,91 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PWR.Editor;
+using PWR.ViewModels;
+
+namespace PWR.Tests;
+
+[TestClass]
+public sealed class WorkerSectionPortTests
+{
+    [TestMethod]
+    public void AllOriginalWorkerEditorSectionsHaveASeparateDatabaseMapping()
+    {
+        var sections = WorkerSectionCatalog.Sections;
+        Assert.AreEqual(9, sections.Count);
+        Assert.AreEqual(9, sections.Select(s => s.Key)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.IsTrue(sections.Any(s => s.Key == "skills" && s.Table == "tblWorkerSkills"));
+        Assert.IsTrue(sections.Any(s => s.Key == "attributes" && s.Table == "tblAttribute"));
+        Assert.IsTrue(sections.Any(s => s.Key == "popularity" && s.Table == "tblWorkerPopularity"));
+        Assert.IsTrue(sections.Any(s => s.Key == "business" && s.Table == "tblWorkerBusinessSkills"));
+        Assert.IsTrue(sections.Any(s => s.Key == "health" && s.Table == "tblWorkerHealth"));
+        Assert.IsTrue(sections.Any(s => s.Key == "alteregos" && s.Table == "tblAlternative"));
+        Assert.IsTrue(sections.Any(s => s.Key == "contracts" && s.Table == "tblContract"));
+        Assert.IsTrue(sections.Any(s => s.Key == "jobhistory" && s.Table == "tblJobHistory"));
+        Assert.IsTrue(sections.Any(s => s.Key == "businesshistory" && s.Table == "tblBusinessHistory"));
+    }
+
+    [TestMethod]
+    public void OriginalFameCategoriesUseOnlyTheApprovedFiveCodes()
+    {
+        var options = WorkerEditorLookups.Famous;
+        CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5 },
+            options.Select(option => option.Code!.Value).ToArray());
+        CollectionAssert.AreEqual(new[] { "No Celebrity", "D-List", "C-List", "B-List", "A-List" },
+            options.Select(option => option.Label).ToArray());
+    }
+
+    [TestMethod]
+    public void LanguageProficiencyRetainsLegacyDatabaseCodes()
+    {
+        var options = WorkerEditorLookups.LanguageProficiency;
+        CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4, 5 },
+            options.Select(option => option.Code!.Value).ToArray());
+        CollectionAssert.AreEqual(new[] { "No Proficiency", "Basic", "Conversational",
+            "Intermediate", "Fluent", "Native" }, options.Select(option => option.Label).ToArray());
+        var english = new WorkerGeneralField("Speak_English", "English");
+        english.Load((byte)2, typeof(byte));
+        Assert.AreEqual(2, english.SelectedCode);
+        english.SelectedCode = 5;
+        Assert.AreEqual("5", english.Text);
+        Assert.IsTrue(english.IsDirty);
+    }
+
+    [TestMethod]
+    public void WorkerReferenceOptionsStoreNumericIdsInsteadOfLabels()
+    {
+        var choices = new[] { new WorkerOption(null, "None"),
+            new WorkerOption(42, "Example Company") };
+        var loyalty = new WorkerGeneralField("Loyalty", "Loyalty");
+        loyalty.Load(42, typeof(int), codedOptions: choices);
+        Assert.IsTrue(loyalty.IsCodedSelection);
+        Assert.AreEqual(42, loyalty.SelectedCode);
+        Assert.AreEqual("Example Company", loyalty.CodeOptions[1].Label);
+        loyalty.SelectedCode = null;
+        Assert.AreEqual("", loyalty.Text);
+    }
+
+    [TestMethod]
+    public void OriginalSkillAndBusinessDropdownDefinitionsArePorted()
+    {
+        Assert.IsTrue(WorkerDropdownCatalog.Skills.Values.Any(d => d.Column == "PotentialPrimary"));
+        Assert.IsTrue(WorkerDropdownCatalog.Skills.Values.Any(d => d.Column == "ScoutingInRing"));
+        Assert.IsTrue(WorkerDropdownCatalog.Business.Values.Any(d => d.Column == "PersonalWealth"));
+        Assert.IsTrue(WorkerDropdownCatalog.Business.Values.Any(d => d.Column == "HiringPreference"));
+        Assert.IsNotNull(WorkerDropdownCatalog.JobHistory);
+        Assert.IsNotNull(WorkerDropdownCatalog.BusinessHistory);
+    }
+
+    [TestMethod]
+    public void WorkerSectionUiIsRegisteredAndOffersAccessToAllFields()
+    {
+        var sectionXaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WorkerSectionView.xaml"));
+        var generalXaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WorkerGeneralView.xaml"));
+        var windowXaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "MainWindow.xaml"));
+        Assert.IsTrue(sectionXaml.Contains("ItemsSource=\"{Binding Fields}\""));
+        Assert.IsTrue(sectionXaml.Contains("SelectedValue=\"{Binding SelectedCode"));
+        Assert.IsTrue(generalXaml.Contains("ItemsSource=\"{Binding Navigation}\""));
+        Assert.IsTrue(windowXaml.Contains("vm:WorkerSectionViewModel"));
+        Assert.IsTrue(windowXaml.Contains("<views:WorkerSectionView/>"));
+    }
+}
