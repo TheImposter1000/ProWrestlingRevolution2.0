@@ -72,7 +72,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         get
         {
-            var map = Fields.ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
+            var map = Fields.ToDictionary(entry => entry.Column, StringComparer.OrdinalIgnoreCase);
             var required = Section.Key switch
             {
                 "skills" => WorkerSpecializedLayouts.SkillColumns,
