@@ -10,23 +10,15 @@
  Width="1672" Height="941" Background="#111216"
  Foreground="#F1F2F3" FontFamily="{StaticResource BodyFont}">
  <UserControl.Resources>
-  <Style x:Key="WorkerSectionInput" TargetType="TextBox">
-   <Setter Property="Background" Value="#101114"/>
-   <Setter Property="Foreground" Value="#F1F2F3"/>
-   <Setter Property="BorderBrush" Value="#44464B"/>
-   <Setter Property="BorderThickness" Value="1"/>
+  <Style x:Key="WorkerSectionInput" TargetType="TextBox"
+         BasedOn="{StaticResource PwrTextField}">
    <Setter Property="Height" Value="32"/>
    <Setter Property="FontSize" Value="14"/>
    <Setter Property="Padding" Value="6,3"/>
-   <Setter Property="VerticalContentAlignment" Value="Center"/>
-   <Setter Property="CaretBrush" Value="White"/>
   </Style>
-  <Style x:Key="WorkerSectionCombo" TargetType="ComboBox">
-   <Setter Property="Background" Value="#101114"/>
-   <Setter Property="Foreground" Value="#F1F2F3"/>
+  <Style x:Key="WorkerSectionCombo" TargetType="ComboBox"
+         BasedOn="{StaticResource PwrFieldCombo}">
    <Setter Property="Height" Value="32"/>
-   <Setter Property="FontSize" Value="14"/>
-   <Setter Property="VerticalContentAlignment" Value="Center"/>
   </Style>
   <DataTemplate x:Key="WorkerSectionField">
    <StackPanel Width="235" Margin="9,7,9,11" ToolTip="{Binding Column}">
@@ -45,18 +37,19 @@
        </Style>
       </TextBox.Style>
      </TextBox>
-     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-      <TextBox.Style>
-       <Style TargetType="TextBox" BasedOn="{StaticResource WorkerSectionInput}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsNumber}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </TextBox.Style>
-     </TextBox>
+     <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                    Minimum="-1000000" Maximum="1000000" Height="32">
+       <local:WorkerNumberField.Style>
+        <Style TargetType="{x:Type local:WorkerNumberField}">
+         <Setter Property="Visibility" Value="Collapsed"/>
+         <Style.Triggers>
+          <DataTrigger Binding="{Binding IsNumber}" Value="True">
+           <Setter Property="Visibility" Value="Visible"/>
+          </DataTrigger>
+         </Style.Triggers>
+        </Style>
+       </local:WorkerNumberField.Style>
+      </local:WorkerNumberField>
      <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
       <DatePicker.Style>
        <Style TargetType="DatePicker">
@@ -102,7 +95,7 @@
      <CheckBox Content="Enabled" IsChecked="{Binding Checked, Mode=TwoWay}"
                Foreground="White" Height="32">
       <CheckBox.Style>
-       <Style TargetType="CheckBox">
+       <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers>
          <DataTrigger Binding="{Binding IsBoolean}" Value="True">
