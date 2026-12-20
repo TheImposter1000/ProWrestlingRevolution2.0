@@ -62,6 +62,27 @@ public sealed class WorkerSpecializedLayoutTests
     }
 
     [TestMethod]
+    public void DedicatedWorkerScreensRestoreAllNavigationButtons()
+    {
+        var skills = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WorkerSkillsView.xaml"));
+        var popularity = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WorkerPopularityView.xaml"));
+
+        foreach (var xaml in new[] { skills, popularity })
+        {
+            StringAssert.Contains(xaml, "WORKER SECTIONS");
+            StringAssert.Contains(xaml, "ItemsSource=\"{Binding Navigation}\"");
+            StringAssert.Contains(xaml, "Style=\"{StaticResource PwrMenuButton}\"");
+            StringAssert.Contains(xaml, "Click=\"WorkerSections_Click\"");
+            StringAssert.Contains(xaml, "WorkerSectionsPopup");
+            StringAssert.Contains(xaml, "Back to General");
+        }
+
+        Assert.AreEqual(9, WorkerSectionCatalog.Sections.Count);
+        Assert.AreEqual(9, new WorkerSkillsDesignData().Navigation.Count);
+        Assert.AreEqual(9, new WorkerPopularityDesignData().Navigation.Count);
+    }
+
+    [TestMethod]
     public void BothSpecializedXamlFilesContainAllEditableFieldBindings()
     {
         var skills = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WorkerSkillsView.xaml"));
