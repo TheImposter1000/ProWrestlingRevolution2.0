@@ -101,8 +101,10 @@ public sealed class WorkerGeneralField : ViewModelBase
     }
 
     public void Load(object? value, Type columnType, IReadOnlyList<string>? options = null,
-        IReadOnlyList<WorkerOption>? codedOptions = null)
+        IReadOnlyList<WorkerOption>? codedOptions = null, bool applyDefaults = false)
     {
+        if (applyDefaults && (value is null or DBNull))
+            value = WorkerEditorDefaults.Resolve(Column, columnType, codedOptions);
         Available = true;
         IsBoolean = IsBoolean || columnType == typeof(bool);
         IsDate = !IsBoolean && columnType == typeof(DateTime);
@@ -354,7 +356,8 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
             if (record.WorkerColumnTypes.TryGetValue(field.Column, out var type))
                 field.Load(record.Values.TryGetValue(field.Column, out var value) ? value : null, type,
                     record.Options.TryGetValue(field.Column, out var options) ? options : null,
-                    record.ReferenceOptions.TryGetValue(field.Column, out var references) ? references : null);
+                    record.ReferenceOptions.TryGetValue(field.Column, out var references) ? references : null,
+                    applyDefaults: !IsExisting);
         }
         // Real columns added to tblWorker are never silently discarded.
         var assigned = new HashSet<string>(_fields.Keys, StringComparer.OrdinalIgnoreCase)
@@ -365,7 +368,8 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         {
             field.Load(record.Values.TryGetValue(field.Column, out var value) ? value : null,
                 record.WorkerColumnTypes[field.Column],
-                record.Options.TryGetValue(field.Column, out var options) ? options : null);
+                record.Options.TryGetValue(field.Column, out var options) ? options : null,
+                applyDefaults: !IsExisting);
             _fields.Add(field.Column, field);
         }
         Other = Other.Concat(extra).ToArray();
@@ -425,7 +429,8 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
                 throw new ArgumentException("A worker name is required.");
             var writingBiography = !IsExisting || Biography != _originalBiography;
             if (writingBiography) DescriptiveTextRules.Validate(Biography, nameof(Biography));
-            var values = _fields.Values.Where(f => f.Available && f.IsDirty).ToDictionary(
+            var values = _fields.Values.Where(f => f.Available && (f.IsDirty || (!IsExisting &&
+                (f.IsBoolean || !string.IsNullOrWhiteSpace(f.Text))))).ToDictionary(
                 f => f.Column, f => f.IsBoolean ? (object)f.Checked : f.Text,
                 StringComparer.OrdinalIgnoreCase);
 
