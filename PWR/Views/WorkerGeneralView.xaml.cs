@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using PWR.ViewModels;
@@ -7,7 +10,12 @@ namespace PWR.Views;
 
 public partial class WorkerGeneralView : UserControl
 {
-    public WorkerGeneralView() => InitializeComponent();
+    public WorkerGeneralView()
+    {
+        InitializeComponent();
+        if (DesignerProperties.GetIsInDesignMode(this))
+            DataContext = new WorkerGeneralDesignData();
+    }
 
     private void WorkerDateButton_Click(object sender, RoutedEventArgs e)
     {
@@ -15,10 +23,68 @@ public partial class WorkerGeneralView : UserControl
             return;
         if (Window.GetWindow(this) is not Window owner) return;
 
-        // Until a save's starting year is available, show a 25-year window that
-        // includes the field's existing date. Empty fields begin at 2010.
         var startYear = field.Date?.Year ?? 2010;
         var selected = CalendarWindow.PickDate(owner, startYear, field.Date);
         if (selected.HasValue) field.Date = selected.Value;
+    }
+}
+
+// Designer-only preview. Never opens a database or writes game data.
+internal sealed class WorkerGeneralDesignData
+{
+    public string Caption => "NEW WORKER";
+    public string PictureName => "worker_portrait.png";
+    public string Biography => "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
+    public string BiographyCount => "132 / 5,000";
+    public string Error => "";
+    public object? Portrait => null;
+
+    public IReadOnlyList<WorkerGeneralField> Personal { get; } = Make(WorkerGeneralLayout.Personal);
+    public IReadOnlyList<WorkerGeneralField> Background { get; } = Make(WorkerGeneralLayout.Background);
+    public IReadOnlyList<WorkerGeneralField> Physical { get; } = Make(WorkerGeneralLayout.Physical);
+    public IReadOnlyList<WorkerGeneralField> Roles { get; } = Make(WorkerGeneralLayout.Roles, true);
+    public IReadOnlyList<WorkerGeneralField> Status { get; } = Make(WorkerGeneralLayout.Status, true);
+    public IReadOnlyList<WorkerGeneralField> Locations { get; } = Make(WorkerGeneralLayout.Locations, true);
+    public IReadOnlyList<WorkerGeneralField> Languages { get; } = Make(WorkerGeneralLayout.Languages);
+    public IReadOnlyList<WorkerGeneralField> Other { get; } = Make(WorkerGeneralLayout.Other);
+
+    private static readonly HashSet<string> DateColumns = new(StringComparer.OrdinalIgnoreCase)
+        { "Born", "Debut", "Death" };
+    private static readonly HashSet<string> NumberColumns = new(StringComparer.OrdinalIgnoreCase)
+        { "WorkerHeight", "WorkerWeight", "WorkerMinWeight", "WorkerMaxWeight",
+          "LoyalStrength", "Age_Matures", "Age_Declines", "Age_Relevant", "Age_Retirement" };
+
+    private static WorkerGeneralField[] Make(IReadOnlyList<(string Column, string Label)> definitions, bool flags = false)
+    {
+        return definitions.Select(d =>
+        {
+            var field = new WorkerGeneralField(d.Column, d.Label, flags);
+            var type = flags ? typeof(bool) : DateColumns.Contains(d.Column) ? typeof(DateTime)
+                : NumberColumns.Contains(d.Column) || d.Column.StartsWith("Speak_", StringComparison.OrdinalIgnoreCase)
+                    || d.Column.StartsWith("Speaks_", StringComparison.OrdinalIgnoreCase)
+                    ? typeof(int) : typeof(string);
+            object? value = flags ? d.Column is "Wrestler" or "Active" or "USA"
+                : type == typeof(DateTime) ? d.Column == "Born" ? new DateTime(1990, 5, 12) : null
+                : type == typeof(int) ? 75 : d.Column switch
+                {
+                    "Name" => "Sample Wrestler",
+                    "Short Name" => "Sample",
+                    "Gender" => "Male",
+                    "Nationality" => "American",
+                    "Pronouns" => "He/Him",
+                    "BasedIn" => "USA",
+                    "Hometown" => "California",
+                    "Race" => "White",
+                    "Sexuality" => "Straight",
+                    "Hair" => "Brown",
+                    "CompetesAgainst" => "Men",
+                    "Relationship" => "Single",
+                    "BodyType" => "Athletic",
+                    "Style" => "Regular",
+                    _ => ""
+                };
+            field.Load(value, type);
+            return field;
+        }).ToArray();
     }
 }
