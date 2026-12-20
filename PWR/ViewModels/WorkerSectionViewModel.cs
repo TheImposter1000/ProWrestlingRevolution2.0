@@ -39,6 +39,20 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private string _contractCompanyName = "No company selected";
     private BitmapSource? _contractCompanyLogo;
 
+    private IReadOnlyList<WorkerOption> _employeeOptions = [];
+    private int? _selectedEmployeeUid;
+    public bool CanChangeEmployee => false;
+    public IReadOnlyList<WorkerOption> EmployeeOptions
+    {
+        get => _employeeOptions;
+        private set => Set(ref _employeeOptions, value);
+    }
+    public int? SelectedEmployeeUid
+    {
+        get => _selectedEmployeeUid;
+        set => Set(ref _selectedEmployeeUid, value);
+    }
+
     public WorkerSectionDefinition Section { get; }
     public object WorkerUid => _workerUid;
     public string Header => Section.Label.ToUpperInvariant();
@@ -159,7 +173,23 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             image.Freeze();
             ContractCompanyLogo = image;
+
+            if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+            {
+                var uid = int.TryParse(Convert.ToString(_workerUid, CultureInfo.InvariantCulture),
+                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
+                var workerName = Fields.FirstOrDefault(f =>
+                    f.Column.Equals("ContractName", StringComparison.OrdinalIgnoreCase)
+                    || f.Column.Equals("Name", StringComparison.OrdinalIgnoreCase))?.Text;
+                var label = !string.IsNullOrWhiteSpace(workerName)
+                    ? workerName
+                    : "Worker #" + uid.ToString(CultureInfo.InvariantCulture);
+                EmployeeOptions = [new WorkerOption(uid, label)];
+                SelectedEmployeeUid = uid;
+            }
         }
+
+
         catch (Exception) { /* A missing logo must not prevent contract editing. */ }
     }
 

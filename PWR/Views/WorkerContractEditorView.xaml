@@ -10,446 +10,461 @@
  d:DataContext="{d:DesignInstance Type=local:WorkerContractsDesignData, IsDesignTimeCreatable=True}"
  Width="1672" Height="941" Background="#0B0C11" Foreground="White"
  FontFamily="{StaticResource BodyFont}">
- <UserControl.Resources>
-  <BooleanToVisibilityConverter x:Key="BooleanVisibility"/>
-  <Style x:Key="WorkerSectionInput" TargetType="TextBox"
-       BasedOn="{StaticResource PwrTextField}">
-   <Setter Property="Height" Value="32"/>
-   <Setter Property="FontSize" Value="14"/>
-  </Style>
-  <Style x:Key="WorkerSectionCombo" TargetType="ComboBox"
-       BasedOn="{StaticResource PwrFieldCombo}">
-   <Setter Property="Height" Value="32"/>
-  </Style>
-  <DataTemplate x:Key="ContractField">
-   <StackPanel Width="235" Margin="5,4,5,5" ToolTip="{Binding Column}">
-    <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
-      Height="19" TextTrimming="CharacterEllipsis"/>
-    <Grid Height="32">
-     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-      <TextBox.Style>
-       <Style TargetType="TextBox" BasedOn="{StaticResource WorkerSectionInput}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsPlainText}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </TextBox.Style>
-     </TextBox>
-     <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-      Minimum="-1000000" Maximum="1000000000">
-      <local:WorkerNumberField.Style>
-       <Style TargetType="{x:Type local:WorkerNumberField}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsNumber}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </local:WorkerNumberField.Style>
-     </local:WorkerNumberField>
-     <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-      <DatePicker.Style>
-       <Style TargetType="DatePicker">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsDate}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </DatePicker.Style>
-     </DatePicker>
-     <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
-       SelectedValuePath="Code"
-       SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-       IsEditable="False">
-      <ComboBox.Style>
-       <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </ComboBox.Style>
-     </ComboBox>
-     <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}">
-      <CheckBox.Style>
-       <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsBoolean}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </CheckBox.Style>
-     </CheckBox>
-    </Grid>
-   </StackPanel>
-  </DataTemplate>
-  <DataTemplate x:Key="ContractCompactField">
-   <StackPanel Width="164" Margin="5,4,5,5" ToolTip="{Binding Column}">
-    <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
-      Height="19" TextTrimming="CharacterEllipsis"/>
-    <Grid Height="32">
-     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-      <TextBox.Style>
-       <Style TargetType="TextBox" BasedOn="{StaticResource WorkerSectionInput}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsPlainText}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </TextBox.Style>
-     </TextBox>
-     <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-      Minimum="-1000000" Maximum="1000000000">
-      <local:WorkerNumberField.Style>
-       <Style TargetType="{x:Type local:WorkerNumberField}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsNumber}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </local:WorkerNumberField.Style>
-     </local:WorkerNumberField>
-     <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-      <DatePicker.Style>
-       <Style TargetType="DatePicker">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsDate}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </DatePicker.Style>
-     </DatePicker>
-     <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
-       SelectedValuePath="Code"
-       SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-       IsEditable="False">
-      <ComboBox.Style>
-       <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </ComboBox.Style>
-     </ComboBox>
-     <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}">
-      <CheckBox.Style>
-       <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Setter Property="Foreground" Value="White"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsBoolean}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </CheckBox.Style>
-     </CheckBox>
-    </Grid>
-   </StackPanel>
-  </DataTemplate>
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanVisibility"/>
+        <Style x:Key="WorkerSectionInput" TargetType="TextBox"
+               BasedOn="{StaticResource PwrTextField}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style x:Key="WorkerSectionCombo" TargetType="ComboBox"
+               BasedOn="{StaticResource PwrFieldCombo}">
+            <Setter Property="Height" Value="32"/>
+        </Style>
+        <Style x:Key="ContractDatePicker" TargetType="{x:Type DatePicker}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="#111216"/>
+            <Setter Property="Foreground" Value="#F1F2F3"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DatePicker}">
+                        <Grid>
+                            <Image x:Name="Surface" Source="{x:Static services:SkinAssets.TextFieldNormal}"
+                                   Stretch="Fill" IsHitTestVisible="False"/>
+                            <Grid Margin="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="29"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="5,0,0,0"
+                                                   Background="Transparent" Foreground="#F1F2F3"
+                                                   BorderThickness="0" Padding="2,0" FontSize="14"
+                                                   VerticalContentAlignment="Center">
+                                    <DatePickerTextBox.Template>
+                                        <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
+                                            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
+                                                          VerticalAlignment="Center"/>
+                                        </ControlTemplate>
+                                    </DatePickerTextBox.Template>
+                                </DatePickerTextBox>
+                                <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent" IsHitTestVisible="False">
+                                    <Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border BorderBrush="#E8E9EC" BorderThickness="1" CornerRadius="1" Margin="1,3,1,1"/>
+                                        <Rectangle Fill="#E8E9EC" Height="3" VerticalAlignment="Top" Margin="2,5,2,0"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.TextFieldFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.TextFieldDisabled}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-  <DataTemplate x:Key="ContractFlag">
-   <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
-     Style="{StaticResource PwrCheckBox}"
-     Foreground="#F0F0F3" FontSize="13" Height="34" Width="238" Margin="3,0,2,0"
-     ToolTip="{Binding Column}"/>
-  </DataTemplate>
-  <DataTemplate x:Key="ContractRoleFlag">
-   <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
-     Style="{StaticResource PwrCheckBox}"
-     Foreground="#F0F0F3" FontSize="12" Height="32" Width="122" Margin="2,0,0,0"
-     ToolTip="{Binding Column}"/>
-  </DataTemplate>
-  <DataTemplate x:Key="ContractBiographyField">
-   <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-     Style="{StaticResource PwrMultilineField}"
-     Width="488" Height="177" MaxLength="5000" Margin="3,0,0,0"
-     VerticalScrollBarVisibility="Auto"
-     ToolTip="Contract biography, maximum 5,000 characters."/>
-  </DataTemplate>
-  <ItemsPanelTemplate x:Key="ContractWrap"><WrapPanel/></ItemsPanelTemplate>
- </UserControl.Resources>
- <Canvas Width="1672" Height="941" Background="#0B0C11" ClipToBounds="True">
-  <!-- The eight panels follow the supplied 1672 by 941 contract artwork. -->
-  <Border Canvas.Left="13" Canvas.Top="15" Width="540" Height="299"
-          Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
-  <Border Canvas.Left="15" Canvas.Top="17" Width="536" Height="36"
-          BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#313239" Offset="0"/>
-     <GradientStop Color="#292A31" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="16" Canvas.Top="17"
-        Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
-  <TextBlock Canvas.Left="34" Canvas.Top="23" Width="498" Height="27"
-             Text="{Binding ContractPanels[0].Title}"
-             FontFamily="{StaticResource HeaderFont}" FontSize="19"
-             Foreground="White" TextAlignment="Center"/>
+        <DataTemplate x:Key="ContractField">
+            <StackPanel Width="235" ToolTip="{Binding Column}">
+                <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
+                           Height="19" TextTrimming="CharacterEllipsis"/>
+                <Grid Height="32">
+                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource WorkerSectionInput}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlainText}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Minimum="-1000000" Maximum="1000000000">
+                        <local:WorkerNumberField.Style>
+                            <Style TargetType="{x:Type local:WorkerNumberField}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:WorkerNumberField.Style>
+                    </local:WorkerNumberField>
+                    <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                        <DatePicker.Style>
+                            <Style TargetType="DatePicker" BasedOn="{StaticResource ContractDatePicker}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDate}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DatePicker.Style>
+                    </DatePicker>
+                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
+                              SelectedValuePath="Code"
+                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="False">
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
+                    <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}">
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBoolean}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
 
-  <Border Canvas.Left="13" Canvas.Top="327" Width="540" Height="575"
-          Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
-  <Border Canvas.Left="15" Canvas.Top="329" Width="536" Height="36"
-          BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#313239" Offset="0"/>
-     <GradientStop Color="#292A31" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="16" Canvas.Top="329"
-        Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
-  <TextBlock Canvas.Left="34" Canvas.Top="335" Width="498" Height="27"
-             Text="{Binding ContractPanels[1].Title}"
-             FontFamily="{StaticResource HeaderFont}" FontSize="19"
-             Foreground="White" TextAlignment="Center"/>
+        <DataTemplate x:Key="ContractCompactField">
+            <StackPanel Width="168" ToolTip="{Binding Column}">
+                <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
+                           Height="19" TextTrimming="CharacterEllipsis"/>
+                <Grid Height="32">
+                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource WorkerSectionInput}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlainText}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Minimum="-1000000" Maximum="1000000000">
+                        <local:WorkerNumberField.Style>
+                            <Style TargetType="{x:Type local:WorkerNumberField}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:WorkerNumberField.Style>
+                    </local:WorkerNumberField>
+                    <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                        <DatePicker.Style>
+                            <Style TargetType="DatePicker" BasedOn="{StaticResource ContractDatePicker}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDate}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DatePicker.Style>
+                    </DatePicker>
+                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
+                              SelectedValuePath="Code"
+                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="False">
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
+                    <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}">
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBoolean}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
 
-  <Border Canvas.Left="566" Canvas.Top="15" Width="532" Height="453"
-          Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
-  <Border Canvas.Left="568" Canvas.Top="17" Width="528" Height="36"
-          BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#313239" Offset="0"/>
-     <GradientStop Color="#292A31" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="569" Canvas.Top="17"
-        Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
-  <TextBlock Canvas.Left="587" Canvas.Top="23" Width="490" Height="27"
-             Text="{Binding ContractPanels[2].Title}"
-             FontFamily="{StaticResource HeaderFont}" FontSize="19"
-             Foreground="White" TextAlignment="Center"/>
+        <DataTemplate x:Key="ContractFlag">
+            <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
+                      Style="{StaticResource PwrCheckBox}"
+                      Foreground="#F0F0F3" FontSize="14" Height="30" Width="225"
+                      ToolTip="{Binding Column}"/>
+        </DataTemplate>
+        <DataTemplate x:Key="ContractRoleFlag">
+            <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
+                      Style="{StaticResource PwrCheckBox}"
+                      Foreground="#F0F0F3" FontSize="14" Height="30" Width="225"
+                      ToolTip="{Binding Column}"/>
+        </DataTemplate>
+        <DataTemplate x:Key="ContractBiographyField">
+            <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource PwrMultilineField}"
+                     Width="756" Height="182" MaxLength="5000"
+                     VerticalScrollBarVisibility="Auto"
+                     ToolTip="Contract biography, maximum 5,000 characters."/>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="ContractWrap">
+            <WrapPanel/>
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
 
-  <Border Canvas.Left="566" Canvas.Top="480" Width="532" Height="422"
-          Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
-  <Border Canvas.Left="568" Canvas.Top="482" Width="528" Height="36"
-          BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#313239" Offset="0"/>
-     <GradientStop Color="#292A31" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="569" Canvas.Top="482"
-        Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
-  <TextBlock Canvas.Left="587" Canvas.Top="488" Width="490" Height="27"
-             Text="{Binding ContractPanels[3].Title}"
-             FontFamily="{StaticResource HeaderFont}" FontSize="19"
-             Foreground="White" TextAlignment="Center"/>
+    <Canvas Width="1672" Height="941" Background="#0B0C11" ClipToBounds="True">
+        <!-- ===================== TOP ROW (Y = 14 to 264) ===================== -->
 
-  <Border Canvas.Left="1112" Canvas.Top="15" Width="522" Height="211"
-          Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
-  <Border Canvas.Left="1114" Canvas.Top="17" Width="518" Height="36"
-          BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#313239" Offset="0"/>
-     <GradientStop Color="#292A31" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="1115" Canvas.Top="17"
-        Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
-  <TextBlock Canvas.Left="1133" Canvas.Top="23" Width="480" Height="27"
-             Text="{Binding ContractPanels[4].Title}"
-             FontFamily="{StaticResource HeaderFont}" FontSize="19"
-             Foreground="White" TextAlignment="Center"/>
+        <!-- TOP LEFT: WORKER IDENTITY FIRST (Panel 6) -->
+        <Border Canvas.Left="14" Canvas.Top="14" Width="430" Height="250" Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
+        <Border Canvas.Left="16" Canvas.Top="16" Width="426" Height="36" BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#313239" Offset="0"/>
+                    <GradientStop Color="#292A31" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="17" Canvas.Top="16" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
+        <TextBlock Canvas.Left="30" Canvas.Top="22" Width="398" Height="27" Text="{Binding ContractPanels[6].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
 
-  <Border Canvas.Left="1112" Canvas.Top="239" Width="522" Height="228"
-          Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
-  <Border Canvas.Left="1114" Canvas.Top="241" Width="518" Height="36"
-          BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#313239" Offset="0"/>
-     <GradientStop Color="#292A31" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="1115" Canvas.Top="241"
-        Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
-  <TextBlock Canvas.Left="1133" Canvas.Top="247" Width="480" Height="27"
-             Text="{Binding ContractPanels[5].Title}"
-             FontFamily="{StaticResource HeaderFont}" FontSize="19"
-             Foreground="White" TextAlignment="Center"/>
+        <Border Canvas.Left="28" Canvas.Top="78" Width="150" Height="150" BorderBrush="#44454D" BorderThickness="1" Background="#101115">
+            <Grid>
+                <Image Source="{x:Static services:SkinAssets.Placeholder}" Stretch="UniformToFill" IsHitTestVisible="False"/>
+                <Image Source="{Binding ContractCompanyLogo}" Stretch="Uniform" Margin="4"/>
+            </Grid>
+        </Border>
 
-  <Border Canvas.Left="1112" Canvas.Top="480" Width="522" Height="158"
-          Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
-  <Border Canvas.Left="1114" Canvas.Top="482" Width="518" Height="36"
-          BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#313239" Offset="0"/>
-     <GradientStop Color="#292A31" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="1115" Canvas.Top="482"
-        Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
-  <TextBlock Canvas.Left="1133" Canvas.Top="488" Width="480" Height="27"
-             Text="{Binding ContractPanels[6].Title}"
-             FontFamily="{StaticResource HeaderFont}" FontSize="19"
-             Foreground="White" TextAlignment="Center"/>
+        <StackPanel Canvas.Left="194" Canvas.Top="64" Width="235">
+            <TextBlock Text="Employee" Foreground="#D8D9DC" FontSize="13" Height="19"/>
+            <ComboBox Style="{StaticResource WorkerSectionCombo}"
+                      ItemsSource="{Binding EmployeeOptions}"
+                      DisplayMemberPath="Label"
+                      SelectedValuePath="Code"
+                      SelectedValue="{Binding SelectedEmployeeUid, Mode=TwoWay}"
+                      IsEnabled="{Binding CanChangeEmployee}"
+                      IsEditable="False"/>
+        </StackPanel>
+        <ContentControl Canvas.Left="194" Canvas.Top="126" Width="235" Height="52" Content="{Binding ContractPanels[6].Fields[0]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="194" Canvas.Top="188" Width="235" Height="52" Content="{Binding ContractPanels[6].Fields[1]}" ContentTemplate="{StaticResource ContractField}"/>
+        <!-- TOP MIDDLE: CONTRACT DETAILS (Panel 0) -->
+        <Border Canvas.Left="458" Canvas.Top="14" Width="398" Height="250" Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
+        <Border Canvas.Left="460" Canvas.Top="16" Width="394" Height="36" BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#313239" Offset="0"/>
+                    <GradientStop Color="#292A31" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="461" Canvas.Top="16" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
+        <TextBlock Canvas.Left="476" Canvas.Top="22" Width="362" Height="27" Text="{Binding ContractPanels[0].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
 
-  <Border Canvas.Left="1112" Canvas.Top="650" Width="522" Height="252"
-          Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
-  <Border Canvas.Left="1114" Canvas.Top="652" Width="518" Height="36"
-          BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#313239" Offset="0"/>
-     <GradientStop Color="#292A31" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="1115" Canvas.Top="652"
-        Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
-  <TextBlock Canvas.Left="1133" Canvas.Top="658" Width="480" Height="27"
-             Text="{Binding ContractPanels[7].Title}"
-             FontFamily="{StaticResource HeaderFont}" FontSize="19"
-             Foreground="White" TextAlignment="Center"/>
+        <ContentControl Canvas.Left="478" Canvas.Top="68" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[0]}" ContentTemplate="{StaticResource ContractCompactField}"/>
+        <ContentControl Canvas.Left="666" Canvas.Top="68" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[1]}" ContentTemplate="{StaticResource ContractCompactField}"/>
+        <ContentControl Canvas.Left="478" Canvas.Top="130" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[2]}" ContentTemplate="{StaticResource ContractCompactField}"/>
+        <ContentControl Canvas.Left="666" Canvas.Top="130" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[3]}" ContentTemplate="{StaticResource ContractCompactField}"/>
+        <ContentControl Canvas.Left="478" Canvas.Top="192" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[4]}" ContentTemplate="{StaticResource ContractCompactField}"/>
+        <ContentControl Canvas.Left="666" Canvas.Top="192" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[5]}" ContentTemplate="{StaticResource ContractCompactField}"/>
 
-  <!-- Employer logo and fixed contractual identity fields. -->
-  <Border Canvas.Left="31" Canvas.Top="69" Width="152" Height="153"
-    BorderBrush="#44454D" BorderThickness="1" Background="#101115">
-   <Grid>
-    <TextBlock Text="COMPANY LOGO" Foreground="#7A7B83" FontSize="12"
-       VerticalAlignment="Center" HorizontalAlignment="Center"
-       FontFamily="{StaticResource HeaderFont}"/>
-    <Image Source="{Binding ContractCompanyLogo}" Stretch="Uniform" Margin="4"/>
-   </Grid>
-  </Border>
-  <TextBlock Canvas.Left="31" Canvas.Top="235" Width="152" Height="58"
-    Text="{Binding ContractCompanyName}" TextWrapping="Wrap"
-    TextAlignment="Center" Foreground="#E0E1E6" FontSize="13"/>
-  <ScrollViewer Canvas.Left="193" Canvas.Top="66" Width="351" Height="238"
-    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <ItemsControl ItemsSource="{Binding ContractPanels[0].Fields}"
-      ItemTemplate="{StaticResource ContractCompactField}"
-      ItemsPanel="{StaticResource ContractWrap}"/>
-  </ScrollViewer>
-  <!-- Roster assignments and any genuinely unmapped database fields. -->
-  <ScrollViewer Canvas.Left="23" Canvas.Top="374" Width="520" Height="516"
-    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <StackPanel>
-    <ItemsControl ItemsSource="{Binding ContractPanels[1].Fields}"
-       ItemTemplate="{StaticResource ContractField}"
-       ItemsPanel="{StaticResource ContractWrap}"/>
-    <TextBlock Text="ADDITIONAL DATABASE FIELDS" Margin="10,14,0,8"
-       FontFamily="{StaticResource HeaderFont}" FontSize="15" Foreground="#ECBCBF"
-       Visibility="{Binding HasUnmappedContractFields, Converter={StaticResource BooleanVisibility}}"/>
-    <ItemsControl ItemsSource="{Binding ContractUnmappedFields}"
-       ItemTemplate="{StaticResource ContractField}"
-       ItemsPanel="{StaticResource ContractWrap}"/>
-   </StackPanel>
-  </ScrollViewer>
-  <!-- Wages and appearance-related compensation. -->
-  <ScrollViewer Canvas.Left="574" Canvas.Top="65" Width="520" Height="389"
-    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <ItemsControl ItemsSource="{Binding ContractPanels[2].Fields}"
-      ItemTemplate="{StaticResource ContractField}"
-      ItemsPanel="{StaticResource ContractWrap}"/>
-  </ScrollViewer>
-  <!-- Active gimmick, presentation and appearance. -->
-  <ScrollViewer Canvas.Left="574" Canvas.Top="530" Width="520" Height="359"
-    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <ItemsControl ItemsSource="{Binding ContractPanels[3].Fields}"
-      ItemTemplate="{StaticResource ContractField}"
-      ItemsPanel="{StaticResource ContractWrap}"/>
-  </ScrollViewer>
-  <!-- Eight distinct contract role flags. -->
-  <ScrollViewer Canvas.Left="1120" Canvas.Top="66" Width="512" Height="146"
-    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <ItemsControl ItemsSource="{Binding ContractPanels[4].Fields}"
-      ItemTemplate="{StaticResource ContractRoleFlag}"
-      ItemsPanel="{StaticResource ContractWrap}"/>
-  </ScrollViewer>
-  <!-- Actual contractual obligations and clauses. -->
-  <ScrollViewer Canvas.Left="1120" Canvas.Top="288" Width="512" Height="165"
-    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <ItemsControl ItemsSource="{Binding ContractPanels[5].Fields}"
-      ItemTemplate="{StaticResource ContractFlag}"
-      ItemsPanel="{StaticResource ContractWrap}"/>
-  </ScrollViewer>
-  <!-- Contract worker identity. The Employee foreign key is maintained by PWR. -->
-  <ScrollViewer Canvas.Left="1120" Canvas.Top="528" Width="512" Height="100"
-    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <ItemsControl ItemsSource="{Binding ContractPanels[6].Fields}"
-      ItemTemplate="{StaticResource ContractField}"
-      ItemsPanel="{StaticResource ContractWrap}"/>
-  </ScrollViewer>
-  <!-- Real tblContract.Biography instead of example text fields. -->
-  <ScrollViewer Canvas.Left="1120" Canvas.Top="698" Width="512" Height="193"
-    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <ItemsControl ItemsSource="{Binding ContractPanels[7].Fields}"
-      ItemTemplate="{StaticResource ContractBiographyField}"/>
-  </ScrollViewer>
-  <!-- Same centralized menu button as the Contracts selection page. -->
-  <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="901"
-    Width="180" Height="38" Content="WORKER SECTIONS" FontSize="15"
-    Margin="0" Style="{StaticResource PwrMenuButton}"
-    Click="WorkerSections_Click"/>
-  <Popup x:Name="WorkerSectionsPopup"
-    PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
-    DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
-    Placement="Top" StaysOpen="False" AllowsTransparency="True">
-   <Border Width="241" Background="#17181D" BorderBrush="#47494F"
-     BorderThickness="1" Padding="10,8">
-    <StackPanel>
-     <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}"
-       FontSize="19" TextAlignment="Center" Foreground="White" Margin="0,0,0,8"/>
-     <ItemsControl ItemsSource="{Binding Navigation}">
-      <ItemsControl.ItemTemplate>
-       <DataTemplate>
-        <Button Content="{Binding Label}" Command="{Binding Command}"
-          Style="{StaticResource PwrMenuButton}"
-          Width="211" Height="39" FontSize="15" Margin="0,0,0,4"/>
-       </DataTemplate>
-      </ItemsControl.ItemTemplate>
-     </ItemsControl>
-    </StackPanel>
-   </Border>
-  </Popup>
-  <Button Canvas.Left="215" Canvas.Top="901" Width="162" Height="38"
-    Content="SELECTION" FontSize="15" Margin="0"
-    Command="{Binding ContractSelectionCommand}"
-    Style="{StaticResource PwrMenuButton}"/>
-  <Button Canvas.Left="388" Canvas.Top="901" Width="136" Height="38"
-    Content="SAVE" FontSize="15" Margin="0"
-    Command="{Binding SaveCommand}"
-    IsEnabled="{Binding Available}"
-    Style="{StaticResource PwrMenuButton}"/>
-  <Button Canvas.Left="535" Canvas.Top="901" Width="136" Height="38"
-    Content="BACK" FontSize="15" Margin="0"
-    Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}"/>
-  <TextBlock Canvas.Left="690" Canvas.Top="903" Width="938" Height="34"
-    Text="{Binding Status}" TextTrimming="CharacterEllipsis"
-    VerticalAlignment="Center" Foreground="#BFC0C8" FontSize="12"/>
- </Canvas>
+        <!-- TOP RIGHT: BIOGRAPHY (Panel 7) -->
+        <Border Canvas.Left="870" Canvas.Top="14" Width="788" Height="250" Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
+        <Border Canvas.Left="872" Canvas.Top="16" Width="784" Height="36" BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#313239" Offset="0"/>
+                    <GradientStop Color="#292A31" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="873" Canvas.Top="16" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
+        <TextBlock Canvas.Left="890" Canvas.Top="22" Width="748" Height="27" Text="{Binding ContractPanels[7].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
+
+        <ContentControl Canvas.Left="886" Canvas.Top="66" Width="756" Height="182" Content="{Binding ContractPanels[7].Fields[0]}" ContentTemplate="{StaticResource ContractBiographyField}"/>
+
+        <!-- ===================== BOTTOM ROW (Y = 278 to 888) ===================== -->
+
+        <!-- BOTTOM LEFT: ROSTER ASSIGNMENTS (Panel 1) -->
+        <Border Canvas.Left="14" Canvas.Top="278" Width="548" Height="610" Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
+        <Border Canvas.Left="16" Canvas.Top="280" Width="544" Height="36" BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#313239" Offset="0"/>
+                    <GradientStop Color="#292A31" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="17" Canvas.Top="280" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
+        <TextBlock Canvas.Left="34" Canvas.Top="286" Width="508" Height="27" Text="{Binding ContractPanels[1].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
+
+        <ContentControl Canvas.Left="34" Canvas.Top="336" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[0]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="304" Canvas.Top="336" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[1]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="34" Canvas.Top="402" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[2]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="304" Canvas.Top="402" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[3]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="34" Canvas.Top="468" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[4]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="304" Canvas.Top="468" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[5]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="34" Canvas.Top="534" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[6]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="304" Canvas.Top="534" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[7]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="34" Canvas.Top="600" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[8]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="304" Canvas.Top="600" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[9]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="34" Canvas.Top="666" Width="235" Height="52" Content="{Binding ContractPanels[1].Fields[10]}" ContentTemplate="{StaticResource ContractField}"/>
+
+        <StackPanel Canvas.Left="30" Canvas.Top="736" Width="516" Visibility="{Binding HasUnmappedContractFields, Converter={StaticResource BooleanVisibility}}">
+            <TextBlock Text="ADDITIONAL DATABASE FIELDS" Margin="4,0,0,6" FontFamily="{StaticResource HeaderFont}" FontSize="14" Foreground="#ECBCBF"/>
+            <ItemsControl ItemsSource="{Binding ContractUnmappedFields}" ItemTemplate="{StaticResource ContractField}" ItemsPanel="{StaticResource ContractWrap}"/>
+        </StackPanel>
+
+        <!-- BOTTOM MIDDLE TOP: FINANCIAL TERMS (Panel 2) -->
+        <Border Canvas.Left="576" Canvas.Top="278" Width="528" Height="302" Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
+        <Border Canvas.Left="578" Canvas.Top="280" Width="524" Height="36" BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#313239" Offset="0"/>
+                    <GradientStop Color="#292A31" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="579" Canvas.Top="280" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
+        <TextBlock Canvas.Left="596" Canvas.Top="286" Width="488" Height="27" Text="{Binding ContractPanels[2].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
+
+        <ContentControl Canvas.Left="596" Canvas.Top="332" Width="235" Height="52" Content="{Binding ContractPanels[2].Fields[0]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="848" Canvas.Top="332" Width="235" Height="52" Content="{Binding ContractPanels[2].Fields[1]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="596" Canvas.Top="394" Width="235" Height="52" Content="{Binding ContractPanels[2].Fields[2]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="848" Canvas.Top="394" Width="235" Height="52" Content="{Binding ContractPanels[2].Fields[3]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="596" Canvas.Top="456" Width="235" Height="52" Content="{Binding ContractPanels[2].Fields[4]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="848" Canvas.Top="456" Width="235" Height="52" Content="{Binding ContractPanels[2].Fields[5]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="596" Canvas.Top="518" Width="235" Height="52" Content="{Binding ContractPanels[2].Fields[6]}" ContentTemplate="{StaticResource ContractField}"/>
+
+        <!-- BOTTOM MIDDLE BOTTOM: GIMMICK & PRESENTATION (Panel 3) -->
+        <Border Canvas.Left="576" Canvas.Top="594" Width="528" Height="294" Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
+        <Border Canvas.Left="578" Canvas.Top="596" Width="524" Height="36" BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#313239" Offset="0"/>
+                    <GradientStop Color="#292A31" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="579" Canvas.Top="596" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
+        <TextBlock Canvas.Left="596" Canvas.Top="602" Width="488" Height="27" Text="{Binding ContractPanels[3].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
+
+        <ContentControl Canvas.Left="596" Canvas.Top="652" Width="235" Height="52" Content="{Binding ContractPanels[3].Fields[0]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="848" Canvas.Top="652" Width="235" Height="52" Content="{Binding ContractPanels[3].Fields[1]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="596" Canvas.Top="724" Width="235" Height="52" Content="{Binding ContractPanels[3].Fields[2]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="848" Canvas.Top="724" Width="235" Height="52" Content="{Binding ContractPanels[3].Fields[3]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="596" Canvas.Top="796" Width="235" Height="52" Content="{Binding ContractPanels[3].Fields[4]}" ContentTemplate="{StaticResource ContractField}"/>
+        <ContentControl Canvas.Left="848" Canvas.Top="796" Width="235" Height="52" Content="{Binding ContractPanels[3].Fields[5]}" ContentTemplate="{StaticResource ContractField}"/>
+
+        <!-- BOTTOM RIGHT TOP: WORKER ROLES (Panel 4) -->
+        <Border Canvas.Left="1118" Canvas.Top="278" Width="540" Height="260" Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
+        <Border Canvas.Left="1120" Canvas.Top="280" Width="536" Height="36" BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#313239" Offset="0"/>
+                    <GradientStop Color="#292A31" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="1121" Canvas.Top="280" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
+        <TextBlock Canvas.Left="1138" Canvas.Top="286" Width="500" Height="27" Text="{Binding ContractPanels[4].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
+
+        <ContentControl Canvas.Left="1148" Canvas.Top="342" Width="225" Height="30" Content="{Binding ContractPanels[4].Fields[0]}" ContentTemplate="{StaticResource ContractRoleFlag}"/>
+        <ContentControl Canvas.Left="1398" Canvas.Top="342" Width="225" Height="30" Content="{Binding ContractPanels[4].Fields[1]}" ContentTemplate="{StaticResource ContractRoleFlag}"/>
+        <ContentControl Canvas.Left="1148" Canvas.Top="388" Width="225" Height="30" Content="{Binding ContractPanels[4].Fields[2]}" ContentTemplate="{StaticResource ContractRoleFlag}"/>
+        <ContentControl Canvas.Left="1398" Canvas.Top="388" Width="225" Height="30" Content="{Binding ContractPanels[4].Fields[3]}" ContentTemplate="{StaticResource ContractRoleFlag}"/>
+        <ContentControl Canvas.Left="1148" Canvas.Top="434" Width="225" Height="30" Content="{Binding ContractPanels[4].Fields[4]}" ContentTemplate="{StaticResource ContractRoleFlag}"/>
+        <ContentControl Canvas.Left="1398" Canvas.Top="434" Width="225" Height="30" Content="{Binding ContractPanels[4].Fields[5]}" ContentTemplate="{StaticResource ContractRoleFlag}"/>
+        <ContentControl Canvas.Left="1148" Canvas.Top="480" Width="225" Height="30" Content="{Binding ContractPanels[4].Fields[6]}" ContentTemplate="{StaticResource ContractRoleFlag}"/>
+        <ContentControl Canvas.Left="1398" Canvas.Top="480" Width="225" Height="30" Content="{Binding ContractPanels[4].Fields[7]}" ContentTemplate="{StaticResource ContractRoleFlag}"/>
+
+        <!-- BOTTOM RIGHT BOTTOM: CONTRACTUAL CLAUSES (Panel 5) -->
+        <Border Canvas.Left="1118" Canvas.Top="552" Width="540" Height="336" Background="#191B1F" BorderBrush="#42434A" BorderThickness="1"/>
+        <Border Canvas.Left="1120" Canvas.Top="554" Width="536" Height="36" BorderBrush="#3B3D45" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#313239" Offset="0"/>
+                    <GradientStop Color="#292A31" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="1121" Canvas.Top="554" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
+        <TextBlock Canvas.Left="1138" Canvas.Top="560" Width="500" Height="27" Text="{Binding ContractPanels[5].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
+
+        <ContentControl Canvas.Left="1148" Canvas.Top="620" Width="225" Height="30" Content="{Binding ContractPanels[5].Fields[0]}" ContentTemplate="{StaticResource ContractFlag}"/>
+        <ContentControl Canvas.Left="1398" Canvas.Top="620" Width="225" Height="30" Content="{Binding ContractPanels[5].Fields[1]}" ContentTemplate="{StaticResource ContractFlag}"/>
+        <ContentControl Canvas.Left="1148" Canvas.Top="672" Width="225" Height="30" Content="{Binding ContractPanels[5].Fields[2]}" ContentTemplate="{StaticResource ContractFlag}"/>
+        <ContentControl Canvas.Left="1398" Canvas.Top="672" Width="225" Height="30" Content="{Binding ContractPanels[5].Fields[3]}" ContentTemplate="{StaticResource ContractFlag}"/>
+        <ContentControl Canvas.Left="1148" Canvas.Top="724" Width="225" Height="30" Content="{Binding ContractPanels[5].Fields[4]}" ContentTemplate="{StaticResource ContractFlag}"/>
+        <ContentControl Canvas.Left="1398" Canvas.Top="724" Width="225" Height="30" Content="{Binding ContractPanels[5].Fields[5]}" ContentTemplate="{StaticResource ContractFlag}"/>
+        <ContentControl Canvas.Left="1148" Canvas.Top="776" Width="225" Height="30" Content="{Binding ContractPanels[5].Fields[6]}" ContentTemplate="{StaticResource ContractFlag}"/>
+
+        <!-- ===================== BOTTOM BAR ===================== -->
+        <Button x:Name="WorkerSectionsButton" Canvas.Left="14" Canvas.Top="901"
+                Width="170" Height="30" Content="WORKER SECTIONS" FontSize="13"
+                Margin="0" Style="{StaticResource PwrBoxButton}"
+                Click="WorkerSections_Click"/>
+        <Popup x:Name="WorkerSectionsPopup"
+               PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
+               DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
+               Placement="Top" StaysOpen="False" AllowsTransparency="True">
+            <Border Width="241" Background="#17181D" BorderBrush="#47494F" BorderThickness="1" Padding="10,8">
+                <StackPanel>
+                    <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}" FontSize="19" TextAlignment="Center" Foreground="White" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Navigation}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Label}" Command="{Binding Command}"
+                                        Style="{StaticResource PwrBoxButton}"
+                                        Width="211" Height="34" FontSize="14" Margin="0,0,0,4"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Popup>
+        <Button Canvas.Left="194" Canvas.Top="901" Width="130" Height="30"
+                Content="SELECTION" FontSize="13" Margin="0"
+                Command="{Binding ContractSelectionCommand}"
+                Style="{StaticResource PwrBoxButton}"/>
+        <Button Canvas.Left="334" Canvas.Top="901" Width="110" Height="30"
+                Content="SAVE" FontSize="13" Margin="0"
+                Command="{Binding SaveCommand}"
+                IsEnabled="{Binding Available}"
+                Style="{StaticResource PwrBoxButton}"/>
+        <Button Canvas.Left="454" Canvas.Top="901" Width="110" Height="30"
+                Content="BACK" FontSize="13" Margin="0"
+                Command="{Binding BackCommand}"
+                Style="{StaticResource PwrBoxButton}"/>
+    </Canvas>
 </UserControl>

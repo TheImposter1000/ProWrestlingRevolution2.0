@@ -52,6 +52,8 @@ public static class SkinAssets
     public static BitmapSource? WorkerPopularityBackground { get; } =
         Load("Backgrounds", "Popularity_Editor.png");
 
+    public static BitmapSource? Placeholder { get; } = Load("Graphics", "Placeholder.png");
+
     private static BitmapSource? Load(string folder, string name)
     {
         // FieldPack is part of the application, not an optional loose skin.

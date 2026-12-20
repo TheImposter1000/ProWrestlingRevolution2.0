@@ -10,7 +10,7 @@
  Width="1672" Height="941" Background="#0C0D12" Foreground="White" FontFamily="{StaticResource BodyFont}">
 
     <UserControl.Resources>
-        
+
     </UserControl.Resources>
     <Canvas Width="1672" Height="941" ClipToBounds="True" Background="#0B0C10">
         <Border Canvas.Left="13" Canvas.Top="25" Width="396" Height="532" Background="#101116" BorderBrush="#66666C" BorderThickness="1.4"/>
@@ -283,10 +283,10 @@
         <!-- Restored worker section navigation, using the established PWR medium-button visuals.
          The flyout avoids moving or covering the supplied seven/eleven panel layout
          except while the user actively chooses a different section. -->
-        <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="911"
-            Width="92" Height="24" Content="WORKER SECTIONS" FontSize="13"
+        <Button x:Name="WorkerSectionsButton" Canvas.Left="16" Canvas.Top="892"
+            Width="114" Height="32" Content="WORKER SECTIONS" FontSize="13"
             Style="{StaticResource PwrWorkerButton}"
-            Click="WorkerSections_Click" ToolTip="Switch between worker editor sections" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            Click="WorkerSections_Click" ToolTip="Switch between worker editor sections" HorizontalAlignment="Left" VerticalAlignment="Top"/>
         <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
            DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
            Placement="Top" StaysOpen="False" AllowsTransparency="True"
@@ -309,12 +309,12 @@
                 </StackPanel>
             </Border>
         </Popup>
-        <Button Canvas.Left="154" Canvas.Top="888" Width="114" Height="32"
+        <Button Canvas.Left="145" Canvas.Top="892" Width="114" Height="32"
             Content="SAVE" FontSize="13" Command="{Binding SaveCommand}"
             IsEnabled="{Binding Available}"
-            Style="{StaticResource PwrWorkerButton}" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.305,0.437"/>
-        <Button Canvas.Left="218" Canvas.Top="911" Width="92" Height="24"
+            Style="{StaticResource PwrWorkerButton}" HorizontalAlignment="Left" VerticalAlignment="Center" RenderTransformOrigin="0.305,0.437"/>
+        <Button Canvas.Left="271" Canvas.Top="892" Width="114" Height="32"
             Content="BACK" FontSize="13" Command="{Binding BackCommand}"
-            Style="{StaticResource PwrWorkerButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
- </Canvas>
+            Style="{StaticResource PwrWorkerButton}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+    </Canvas>
 </UserControl>

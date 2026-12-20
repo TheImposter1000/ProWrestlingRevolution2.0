@@ -112,6 +112,39 @@
    </Setter.Value>
   </Setter>
  </Style>
+    <Style x:Key="PwrBoxButton" TargetType="Button">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <skin:PwrFieldSurface x:Name="Surface"
+                                              Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                              RightSlice="4"
+                                              IsHitTestVisible="False"/>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Surface" Property="Skin"
+                                    Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Surface" Property="Skin"
+                                    Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
  <!-- The real FieldPack PNGs supply each state. PwrFieldSurface uses nine-slice
       rendering to retain 3px corners and 1px outlines at every control width. -->
  <Style x:Key="PwrTextField" TargetType="{x:Type TextBox}">

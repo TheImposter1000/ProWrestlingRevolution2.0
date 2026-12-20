@@ -8,129 +8,124 @@
  d:DataContext="{d:DesignInstance Type=local:WorkerContractsDesignData, IsDesignTimeCreatable=True}"
  Width="1672" Height="941" FontFamily="{StaticResource BodyFont}"
  Background="#0B0C11" Foreground="#F3F3F4">
- <UserControl.Resources>
-  <Style x:Key="ContractSelectionRow" TargetType="ListBoxItem">
-   <Setter Property="Foreground" Value="#E4E5E9"/>
-   <Setter Property="Padding" Value="0"/>
-   <Setter Property="Margin" Value="0"/>
-   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="ListBoxItem">
-      <Border x:Name="Surface" BorderBrush="#303239" BorderThickness="0,0,0,1"
+    <UserControl.Resources>
+        <Style x:Key="ContractSelectionRow" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#E4E5E9"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Surface" BorderBrush="#303239" BorderThickness="0,0,0,1"
               Background="Transparent" MinHeight="45">
-       <ContentPresenter/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="Surface" Property="Background" Value="#282930"/>
-       </Trigger>
-       <Trigger Property="IsSelected" Value="True">
-        <Setter TargetName="Surface" Property="Background" Value="#343239"/>
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#A62532"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
-  <Style x:Key="ContractSelectionCell" TargetType="TextBlock">
-   <Setter Property="FontSize" Value="15"/>
-   <Setter Property="Foreground" Value="#E8E8ED"/>
-   <Setter Property="Margin" Value="12,11,8,8"/>
-   <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-  </Style>
- </UserControl.Resources>
- <Canvas Width="1672" Height="941" ClipToBounds="True" Background="#0B0C11">
-  <!-- The five-column header and surrounding outline follow the supplied selection artwork. -->
-  <Border Canvas.Left="16" Canvas.Top="16" Width="1615" Height="895"
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#282930"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#343239"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#A62532"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ContractSelectionCell" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="#E8E8ED"/>
+            <Setter Property="Margin" Value="12,11,8,8"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+    </UserControl.Resources>
+    <Canvas Width="1672" Height="941" ClipToBounds="True" Background="#0B0C11">
+        <!-- The five-column header and surrounding outline follow the supplied selection artwork. -->
+        <Border Canvas.Left="16" Canvas.Top="16" Width="1615" Height="895"
           BorderBrush="#A3A3AD" BorderThickness="1.4" Background="#0B0C11"/>
-  <Border Canvas.Left="17" Canvas.Top="17" Width="1613" Height="46"
+        <Border Canvas.Left="17" Canvas.Top="17" Width="1613" Height="46"
           BorderBrush="#656570" BorderThickness="0,0,0,1">
-   <Border.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-     <GradientStop Color="#30313A" Offset="0"/>
-     <GradientStop Color="#25262F" Offset="1"/>
-    </LinearGradientBrush>
-   </Border.Background>
-  </Border>
-  <Path Canvas.Left="17" Canvas.Top="18" Data="M0,0 L92,0 L84,8 L20,8 L0,42 Z"
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#30313A" Offset="0"/>
+                    <GradientStop Color="#25262F" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="17" Canvas.Top="18" Data="M0,0 L92,0 L84,8 L20,8 L0,42 Z"
         Fill="#D5121C"/>
-  <TextBlock Canvas.Left="160" Canvas.Top="27" Width="1350"
+        <TextBlock Canvas.Left="160" Canvas.Top="27" Width="1350"
        Text="CONTRACT SELECTION" TextAlignment="Center"
        FontFamily="{StaticResource HeaderFont}" FontSize="24" Foreground="White"/>
 
-  <Border Canvas.Left="32" Canvas.Top="142" Width="1584" Height="44"
+        <Border Canvas.Left="32" Canvas.Top="142" Width="1584" Height="44"
           BorderBrush="#A7A7AF" BorderThickness="1">
-   <UniformGrid Rows="1" Columns="5">
-    <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
-     <TextBlock Text="COMPANY" VerticalAlignment="Center" TextAlignment="Center"
+            <UniformGrid Rows="1" Columns="5">
+                <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
+                    <TextBlock Text="COMPANY" VerticalAlignment="Center" TextAlignment="Center"
        FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
-    </Border>
-    <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
-     <TextBlock Text="CONTRACT TYPE" VerticalAlignment="Center" TextAlignment="Center"
+                </Border>
+                <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
+                    <TextBlock Text="CONTRACT TYPE" VerticalAlignment="Center" TextAlignment="Center"
        FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
-    </Border>
-    <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
-     <TextBlock Text="START DATE" VerticalAlignment="Center" TextAlignment="Center"
+                </Border>
+                <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
+                    <TextBlock Text="START DATE" VerticalAlignment="Center" TextAlignment="Center"
        FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
-    </Border>
-    <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
-     <TextBlock Text="EXPIRES IN" VerticalAlignment="Center" TextAlignment="Center"
+                </Border>
+                <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
+                    <TextBlock Text="EXPIRES IN" VerticalAlignment="Center" TextAlignment="Center"
        FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
-    </Border>
-    <Border Background="#292A32">
-     <TextBlock Text="ARRANGEMENT" VerticalAlignment="Center" TextAlignment="Center"
+                </Border>
+                <Border Background="#292A32">
+                    <TextBlock Text="ARRANGEMENT" VerticalAlignment="Center" TextAlignment="Center"
        FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
-    </Border>
-   </UniformGrid>
-  </Border>
-  <ListBox x:Name="ContractList" Canvas.Left="32" Canvas.Top="187"
+                </Border>
+            </UniformGrid>
+        </Border>
+        <ListBox x:Name="ContractList" Canvas.Left="32" Canvas.Top="187"
      Width="1584" Height="638" BorderThickness="0" Background="Transparent"
      ScrollViewer.VerticalScrollBarVisibility="Auto"
      ItemContainerStyle="{StaticResource ContractSelectionRow}"
      ItemsSource="{Binding ContractOptions}"
      SelectedItem="{Binding SelectedContract, Mode=TwoWay}"
      MouseDoubleClick="ContractList_DoubleClick">
-   <ListBox.ItemTemplate>
-    <DataTemplate>
-     <Grid Width="1564" MinHeight="44">
-      <Grid.ColumnDefinitions>
-       <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
-       <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
-       <ColumnDefinition Width="*"/>
-      </Grid.ColumnDefinitions>
-      <TextBlock Grid.Column="0" Text="{Binding Company}"
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Width="1564" MinHeight="44">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Company}"
                  Style="{StaticResource ContractSelectionCell}"/>
-      <TextBlock Grid.Column="1" Text="{Binding ContractType}"
+                        <TextBlock Grid.Column="1" Text="{Binding ContractType}"
                  Style="{StaticResource ContractSelectionCell}"/>
-      <TextBlock Grid.Column="2" Text="{Binding StartDate}"
+                        <TextBlock Grid.Column="2" Text="{Binding StartDate}"
                  Style="{StaticResource ContractSelectionCell}"/>
-      <TextBlock Grid.Column="3" Text="{Binding EndDate}"
+                        <TextBlock Grid.Column="3" Text="{Binding EndDate}"
                  Style="{StaticResource ContractSelectionCell}"/>
-      <TextBlock Grid.Column="4" Text="{Binding Status}"
+                        <TextBlock Grid.Column="4" Text="{Binding Status}"
                  Style="{StaticResource ContractSelectionCell}"/>
-     </Grid>
-    </DataTemplate>
-   </ListBox.ItemTemplate>
-  </ListBox>
-  <TextBlock Canvas.Left="340" Canvas.Top="842" Width="740" Height="48"
-       Text="{Binding Status}" Foreground="#BFC0C6" FontSize="13"
-       TextWrapping="Wrap" VerticalAlignment="Center"/>
-  <Button Canvas.Left="33" Canvas.Top="850" Width="221" Height="40"
-       Content="BACK TO WORKER" Style="{StaticResource PwrMenuButton}"
-       Command="{Binding BackCommand}"/>
-  <Button Canvas.Left="1085" Canvas.Top="850" Width="169" Height="40"
-       Content="EDIT SELECTED" Style="{StaticResource PwrMenuButton}"
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Canvas.Left="33" Canvas.Top="850" Width="221" Height="40"
+       Content="BACK" Style="{StaticResource PwrBoxButton}"
+       Command="{Binding BackCommand}" Click="Button_Click"/>
+        <Button Canvas.Left="1247" Canvas.Top="850" Width="169" Height="40"
+       Content="EDIT SELECTED" Style="{StaticResource PwrBoxButton}"
        Command="{Binding ContractOpenCommand}"
-       IsEnabled="{Binding Available}"/>
-  <Button Canvas.Left="1267" Canvas.Top="850" Width="168" Height="40"
-       Content="NEW CONTRACT" Style="{StaticResource PwrMenuButton}"
+       IsEnabled="{Binding Available}" HorizontalAlignment="Left"/>
+        <Button Canvas.Left="1431" Canvas.Top="850" Width="168" Height="40"
+       Content="NEW CONTRACT" Style="{StaticResource PwrBoxButton}"
        Command="{Binding ContractNewCommand}"
-       IsEnabled="{Binding Available}"/>
-  <Button Canvas.Left="1448" Canvas.Top="850" Width="168" Height="40"
-       Content="DELETE SELECTED" Style="{StaticResource PwrMenuButton}"
-       Command="{Binding ContractDeleteCommand}"
-       IsEnabled="{Binding Available}"/>
- </Canvas>
+       IsEnabled="{Binding Available}" HorizontalAlignment="Left"/>
+    </Canvas>
 </UserControl>
