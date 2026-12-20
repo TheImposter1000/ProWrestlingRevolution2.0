@@ -261,8 +261,18 @@
 
         <Border Canvas.Left="28" Canvas.Top="78" Width="150" Height="150" BorderBrush="#44454D" BorderThickness="1" Background="#101115">
             <Grid>
-                <Image Source="{x:Static services:SkinAssets.Placeholder}" Stretch="UniformToFill" IsHitTestVisible="False"/>
-                <Image Source="{Binding ContractWorkerPortrait}" Stretch="UniformToFill" Margin="4"/>
+                <Image Stretch="UniformToFill" IsHitTestVisible="False">
+                    <Image.Style>
+                        <Style TargetType="Image">
+                            <Setter Property="Source" Value="{Binding ContractWorkerPortrait}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ContractWorkerPortrait}" Value="{x:Null}">
+                                    <Setter Property="Source" Value="{x:Static services:SkinAssets.Placeholder}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Image.Style>
+                </Image>
             </Grid>
         </Border>
 
