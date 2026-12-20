@@ -29,8 +29,7 @@ public sealed class WorkerGeneralDatabaseService
         "Sexuality", "Hair", "Race", "Gender", "Nationality", "Pronouns",
         "BasedIn", "Hometown", "CompetesAgainst", "Relationship", "BodyType",
         "Style", "Loyalty", "LoyaltyType", "Moveset", "Mask",
-        "FaceGimmicks", "FaceGimmicks_Basis", "HeelGimmicks",
-        "HeelGimmicks_Basis", "CareerGoals"
+        "FaceGimmicks_Basis", "HeelGimmicks_Basis", "CareerGoals"
     ];
     private readonly string _path;
     public WorkerGeneralDatabaseService(string path) => _path = AccessDatabaseService.ValidateMdbPath(path);
