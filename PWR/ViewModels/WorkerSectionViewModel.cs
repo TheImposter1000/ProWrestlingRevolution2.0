@@ -464,6 +464,44 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         }
     }
 
+    private void ValidateContractFields()
+    {
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+            return;
+        var lookup = _schema.Columns.ToDictionary(column => column.Name,
+            StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in Fields.Where(item =>
+                     SelectedRecord is null || item.IsDirty))
+        {
+            if (!lookup.TryGetValue(entry.Column, out var column)) continue;
+            var value = entry.Text.Trim();
+            if (column.Type == typeof(byte) && value.Length > 0
+                && (!byte.TryParse(value, NumberStyles.Integer,
+                        CultureInfo.InvariantCulture, out _)))
+                throw new ArgumentException(entry.Label + " must be a Byte code from 0 to 255.");
+            if (entry.Column.Equals("ExpiresIn", StringComparison.OrdinalIgnoreCase)
+                && value.Length > 0
+                && (!int.TryParse(value, NumberStyles.Integer,
+                        CultureInfo.InvariantCulture, out var duration) || duration < -1))
+                throw new ArgumentException("Expires In must be -1 for ongoing or a nonnegative value.");
+            if (entry.Column is "Wage" or "Downside" or "BonusAmount")
+            {
+                if (value.Length > 0 && (!decimal.TryParse(value, NumberStyles.Number,
+                        CultureInfo.InvariantCulture, out var money) || money < 0m))
+                    throw new ArgumentException(entry.Label + " must be a nonnegative amount.");
+            }
+            if (entry.Column.Equals("Biography", StringComparison.OrdinalIgnoreCase)
+                && entry.Text.Length > 5000)
+                throw new ArgumentException("Contract biography must not exceed 5,000 characters.");
+        }
+        if (SelectedRecord is null
+            && Fields.FirstOrDefault(entry =>
+                entry.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase))
+                is { Text: var employer }
+            && string.IsNullOrWhiteSpace(employer))
+            throw new ArgumentException("Select a company before creating a contract.");
+    }
+
     private void Save()
     {
         if (!Available) return;
@@ -479,6 +517,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                     "Popularity changes were not written.");
             ValidateAttributeAssignment();
             ValidateNumericRatings();
+            ValidateContractFields();
             var edits = Fields.Where(field => SelectedRecord is null || field.IsDirty)
                 .ToDictionary(field => field.Column,
                     field => field.IsBoolean ? (object)field.Checked : field.Text,
