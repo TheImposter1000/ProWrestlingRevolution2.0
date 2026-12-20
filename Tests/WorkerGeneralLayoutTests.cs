@@ -85,6 +85,22 @@ public sealed class WorkerGeneralLayoutTests
     }
 
     [TestMethod]
+    public void DesignerXamlIncludesRealStatusFameAndLanguageDropdowns()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "WorkerGeneralView.xaml");
+        Assert.IsTrue(File.Exists(path), "The worker editor XAML should be copied to the test output.");
+        var xaml = File.ReadAllText(path);
+        Assert.IsTrue(xaml.Contains("ItemsSource=\"{Binding GameStatusOptions}\"", StringComparison.Ordinal),
+            "Game Status dropdown must exist in the visual editor.");
+        Assert.IsTrue(xaml.Contains("ItemsSource=\"{Binding InRingStatusOptions}\"", StringComparison.Ordinal),
+            "In-Ring Status dropdown must exist in the visual editor.");
+        Assert.IsTrue(xaml.Contains("ItemsSource=\"{Binding FameOptions}\"", StringComparison.Ordinal),
+            "Fame dropdown must exist in the visual editor.");
+        Assert.IsTrue(xaml.Contains("ItemsSource=\"{Binding LanguageOptions}\"", StringComparison.Ordinal),
+            "Language inputs must remain dropdowns.");
+    }
+
+    [TestMethod]
     public void BiographyUsesExistingTextLengthLimit()
     {
         Assert.AreEqual(5000, PWR.Validation.DescriptiveTextRules.MaxCharacters);
