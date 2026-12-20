@@ -30,7 +30,7 @@ public partial class WorkerGeneralView : UserControl
 }
 
 // Designer-only preview. Never opens a database or writes game data.
-internal sealed class WorkerGeneralDesignData
+public sealed class WorkerGeneralDesignData
 {
     public string Caption => "NEW WORKER";
     public string PictureName => "worker_portrait.png";

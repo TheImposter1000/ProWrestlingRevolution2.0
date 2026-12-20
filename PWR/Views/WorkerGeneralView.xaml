@@ -2,6 +2,11 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:services="clr-namespace:PWR.Services"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:local="clr-namespace:PWR.Views"
+ mc:Ignorable="d"
+ d:DataContext="{d:DesignInstance Type=local:WorkerGeneralDesignData, IsDesignTimeCreatable=True}"
  Width="1672" Height="941" Background="#101114"
  FontFamily="{StaticResource BodyFont}" Foreground="#F1F2F3"
  UseLayoutRounding="True">
@@ -351,7 +356,7 @@
  <Grid Width="1672" Height="941" Background="#111216">
    <Image Source="{x:Static services:SkinAssets.WorkerEditor}"
           Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
-   <Canvas>
+   <Canvas Width="1672" Height="941" HorizontalAlignment="Left" VerticalAlignment="Top">
     <!-- Sidebar: stay on General, save or cancel without introducing other editor sections. -->
     <TextBlock Canvas.Left="25" Canvas.Top="81" Width="225" Text="WORKER EDITOR"
                FontFamily="{StaticResource HeaderFont}" FontSize="27"
