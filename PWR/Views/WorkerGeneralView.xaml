@@ -87,13 +87,49 @@
       <TextBox.Style>
        <Style TargetType="TextBox" BasedOn="{StaticResource WorkerTextInput}">
         <Style.Triggers>
-         <DataTrigger Binding="{Binding IsBoolean}" Value="True">
+         <DataTrigger Binding="{Binding IsPlainText}" Value="False">
           <Setter Property="Visibility" Value="Collapsed"/>
          </DataTrigger>
         </Style.Triggers>
        </Style>
       </TextBox.Style>
      </TextBox>
+     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+              IsEnabled="{Binding Available}" Visibility="Collapsed">
+      <TextBox.Style>
+       <Style TargetType="TextBox" BasedOn="{StaticResource WorkerTextInput}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers><DataTrigger Binding="{Binding IsNumber}" Value="True">
+         <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger></Style.Triggers>
+       </Style>
+      </TextBox.Style>
+     </TextBox>
+     <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsEnabled="{Binding Available}" Background="#111216" Foreground="#F1F2F3"
+                 Height="30" Visibility="Collapsed">
+      <DatePicker.Style>
+       <Style TargetType="DatePicker">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers><DataTrigger Binding="{Binding IsDate}" Value="True">
+         <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger></Style.Triggers>
+       </Style>
+      </DatePicker.Style>
+     </DatePicker>
+     <ComboBox ItemsSource="{Binding Options}" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+               IsEditable="True" IsTextSearchEnabled="False" Height="30" FontSize="14"
+               Background="#111216" Foreground="#F1F2F3"
+               IsEnabled="{Binding Available}">
+      <ComboBox.Style>
+       <Style TargetType="ComboBox">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers><DataTrigger Binding="{Binding IsSelection}" Value="True">
+         <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger></Style.Triggers>
+       </Style>
+      </ComboBox.Style>
+     </ComboBox>
      <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding Available}"
                HorizontalAlignment="Left"
                VerticalAlignment="Center" Visibility="Collapsed">
@@ -158,7 +194,7 @@
             Command="{Binding BackCommand}"/>
 
     <!-- Upper left. Portrait occupies the user's existing artwork photo well. -->
-    <TextBlock Canvas.Left="463" Canvas.Top="69" Text="PERSONAL INFORMATION"
+    <TextBlock Canvas.Left="275" Canvas.Top="64" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <Image Canvas.Left="296" Canvas.Top="114" Width="151" Height="150"
            Source="{Binding Portrait}" Stretch="UniformToFill"/>
@@ -171,7 +207,7 @@
                   ItemsPanel="{StaticResource FlowFields}"/>
 
     <!-- Biography comes solely from tblWorkerBio, linked via WorkerUID. -->
-    <TextBlock Canvas.Left="949" Canvas.Top="69" Text="BIOGRAPHY"
+    <TextBlock Canvas.Left="932" Canvas.Top="64" Width="700" TextAlignment="Center" Text="BIOGRAPHY"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <TextBlock Canvas.Left="1462" Canvas.Top="72" Width="151"
                Text="{Binding BiographyCount}" HorizontalAlignment="Right"
@@ -183,21 +219,21 @@
              MaxLength="5000" AutomationProperties.Name="Worker biography"/>
 
     <!-- Middle left. -->
-    <TextBlock Canvas.Left="294" Canvas.Top="383" Text="BACKGROUND"
+    <TextBlock Canvas.Left="275" Canvas.Top="379" Width="441" TextAlignment="Center" Text="BACKGROUND"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <ItemsControl Canvas.Left="294" Canvas.Top="425" Width="421" Height="243"
                   ItemsSource="{Binding Background}" ItemTemplate="{StaticResource GeneralField}"
                   ItemsPanel="{StaticResource FlowFields}"/>
 
     <!-- Middle center. -->
-    <TextBlock Canvas.Left="746" Canvas.Top="383" Text="PHYSICAL &amp; RELATIONSHIP"
+    <TextBlock Canvas.Left="729" Canvas.Top="379" Width="445" TextAlignment="Center" Text="PHYSICAL &amp; RELATIONSHIP"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <ItemsControl Canvas.Left="746" Canvas.Top="423" Width="420" Height="249"
                   ItemsSource="{Binding Physical}" ItemTemplate="{StaticResource GeneralField}"
                   ItemsPanel="{StaticResource FlowFields}"/>
 
     <!-- Middle right, fixed checkbox groups. -->
-    <TextBlock Canvas.Left="1201" Canvas.Top="383" Text="ROLES &amp; STATUS"
+    <TextBlock Canvas.Left="1186" Canvas.Top="379" Width="447" TextAlignment="Center" Text="ROLES &amp; STATUS"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <TextBlock Canvas.Left="1204" Canvas.Top="422" Text="Roles" FontSize="14"
                FontWeight="SemiBold" Foreground="#F1F2F3"/>
@@ -211,21 +247,21 @@
                   ItemsPanel="{StaticResource ThreeColumns}"/>
 
     <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
-    <TextBlock Canvas.Left="293" Canvas.Top="708" Text="LOCATIONS &amp; LANGUAGES"
+    <TextBlock Canvas.Left="275" Canvas.Top="704" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <TextBlock Canvas.Left="295" Canvas.Top="748" Text="Locations" FontSize="14"
                FontWeight="SemiBold" Foreground="White"/>
-    <ItemsControl Canvas.Left="295" Canvas.Top="769" Width="794" Height="56"
+    <ItemsControl Canvas.Left="295" Canvas.Top="769" Width="794" Height="76"
                   ItemsSource="{Binding Locations}" ItemTemplate="{StaticResource FlagField}"
                   ItemsPanel="{StaticResource FourColumns}"/>
-    <TextBlock Canvas.Left="295" Canvas.Top="832" Text="Languages" FontSize="14"
+    <TextBlock Canvas.Left="295" Canvas.Top="846" Text="Languages" FontSize="14"
                FontWeight="SemiBold" Foreground="White"/>
-    <ItemsControl Canvas.Left="295" Canvas.Top="850" Width="795" Height="58"
+    <ItemsControl Canvas.Left="295" Canvas.Top="865" Width="795" Height="58"
                   ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageField}"
                   ItemsPanel="{StaticResource FourColumns}"/>
 
     <!-- Bottom right: remaining tblWorker columns in a scrollable panel. -->
-    <TextBlock Canvas.Left="1142" Canvas.Top="708" Text="OTHER INFORMATION"
+    <TextBlock Canvas.Left="1125" Canvas.Top="704" Width="508" TextAlignment="Center" Text="OTHER INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <ScrollViewer Canvas.Left="1142" Canvas.Top="746" Width="470" Height="154"
                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
