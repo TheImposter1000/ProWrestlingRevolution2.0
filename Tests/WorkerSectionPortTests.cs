@@ -41,8 +41,8 @@ public sealed class WorkerSectionPortTests
         var options = WorkerEditorLookups.LanguageProficiency;
         CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4, 5 },
             options.Select(option => option.Code!.Value).ToArray());
-        CollectionAssert.AreEqual(new[] { "No Proficiency", "Basic", "Conversational",
-            "Intermediate", "Fluent", "Native" }, options.Select(option => option.Label).ToArray());
+        CollectionAssert.AreEqual(new[] { "None", "Basic", "Casual",
+            "Fair", "Fluent", "Native" }, options.Select(option => option.Label).ToArray());
         var english = new WorkerGeneralField("Speak_English", "English");
         english.Load((byte)2, typeof(byte));
         Assert.AreEqual(2, english.SelectedCode);
