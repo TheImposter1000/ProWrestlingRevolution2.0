@@ -114,6 +114,7 @@ public sealed class WorkerSectionDatabaseService
             return result.DistinctBy(option => option.Code).OrderBy(option => option.Label).ToArray();
         }
         catch (OleDbException) { return []; }
+        catch (InvalidOperationException) { return []; }
     }
 
     private static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ContractReferences(
@@ -123,17 +124,26 @@ public sealed class WorkerSectionDatabaseService
             StringComparer.OrdinalIgnoreCase);
         var company = ReadReferences(connection, "tblCompany",
             ["UID", "CompanyUID"], ["Name", "CompanyName", "Initials"]);
+        if (company.Count == 0)
+            company = ReadReferences(connection, "tblFed",
+                ["UID", "FedUID"], ["Name", "FedName", "Initials"]);
         if (company.Count > 0) references["Employer"] = company;
         var manager = ReadReferences(connection, "tblWorker",
             ["WorkerUID", "UID"], ["Name", "ShortName"]);
         if (manager.Count > 0) references["Manager"] = manager;
         var movesets = ReadReferences(connection, "tblMoveSet",
             ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
+        if (movesets.Count == 0)
+            movesets = ReadReferences(connection, "tblMoveset",
+                ["UID", "MovesetUID"], ["Name", "MovesetName"]);
         if (movesets.Count > 0) references["Moveset"] = movesets;
         var brand = ReadReferences(connection, "tblCompanyBrand",
             ["UID", "BrandUID"], ["Name", "BrandName"]);
         if (brand.Count == 0)
             brand = ReadReferences(connection, "tblBrand",
+                ["UID", "BrandUID"], ["Name", "BrandName"]);
+        if (brand.Count == 0)
+            brand = ReadReferences(connection, "tblFedBrand",
                 ["UID", "BrandUID"], ["Name", "BrandName"]);
         if (brand.Count > 0) references["Brand"] = brand;
         return references;
@@ -165,6 +175,7 @@ public sealed class WorkerSectionDatabaseService
             return result;
         }
         catch (OleDbException) { return new Dictionary<int, string>(); }
+        catch (InvalidOperationException) { return new Dictionary<int, string>(); }
     }
 
     public WorkerSectionData Read(WorkerSectionDefinition section, object workerUid)
