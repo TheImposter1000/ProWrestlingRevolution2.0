@@ -71,7 +71,8 @@ public sealed class WorkerContractEditorTests
         StringAssert.Contains(selection, "ContractNewCommand");
         StringAssert.Contains(editor, "Command=\"{Binding SaveCommand}\"");
         StringAssert.Contains(editor, "Command=\"{Binding ContractSelectionCommand}\"");
-        StringAssert.Contains(editor, "Style=\"{StaticResource ContractBottomButton}\"");
+        StringAssert.Contains(editor, "Style=\"{StaticResource PwrMenuButton}\"");
+        StringAssert.Contains(selection, "Style=\"{StaticResource PwrMenuButton}\"");
         for (var index = 0; index < 8; index++)
             StringAssert.Contains(editor, $"ContractPanels[{index}].Fields");
         StringAssert.Contains(shell, "views:WorkerContractSelectionView");
