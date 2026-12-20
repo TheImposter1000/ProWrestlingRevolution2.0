@@ -71,7 +71,7 @@ public sealed class WorkerSpecializedLayoutTests
         {
             StringAssert.Contains(xaml, "WORKER SECTIONS");
             StringAssert.Contains(xaml, "ItemsSource=\"{Binding Navigation}\"");
-            StringAssert.Contains(xaml, "Style=\"{StaticResource SkillsBottomButton}\"");
+            StringAssert.Contains(xaml, "Style=\"{StaticResource PwrWorkerButton}\"");
             StringAssert.Contains(xaml, "Click=\"WorkerSections_Click\"");
             StringAssert.Contains(xaml, "WorkerSectionsPopup");
             StringAssert.Contains(xaml, "Content=\"BACK\"");

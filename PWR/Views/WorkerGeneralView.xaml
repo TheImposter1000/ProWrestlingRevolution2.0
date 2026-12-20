@@ -19,39 +19,7 @@
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="Padding" Value="4,3"/>
         </Style>
-        <Style x:Key="WorkerBoxButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <skin:PwrFieldSurface x:Name="Surface"
-                                                  Skin="{x:Static services:SkinAssets.MultilineNormal}"
-                                                  RightSlice="4"
-                                                  IsHitTestVisible="False"/>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Skin"
-                                        Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Surface" Property="Skin"
-                                        Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+        
 
         <Style x:Key="WorkerFlag" TargetType="CheckBox"
                BasedOn="{StaticResource PwrCheckBox}">
@@ -297,10 +265,10 @@
                Text="{Binding Error}" TextWrapping="Wrap" Foreground="#FF7A83"
                FontSize="14"/>
             <Button Canvas.Left="32" Canvas.Top="827" Content="Save"
-            Width="201" Height="39" Style="{StaticResource WorkerBoxButton}"
+            Width="201" Height="39" Style="{StaticResource PwrWorkerButton}"
             Command="{Binding SaveCommand}"/>
             <Button Canvas.Left="32" Canvas.Top="875" Content="Cancel"
-            Width="201" Height="39" Style="{StaticResource WorkerBoxButton}"
+            Width="201" Height="39" Style="{StaticResource PwrWorkerButton}"
             Command="{Binding BackCommand}" Click="Button_Click"/>
 
             <!-- Worker subsection navigation. Disabled until the General record has an assigned UID. -->
@@ -311,7 +279,7 @@
                         <Button Content="{Binding Label}" Command="{Binding Command}"
                                 IsEnabled="{Binding DataContext.IsExisting,
                                   RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Style="{StaticResource WorkerBoxButton}"
+                                Style="{StaticResource PwrWorkerButton}"
                                 Width="205" Height="39" FontSize="15" Margin="0,0,0,5"/>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

@@ -20,8 +20,53 @@
   <Setter Property="FontWeight" Value="Normal"/>
   <Setter Property="Margin" Value="0,0,0,16"/>
  </Style>
- <Style TargetType="Button">
+ <!-- Centralized button system. All standard buttons inherit shared typography,
+      interaction and skin behavior. Layout-specific sizes remain at the call site. -->
+ <Style x:Key="PwrButtonBase" TargetType="Button">
   <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+  <Setter Property="FontWeight" Value="Normal"/>
+  <Setter Property="Foreground" Value="White"/>
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  <Setter Property="HorizontalContentAlignment" Value="Center"/>
+  <Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Setter Property="Padding" Value="4,2"/>
+ </Style>
+ <!-- Compact worker controls share one centrally maintained sprite template. -->
+ <Style x:Key="PwrWorkerButton" TargetType="Button"
+        BasedOn="{StaticResource PwrButtonBase}">
+  <Setter Property="FontSize" Value="15"/>
+  <Setter Property="Margin" Value="0"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Grid>
+      <skin:PwrFieldSurface x:Name="Surface"
+        Skin="{x:Static services:SkinAssets.MultilineNormal}"
+        RightSlice="4" IsHitTestVisible="False"/>
+      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+        RecognizesAccessKey="True"/>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+       <Setter TargetName="Surface" Property="Skin"
+         Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+       <Setter TargetName="Surface" Property="Skin"
+         Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+       <Setter Property="Opacity" Value="0.45"/>
+       <Setter Property="Cursor" Value="Arrow"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+ <Style TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
   <Setter Property="Padding" Value="12,8"/>
   <Setter Property="MinHeight" Value="36"/>
   <Setter Property="Margin" Value="0,0,0,8"/>
@@ -29,7 +74,7 @@
  <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
   <Setter Property="HorizontalContentAlignment" Value="Left"/>
  </Style>
- <Style x:Key="PwrMenuButton" TargetType="Button">
+ <Style x:Key="PwrMenuButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
   <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
   <Setter Property="Width" Value="240"/>
   <Setter Property="Height" Value="40"/>

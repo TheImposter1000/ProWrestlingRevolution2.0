@@ -5,7 +5,7 @@
  ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
  ShowInTaskbar="False" Background="#121316" FontFamily="{StaticResource BodyFont}">
  <Window.Resources>
-  <Style x:Key="CalendarHit" TargetType="Button">
+  <Style x:Key="CalendarHit" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
    <Setter Property="Background" Value="Transparent"/>
    <Setter Property="BorderThickness" Value="0"/>
    <Setter Property="Foreground" Value="White"/>
