@@ -3,7 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:views="clr-namespace:PWR.Views"
  xmlns:services="clr-namespace:PWR.Services"
- Width="1620" Height="844" ClipToBounds="True" FontFamily="{StaticResource BodyFont}">
+ Width="1672" Height="941" ClipToBounds="True" FontFamily="{StaticResource BodyFont}">
  <UserControl.Resources>
   <!-- The supplied skin contains the icon artwork. Real buttons provide hit targets,
        keyboard navigation, focus feedback and accessible names. -->
@@ -34,10 +34,10 @@
   </Style>
  </UserControl.Resources>
  <Grid Background="Transparent">
-  <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="1540"/></Grid.ColumnDefinitions>
-  <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="700"/><RowDefinition Height="80"/></Grid.RowDefinitions>
-  <Canvas Grid.RowSpan="3" Width="80" Height="844" ClipToBounds="True">
-   <Image Width="80" Height="844" Stretch="Fill" IsHitTestVisible="False">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="1592"/></Grid.ColumnDefinitions>
+  <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="797"/><RowDefinition Height="80"/></Grid.RowDefinitions>
+  <Canvas Grid.RowSpan="3" Width="80" Height="941" ClipToBounds="True">
+   <Image Width="80" Height="941" Stretch="Fill" IsHitTestVisible="False">
     <Image.Style>
      <Style TargetType="Image">
       <Setter Property="Source" Value="{x:Static services:SkinAssets.NavigationSidebar}"/>
@@ -77,18 +77,18 @@
    <Button Canvas.Left="12" Canvas.Top="695" Style="{StaticResource SkinHitButton}" ToolTip="Credits" AutomationProperties.Name="Credits"
            Command="{Binding DataContext.CreditsCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
   </Canvas>
-  <Canvas Grid.Column="1" Width="1540" Height="64" ClipToBounds="True">
-   <Image Width="1540" Height="64" Source="{x:Static services:SkinAssets.NavigationTopBar}" Stretch="Fill" IsHitTestVisible="False"/>
-   <Border Width="1372" Height="64" Background="Transparent" MouseLeftButtonDown="TopBar_MouseLeftButtonDown"/>
+  <Canvas Grid.Column="1" Width="1592" Height="64" ClipToBounds="True">
+   <Image Width="1592" Height="64" Source="{x:Static services:SkinAssets.NavigationTopBar}" Stretch="Fill" IsHitTestVisible="False"/>
+   <Border Width="1424" Height="64" Background="Transparent" MouseLeftButtonDown="TopBar_MouseLeftButtonDown"/>
    <TextBlock Canvas.Left="600" Canvas.Top="13" Width="340" Height="38" TextAlignment="Center"
               FontFamily="{StaticResource HeaderFont}" FontSize="24" FontWeight="Normal" Foreground="#17181B" Padding="0,6,0,0"
               Text="{Binding PageTitle, RelativeSource={RelativeSource AncestorType={x:Type views:NavigationFrame}}}"
               IsHitTestVisible="False"/>
-   <Button Canvas.Left="1376" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Help"
+   <Button Canvas.Left="1428" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Help"
            AutomationProperties.Name="Help" Click="Help_Click"/>
-   <Button Canvas.Left="1425" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Minimize"
+   <Button Canvas.Left="1477" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Minimize"
            AutomationProperties.Name="Minimize" Click="Minimize_Click"/>
-   <Button Canvas.Left="1474" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Close"
+   <Button Canvas.Left="1526" Canvas.Top="10" Style="{StaticResource TopHitButton}" ToolTip="Close"
            AutomationProperties.Name="Close" Click="Close_Click"/>
   </Canvas>
   <ContentPresenter Grid.Column="1" Grid.Row="1"
