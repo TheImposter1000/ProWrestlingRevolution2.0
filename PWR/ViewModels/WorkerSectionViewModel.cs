@@ -441,6 +441,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                     if (column.Name.Equals("Wage", StringComparison.OrdinalIgnoreCase)
                         || column.Name.Equals("Downside", StringComparison.OrdinalIgnoreCase))
                         value = null;
+                    else if (column.Name.Equals("Wrestler", StringComparison.OrdinalIgnoreCase))
+                        value = true;
                     else if (value is null or DBNull
                         && column.Type != typeof(string)
                         && column.Type != typeof(DateTime)
