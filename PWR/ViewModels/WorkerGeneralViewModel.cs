@@ -15,15 +15,42 @@ public sealed class WorkerGeneralField : ViewModelBase
     private bool _checked;
     private bool _available;
     private bool _isBoolean;
+    private bool _isDate;
+    private bool _isNumber;
+    private bool _isSelection;
+    private DateTime? _date;
+    private IReadOnlyList<string> _options = Array.Empty<string>();
     private string _originalText = "";
     private bool _originalChecked;
 
+    private static readonly HashSet<string> SelectionColumns = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Sexuality", "Hair", "Race", "Gender", "Nationality", "Pronouns",
+        "BasedIn", "Hometown", "CompetesAgainst", "Relationship", "BodyType",
+        "Style", "Loyalty", "LoyaltyType", "Moveset", "Mask",
+        "FaceGimmicks", "FaceGimmicks_Basis", "HeelGimmicks",
+        "HeelGimmicks_Basis", "CareerGoals"
+    };
     public string Column { get; }
     public string Label { get; }
     public string Text { get => _text; set => Set(ref _text, value); }
     public bool Checked { get => _checked; set => Set(ref _checked, value); }
     public bool Available { get => _available; set => Set(ref _available, value); }
     public bool IsBoolean { get => _isBoolean; set => Set(ref _isBoolean, value); }
+    public bool IsDate { get => _isDate; private set => Set(ref _isDate, value); }
+    public bool IsNumber { get => _isNumber; private set => Set(ref _isNumber, value); }
+    public bool IsSelection { get => _isSelection; private set => Set(ref _isSelection, value); }
+    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection;
+    public DateTime? Date
+    {
+        get => _date;
+        set
+        {
+            if (Set(ref _date, value))
+                Text = value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "";
+        }
+    }
+    public IReadOnlyList<string> Options { get => _options; private set => Set(ref _options, value); }
     public bool IsDirty => IsBoolean ? Checked != _originalChecked : Text != _originalText;
     public WorkerGeneralField(string column, string label, bool boolean = false)
     {
@@ -32,16 +59,21 @@ public sealed class WorkerGeneralField : ViewModelBase
         IsBoolean = boolean;
     }
 
-    public void Load(object? value, Type columnType)
+    public void Load(object? value, Type columnType, IReadOnlyList<string>? options = null)
     {
         Available = true;
         IsBoolean = IsBoolean || columnType == typeof(bool);
+        IsDate = !IsBoolean && columnType == typeof(DateTime);
+        IsSelection = !IsBoolean && !IsDate && SelectionColumns.Contains(Column);
+        IsNumber = !IsBoolean && !IsDate && !IsSelection && columnType != typeof(string);
+        Options = options ?? Array.Empty<string>();
         if (IsBoolean)
             Checked = value is not null && value is not DBNull && Convert.ToBoolean(value, CultureInfo.InvariantCulture);
         else
             Text = value is null or DBNull ? "" :
                 value is DateTime d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) :
                 Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+        if (IsDate) Date = value is DateTime date ? date : null;
         _originalText = Text;
         _originalChecked = Checked;
     }
@@ -82,9 +114,9 @@ public static class WorkerGeneralLayout
     ];
     public static IReadOnlyList<(string Column, string Label)> Locations { get; } =
     [
-        ("Canada", "Canada"), ("Mexico", "Mexico"),
+        ("USA", "USA"), ("Canada", "Canada"), ("Mexico", "Mexico"),
         ("SouthAmerica", "South America"), ("Japan", "Japan"),
-        ("Europe", "Europe"), ("India", "India"),
+        ("UK", "UK"), ("Europe", "Europe"), ("OZ", "Oceania"), ("India", "India"),
         ("ContinentalAsia", "Continental Asia"), ("Africa", "Africa")
     ];
     public static IReadOnlyList<(string Column, string Label)> Languages { get; } =
@@ -133,7 +165,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     public IReadOnlyList<WorkerGeneralField> Status { get; }
     public IReadOnlyList<WorkerGeneralField> Locations { get; }
     public IReadOnlyList<WorkerGeneralField> Languages { get; }
-    public IReadOnlyList<WorkerGeneralField> Other { get; }
+    public IReadOnlyList<WorkerGeneralField> Other { get; private set; }
     public string Biography
     {
         get => _biography;
@@ -200,8 +232,22 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         foreach (var field in _fields.Values)
         {
             if (record.WorkerColumnTypes.TryGetValue(field.Column, out var type))
-                field.Load(record.Values.TryGetValue(field.Column, out var value) ? value : null, type);
+                field.Load(record.Values.TryGetValue(field.Column, out var value) ? value : null, type,
+                    record.Options.TryGetValue(field.Column, out var options) ? options : null);
         }
+        // Real columns added to tblWorker are never silently discarded.
+        var assigned = new HashSet<string>(_fields.Keys, StringComparer.OrdinalIgnoreCase)
+            { "WorkerUID", "Picture" };
+        var extra = record.WorkerColumnTypes.Keys.Where(column => !assigned.Contains(column))
+            .Select(column => new WorkerGeneralField(column, column)).ToArray();
+        foreach (var field in extra)
+        {
+            field.Load(record.Values.TryGetValue(field.Column, out var value) ? value : null,
+                record.WorkerColumnTypes[field.Column],
+                record.Options.TryGetValue(field.Column, out var options) ? options : null);
+            _fields.Add(field.Column, field);
+        }
+        Other = Other.Concat(extra).ToArray();
         _pictureColumnExists = record.WorkerColumnTypes.ContainsKey("Picture");
         PictureName = record.Values.TryGetValue("Picture", out var picture) && picture is not DBNull
             ? Convert.ToString(picture, CultureInfo.InvariantCulture) ?? "" : "";

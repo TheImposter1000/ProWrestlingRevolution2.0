@@ -17,7 +17,7 @@ public sealed class WorkerGeneralLayoutTests
             WorkerGeneralLayout.Languages, WorkerGeneralLayout.Other
         };
         var columns = groups.SelectMany(group => group.Select(field => field.Column)).ToArray();
-        Assert.AreEqual(69, columns.Length);
+        Assert.AreEqual(72, columns.Length);
         Assert.AreEqual(columns.Length, columns.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.IsFalse(columns.Contains("WorkerUID"));
         Assert.IsFalse(columns.Contains("Picture"));
@@ -38,8 +38,8 @@ public sealed class WorkerGeneralLayoutTests
                 "Deceased", "Retired", "NonWrestler", "Famous" },
             WorkerGeneralLayout.Status.Select(f => f.Column).ToArray());
         CollectionAssert.AreEqual(
-            new[] { "Canada", "Mexico", "SouthAmerica", "Japan", "Europe",
-                "India", "ContinentalAsia", "Africa" },
+            new[] { "USA", "Canada", "Mexico", "SouthAmerica", "Japan", "UK", "Europe",
+                "OZ", "India", "ContinentalAsia", "Africa" },
             WorkerGeneralLayout.Locations.Select(f => f.Column).ToArray());
     }
 

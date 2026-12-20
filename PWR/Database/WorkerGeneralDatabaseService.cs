@@ -7,7 +7,8 @@ namespace PWR.Database;
 public sealed record WorkerGeneralRecord(
     IReadOnlyDictionary<string, object?> Values,
     IReadOnlyDictionary<string, Type> WorkerColumnTypes,
-    string Biography);
+    string Biography,
+    IReadOnlyDictionary<string, IReadOnlyList<string>> Options);
 
 public sealed record WorkerGeneralListItem(object Uid, string Name);
 
@@ -17,6 +18,14 @@ public sealed record WorkerGeneralListItem(object Uid, string Name);
 /// </summary>
 public sealed class WorkerGeneralDatabaseService
 {
+    private static readonly string[] WorkerGeneralSelectionColumns =
+    [
+        "Sexuality", "Hair", "Race", "Gender", "Nationality", "Pronouns",
+        "BasedIn", "Hometown", "CompetesAgainst", "Relationship", "BodyType",
+        "Style", "Loyalty", "LoyaltyType", "Moveset", "Mask",
+        "FaceGimmicks", "FaceGimmicks_Basis", "HeelGimmicks",
+        "HeelGimmicks_Basis", "CareerGoals"
+    ];
     private readonly string _path;
     public WorkerGeneralDatabaseService(string path) => _path = AccessDatabaseService.ValidateMdbPath(path);
 
@@ -100,8 +109,25 @@ public sealed class WorkerGeneralDatabaseService
             var result = command.ExecuteScalar();
             biography = result is null or DBNull ? "" : Convert.ToString(result, CultureInfo.InvariantCulture) ?? "";
         }
+        var options = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var column in WorkerGeneralSelectionColumns)
+        {
+            if (!workerColumns.ContainsKey(column)) continue;
+            using var choices = connection.CreateCommand();
+            choices.CommandText = "SELECT DISTINCT " + Quote(column) + " FROM [tblWorker] WHERE " + Quote(column) + " IS NOT NULL";
+            using var result = choices.ExecuteReader();
+            var list = new List<string>();
+            while (result.Read())
+            {
+                var candidate = Convert.ToString(result.GetValue(0), CultureInfo.InvariantCulture);
+                if (!string.IsNullOrWhiteSpace(candidate)) list.Add(candidate);
+            }
+            options[column] = list.Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(v => v, StringComparer.OrdinalIgnoreCase).ToArray();
+        }
         return new WorkerGeneralRecord(values,
-            workerColumns.ToDictionary(x => x.Key, x => x.Value.Type, StringComparer.OrdinalIgnoreCase), biography);
+            workerColumns.ToDictionary(x => x.Key, x => x.Value.Type, StringComparer.OrdinalIgnoreCase),
+            biography, options);
     }
 
     private static object ConvertInput(object input, Type type, string name)
