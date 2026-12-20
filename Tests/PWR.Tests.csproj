@@ -9,6 +9,10 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../PWR/PWR.csproj"/>
+    <!-- Keep editor XAML available to regression tests so designer edits cannot silently remove bindings. -->
+    <None Include="../PWR/Views/WorkerGeneralView.xaml"
+          Link="WorkerGeneralView.xaml"
+          CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0"/>
     <PackageReference Include="MSTest.TestFramework" Version="4.5.3"/>
     <PackageReference Include="MSTest.TestAdapter" Version="4.5.3"/>
