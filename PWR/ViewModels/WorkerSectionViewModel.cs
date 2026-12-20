@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Windows;
+using System.Windows.Input;
+using PWR.Database;
+using PWR.Editor;
+
+namespace PWR.ViewModels;
+
+public sealed record WorkerEditorNavigationItem(string Key, string Label, ICommand Command);
+
+/// <summary>
+/// An editable worker subpage. Fields are backed by the exact available Access
+/// columns and the original PWR coded worker choices. No database migration
+/// or fabricated record is performed when the selected MDB lacks a table.
+/// </summary>
+public sealed class WorkerSectionViewModel : ViewModelBase
+{
+    private readonly WorkerSectionDatabaseService _database;
+    private readonly object _workerUid;
+    private readonly Action _back;
+    private WorkerSectionData _schema;
+    private IReadOnlyList<WorkerSectionRow> _records = [];
+    private WorkerSectionRow? _selectedRecord;
+    private IReadOnlyList<WorkerGeneralField> _fields = [];
+    private string _status = "";
+    private bool _available;
+
+    public WorkerSectionDefinition Section { get; }
+    public object WorkerUid => _workerUid;
+    public string Header => Section.Label.ToUpperInvariant();
+    public string Description => Section.Description;
+    public bool MultipleRecords => Section.MultipleRecords;
+    public bool Available { get => _available; private set => Set(ref _available, value); }
+    public string Status { get => _status; private set => Set(ref _status, value); }
+    public IReadOnlyList<WorkerSectionRow> Records
+    {
+        get => _records;
+        private set => Set(ref _records, value);
+    }
+    public WorkerSectionRow? SelectedRecord
+    {
+        get => _selectedRecord;
+        set
+        {
+            if (Set(ref _selectedRecord, value))
+                Populate(value);
+        }
+    }
+    public IReadOnlyList<WorkerGeneralField> Fields
+    {
+        get => _fields;
+        private set => Set(ref _fields, value);
+    }
+    public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
+    public bool IsDirty => Fields.Any(field => field.IsDirty);
+    public ICommand SaveCommand { get; }
+    public ICommand AddCommand { get; }
+    public ICommand DeleteCommand { get; }
+    public ICommand BackCommand { get; }
+    public ICommand RefreshCommand { get; }
+    public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
+    public Action<string>? NavigateSection { get; set; }
+
+    public WorkerSectionViewModel(
+        string databasePath, object workerUid, string sectionKey, Action back)
+    {
+        _database = new WorkerSectionDatabaseService(databasePath);
+        _workerUid = workerUid ?? throw new ArgumentNullException(nameof(workerUid));
+        Section = WorkerSectionCatalog.Find(sectionKey);
+        _back = back;
+        _schema = new WorkerSectionData(Section, "", "", [], [],
+            "This section has not been loaded.");
+        SaveCommand = new RelayCommand(Save);
+        AddCommand = new RelayCommand(AddRecord);
+        DeleteCommand = new RelayCommand(DeleteRecord);
+        BackCommand = new RelayCommand(() =>
+        {
+            if (AllowDiscard()) _back();
+        });
+        RefreshCommand = new RelayCommand(() =>
+        {
+            if (AllowDiscard()) Reload();
+        });
+        Navigation = WorkerSectionCatalog.Sections
+            .Select(section => new WorkerEditorNavigationItem(
+                section.Key, section.Label,
+                new RelayCommand(() =>
+                {
+                    if (string.Equals(Section.Key, section.Key, StringComparison.OrdinalIgnoreCase))
+                        return;
+                    if (AllowDiscard()) NavigateSection?.Invoke(section.Key);
+                })))
+            .ToArray();
+        Reload();
+    }
+
+    private static IReadOnlyList<WorkerOption>? ApprovedOptions(string table, string field)
+    {
+        IReadOnlyDictionary<string, WorkerDropdownDefinition>? definitions =
+            table.Equals("tblWorkerSkills", StringComparison.OrdinalIgnoreCase)
+                ? WorkerDropdownCatalog.Skills
+                : table.Equals("tblWorkerBusinessSkills", StringComparison.OrdinalIgnoreCase)
+                    ? WorkerDropdownCatalog.Business : null;
+        var match = definitions?.Values.FirstOrDefault(option =>
+            option.Column.Equals(field, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+            return match.Options.Select(option => new WorkerOption(option.Code, option.Label)).ToArray();
+        if (field.Equals("EmploymentType", StringComparison.OrdinalIgnoreCase))
+        {
+            WorkerDropdownDefinition? history =
+                table.Equals("tblJobHistory", StringComparison.OrdinalIgnoreCase)
+                    ? WorkerDropdownCatalog.JobHistory
+                    : table.Equals("tblBusinessHistory", StringComparison.OrdinalIgnoreCase)
+                        ? WorkerDropdownCatalog.BusinessHistory : null;
+            if (history is not null)
+                return history.Options.Select(option => new WorkerOption(option.Code, option.Label)).ToArray();
+        }
+        return null;
+    }
+
+    private static string Label(string column)
+    {
+        var chars = new List<char>(column.Length + 8);
+        for (int i = 0; i < column.Length; i++)
+        {
+            var c = column[i];
+            if (c == '_') { if (chars.Count > 0 && chars[^1] != ' ') chars.Add(' '); continue; }
+            if (i > 0 && char.IsUpper(c) && chars.Count > 0
+                && chars[^1] != ' ' && (char.IsLower(column[i - 1])
+                    || (i + 1 < column.Length && char.IsLower(column[i + 1]))))
+                chars.Add(' ');
+            chars.Add(c);
+        }
+        return new string(chars.ToArray());
+    }
+
+    private void Populate(WorkerSectionRow? record)
+    {
+        if (!Available) { Fields = []; return; }
+        Fields = _schema.Columns
+            .Where(c => !c.AutoIncrement && !c.IsKey
+                && !c.Name.Equals(_schema.KeyColumn, StringComparison.OrdinalIgnoreCase)
+                && !c.Name.Equals(_schema.WorkerColumn, StringComparison.OrdinalIgnoreCase)
+                && c.Type != typeof(byte[]))
+            .Select(column =>
+            {
+                var field = new WorkerGeneralField(column.Name, Label(column.Name));
+                record?.Values.TryGetValue(column.Name, out var value);
+                field.Load(value, column.Type, codedOptions: ApprovedOptions(Section.Table, column.Name));
+                return field;
+            }).ToArray();
+        Status = record is null
+            ? "New " + Section.Label.ToLowerInvariant() + " record. Save to add it."
+            : "Editing " + record.Label + ". Changes are written only when you select Save.";
+        OnPropertyChanged(nameof(CanDelete));
+    }
+
+    public void Reload(object? selectKey = null)
+    {
+        try
+        {
+            _schema = _database.Read(Section, _workerUid);
+            Available = _schema.Available;
+            Records = _schema.Rows;
+            Status = _schema.Error ?? Section.Description;
+            if (!Available) { SelectedRecord = null; Fields = []; return; }
+            var target = Records.FirstOrDefault(row => selectKey is not null
+                && Equals(row.Key, selectKey)) ?? Records.FirstOrDefault();
+            if (target is null)
+            {
+                _selectedRecord = null;
+                OnPropertyChanged(nameof(SelectedRecord));
+                Populate(null);
+            }
+            else
+            {
+                _selectedRecord = null;
+                SelectedRecord = target;
+            }
+        }
+        catch (Exception ex)
+        {
+            Available = false;
+            Status = "Unable to load " + Section.Label + ": " + ex.Message;
+            Fields = [];
+            Records = [];
+        }
+    }
+
+    private bool AllowDiscard()
+    {
+        if (!IsDirty) return true;
+        return MessageBox.Show(
+            "This worker section has unsaved changes. Discard them?",
+            "Worker Editor", MessageBoxButton.YesNo, MessageBoxImage.Question)
+            == MessageBoxResult.Yes;
+    }
+
+    private void AddRecord()
+    {
+        if (!Available || !MultipleRecords || !AllowDiscard()) return;
+        _selectedRecord = null;
+        OnPropertyChanged(nameof(SelectedRecord));
+        Populate(null);
+    }
+
+    private void Save()
+    {
+        if (!Available) return;
+        try
+        {
+            var edits = Fields.Where(field => SelectedRecord is null || field.IsDirty)
+                .ToDictionary(field => field.Column,
+                    field => field.IsBoolean ? (object)field.Checked : field.Text,
+                    StringComparer.OrdinalIgnoreCase);
+            var key = _database.Save(_schema, _workerUid, SelectedRecord?.Key, edits);
+            Reload(key);
+            Status = "Saved " + Section.Label + " to the selected editor database.";
+        }
+        catch (Exception ex)
+        {
+            Status = "Save failed: " + ex.Message;
+        }
+    }
+
+    private void DeleteRecord()
+    {
+        if (!CanDelete || SelectedRecord?.Key is not object key) return;
+        if (MessageBox.Show("Delete " + SelectedRecord.Label + "?",
+                "Worker Editor", MessageBoxButton.YesNo,
+                MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+        try
+        {
+            _database.Delete(_schema, _workerUid, key);
+            Reload();
+            Status = "Record deleted from the selected editor database.";
+        }
+        catch (Exception ex)
+        {
+            Status = "Delete failed: " + ex.Message;
+        }
+    }
+}
