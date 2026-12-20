@@ -428,9 +428,31 @@
             <!-- Upper left. Portrait occupies the user's existing artwork photo well. -->
             <TextBlock Canvas.Left="275" Canvas.Top="62" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <Image Canvas.Left="296" Canvas.Top="113" Width="151" Height="151"
-           Source="{Binding Portrait}" Stretch="UniformToFill" Cursor="Hand"
-           MouseLeftButtonUp="Portrait_Click" ToolTip="Click to select a worker portrait"/>
+            <!-- Transparent hit target remains clickable even with no portrait selected. -->
+            <Border Canvas.Left="296" Canvas.Top="113" Width="151" Height="151"
+                    Background="Transparent" Cursor="Hand" ClipToBounds="True"
+                    MouseLeftButtonUp="Portrait_Click"
+                    ToolTip="Click to choose or change this worker's picture">
+                <Grid>
+                    <Image Source="{Binding Portrait}" Stretch="UniformToFill"
+                           IsHitTestVisible="False"/>
+                    <TextBlock Text="CLICK TO ADD PORTRAIT" FontSize="11"
+                               Foreground="#85868D" TextAlignment="Center"
+                               TextWrapping="Wrap" VerticalAlignment="Center"
+                               Margin="14" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Portrait}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Border>
             <ContentControl Canvas.Left="463" Canvas.Top="105" Width="199" Height="51"
                     Content="{Binding Personal[0]}" ContentTemplate="{StaticResource GeneralField}"/>
             <ContentControl Canvas.Left="679" Canvas.Top="105" Width="199" Height="51"
