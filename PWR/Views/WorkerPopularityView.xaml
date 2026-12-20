@@ -285,7 +285,7 @@
          except while the user actively chooses a different section. -->
         <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="911"
             Width="92" Height="24" Content="WORKER SECTIONS" FontSize="13"
-            Style="{StaticResource SkillsBottomButton}"
+            Style="{StaticResource PwrWorkerButton}"
             Click="WorkerSections_Click" ToolTip="Switch between worker editor sections" HorizontalAlignment="Center" VerticalAlignment="Top"/>
         <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
            DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
@@ -312,9 +312,9 @@
         <Button Canvas.Left="154" Canvas.Top="888" Width="114" Height="32"
             Content="SAVE" FontSize="13" Command="{Binding SaveCommand}"
             IsEnabled="{Binding Available}"
-            Style="{StaticResource SkillsBottomButton}" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.305,0.437"/>
+            Style="{StaticResource PwrWorkerButton}" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.305,0.437"/>
         <Button Canvas.Left="218" Canvas.Top="911" Width="92" Height="24"
             Content="BACK" FontSize="13" Command="{Binding BackCommand}"
-            Style="{StaticResource SkillsBottomButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            Style="{StaticResource PwrWorkerButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
  </Canvas>
 </UserControl>
