@@ -28,6 +28,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private IReadOnlyList<WorkerGeneralField> _fields = [];
     private string _status = "";
     private bool _available;
+    private bool _reloading;
 
     public WorkerSectionDefinition Section { get; }
     public object WorkerUid => _workerUid;
@@ -46,6 +47,12 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         get => _selectedRecord;
         set
         {
+            if (!_reloading && !Equals(_selectedRecord, value)
+                && IsDirty && !AllowDiscard())
+            {
+                OnPropertyChanged(nameof(SelectedRecord));
+                return;
+            }
             if (Set(ref _selectedRecord, value))
                 Populate(value);
         }
@@ -170,6 +177,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     public void Reload(object? selectKey = null)
     {
+        _reloading = true;
         try
         {
             _schema = _database.Read(Section, _workerUid);
@@ -197,6 +205,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             Status = "Unable to load " + Section.Label + ": " + ex.Message;
             Fields = [];
             Records = [];
+        }
+        finally
+        {
+            _reloading = false;
         }
     }
 
