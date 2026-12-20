@@ -5,156 +5,245 @@
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  xmlns:local="clr-namespace:PWR.Views"
  xmlns:services="clr-namespace:PWR.Services"
+ xmlns:skin="clr-namespace:PWR.Resources"            
  mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=local:WorkerSkillsDesignData, IsDesignTimeCreatable=True}"
  Width="1672" Height="941" Background="#0C0D12" Foreground="White"
  FontFamily="{StaticResource BodyFont}">
 
- <Canvas Width="1672" Height="941" Background="#0B0C10" ClipToBounds="True">
-    <Border Canvas.Left="13" Canvas.Top="25" Width="535" Height="644" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
-    <Border Canvas.Left="16" Canvas.Top="29" Width="529" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
-    <Path Canvas.Left="16" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <Border Canvas.Left="13" Canvas.Top="690" Width="535" Height="203" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
-    <Border Canvas.Left="16" Canvas.Top="694" Width="529" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
-    <Path Canvas.Left="16" Canvas.Top="693" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <Border Canvas.Left="562" Canvas.Top="25" Width="526" Height="268" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
-    <Border Canvas.Left="565" Canvas.Top="29" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
-    <Path Canvas.Left="565" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <Border Canvas.Left="562" Canvas.Top="311" Width="526" Height="358" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
-    <Border Canvas.Left="565" Canvas.Top="315" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
-    <Path Canvas.Left="565" Canvas.Top="314" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <Border Canvas.Left="562" Canvas.Top="690" Width="526" Height="203" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
-    <Border Canvas.Left="565" Canvas.Top="694" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
-    <Path Canvas.Left="565" Canvas.Top="693" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <Border Canvas.Left="1108" Canvas.Top="25" Width="526" Height="288" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
-    <Border Canvas.Left="1111" Canvas.Top="29" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
-    <Path Canvas.Left="1111" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <Border Canvas.Left="1108" Canvas.Top="332" Width="526" Height="561" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
-    <Border Canvas.Left="1111" Canvas.Top="336" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
-    <Path Canvas.Left="1111" Canvas.Top="335" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <!-- Place the supplied 1672x941 PNG in Skins/Backgrounds to replace the vector panel artwork. -->
-    <Image Source="{x:Static services:SkinAssets.WorkerSkillsBackground}" Canvas.Left="0" Canvas.Top="0"
+    <UserControl.Resources>
+        <Style x:Key="SkillsBottomButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface"
+                             Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                             RightSlice="4"
+                             IsHitTestVisible="False"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Skin"
+                Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Skin"
+                Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Canvas Width="1672" Height="941" Background="#0B0C10" ClipToBounds="True">
+        <Border Canvas.Left="13" Canvas.Top="25" Width="535" Height="644" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
+        <Border Canvas.Left="16" Canvas.Top="29" Width="529" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#33333A" Offset="0"/>
+                    <GradientStop Color="#27272E" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="16" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
+        <Border Canvas.Left="13" Canvas.Top="690" Width="535" Height="203" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
+        <Border Canvas.Left="16" Canvas.Top="694" Width="529" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#33333A" Offset="0"/>
+                    <GradientStop Color="#27272E" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="16" Canvas.Top="693" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
+        <Border Canvas.Left="562" Canvas.Top="25" Width="526" Height="268" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
+        <Border Canvas.Left="565" Canvas.Top="29" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#33333A" Offset="0"/>
+                    <GradientStop Color="#27272E" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="565" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
+        <Border Canvas.Left="562" Canvas.Top="311" Width="526" Height="358" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
+        <Border Canvas.Left="565" Canvas.Top="315" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#33333A" Offset="0"/>
+                    <GradientStop Color="#27272E" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="565" Canvas.Top="314" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
+        <Border Canvas.Left="562" Canvas.Top="690" Width="526" Height="203" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
+        <Border Canvas.Left="565" Canvas.Top="694" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#33333A" Offset="0"/>
+                    <GradientStop Color="#27272E" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="565" Canvas.Top="693" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
+        <Border Canvas.Left="1108" Canvas.Top="25" Width="526" Height="288" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
+        <Border Canvas.Left="1111" Canvas.Top="29" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#33333A" Offset="0"/>
+                    <GradientStop Color="#27272E" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="1111" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
+        <Border Canvas.Left="1108" Canvas.Top="332" Width="526" Height="561" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
+        <Border Canvas.Left="1111" Canvas.Top="336" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#33333A" Offset="0"/>
+                    <GradientStop Color="#27272E" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Path Canvas.Left="1111" Canvas.Top="335" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
+        <!-- Place the supplied 1672x941 PNG in Skins/Backgrounds to replace the vector panel artwork. -->
+        <Image Source="{x:Static services:SkinAssets.WorkerSkillsBackground}" Canvas.Left="0" Canvas.Top="0"
            Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
-    <!-- Heading labels remain editable WPF objects even when PNG art is present. -->
-    <TextBlock Canvas.Left="108" Canvas.Top="37" Width="345" Height="27" Text="IN-RING SKILLS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="108" Canvas.Top="702" Width="345" Height="27" Text="EXPERIENCE &amp; REPUTATION" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="657" Canvas.Top="37" Width="336" Height="27" Text="PHYSICAL SKILLS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="657" Canvas.Top="323" Width="336" Height="27" Text="ENTERTAINMENT SKILLS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="657" Canvas.Top="702" Width="336" Height="27" Text="BROADCAST &amp; OFFICIALS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="1203" Canvas.Top="37" Width="336" Height="27" Text="SCOUTING SKILLS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="1203" Canvas.Top="344" Width="336" Height="27" Text="POTENTIAL" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="91" Width="361" Height="22" Text="Brawling" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Brawling"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="86" Width="105" Height="28" Text="{Binding FieldMap[Brawling].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Brawling].Available}" ToolTip="Brawling (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="145" Width="361" Height="22" Text="Puroresu" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Puroresu"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="140" Width="105" Height="28" Text="{Binding FieldMap[Puroresu].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Puroresu].Available}" ToolTip="Puroresu (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="199" Width="361" Height="22" Text="Hardcore" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Hardcore"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="194" Width="105" Height="28" Text="{Binding FieldMap[Hardcore].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Hardcore].Available}" ToolTip="Hardcore (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="252" Width="361" Height="22" Text="Technical" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Technical"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="247" Width="105" Height="28" Text="{Binding FieldMap[Technical].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Technical].Available}" ToolTip="Technical (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="306" Width="361" Height="22" Text="Aerial" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Aerial"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="301" Width="105" Height="28" Text="{Binding FieldMap[Aerial].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Aerial].Available}" ToolTip="Aerial (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="360" Width="361" Height="22" Text="Flashiness" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Flashiness"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="355" Width="105" Height="28" Text="{Binding FieldMap[Flashiness].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Flashiness].Available}" ToolTip="Flashiness (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="414" Width="361" Height="22" Text="Basics" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Basics"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="409" Width="105" Height="28" Text="{Binding FieldMap[Basics].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Basics].Available}" ToolTip="Basics (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="468" Width="361" Height="22" Text="Psychology" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Psychology"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="463" Width="105" Height="28" Text="{Binding FieldMap[Psychology].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Psychology].Available}" ToolTip="Psychology (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="521" Width="361" Height="22" Text="Safety" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Safety"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="516" Width="105" Height="28" Text="{Binding FieldMap[Safety].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Safety].Available}" ToolTip="Safety (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="575" Width="361" Height="22" Text="Consistency" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Consistency"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="570" Width="105" Height="28" Text="{Binding FieldMap[Consistency].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Consistency].Available}" ToolTip="Consistency (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="629" Width="361" Height="22" Text="Selling" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Selling"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="624" Width="105" Height="28" Text="{Binding FieldMap[Selling].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Selling].Available}" ToolTip="Selling (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="754" Width="361" Height="22" Text="Experience" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Experience"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="749" Width="105" Height="28" Text="{Binding FieldMap[Experience].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Experience].Available}" ToolTip="Experience (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="805" Width="361" Height="22" Text="Reputation" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Reputation"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="800" Width="105" Height="28" Text="{Binding FieldMap[Reputation].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Reputation].Available}" ToolTip="Reputation (0 to 100)"/>
-    <TextBlock Canvas.Left="38" Canvas.Top="855" Width="361" Height="22" Text="Respect" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Respect"/>
-    <local:WorkerNumberField Canvas.Left="410" Canvas.Top="850" Width="105" Height="28" Text="{Binding FieldMap[Respect].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Respect].Available}" ToolTip="Respect (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="86" Width="352" Height="22" Text="Stamina" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Stamina"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="81" Width="105" Height="28" Text="{Binding FieldMap[Stamina].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Stamina].Available}" ToolTip="Stamina (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="129" Width="352" Height="22" Text="Athleticism" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Athleticism"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="124" Width="105" Height="28" Text="{Binding FieldMap[Athleticism].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Athleticism].Available}" ToolTip="Athleticism (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="172" Width="352" Height="22" Text="Power" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Power"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="167" Width="105" Height="28" Text="{Binding FieldMap[Power].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Power].Available}" ToolTip="Power (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="215" Width="352" Height="22" Text="Toughness" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Toughness"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="210" Width="105" Height="28" Text="{Binding FieldMap[Toughness].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Toughness].Available}" ToolTip="Toughness (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="258" Width="352" Height="22" Text="Resilience" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Resilience"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="253" Width="105" Height="28" Text="{Binding FieldMap[Resilience].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Resilience].Available}" ToolTip="Resilience (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="376" Width="352" Height="22" Text="Charisma" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Charisma"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="371" Width="105" Height="28" Text="{Binding FieldMap[Charisma].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Charisma].Available}" ToolTip="Charisma (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="427" Width="352" Height="22" Text="Microphone" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Microphone"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="422" Width="105" Height="28" Text="{Binding FieldMap[Microphone].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Microphone].Available}" ToolTip="Microphone (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="478" Width="352" Height="22" Text="Acting" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Acting"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="473" Width="105" Height="28" Text="{Binding FieldMap[Acting].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Acting].Available}" ToolTip="Acting (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="529" Width="352" Height="22" Text="Star Quality" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="StarQuality"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="524" Width="105" Height="28" Text="{Binding FieldMap[StarQuality].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[StarQuality].Available}" ToolTip="StarQuality (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="580" Width="352" Height="22" Text="Sex Appeal" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="SexAppeal"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="575" Width="105" Height="28" Text="{Binding FieldMap[SexAppeal].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[SexAppeal].Available}" ToolTip="SexAppeal (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="631" Width="352" Height="22" Text="Menace" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Menace"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="626" Width="105" Height="28" Text="{Binding FieldMap[Menace].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Menace].Available}" ToolTip="Menace (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="754" Width="352" Height="22" Text="Announcing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Announcing"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="749" Width="105" Height="28" Text="{Binding FieldMap[Announcing].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Announcing].Available}" ToolTip="Announcing (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="805" Width="352" Height="22" Text="Color Commentary" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ColorCommentary"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="800" Width="105" Height="28" Text="{Binding FieldMap[ColorCommentary].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ColorCommentary].Available}" ToolTip="ColorCommentary (0 to 100)"/>
-    <TextBlock Canvas.Left="587" Canvas.Top="855" Width="352" Height="22" Text="Refereeing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Refereeing"/>
-    <local:WorkerNumberField Canvas.Left="950" Canvas.Top="850" Width="105" Height="28" Text="{Binding FieldMap[Refereeing].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Refereeing].Available}" ToolTip="Refereeing (0 to 100)"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="88" Width="271" Height="22" Text="Scouting In Ring" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingInRing"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="83" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingInRing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingInRing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingInRing].Available}" ToolTip="ScoutingInRing"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="135" Width="271" Height="22" Text="Scouting Physical" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingPhysical"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="130" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingPhysical].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingPhysical].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingPhysical].Available}" ToolTip="ScoutingPhysical"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="182" Width="271" Height="22" Text="Scouting Entertainment" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingEntertainment"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="177" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingEntertainment].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingEntertainment].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingEntertainment].Available}" ToolTip="ScoutingEntertainment"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="229" Width="271" Height="22" Text="Scouting Broadcasting" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingBroadcasting"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="224" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingBroadcasting].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingBroadcasting].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingBroadcasting].Available}" ToolTip="ScoutingBroadcasting"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="276" Width="271" Height="22" Text="Scouting Refereeing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingRefereeing"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="271" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingRefereeing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingRefereeing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingRefereeing].Available}" ToolTip="ScoutingRefereeing"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="403" Width="271" Height="22" Text="Potential Primary" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialPrimary"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="398" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialPrimary].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialPrimary].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialPrimary].Available}" ToolTip="PotentialPrimary"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="466" Width="271" Height="22" Text="Potential Mental" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialMental"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="461" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialMental].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialMental].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialMental].Available}" ToolTip="PotentialMental"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="530" Width="271" Height="22" Text="Potential Performance" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialPerformance"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="525" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialPerformance].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialPerformance].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialPerformance].Available}" ToolTip="PotentialPerformance"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="594" Width="271" Height="22" Text="Potential Fundamental" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialFundamental"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="589" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialFundamental].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialFundamental].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialFundamental].Available}" ToolTip="PotentialFundamental"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="657" Width="271" Height="22" Text="Potential Physical" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialPhysical"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="652" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialPhysical].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialPhysical].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialPhysical].Available}" ToolTip="PotentialPhysical"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="721" Width="271" Height="22" Text="Potential Announcing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialAnnouncing"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="716" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialAnnouncing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialAnnouncing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialAnnouncing].Available}" ToolTip="PotentialAnnouncing"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="785" Width="271" Height="22" Text="Potential Colour" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialColour"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="780" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialColour].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialColour].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialColour].Available}" ToolTip="PotentialColour"/>
-    <TextBlock Canvas.Left="1133" Canvas.Top="848" Width="271" Height="22" Text="Potential Refereeing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialRefereeing"/>
-    <ComboBox Canvas.Left="1415" Canvas.Top="843" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialRefereeing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialRefereeing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialRefereeing].Available}" ToolTip="PotentialRefereeing"/>
-    <!-- Restored worker section navigation, using the established PWR medium-button visuals.
+        <!-- Heading labels remain editable WPF objects even when PNG art is present. -->
+        <TextBlock Canvas.Left="108" Canvas.Top="37" Width="345" Height="27" Text="IN-RING SKILLS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
+        <TextBlock Canvas.Left="108" Canvas.Top="702" Width="345" Height="27" Text="EXPERIENCE &amp; REPUTATION" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
+        <TextBlock Canvas.Left="657" Canvas.Top="37" Width="336" Height="27" Text="PHYSICAL SKILLS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
+        <TextBlock Canvas.Left="657" Canvas.Top="323" Width="336" Height="27" Text="ENTERTAINMENT SKILLS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
+        <TextBlock Canvas.Left="657" Canvas.Top="702" Width="336" Height="27" Text="BROADCAST &amp; OFFICIALS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
+        <TextBlock Canvas.Left="1203" Canvas.Top="37" Width="336" Height="27" Text="SCOUTING SKILLS" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
+        <TextBlock Canvas.Left="1203" Canvas.Top="344" Width="336" Height="27" Text="POTENTIAL" FontFamily="{StaticResource HeaderFont}" Foreground="White" FontSize="19" TextAlignment="Center"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="91" Width="361" Height="22" Text="Brawling" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Brawling"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="86" Width="105" Height="28" Text="{Binding FieldMap[Brawling].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Brawling].Available}" ToolTip="Brawling (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="145" Width="361" Height="22" Text="Puroresu" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Puroresu"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="140" Width="105" Height="28" Text="{Binding FieldMap[Puroresu].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Puroresu].Available}" ToolTip="Puroresu (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="199" Width="361" Height="22" Text="Hardcore" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Hardcore"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="194" Width="105" Height="28" Text="{Binding FieldMap[Hardcore].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Hardcore].Available}" ToolTip="Hardcore (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="252" Width="361" Height="22" Text="Technical" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Technical"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="247" Width="105" Height="28" Text="{Binding FieldMap[Technical].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Technical].Available}" ToolTip="Technical (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="306" Width="361" Height="22" Text="Aerial" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Aerial"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="301" Width="105" Height="28" Text="{Binding FieldMap[Aerial].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Aerial].Available}" ToolTip="Aerial (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="360" Width="361" Height="22" Text="Flashiness" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Flashiness"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="355" Width="105" Height="28" Text="{Binding FieldMap[Flashiness].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Flashiness].Available}" ToolTip="Flashiness (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="414" Width="361" Height="22" Text="Basics" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Basics"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="409" Width="105" Height="28" Text="{Binding FieldMap[Basics].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Basics].Available}" ToolTip="Basics (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="468" Width="361" Height="22" Text="Psychology" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Psychology"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="463" Width="105" Height="28" Text="{Binding FieldMap[Psychology].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Psychology].Available}" ToolTip="Psychology (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="521" Width="361" Height="22" Text="Safety" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Safety"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="516" Width="105" Height="28" Text="{Binding FieldMap[Safety].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Safety].Available}" ToolTip="Safety (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="575" Width="361" Height="22" Text="Consistency" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Consistency"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="570" Width="105" Height="28" Text="{Binding FieldMap[Consistency].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Consistency].Available}" ToolTip="Consistency (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="629" Width="361" Height="22" Text="Selling" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Selling"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="624" Width="105" Height="28" Text="{Binding FieldMap[Selling].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Selling].Available}" ToolTip="Selling (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="754" Width="361" Height="22" Text="Experience" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Experience"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="749" Width="105" Height="28" Text="{Binding FieldMap[Experience].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Experience].Available}" ToolTip="Experience (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="805" Width="361" Height="22" Text="Reputation" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Reputation"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="800" Width="105" Height="28" Text="{Binding FieldMap[Reputation].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Reputation].Available}" ToolTip="Reputation (0 to 100)"/>
+        <TextBlock Canvas.Left="38" Canvas.Top="855" Width="361" Height="22" Text="Respect" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Respect"/>
+        <local:WorkerNumberField Canvas.Left="410" Canvas.Top="850" Width="105" Height="28" Text="{Binding FieldMap[Respect].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Respect].Available}" ToolTip="Respect (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="86" Width="352" Height="22" Text="Stamina" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Stamina"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="81" Width="105" Height="28" Text="{Binding FieldMap[Stamina].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Stamina].Available}" ToolTip="Stamina (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="129" Width="352" Height="22" Text="Athleticism" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Athleticism"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="124" Width="105" Height="28" Text="{Binding FieldMap[Athleticism].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Athleticism].Available}" ToolTip="Athleticism (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="172" Width="352" Height="22" Text="Power" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Power"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="167" Width="105" Height="28" Text="{Binding FieldMap[Power].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Power].Available}" ToolTip="Power (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="215" Width="352" Height="22" Text="Toughness" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Toughness"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="210" Width="105" Height="28" Text="{Binding FieldMap[Toughness].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Toughness].Available}" ToolTip="Toughness (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="258" Width="352" Height="22" Text="Resilience" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Resilience"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="253" Width="105" Height="28" Text="{Binding FieldMap[Resilience].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Resilience].Available}" ToolTip="Resilience (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="376" Width="352" Height="22" Text="Charisma" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Charisma"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="371" Width="105" Height="28" Text="{Binding FieldMap[Charisma].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Charisma].Available}" ToolTip="Charisma (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="427" Width="352" Height="22" Text="Microphone" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Microphone"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="422" Width="105" Height="28" Text="{Binding FieldMap[Microphone].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Microphone].Available}" ToolTip="Microphone (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="478" Width="352" Height="22" Text="Acting" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Acting"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="473" Width="105" Height="28" Text="{Binding FieldMap[Acting].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Acting].Available}" ToolTip="Acting (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="529" Width="352" Height="22" Text="Star Quality" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="StarQuality"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="524" Width="105" Height="28" Text="{Binding FieldMap[StarQuality].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[StarQuality].Available}" ToolTip="StarQuality (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="580" Width="352" Height="22" Text="Sex Appeal" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="SexAppeal"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="575" Width="105" Height="28" Text="{Binding FieldMap[SexAppeal].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[SexAppeal].Available}" ToolTip="SexAppeal (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="631" Width="352" Height="22" Text="Menace" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Menace"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="626" Width="105" Height="28" Text="{Binding FieldMap[Menace].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Menace].Available}" ToolTip="Menace (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="754" Width="352" Height="22" Text="Announcing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Announcing"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="749" Width="105" Height="28" Text="{Binding FieldMap[Announcing].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Announcing].Available}" ToolTip="Announcing (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="805" Width="352" Height="22" Text="Color Commentary" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ColorCommentary"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="800" Width="105" Height="28" Text="{Binding FieldMap[ColorCommentary].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ColorCommentary].Available}" ToolTip="ColorCommentary (0 to 100)"/>
+        <TextBlock Canvas.Left="587" Canvas.Top="855" Width="352" Height="22" Text="Refereeing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="Refereeing"/>
+        <local:WorkerNumberField Canvas.Left="950" Canvas.Top="850" Width="105" Height="28" Text="{Binding FieldMap[Refereeing].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Refereeing].Available}" ToolTip="Refereeing (0 to 100)"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="88" Width="271" Height="22" Text="Scouting In Ring" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingInRing"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="83" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingInRing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingInRing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingInRing].Available}" ToolTip="ScoutingInRing"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="135" Width="271" Height="22" Text="Scouting Physical" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingPhysical"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="130" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingPhysical].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingPhysical].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingPhysical].Available}" ToolTip="ScoutingPhysical"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="182" Width="271" Height="22" Text="Scouting Entertainment" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingEntertainment"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="177" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingEntertainment].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingEntertainment].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingEntertainment].Available}" ToolTip="ScoutingEntertainment"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="229" Width="271" Height="22" Text="Scouting Broadcasting" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingBroadcasting"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="224" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingBroadcasting].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingBroadcasting].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingBroadcasting].Available}" ToolTip="ScoutingBroadcasting"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="276" Width="271" Height="22" Text="Scouting Refereeing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="ScoutingRefereeing"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="271" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[ScoutingRefereeing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[ScoutingRefereeing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[ScoutingRefereeing].Available}" ToolTip="ScoutingRefereeing"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="403" Width="271" Height="22" Text="Potential Primary" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialPrimary"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="398" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialPrimary].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialPrimary].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialPrimary].Available}" ToolTip="PotentialPrimary"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="466" Width="271" Height="22" Text="Potential Mental" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialMental"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="461" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialMental].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialMental].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialMental].Available}" ToolTip="PotentialMental"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="530" Width="271" Height="22" Text="Potential Performance" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialPerformance"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="525" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialPerformance].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialPerformance].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialPerformance].Available}" ToolTip="PotentialPerformance"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="594" Width="271" Height="22" Text="Potential Fundamental" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialFundamental"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="589" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialFundamental].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialFundamental].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialFundamental].Available}" ToolTip="PotentialFundamental"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="657" Width="271" Height="22" Text="Potential Physical" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialPhysical"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="652" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialPhysical].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialPhysical].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialPhysical].Available}" ToolTip="PotentialPhysical"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="721" Width="271" Height="22" Text="Potential Announcing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialAnnouncing"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="716" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialAnnouncing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialAnnouncing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialAnnouncing].Available}" ToolTip="PotentialAnnouncing"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="785" Width="271" Height="22" Text="Potential Colour" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialColour"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="780" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialColour].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialColour].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialColour].Available}" ToolTip="PotentialColour"/>
+        <TextBlock Canvas.Left="1133" Canvas.Top="848" Width="271" Height="22" Text="Potential Refereeing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialRefereeing"/>
+        <ComboBox Canvas.Left="1415" Canvas.Top="843" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialRefereeing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialRefereeing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialRefereeing].Available}" ToolTip="PotentialRefereeing"/>
+        <!-- Restored worker section navigation, using the established PWR medium-button visuals.
          The flyout avoids moving or covering the supplied seven/eleven panel layout
          except while the user actively chooses a different section. -->
-    <Button x:Name="WorkerSectionsButton" Canvas.Left="14" Canvas.Top="900"
-            Width="192" Height="36" Content="WORKER SECTIONS" FontSize="14"
-            Style="{StaticResource PwrMenuButton}" Margin="0"
-            Click="WorkerSections_Click" ToolTip="Switch between worker editor sections"/>
-    <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
+        <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="911"
+            Width="92" Height="24" Content="WORKER SECTIONS" FontSize="13"
+            Style="{StaticResource SkillsBottomButton}"
+            Click="WorkerSections_Click" ToolTip="Switch between worker editor sections" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
            DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
            Placement="Top" StaysOpen="False" AllowsTransparency="True"
            PopupAnimation="Fade">
-        <Border Width="241" Background="#17181D" BorderBrush="#47494F"
+            <Border Width="241" Background="#17181D" BorderBrush="#47494F"
                 BorderThickness="1" Padding="10,8" CornerRadius="3">
-            <StackPanel>
-                <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}"
+                <StackPanel>
+                    <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}"
                            FontSize="19" Foreground="White" TextAlignment="Center"
                            Margin="0,0,0,8"/>
-                <ItemsControl ItemsSource="{Binding Navigation}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Content="{Binding Label}" Command="{Binding Command}"
-                                    Style="{StaticResource PwrMenuButton}" Width="211" Height="39"
+                    <ItemsControl ItemsSource="{Binding Navigation}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Label}" Command="{Binding Command}"
+                                    Style="{StaticResource SkillsBottomButton}" Width="211" Height="39"
                                     FontSize="15" Margin="0,0,0,4"/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </Border>
-    </Popup>
-        <Button Canvas.Left="1100" Canvas.Top="901" Width="145" Height="35" Content="Reload" Command="{Binding RefreshCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
-    <Button Canvas.Left="1260" Canvas.Top="901" Width="175" Height="35" Content="Back to General" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
-    <Button Canvas.Left="1451" Canvas.Top="901" Width="190" Height="35" Content="SAVE SKILLS" Command="{Binding SaveCommand}" IsEnabled="{Binding Available}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
- </Canvas>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Popup>
+        <Button Canvas.Left="124" Canvas.Top="911" Width="88" Height="24"
+            Content="SAVE" FontSize="13" Command="{Binding SaveCommand}"
+            IsEnabled="{Binding Available}"
+            Style="{StaticResource SkillsBottomButton}" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.305,0.437"/>
+        <Button Canvas.Left="218" Canvas.Top="911" Width="92" Height="24"
+            Content="BACK" FontSize="13" Command="{Binding BackCommand}"
+            Style="{StaticResource SkillsBottomButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+    </Canvas>
 </UserControl>

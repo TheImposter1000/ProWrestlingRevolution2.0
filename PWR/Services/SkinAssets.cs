@@ -40,7 +40,7 @@ public static class SkinAssets
     public static BitmapSource? RadioSelected { get; } = Load("Buttons", "PWR_Radio_Selected.png");
 
     public static BitmapSource? NavigationSidebar { get; } = Load("SideBars", "TitleScreen.png");
-    public static BitmapSource? NavigationSidebarBack { get; } = Load("SideBars", "TitleScreen__Alt.png");
+    public static BitmapSource? NavigationSidebarBack { get; } = Load("SideBars", "TitleScreen_Alt.png");
     public static BitmapSource? NavigationTopBar { get; } = Load("TopBars", "TitleScreen.png");
     public static BitmapSource? NavigationLowerBar { get; } = Load("LowerBars", "TitleScreen.png");
     public static BitmapSource? DatabaseEditor { get; } = Load("Backgrounds", "Database_Editor.png");
@@ -48,9 +48,9 @@ public static class SkinAssets
     // Optional user-supplied full-resolution PNG designs. Both editors also
     // provide a vector panel fallback when these files are not installed.
     public static BitmapSource? WorkerSkillsBackground { get; } =
-        Load("Backgrounds", "Worker_Skills.png");
+        Load("Backgrounds", "Skill_Editor.png");
     public static BitmapSource? WorkerPopularityBackground { get; } =
-        Load("Backgrounds", "Worker_Popularity.png");
+        Load("Backgrounds", "Popularity_Editor.png");
 
     private static BitmapSource? Load(string folder, string name)
     {

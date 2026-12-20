@@ -146,6 +146,13 @@ public static class WorkerGeneralLayout
         ("WorkerWeight", "Weight"), ("WorkerMinWeight", "Minimum Weight"),
         ("WorkerMaxWeight", "Maximum Weight")
     ];
+    public static IReadOnlyList<(string Column, string Label)> Condition { get; } =
+    [
+        ("Head", "Head Condition"),
+        ("Body", "Body Condition"),
+        ("Arms", "Arms Condition"),
+        ("Legs", "Legs Condition")
+    ];
     public static IReadOnlyList<(string Column, string Label)> Roles { get; } =
     [
         ("Wrestler", "Wrestler"), ("Part_Time", "Part Time"), ("Manager", "Manager"),

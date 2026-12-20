@@ -121,6 +121,7 @@ public sealed class WorkerGeneralDesignData
         { "WorkerHeight", "WorkerWeight", "WorkerMinWeight", "WorkerMaxWeight",
           "LoyalStrength", "Age_Matures", "Age_Declines", "Age_Relevant", "Age_Retirement" };
 
+
     private static WorkerGeneralField[] Make(IReadOnlyList<(string Column, string Label)> definitions, bool flags = false)
     {
         return definitions.Select(d =>

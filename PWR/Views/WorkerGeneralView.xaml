@@ -19,18 +19,51 @@
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="Padding" Value="4,3"/>
         </Style>
+        <Style x:Key="WorkerBoxButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface"
+                                                  Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4"
+                                                  IsHitTestVisible="False"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Skin"
+                                        Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Skin"
+                                        Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-                <Style x:Key="WorkerFlag" TargetType="CheckBox"
+        <Style x:Key="WorkerFlag" TargetType="CheckBox"
                BasedOn="{StaticResource PwrCheckBox}">
             <Setter Property="FontSize" Value="13"/>
         </Style>
 
-                <Style x:Key="WorkerCombo" TargetType="ComboBox"
+        <Style x:Key="WorkerCombo" TargetType="ComboBox"
                BasedOn="{StaticResource PwrFieldCombo}">
             <Setter Property="Height" Value="32"/>
         </Style>
 
-                <!-- DatePicker is explicitly templated to prevent white system textbox backgrounds. -->
+        <!-- DatePicker is explicitly templated to prevent white system textbox backgrounds. -->
         <Style x:Key="WorkerDatePicker" TargetType="{x:Type DatePicker}">
             <Setter Property="Height" Value="32"/>
             <Setter Property="Background" Value="#111216"/>
@@ -154,7 +187,7 @@
                         </TextBox.Style>
                     </TextBox>
                     <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                  IsEnabled="{Binding Available}" Minimum="-1000000" Maximum="1000000" Height="30">
+                  IsEnabled="{Binding Available}" Minimum="-1000000" Maximum="1000000" Height="32">
                         <local:WorkerNumberField.Style>
                             <Style TargetType="{x:Type local:WorkerNumberField}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -233,12 +266,12 @@
              Margin="0" Height="24" ToolTip="{Binding Column}"/>
         </DataTemplate>
         <DataTemplate x:Key="LanguageField">
-            <StackPanel Width="196" Height="28" Orientation="Horizontal">
+            <StackPanel Width="196" Height="32" Orientation="Horizontal">
                 <TextBlock Text="{Binding Label}" Width="95" FontSize="13"
                Foreground="#F1F2F3" VerticalAlignment="Center"/>
                 <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-             Style="{StaticResource WorkerCombo}" Width="95" Height="26"
+             Style="{StaticResource WorkerCombo}" Width="95" Height="32"
              FontSize="13" IsEditable="False" IsEnabled="{Binding Available}"
              AutomationProperties.Name="{Binding Label}"/>
             </StackPanel>
@@ -263,10 +296,10 @@
                Text="{Binding Error}" TextWrapping="Wrap" Foreground="#FF7A83"
                FontSize="14"/>
             <Button Canvas.Left="32" Canvas.Top="827" Content="Save"
-            Width="201" Height="39" Style="{StaticResource PwrMenuButton}"
+            Width="201" Height="39" Style="{StaticResource WorkerBoxButton}"
             Command="{Binding SaveCommand}"/>
             <Button Canvas.Left="32" Canvas.Top="875" Content="Cancel"
-            Width="201" Height="39" Style="{StaticResource PwrMenuButton}"
+            Width="201" Height="39" Style="{StaticResource WorkerBoxButton}"
             Command="{Binding BackCommand}" Click="Button_Click"/>
 
             <!-- Worker subsection navigation. Disabled until the General record has an assigned UID. -->
@@ -277,7 +310,7 @@
                         <Button Content="{Binding Label}" Command="{Binding Command}"
                                 IsEnabled="{Binding DataContext.IsExisting,
                                   RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Style="{StaticResource PwrMenuButton}"
+                                Style="{StaticResource WorkerBoxButton}"
                                 Width="205" Height="39" FontSize="15" Margin="0,0,0,5"/>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -359,20 +392,28 @@
             <!-- Middle center. -->
             <TextBlock Canvas.Left="735" Canvas.Top="381" Width="445" TextAlignment="Center" Text="PHYSICAL &amp; RELATIONSHIP"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-            <ContentControl Canvas.Left="750" Canvas.Top="422" Width="200" Height="51"
-                    Content="{Binding Physical[0]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <ContentControl Canvas.Left="963" Canvas.Top="422" Width="199" Height="51"
+            <ContentControl Canvas.Left="295" Canvas.Top="617" Width="200" Height="51"
+                    Content="{Binding Physical[0]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <ContentControl Canvas.Left="507" Canvas.Top="617" Width="199" Height="51"
                     Content="{Binding Physical[1]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <ContentControl Canvas.Left="750" Canvas.Top="482" Width="200" Height="51"
+            <ContentControl Canvas.Left="750" Canvas.Top="420" Width="200" Height="51"
                     Content="{Binding Physical[2]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <ContentControl Canvas.Left="963" Canvas.Top="482" Width="199" Height="51"
+            <ContentControl Canvas.Left="981" Canvas.Top="420" Width="199" Height="51"
                     Content="{Binding Physical[3]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <ContentControl Canvas.Left="750" Canvas.Top="542" Width="200" Height="51"
+            <ContentControl Canvas.Left="750" Canvas.Top="485" Width="200" Height="51"
                     Content="{Binding Physical[4]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <ContentControl Canvas.Left="963" Canvas.Top="542" Width="199" Height="51"
+            <ContentControl Canvas.Left="981" Canvas.Top="485" Width="199" Height="51"
                     Content="{Binding Physical[5]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <ContentControl Canvas.Left="750" Canvas.Top="602" Width="200" Height="51"
+            <ContentControl Canvas.Left="750" Canvas.Top="542" Width="200" Height="51"
                     Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <ContentControl Canvas.Left="750" Canvas.Top="590" Width="200" Height="51"
+                    Content="{Binding Health[0]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <ContentControl Canvas.Left="981" Canvas.Top="542" Width="199" Height="51"
+                    Content="{Binding Health[1]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <ContentControl Canvas.Left="850" Canvas.Top="641" Width="200" Height="51"
+                    Content="{Binding Health[2]}" ContentTemplate="{StaticResource GeneralField}"/>
+            <ContentControl Canvas.Left="981" Canvas.Top="586" Width="199" Height="51"
+                    Content="{Binding Health[3]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
 
             <!-- Middle right. Roles can overlap, while the two status groups are exclusive. -->
             <TextBlock Canvas.Left="1284" Canvas.Top="381" Width="280" TextAlignment="Center" Text="ROLES &amp; STATUS"
@@ -391,18 +432,18 @@
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 ItemsSource="{Binding GameStatusOptions}"
                 SelectedItem="{Binding GameStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-            <TextBlock Canvas.Left="1439" Canvas.Top="566" Text="In-Ring Status" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <TextBlock Canvas.Left="1439" Canvas.Top="569" Text="In-Ring Status" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             <ComboBox Canvas.Left="1437" Canvas.Top="586" Width="199" Height="32"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 ItemsSource="{Binding InRingStatusOptions}"
                 SelectedItem="{Binding InRingStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-            <TextBlock Canvas.Left="1218" Canvas.Top="629" Text="Fame Level" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-            <ComboBox Canvas.Left="1218" Canvas.Top="648" Width="199" Height="30"
+            <TextBlock Canvas.Left="1218" Canvas.Top="631" Text="Fame Level" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            <ComboBox Canvas.Left="1214" Canvas.Top="649" Width="199" Height="30"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 IsEnabled="{Binding FameAvailable}"
                 ItemsSource="{Binding FameOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
-                SelectedValue="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                SelectedValue="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
 
             <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
             <TextBlock Canvas.Left="275" Canvas.Top="712" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
@@ -410,7 +451,7 @@
             <ItemsControl Canvas.Left="295" Canvas.Top="750" Width="798" Height="73"
                   ItemsSource="{Binding Locations}" ItemTemplate="{StaticResource FlagField}"
                   ItemsPanel="{StaticResource FourColumns}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <ItemsControl Canvas.Left="297" Canvas.Top="843" Width="798" Height="58"
+            <ItemsControl Canvas.Left="297" Canvas.Top="843" Width="798" Height="68"
                   ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageField}"
                   ItemsPanel="{StaticResource FourColumns}" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <d:ItemsControl.ItemsSource>

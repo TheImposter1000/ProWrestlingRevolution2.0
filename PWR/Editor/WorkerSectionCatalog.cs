@@ -17,6 +17,8 @@ public static class WorkerSectionCatalog
 {
     public static IReadOnlyList<WorkerSectionDefinition> Sections { get; } =
     [
+        new("contracts", "Contracts", "tblContract", true,
+            "Existing contract records and their approved database fields."),
         new("skills", "Skills", "tblWorkerSkills", false,
             "Primary, mental, performance, fundamental and physical skills, potential and scouting."),
         new("attributes", "Attributes", "tblAttribute", true,
@@ -25,16 +27,12 @@ public static class WorkerSectionCatalog
             "Regional popularity values stored in the worker popularity table."),
         new("business", "Business Skills", "tblWorkerBusinessSkills", false,
             "Owner and head booker ratings, preferences and potential."),
-        new("health", "Physical Health", "tblWorkerHealth", false,
-            "Head, body, arms and legs conditions."),
-        new("alteregos", "Alter Egos", "tblAlternative", true,
-            "Alternate worker identities and their associated settings."),
-        new("contracts", "Contracts", "tblContract", true,
-            "Existing contract records and their approved database fields."),
         new("jobhistory", "Job History", "tblJobHistory", true,
             "The worker's prior wrestling employment records."),
         new("businesshistory", "Business History", "tblBusinessHistory", true,
-            "Previous owner, booker and other business positions.")
+            "Previous owner, booker and other business positions."),
+        new("alteregos", "Alter Egos", "tblAlternative", true,
+            "Alternate worker identities and their associated settings.")
     ];
 
     public static WorkerSectionDefinition Find(string key) =>

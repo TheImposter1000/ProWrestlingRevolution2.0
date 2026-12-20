@@ -14,6 +14,10 @@ public sealed record WorkerGeneralRecord(
     // Reference fields need real names rather than raw numeric IDs.
     public IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ReferenceOptions { get; init; }
         = new Dictionary<string, IReadOnlyList<WorkerOption>>(StringComparer.OrdinalIgnoreCase);
+    public IReadOnlyDictionary<string, object?> HealthValues { get; init; }
+        = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+    public IReadOnlyDictionary<string, Type> HealthColumnTypes { get; init; }
+        = new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed record WorkerGeneralListItem(object Uid, string Name);
@@ -152,11 +156,30 @@ public sealed class WorkerGeneralDatabaseService
         AddReferenceOptions(connection, references, "Moveset", "tblMoveSet",
             ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
 
+        var healthValues = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        var healthColumns = Columns(connection, "tblWorkerHealth");
+        if (uid is not null && healthColumns.ContainsKey("WorkerUID"))
+        {
+            using var hcmd = connection.CreateCommand();
+            hcmd.CommandText = "SELECT * FROM [tblWorkerHealth] WHERE [WorkerUID]=?";
+            hcmd.Parameters.AddWithValue("@p1", uid);
+            using var hreader = hcmd.ExecuteReader();
+            if (hreader.Read())
+            {
+                for (var i = 0; i < hreader.FieldCount; i++)
+                    healthValues[hreader.GetName(i)] = hreader.IsDBNull(i) ? null : hreader.GetValue(i);
+            }
+        }
+
         return new WorkerGeneralRecord(values,
             workerColumns.ToDictionary(x => x.Key, x => x.Value.Type, StringComparer.OrdinalIgnoreCase),
-            biography, options) { ReferenceOptions = references };
+            biography, options)
+        {
+            ReferenceOptions = references,
+            HealthValues = healthValues,
+            HealthColumnTypes = healthColumns.ToDictionary(x => x.Key, x => x.Value.Type, StringComparer.OrdinalIgnoreCase)
+        };
     }
-
     private static void AddReferenceOptions(
         OleDbConnection connection,
         IDictionary<string, IReadOnlyList<WorkerOption>> output,
@@ -236,7 +259,8 @@ public sealed class WorkerGeneralDatabaseService
         return command;
     }
 
-    public object Save(object? uid, IReadOnlyDictionary<string, object> submitted, string? biography)
+    public object Save(object? uid, IReadOnlyDictionary<string, object> submitted, string? biography,
+    IReadOnlyDictionary<string, object>? healthSubmitted = null)
     {
         if (biography is not null)
             PWR.Validation.DescriptiveTextRules.Validate(biography, "Biography");
@@ -294,9 +318,9 @@ public sealed class WorkerGeneralDatabaseService
 
             if (uid is null) throw new InvalidOperationException("WorkerUID could not be determined.");
             if (biography is not null)
-            using (var existing = Command(connection, transaction,
-                       "SELECT COUNT(*) FROM [tblWorkerBio] WHERE [WorkerUID]=?", [uid]))
             {
+                using var existing = Command(connection, transaction,
+                    "SELECT COUNT(*) FROM [tblWorkerBio] WHERE [WorkerUID]=?", [uid]);
                 var hasBio = Convert.ToInt32(existing.ExecuteScalar(), CultureInfo.InvariantCulture) > 0;
                 using var saveBio = hasBio
                     ? Command(connection, transaction,
@@ -308,6 +332,36 @@ public sealed class WorkerGeneralDatabaseService
                 if (saveBio.ExecuteNonQuery() != 1)
                     throw new InvalidOperationException("The worker biography could not be saved.");
             }
+
+            if (healthSubmitted is { Count: > 0 })
+            {
+                var healthColumns = Columns(connection, "tblWorkerHealth");
+                if (healthColumns.TryGetValue("WorkerUID", out _))
+                {
+                    var healthChanges = healthSubmitted
+                        .Where(kv => !kv.Key.Equals("WorkerUID", StringComparison.OrdinalIgnoreCase) && healthColumns.ContainsKey(kv.Key))
+                        .Select(kv => (Column: healthColumns[kv.Key], Value: ConvertInput(kv.Value, healthColumns[kv.Key].Type, kv.Key)))
+                        .ToList();
+                    if (healthChanges.Count > 0)
+                    {
+                        using var existsCmd = Command(connection, transaction,
+                            "SELECT COUNT(*) FROM [tblWorkerHealth] WHERE [WorkerUID]=?", [uid]);
+                        var hasHealth = Convert.ToInt32(existsCmd.ExecuteScalar(), CultureInfo.InvariantCulture) > 0;
+                        using var saveHealth = hasHealth
+                            ? Command(connection, transaction,
+                                "UPDATE [tblWorkerHealth] SET " + string.Join(", ", healthChanges.Select(x => Quote(x.Column.Name) + "=?")) +
+                                " WHERE [WorkerUID]=?",
+                                healthChanges.Select(x => x.Value).Append(uid))
+                            : Command(connection, transaction,
+                                "INSERT INTO [tblWorkerHealth] ([WorkerUID], " + string.Join(", ", healthChanges.Select(x => Quote(x.Column.Name))) +
+                                ") VALUES (?," + string.Join(", ", healthChanges.Select(_ => "?")) + ")",
+                                new object?[] { uid }.Concat(healthChanges.Select(x => x.Value)));
+                        if (saveHealth.ExecuteNonQuery() != 1)
+                            throw new InvalidOperationException("The worker health could not be saved.");
+                    }
+                }
+            }
+
             transaction.Commit();
             return uid;
         }

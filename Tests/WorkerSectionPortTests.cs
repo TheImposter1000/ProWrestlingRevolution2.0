@@ -11,14 +11,13 @@ public sealed class WorkerSectionPortTests
     public void AllOriginalWorkerEditorSectionsHaveASeparateDatabaseMapping()
     {
         var sections = WorkerSectionCatalog.Sections;
-        Assert.AreEqual(9, sections.Count);
-        Assert.AreEqual(9, sections.Select(s => s.Key)
+        Assert.AreEqual(8, sections.Count);
+        Assert.AreEqual(8, sections.Select(s => s.Key)
             .Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.IsTrue(sections.Any(s => s.Key == "skills" && s.Table == "tblWorkerSkills"));
         Assert.IsTrue(sections.Any(s => s.Key == "attributes" && s.Table == "tblAttribute"));
         Assert.IsTrue(sections.Any(s => s.Key == "popularity" && s.Table == "tblWorkerPopularity"));
         Assert.IsTrue(sections.Any(s => s.Key == "business" && s.Table == "tblWorkerBusinessSkills"));
-        Assert.IsTrue(sections.Any(s => s.Key == "health" && s.Table == "tblWorkerHealth"));
         Assert.IsTrue(sections.Any(s => s.Key == "alteregos" && s.Table == "tblAlternative"));
         Assert.IsTrue(sections.Any(s => s.Key == "contracts" && s.Table == "tblContract"));
         Assert.IsTrue(sections.Any(s => s.Key == "jobhistory" && s.Table == "tblJobHistory"));
