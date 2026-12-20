@@ -284,7 +284,7 @@
       </TextBox.Style>
      </TextBox>
      <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                 IsEnabled="{Binding Available}" Style="{StaticResource WorkerDatePicker}">
+                 IsEnabled="{Binding Available}">
       <DatePicker.Style>
        <Style TargetType="DatePicker" BasedOn="{StaticResource WorkerDatePicker}">
         <Setter Property="Visibility" Value="Collapsed"/>
@@ -295,7 +295,7 @@
       </DatePicker.Style>
      </DatePicker>
      <ComboBox ItemsSource="{Binding Options}" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-               IsEditable="True" IsTextSearchEnabled="False" Style="{StaticResource WorkerCombo}"
+               IsEditable="True" IsTextSearchEnabled="False"
                IsEnabled="{Binding Available}">
       <ComboBox.Style>
        <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerCombo}">
