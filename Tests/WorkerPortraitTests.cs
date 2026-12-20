@@ -51,7 +51,15 @@ public sealed class WorkerPortraitTests
                 () => WorkerPortraitFiles.Import(unsupported, people));
             string invalid = Path.Combine(root, "broken.png");
             File.WriteAllText(invalid, "not a real PNG");
-            Assert.ThrowsException<Exception>(() => WorkerPortraitFiles.Import(invalid, people));
+            try
+            {
+                WorkerPortraitFiles.Import(invalid, people);
+                Assert.Fail("An invalid PNG must not be imported.");
+            }
+            catch (Exception ex) when (ex is not AssertFailedException)
+            {
+                // The installed WPF decoder determines the precise exception type.
+            }
             Assert.IsFalse(Directory.Exists(people));
         }
         finally
