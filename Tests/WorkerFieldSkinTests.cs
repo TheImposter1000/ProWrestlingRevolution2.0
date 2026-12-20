@@ -48,10 +48,11 @@ public sealed class WorkerFieldSkinTests
 
         foreach (var screen in new[] { skills, popularity })
         {
-            // Three footer actions, the Worker Sections trigger, and the
-            // reusable button template for all nine section destinations.
-            Assert.AreEqual(5,
-                Regex.Matches(screen, @"Style=""\{StaticResource PwrMenuButton\}""").Count);
+            // Both screens now use the same four compact, image-backed footer
+            // actions (navigation, save and back) and their popup buttons.
+            Assert.AreEqual(4,
+                Regex.Matches(screen, @"Style=""\{StaticResource SkillsBottomButton\}""").Count);
+            StringAssert.Contains(screen, "SkinAssets.MultilineNormal");
             Assert.IsFalse(screen.Contains("DedicatedRating", StringComparison.Ordinal));
             Assert.IsFalse(screen.Contains("DedicatedCombo", StringComparison.Ordinal));
         }
