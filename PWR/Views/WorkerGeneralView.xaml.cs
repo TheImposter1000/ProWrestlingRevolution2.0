@@ -110,6 +110,8 @@ public sealed class WorkerGeneralDesignData
                     "Relationship" => "Single",
                     "BodyType" => "Athletic",
                     "Style" => "Regular",
+                    "FaceGimmicks" => "Fan Favorite",
+                    "HeelGimmicks" => "The Villain",
                     _ => ""
                 };
             field.Load(value, type);
