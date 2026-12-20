@@ -362,9 +362,10 @@
             <StackPanel Width="196" Height="28" Orientation="Horizontal">
                 <TextBlock Text="{Binding Label}" Width="119" FontSize="13"
                Foreground="#F1F2F3" VerticalAlignment="Center"/>
-                <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-             Style="{StaticResource WorkerTextInput}" Width="67" Height="26"
-             FontSize="13" IsEnabled="{Binding Available}"
+                <ComboBox ItemsSource="{Binding LanguageOptions}"
+             SelectedItem="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+             Style="{StaticResource WorkerCombo}" Width="67" Height="26"
+             FontSize="13" IsEditable="False" IsEnabled="{Binding Available}"
              AutomationProperties.Name="{Binding Label}"/>
             </StackPanel>
         </DataTemplate>
@@ -524,14 +525,14 @@
                   ItemsPanel="{StaticResource FourColumns}">
       <d:ItemsControl.ItemsSource>
        <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
-       <local:WorkerGeneralDesignField Column="English" Label="English" Text="75" IsNumber="True"/>
-       <local:WorkerGeneralDesignField Column="Japanese" Label="Japanese" Text="75" IsNumber="True"/>
-       <local:WorkerGeneralDesignField Column="French" Label="French" Text="75" IsNumber="True"/>
-       <local:WorkerGeneralDesignField Column="Spanish" Label="Spanish" Text="75" IsNumber="True"/>
-       <local:WorkerGeneralDesignField Column="Mediterranean" Label="Mediterranean" Text="75" IsNumber="True"/>
-       <local:WorkerGeneralDesignField Column="Germanic" Label="Germanic" Text="75" IsNumber="True"/>
-       <local:WorkerGeneralDesignField Column="Slavic" Label="Slavic" Text="75" IsNumber="True"/>
-       <local:WorkerGeneralDesignField Column="Hindi" Label="Hindi" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Speak_English" Label="English" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Speak_Japanese" Label="Japanese" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Speak_French" Label="French" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Speak_Spanish" Label="Spanish" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Speak_Mediterranean" Label="Mediterranean" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Speak_Germanic" Label="Germanic" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Speak_Slavic" Label="Slavic" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Speaks_Hindi" Label="Hindi" Text="75" IsNumber="True"/>
        </x:Array>
       </d:ItemsControl.ItemsSource>
      </ItemsControl>
