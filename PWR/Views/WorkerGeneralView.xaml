@@ -163,6 +163,18 @@
                                     <DataTrigger Binding="{Binding IsNumber}" Value="True">
                                         <Setter Property="Visibility" Value="Visible"/>
                                     </DataTrigger>
+                                    <DataTrigger Binding="{Binding Column}" Value="WorkerWeight">
+                                        <Setter Property="Minimum" Value="60"/>
+                                        <Setter Property="Maximum" Value="850"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Column}" Value="WorkerMinWeight">
+                                        <Setter Property="Minimum" Value="60"/>
+                                        <Setter Property="Maximum" Value="850"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Column}" Value="WorkerMaxWeight">
+                                        <Setter Property="Minimum" Value="60"/>
+                                        <Setter Property="Maximum" Value="850"/>
+                                    </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </local:WorkerNumberField.Style>
