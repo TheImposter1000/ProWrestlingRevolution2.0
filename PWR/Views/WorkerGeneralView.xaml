@@ -335,22 +335,6 @@
                             </Style>
                         </ComboBox.Style>
                     </ComboBox>
-                    <!-- Numeric Access codes display approved PWR labels, and save the original code. -->
-                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
-                              SelectedValuePath="Code"
-                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="False" IsEnabled="{Binding Available}">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
                     <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding Available}"
                HorizontalAlignment="Left"
                VerticalAlignment="Center">
@@ -378,8 +362,8 @@
             <StackPanel Width="196" Height="28" Orientation="Horizontal">
                 <TextBlock Text="{Binding Label}" Width="119" FontSize="13"
                Foreground="#F1F2F3" VerticalAlignment="Center"/>
-                <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
-             SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <ComboBox ItemsSource="{Binding LanguageOptions}"
+             SelectedItem="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
              Style="{StaticResource WorkerCombo}" Width="67" Height="26"
              FontSize="13" IsEditable="False" IsEnabled="{Binding Available}"
              AutomationProperties.Name="{Binding Label}"/>
@@ -398,7 +382,7 @@
 
     <Grid Width="1672" Height="941" Background="#111216">
         <Image Source="{x:Static services:SkinAssets.WorkerEditor}"
-          Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False" Margin="2,0,-2,0"/>
+          Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
         <Canvas>
             <!-- Sidebar: stay on General, save or cancel without introducing other editor sections. -->
             <TextBlock Canvas.Left="20" Canvas.Top="715" Width="235" Height="104"
@@ -411,26 +395,11 @@
             Width="201" Height="39" Style="{StaticResource PwrMenuButton}"
             Command="{Binding BackCommand}"/>
 
-            <!-- Worker subsection navigation. Disabled until the General record has an assigned UID. -->
-            <ItemsControl Canvas.Left="21" Canvas.Top="214" Width="234"
-                          ItemsSource="{Binding Navigation}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Button Content="{Binding Label}" Command="{Binding Command}"
-                                IsEnabled="{Binding DataContext.IsExisting,
-                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                Style="{StaticResource PwrMenuButton}"
-                                Width="205" Height="39" FontSize="15" Margin="0,0,0,5"/>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
             <!-- Upper left. Portrait occupies the user's existing artwork photo well. -->
             <TextBlock Canvas.Left="275" Canvas.Top="62" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <Image Canvas.Left="296" Canvas.Top="113" Width="151" Height="151"
-           Source="{Binding Portrait}" Stretch="UniformToFill" Cursor="Hand"
-           MouseLeftButtonUp="Portrait_Click" ToolTip="Click to select a worker portrait"/>
+           Source="{Binding Portrait}" Stretch="UniformToFill"/>
             <ContentControl Canvas.Left="463" Canvas.Top="105" Width="199" Height="51"
                     Content="{Binding Personal[0]}" ContentTemplate="{StaticResource GeneralField}"/>
             <ContentControl Canvas.Left="679" Canvas.Top="105" Width="199" Height="51"
@@ -494,35 +463,43 @@
             <ContentControl Canvas.Left="748" Canvas.Top="596" Width="199" Height="51"
                     Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}"/>
 
-            <!-- Middle right. Roles can overlap, while the two status groups are exclusive. -->
+            <!-- Middle right. Roles can overlap; User and Regen remain independent checkboxes. -->
             <TextBlock Canvas.Left="1284" Canvas.Top="381" Width="280" TextAlignment="Center" Text="ROLES &amp; STATUS"
-                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"
-                HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
+            <TextBlock Canvas.Left="1204" Canvas.Top="416" Text="Roles" FontSize="14"
+                FontWeight="SemiBold" Foreground="#F1F2F3"/>
             <ItemsControl Canvas.Left="1218" Canvas.Top="440" Width="410" Height="84"
-                ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
-                ItemsPanel="{StaticResource ThreeColumns}"/>
-            <!-- User and Regen remain individual checkboxes. -->
-            <ItemsControl Canvas.Left="1218" Canvas.Top="534" Width="410" Height="24"
-                ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
-                ItemsPanel="{StaticResource ThreeColumns}"/>
+                  ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
+                  ItemsPanel="{StaticResource ThreeColumns}"/>
+    <TextBlock Canvas.Left="1204" Canvas.Top="543" Text="Status" FontSize="14"
+               FontWeight="SemiBold" Foreground="#F1F2F3"/>
+    <ItemsControl Canvas.Left="1204" Canvas.Top="566" Width="410" Height="87"
+                  ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
+                  ItemsPanel="{StaticResource ThreeColumns}"/>
 
-            <TextBlock Canvas.Left="1214" Canvas.Top="566" Text="Game Status" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-            <ComboBox Canvas.Left="1214" Canvas.Top="586" Width="199" Height="32"
+            <!-- Separate mutually exclusive Game and In-Ring statuses. -->
+            <TextBlock Canvas.Left="1204" Canvas.Top="561" Text="Game Status" FontSize="13"
+                Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1204" Canvas.Top="582" Width="199"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 ItemsSource="{Binding GameStatusOptions}"
-                SelectedItem="{Binding GameStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-            <TextBlock Canvas.Left="1439" Canvas.Top="566" Text="In-Ring Status" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-            <ComboBox Canvas.Left="1437" Canvas.Top="586" Width="199" Height="32"
+                SelectedItem="{Binding GameStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock Canvas.Left="1417" Canvas.Top="561" Text="In-Ring Status" FontSize="13"
+                Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1417" Canvas.Top="582" Width="199"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 ItemsSource="{Binding InRingStatusOptions}"
-                SelectedItem="{Binding InRingStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                SelectedItem="{Binding InRingStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-            <TextBlock Canvas.Left="1218" Canvas.Top="629" Text="Fame Level" FontSize="13" Foreground="#D8D9DC" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-            <ComboBox Canvas.Left="1218" Canvas.Top="648" Width="199" Height="30"
+            <!-- Fame uses its original byte value rather than a checkbox. -->
+            <TextBlock Canvas.Left="1204" Canvas.Top="632" Text="Fame Level" FontSize="13"
+                Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1204" Canvas.Top="653" Width="199"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 IsEnabled="{Binding FameAvailable}"
-                ItemsSource="{Binding FameOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
-                SelectedValue="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                ItemsSource="{Binding FameOptions}"
+                SelectedItem="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
             <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
             <TextBlock Canvas.Left="275" Canvas.Top="712" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
@@ -532,20 +509,20 @@
                   ItemsPanel="{StaticResource FourColumns}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <ItemsControl Canvas.Left="295" Canvas.Top="843" Width="798" Height="58"
                   ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageField}"
-                  ItemsPanel="{StaticResource FourColumns}" HorizontalAlignment="Center" VerticalAlignment="Top">
-                <d:ItemsControl.ItemsSource>
-                    <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
-                        <local:WorkerGeneralDesignField Column="Speak_English" Label="English" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Japanese" Label="Japanese" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_French" Label="French" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Spanish" Label="Spanish" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Mediterranean" Label="Mediterranean" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Germanic" Label="Germanic" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Slavic" Label="Slavic" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speaks_Hindi" Label="Hindi" Text="4" IsNumber="True" SelectedCode="4"/>
-                    </x:Array>
-                </d:ItemsControl.ItemsSource>
-            </ItemsControl>
+                  ItemsPanel="{StaticResource FourColumns}">
+      <d:ItemsControl.ItemsSource>
+       <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
+       <local:WorkerGeneralDesignField Column="English" Label="English" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Japanese" Label="Japanese" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="French" Label="French" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Spanish" Label="Spanish" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Mediterranean" Label="Mediterranean" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Germanic" Label="Germanic" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Slavic" Label="Slavic" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Hindi" Label="Hindi" Text="75" IsNumber="True"/>
+       </x:Array>
+      </d:ItemsControl.ItemsSource>
+     </ItemsControl>
 
             <!-- Bottom right: remaining tblWorker columns in a scrollable panel. -->
             <TextBlock Canvas.Left="1204" Canvas.Top="713" Width="407" TextAlignment="Center" Text="OTHER INFORMATION"
