@@ -31,7 +31,7 @@ public sealed class WorkerGeneralField : ViewModelBase
     public void Load(object? value, Type columnType)
     {
         Available = true;
-        IsBoolean = columnType == typeof(bool);
+        IsBoolean = IsBoolean || columnType == typeof(bool);
         if (IsBoolean)
             Checked = value is not null && value is not DBNull && Convert.ToBoolean(value, CultureInfo.InvariantCulture);
         else
@@ -111,8 +111,8 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     private bool _isSaving;
     private bool _pictureColumnExists;
 
-    private static WorkerGeneralField[] Create(IReadOnlyList<(string Column, string Label)> definitions) =>
-        definitions.Select(d => new WorkerGeneralField(d.Column, d.Label)).ToArray();
+    private static WorkerGeneralField[] Create(IReadOnlyList<(string Column, string Label)> definitions, bool checkboxes = false) =>
+        definitions.Select(d => new WorkerGeneralField(d.Column, d.Label, checkboxes)).ToArray();
 
     public IReadOnlyList<WorkerGeneralField> Personal { get; }
     public IReadOnlyList<WorkerGeneralField> Background { get; }
@@ -168,9 +168,9 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         Personal = Create(WorkerGeneralLayout.Personal);
         Background = Create(WorkerGeneralLayout.Background);
         Physical = Create(WorkerGeneralLayout.Physical);
-        Roles = Create(WorkerGeneralLayout.Roles);
-        Status = Create(WorkerGeneralLayout.Status);
-        Locations = Create(WorkerGeneralLayout.Locations);
+        Roles = Create(WorkerGeneralLayout.Roles, checkboxes: true);
+        Status = Create(WorkerGeneralLayout.Status, checkboxes: true);
+        Locations = Create(WorkerGeneralLayout.Locations, checkboxes: true);
         Languages = Create(WorkerGeneralLayout.Languages);
         Other = Create(WorkerGeneralLayout.Other);
         _fields = new[] { Personal, Background, Physical, Roles, Status, Locations, Languages, Other }

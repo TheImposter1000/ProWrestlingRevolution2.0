@@ -52,9 +52,9 @@
     <Setter.Value>
      <ControlTemplate TargetType="CheckBox">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-       <Border x:Name="Square" Width="22" Height="22" Background="#111216"
+       <Border x:Name="Square" Width="24" Height="24" Background="#111216"
                BorderBrush="#47494F" BorderThickness="1" CornerRadius="3">
-        <Path x:Name="CheckMark" Data="M 5,11 L 9,15 L 17,7"
+        <Path x:Name="CheckMark" Data="M 6,12 L 10,16 L 18,8"
               Stroke="#F1F2F3" StrokeThickness="2.4" Visibility="Collapsed"/>
        </Border>
        <ContentPresenter ContentSource="Content" Margin="5,0,0,0"

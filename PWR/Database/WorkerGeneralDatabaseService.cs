@@ -129,7 +129,7 @@ public sealed class WorkerGeneralDatabaseService
                 if (bool.TryParse(value, out var yes)) return yes;
                 return value == "1";
             }
-            return Convert.ChangeType(value, type, CultureInfo.CurrentCulture);
+            return Convert.ChangeType(value, type, CultureInfo.InvariantCulture);
         }
         catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException)
         {
