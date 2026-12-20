@@ -411,6 +411,20 @@
             Width="201" Height="39" Style="{StaticResource PwrMenuButton}"
             Command="{Binding BackCommand}"/>
 
+            <!-- Worker subsection navigation. Disabled until the General record has an assigned UID. -->
+            <ItemsControl Canvas.Left="21" Canvas.Top="214" Width="234"
+                          ItemsSource="{Binding Navigation}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Label}" Command="{Binding Command}"
+                                IsEnabled="{Binding DataContext.IsExisting,
+                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Style="{StaticResource PwrMenuButton}"
+                                Width="205" Height="39" FontSize="15" Margin="0,0,0,5"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
             <!-- Upper left. Portrait occupies the user's existing artwork photo well. -->
             <TextBlock Canvas.Left="275" Canvas.Top="62" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
