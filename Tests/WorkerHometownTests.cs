@@ -90,14 +90,84 @@ public sealed class WorkerHometownTests
     }
 
     [TestMethod]
+    public void ByteHometownUsesLabelledNumericCodeRatherThanCityText()
+    {
+        var based = new WorkerGeneralField("BasedIn", "Based In");
+        based.Load((byte)1, typeof(byte));
+        var hometown = new WorkerGeneralField("Hometown", "Hometown");
+        hometown.Load((byte)2, typeof(byte));
+        using var link = new WorkerHometownBinding(based, hometown);
+
+        Assert.IsTrue(hometown.IsCodedSelection);
+        Assert.IsFalse(hometown.IsSelection);
+        Assert.AreEqual("Los Angeles, CA",
+            hometown.CodeOptions.Single(x => x.Code == 2).Label);
+        Assert.AreEqual("2", hometown.Text);
+        Assert.IsFalse(hometown.IsDirty);
+
+        // Moving to the South West retains LA but writes its region-local ID.
+        based.SelectedCode = 16;
+        Assert.AreEqual(7, hometown.SelectedCode);
+        Assert.AreEqual("7", hometown.Text);
+        Assert.IsTrue(hometown.IsDirty);
+    }
+
+    [TestMethod]
+    public void NumericHometownClearsWhenCityIsNotAvailableInNewRegion()
+    {
+        var based = new WorkerGeneralField("BasedIn", "Based In");
+        based.Load((byte)16, typeof(byte));
+        var hometown = new WorkerGeneralField("Hometown", "Hometown");
+        hometown.Load((byte)8, typeof(byte));
+        using var link = new WorkerHometownBinding(based, hometown);
+        Assert.AreEqual("San Diego, CA",
+            hometown.CodeOptions.Single(x => x.Code == 8).Label);
+
+        based.SelectedCode = 75;
+        Assert.IsNull(hometown.SelectedCode);
+        Assert.AreEqual("", hometown.Text);
+        Assert.IsTrue(hometown.CodeOptions.Any(x => x.Label == "Cape Town, South Africa"));
+    }
+
+    [TestMethod]
+    public void LegacyHometownCodeIsPreservedWithoutInventingACity()
+    {
+        var based = new WorkerGeneralField("BasedIn", "Based In");
+        based.Load((byte)16, typeof(byte));
+        var hometown = new WorkerGeneralField("Hometown", "Hometown");
+        hometown.Load((byte)200, typeof(byte));
+        using var link = new WorkerHometownBinding(based, hometown);
+        Assert.AreEqual(200, hometown.SelectedCode);
+        Assert.AreEqual("200", hometown.Text);
+        Assert.IsFalse(hometown.IsDirty);
+        Assert.IsTrue(hometown.CodeOptions.Any(x => x.Code == 200 &&
+            x.Label == "Existing value (200)"));
+    }
+
+    [TestMethod]
+    public void EveryRegionHometownCodeFitsAnAccessByte()
+    {
+        foreach (var region in WorkerEditorLookups.BasedIn)
+        {
+            var options = WorkerEditorLookups.GetHometownCodeOptions(region.Code!.Value);
+            Assert.IsTrue(options.Count <= byte.MaxValue);
+            Assert.AreEqual(options.Count, options.Select(x => x.Code).Distinct().Count());
+            Assert.IsTrue(options.All(x => x.Code is >= 1 and <= byte.MaxValue));
+        }
+    }
+
+    [TestMethod]
     public void DesignerUsesTheSameRegionDependentHometownLogic()
     {
         var preview = new WorkerGeneralDesignData();
         Assert.AreEqual(16, preview.Background[4].SelectedCode);
-        Assert.AreEqual("San Diego, CA", preview.Background[5].Text);
-        Assert.IsTrue(preview.Background[5].Options.Contains("Los Angeles, CA"));
+        Assert.AreEqual(8, preview.Background[5].SelectedCode);
+        Assert.AreEqual("8", preview.Background[5].Text);
+        Assert.IsTrue(preview.Background[5].CodeOptions
+            .Any(x => x.Label == "San Diego, CA" && x.Code == 8));
         preview.Background[4].SelectedCode = 75;
         Assert.AreEqual("", preview.Background[5].Text);
-        Assert.IsTrue(preview.Background[5].Options.Contains("Cape Town, South Africa"));
+        Assert.IsTrue(preview.Background[5].CodeOptions
+            .Any(x => x.Label == "Cape Town, South Africa"));
     }
 }
