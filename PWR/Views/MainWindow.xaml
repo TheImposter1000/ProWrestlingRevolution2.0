@@ -31,6 +31,20 @@
          <Setter.Value><DataTemplate><views:WorkerPopularityView/></DataTemplate></Setter.Value>
         </Setter>
        </DataTrigger>
+       <DataTrigger Binding="{Binding Section.Key}" Value="contracts">
+        <Setter Property="ContentTemplate">
+         <Setter.Value><DataTemplate><views:WorkerContractSelectionView/></DataTemplate></Setter.Value>
+        </Setter>
+       </DataTrigger>
+       <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+         <Condition Binding="{Binding Section.Key}" Value="contracts"/>
+         <Condition Binding="{Binding ContractEditorOpen}" Value="True"/>
+        </MultiDataTrigger.Conditions>
+        <Setter Property="ContentTemplate">
+         <Setter.Value><DataTemplate><views:WorkerContractEditorView/></DataTemplate></Setter.Value>
+        </Setter>
+       </MultiDataTrigger>
       </Style.Triggers>
      </Style>
     </ContentControl.Style>
