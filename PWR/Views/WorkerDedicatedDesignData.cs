@@ -14,6 +14,10 @@ public abstract class WorkerDedicatedDesignData
     public string Status => "Designer preview. Ratings are loaded from the selected Access database when editing a worker.";
     public IReadOnlyDictionary<string, WorkerGeneralField> FieldMap { get; protected set; }
         = new Dictionary<string, WorkerGeneralField>();
+    public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; } =
+        WorkerSectionCatalog.Sections.Select(section =>
+            new WorkerEditorNavigationItem(section.Key, section.Label,
+                new RelayCommand(() => { }))).ToArray();
     public ICommand BackCommand { get; } = new RelayCommand(() => { });
     public ICommand SaveCommand { get; } = new RelayCommand(() => { });
     public ICommand RefreshCommand { get; } = new RelayCommand(() => { });
