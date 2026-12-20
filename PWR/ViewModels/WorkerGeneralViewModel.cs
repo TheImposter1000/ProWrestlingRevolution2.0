@@ -76,13 +76,15 @@ public sealed class WorkerGeneralField : ViewModelBase
         IsBoolean = boolean;
     }
 
-    public void Load(object? value, Type columnType, IReadOnlyList<string>? options = null)
+    public void Load(object? value, Type columnType, IReadOnlyList<string>? options = null,
+        IReadOnlyList<WorkerOption>? codedOptions = null)
     {
         Available = true;
         IsBoolean = IsBoolean || columnType == typeof(bool);
         IsDate = !IsBoolean && columnType == typeof(DateTime);
         IsCodedSelection = !IsBoolean && !IsDate && columnType != typeof(string)
-            && WorkerEditorLookups.ByDatabaseField.TryGetValue(Column, out _);
+            && (codedOptions is { Count: > 0 }
+                || WorkerEditorLookups.ByDatabaseField.ContainsKey(Column));
         IsSelection = !IsBoolean && !IsDate && !IsCodedSelection && SelectionColumns.Contains(Column);
         IsNumber = !IsBoolean && !IsDate && !IsSelection && !IsCodedSelection && columnType != typeof(string);
         Options = options ?? Array.Empty<string>();
@@ -95,7 +97,7 @@ public sealed class WorkerGeneralField : ViewModelBase
         if (IsDate) Date = value is DateTime date ? date : null;
         if (IsCodedSelection)
         {
-            var approved = WorkerEditorLookups.GetOptions(Column);
+            var approved = codedOptions ?? WorkerEditorLookups.GetOptions(Column);
             var storedCode = int.TryParse(Text, NumberStyles.Integer, CultureInfo.InvariantCulture,
                 out var numericCode) ? numericCode : (int?)null;
             CodeOptions = approved.Any(option => option.Code == storedCode)
