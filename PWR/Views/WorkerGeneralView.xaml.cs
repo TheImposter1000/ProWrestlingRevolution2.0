@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Windows.Input;
+using Microsoft.Win32;
+using PWR.Services;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -16,6 +20,53 @@ public partial class WorkerGeneralView : UserControl
         InitializeComponent();
         if (DesignerProperties.GetIsInDesignMode(this))
             DataContext = new WorkerGeneralDesignData();
+    }
+
+    private void Portrait_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is not WorkerGeneralViewModel worker) return;
+        try
+        {
+            var peopleFolder = Path.Combine(GamePaths.Pictures, "People");
+            Directory.CreateDirectory(peopleFolder);
+            var chooser = new OpenFileDialog
+            {
+                Title = "Select Worker Portrait",
+                Filter = "PNG images (*.png)|*.png|JPEG images (*.jpg;*.jpeg)|*.jpg;*.jpeg",
+                InitialDirectory = peopleFolder,
+                CheckFileExists = true,
+                Multiselect = false
+            };
+            if (chooser.ShowDialog() != true) return;
+
+            var source = Path.GetFullPath(chooser.FileName);
+            var name = Path.GetFileName(source);
+            var destination = Path.GetFullPath(Path.Combine(peopleFolder, name));
+            if (!string.Equals(source, destination, StringComparison.OrdinalIgnoreCase))
+            {
+                if (File.Exists(destination))
+                {
+                    var stem = Path.GetFileNameWithoutExtension(name);
+                    var ext = Path.GetExtension(name);
+                    var index = 1;
+                    do
+                    {
+                        name = stem + "_" + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ext;
+                        destination = Path.Combine(peopleFolder, name);
+                        index++;
+                    }
+                    while (File.Exists(destination));
+                }
+                File.Copy(source, destination, overwrite: false);
+            }
+            worker.PictureName = name;
+            e.Handled = true;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Unable to select portrait. " + ex.Message,
+                "Worker Editor", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private void WorkerDateButton_Click(object sender, RoutedEventArgs e)
