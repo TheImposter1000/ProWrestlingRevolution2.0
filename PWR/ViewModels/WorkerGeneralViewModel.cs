@@ -22,6 +22,10 @@ public sealed class WorkerGeneralField : ViewModelBase
     private IReadOnlyList<string> _options = Array.Empty<string>();
     private string _originalText = "";
     private bool _originalChecked;
+    // The saved language proficiency remains numeric; the editor offers selectable values.
+    private static readonly IReadOnlyList<string> LanguageProficiencies =
+        Enumerable.Range(0, 101).Select(n => n.ToString(CultureInfo.InvariantCulture)).ToArray();
+    public IReadOnlyList<string> LanguageOptions => LanguageProficiencies;
 
     private static readonly HashSet<string> SelectionColumns = new(StringComparer.OrdinalIgnoreCase)
     {
