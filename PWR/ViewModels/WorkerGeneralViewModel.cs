@@ -104,7 +104,17 @@ public sealed class WorkerGeneralField : ViewModelBase
         IReadOnlyList<WorkerOption>? codedOptions = null, bool applyDefaults = false)
     {
         if (applyDefaults && (value is null or DBNull))
-            value = WorkerEditorDefaults.Resolve(Column, columnType, codedOptions);
+        {
+            // Every numeric dropdown starts at code 1 for a new record.
+            // Do this before field initialization so the displayed selection
+            // and the value persisted on Save agree.
+            var isDropdown = !IsBoolean && columnType != typeof(DateTime)
+                && columnType != typeof(string)
+                && (codedOptions is { Count: > 0 }
+                    || Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
+                    || WorkerEditorLookups.ByDatabaseField.ContainsKey(Column));
+            value = isDropdown ? 1 : WorkerEditorDefaults.Resolve(Column, columnType, codedOptions);
+        }
         Available = true;
         IsBoolean = IsBoolean || columnType == typeof(bool);
         IsDate = !IsBoolean && columnType == typeof(DateTime);
@@ -134,7 +144,8 @@ public sealed class WorkerGeneralField : ViewModelBase
             CodeOptions = approved.Any(option => option.Code == storedCode)
                 ? approved
                 : storedCode.HasValue
-                    ? approved.Concat([new WorkerOption(storedCode, $"Existing value ({storedCode})")]).ToArray()
+                    ? approved.Concat([new WorkerOption(storedCode,
+                        applyDefaults && storedCode == 1 ? "Default (1)" : $"Existing value ({storedCode})")]).ToArray()
                     : approved;
             SelectedCode = storedCode;
         }
