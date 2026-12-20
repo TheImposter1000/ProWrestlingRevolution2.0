@@ -13,6 +13,14 @@
     <ApplicationIcon>../System/ProWrestlingRevolution.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Embed the exact supplied FieldPack sprites so Worker Editor controls never
+         silently fall back to WPF-drawn borders when runtime Skins are missing. -->
+    <Resource Include="../Skins/Buttons/PWR_TextField_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Buttons/PWR_Dropdown_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Buttons/PWR_NumberField_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Buttons/PWR_Multiline_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Buttons/PWR_Checkbox_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Buttons/PWR_Radio_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
     <Resource Include="../System/Fonts/Brunson.ttf" Link="Fonts/Brunson.ttf" />
     <Resource Include="../System/Fonts/Archivo-Regular.otf" Link="Fonts/Archivo-Regular.otf" />
     <Resource Include="../System/Fonts/Archivo-Medium.otf" Link="Fonts/Archivo-Medium.otf" />
