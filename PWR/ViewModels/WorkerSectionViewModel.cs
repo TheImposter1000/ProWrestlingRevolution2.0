@@ -24,6 +24,7 @@ public sealed record WorkerEditorNavigationItem(string Key, string Label, IComma
 public sealed class WorkerSectionViewModel : ViewModelBase
 {
     private readonly WorkerSectionDatabaseService _database;
+    private readonly string _databasePath;
     private readonly object _workerUid;
     private readonly Action _back;
     private WorkerSectionData _schema;
@@ -146,6 +147,23 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             UpdateContractCompany();
     }
 
+    private void LoadContractEmployee()
+    {
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        // Employee is tblContract's foreign key to tblWorker.WorkerUID.
+        // Always resolve its display name from Worker General, independently
+        // of whether the contract has an employer or the company has a logo.
+        var uid = Convert.ToInt32(_workerUid, CultureInfo.InvariantCulture);
+        var worker = new WorkerGeneralDatabaseService(_databasePath)
+            .List().FirstOrDefault(item =>
+                Convert.ToInt32(item.Uid, CultureInfo.InvariantCulture) == uid);
+        EmployeeOptions = [new WorkerOption(uid, worker?.Name ?? "Worker #" +
+            uid.ToString(CultureInfo.InvariantCulture))];
+        SelectedEmployeeUid = uid;
+    }
+
     private void UpdateContractCompany()
     {
         ContractCompanyName = "No company selected";
@@ -174,19 +192,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             image.Freeze();
             ContractCompanyLogo = image;
 
-            if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
-            {
-                var uid = int.TryParse(Convert.ToString(_workerUid, CultureInfo.InvariantCulture),
-                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
-                var workerName = Fields.FirstOrDefault(f =>
-                    f.Column.Equals("ContractName", StringComparison.OrdinalIgnoreCase)
-                    || f.Column.Equals("Name", StringComparison.OrdinalIgnoreCase))?.Text;
-                var label = !string.IsNullOrWhiteSpace(workerName)
-                    ? workerName
-                    : "Worker #" + uid.ToString(CultureInfo.InvariantCulture);
-                EmployeeOptions = [new WorkerOption(uid, label)];
-                SelectedEmployeeUid = uid;
-            }
+
         }
 
 
@@ -229,6 +235,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public WorkerSectionViewModel(
         string databasePath, object workerUid, string sectionKey, Action back)
     {
+        _databasePath = databasePath;
         _database = new WorkerSectionDatabaseService(databasePath);
         _workerUid = workerUid ?? throw new ArgumentNullException(nameof(workerUid));
         Section = WorkerSectionCatalog.Find(sectionKey);
@@ -370,6 +377,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         try
         {
             _schema = _database.Read(Section, _workerUid);
+            LoadContractEmployee();
             Available = _schema.Available;
             Records = _schema.Rows;
             SelectedContract = ContractOptions.FirstOrDefault(item =>
