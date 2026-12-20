@@ -4,6 +4,7 @@ using System.Linq;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using PWR.ViewModels;
 
 namespace PWR.Views;
@@ -27,8 +28,18 @@ public partial class WorkerGeneralView : UserControl
         var selected = CalendarWindow.PickDate(owner, startYear, field.Date);
         if (selected.HasValue) field.Date = selected.Value;
     }
-}
 
+    private void Portrait_Click(object sender, MouseButtonEventArgs e)
+    {
+        // TODO: Open portrait picker or forward to your ViewModel
+    }
+
+    private void Button_Click(object sender, RoutedEventArgs e)
+    {
+        // Cancel already has Command="{Binding BackCommand}", so you can leave this empty
+        // or remove Click="Button_Click" from the Cancel <Button> in XAML.
+    }
+}
 // Designer-only preview. Never opens a database or writes game data.
 public sealed class WorkerGeneralDesignData
 {
@@ -96,7 +107,7 @@ public sealed class WorkerGeneralDesignData
     }
 }
 
- 
+
 // Purely visual XAML designer model. Runtime records continue to use WorkerGeneralField.
 public sealed class WorkerGeneralDesignField
 {
@@ -109,9 +120,14 @@ public sealed class WorkerGeneralDesignField
     public bool IsDate { get; set; }
     public bool IsNumber { get; set; }
     public bool IsSelection { get; set; }
-    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection;
+    public bool IsCodedSelection { get; set; }
+    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection && !IsCodedSelection;
     public DateTime? Date { get; set; }
     public IReadOnlyList<string> Options { get; set; } = Array.Empty<string>();
+    public IReadOnlyList<CodeOptionStub> CodeOptions { get; set; } = Array.Empty<CodeOptionStub>();
+    public object? SelectedCode { get; set; }
     public IReadOnlyList<string> LanguageOptions { get; } =
         Enumerable.Range(0, 101).Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+
+    public sealed record CodeOptionStub(object Code, string Label);
 }

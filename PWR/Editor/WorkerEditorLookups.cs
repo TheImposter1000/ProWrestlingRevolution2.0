@@ -386,6 +386,96 @@ public static class WorkerEditorLookups
         (65, "Western Australia")
     );
 
+    public static IReadOnlyDictionary<int, IReadOnlyList<string>> HometownsByRegion { get; } =
+    new Dictionary<int, IReadOnlyList<string>>
+    {
+        // Broad / Macro Regions (1–8)
+        [1] = ["New York, NY", "Los Angeles, CA", "Chicago, IL", "Dallas, TX", "Miami, FL", "Atlanta, GA"],
+        [2] = ["Toronto, ON", "Montreal, QC", "Vancouver, BC", "Calgary, AB", "Winnipeg, MB"],
+        [3] = ["Mexico City", "Guadalajara", "Monterrey", "Tijuana", "Puebla"],
+        [4] = ["London, England", "Manchester, England", "Glasgow, Scotland", "Dublin, Ireland", "Cardiff, Wales"],
+        [5] = ["Paris, France", "Berlin, Germany", "Madrid, Spain", "Rome, Italy", "Amsterdam, Netherlands"],
+        [6] = ["Tokyo", "Osaka", "Nagoya", "Sapporo", "Fukuoka"],
+        [7] = ["Mumbai", "New Delhi", "Bengaluru", "Kolkata", "Chennai"],
+        [8] = ["Sydney, Australia", "Melbourne, Australia", "Brisbane, Australia", "Auckland, New Zealand", "Perth, Australia"],
+
+        // USA Regions (9–19)
+        [9] = ["Chicago, IL", "Detroit, MI", "Cleveland, OH", "Milwaukee, WI", "Minneapolis, MN", "Indianapolis, IN"],
+        [10] = ["Baltimore, MD", "Washington, D.C.", "Richmond, VA", "Charlotte, NC", "Raleigh, NC", "Norfolk, VA"],
+        [11] = ["New Orleans, LA", "Baton Rouge, LA", "Memphis, TN", "Little Rock, AR", "Shreveport, LA", "Tulsa, OK"],
+        [12] = ["Kansas City, MO", "St. Louis, MO", "Omaha, NE", "Des Moines, IA", "Wichita, KS", "Louisville, KY"],
+        [13] = ["Boston, MA", "Providence, RI", "Hartford, CT", "Portland, ME", "Burlington, VT", "Manchester, NH"],
+        [14] = ["Seattle, WA", "Portland, OR", "Spokane, WA", "Boise, ID", "Tacoma, WA", "Anchorage, AK"],
+        [15] = ["Atlanta, GA", "Miami, FL", "Tampa, FL", "Orlando, FL", "Nashville, TN", "Birmingham, AL"],
+        [16] = ["Dallas, TX", "Houston, TX", "San Antonio, TX", "Phoenix, AZ", "Albuquerque, NM", "Las Vegas, NV"],
+        [17] = ["New York, NY", "Philadelphia, PA", "Newark, NJ", "Pittsburgh, PA", "Buffalo, NY", "Atlantic City, NJ"],
+        [18] = ["San Juan", "Ponce", "Bayamón", "Mayagüez", "Carolina"],
+        [19] = ["Honolulu", "Hilo", "Kailua", "Kahului", "Pearl City"],
+
+        // Canada Regions (20–26)
+        [20] = ["Calgary", "Edmonton", "Red Deer", "Lethbridge", "Medicine Hat"],
+        [21] = ["Vancouver", "Victoria", "Surrey", "Kelowna", "Burnaby"],
+        [22] = ["Winnipeg", "Brandon", "Steinbach", "Thompson", "Portage la Prairie"],
+        [23] = ["Toronto", "Ottawa", "Hamilton", "London", "Mississauga", "Windsor"],
+        [24] = ["Montreal", "Quebec City", "Laval", "Gatineau", "Sherbrooke"],
+        [25] = ["Saskatoon", "Regina", "Prince Albert", "Moose Jaw", "Swift Current"],
+        [26] = ["Halifax, NS", "Moncton, NB", "Saint John, NB", "Charlottetown, PE", "Sydney, NS"],
+
+        // Mexico Regions (27–32)
+        [27] = ["Mexico City", "Puebla", "Toluca", "Querétaro", "Cuernavaca"],
+        [28] = ["Monterrey", "Saltillo", "Reynosa", "Tampico", "Torreón"],
+        [29] = ["Tijuana", "Mexicali", "Hermosillo", "Culiacán", "Mazatlán"],
+        [30] = ["Guadalajara", "León", "Morelia", "Aguascalientes", "Zamora"],
+        [31] = ["Oaxaca", "Acapulco", "Chilpancingo", "Tapachula", "Tuxtla Gutiérrez"],
+        [32] = ["Mérida", "Cancún", "Veracruz", "Villahermosa", "Campeche"],
+
+        // British Isles Regions (33–38)
+        [33] = ["Birmingham", "Nottingham", "Coventry", "Leicester", "Wolverhampton", "Derby"],
+        [34] = ["Manchester", "Liverpool", "Leeds", "Newcastle upon Tyne", "Sheffield", "Blackpool"],
+        [35] = ["London", "Bristol", "Brighton", "Southampton", "Portsmouth", "Oxford"],
+        [36] = ["Dublin", "Belfast", "Cork", "Limerick", "Galway", "Waterford"],
+        [37] = ["Glasgow", "Edinburgh", "Aberdeen", "Dundee", "Inverness", "Paisley"],
+        [38] = ["Cardiff", "Swansea", "Newport", "Wrexham", "Bangor", "Bridgend"],
+
+        // Europe Regions (39–46)
+        [39] = ["Berlin, Germany", "Munich, Germany", "Vienna, Austria", "Zurich, Switzerland", "Frankfurt, Germany"],
+        [40] = ["Kyiv, Ukraine", "Bucharest, Romania", "Sofia, Bulgaria", "Minsk, Belarus", "Chișinău, Moldova"],
+        [41] = ["Warsaw, Poland", "Prague, Czechia", "Budapest, Hungary", "Bratislava, Slovakia", "Kraków, Poland"],
+        [42] = ["Madrid, Spain", "Barcelona, Spain", "Lisbon, Portugal", "Porto, Portugal", "Seville, Spain"],
+        [43] = ["Stockholm, Sweden", "Oslo, Norway", "Copenhagen, Denmark", "Helsinki, Finland", "Reykjavík, Iceland"],
+        [44] = ["Rome, Italy", "Milan, Italy", "Naples, Italy", "Athens, Greece", "Zagreb, Croatia"],
+        [45] = ["Palermo, Italy", "Marseille, France", "Valencia, Spain", "Valletta, Malta", "Nicosia, Cyprus"],
+        [46] = ["Paris, France", "Lyon, France", "Amsterdam, Netherlands", "Brussels, Belgium", "Rotterdam, Netherlands"],
+
+        // Japan Regions (47–54)
+        [47] = ["Nagoya", "Niigata", "Shizuoka", "Kanazawa", "Hamamatsu"],
+        [48] = ["Hiroshima", "Okayama", "Shimonoseki", "Tottori", "Matsue"],
+        [49] = ["Sapporo", "Asahikawa", "Hakodate", "Kushiro", "Obihiro"],
+        [50] = ["Osaka", "Kyoto", "Kobe", "Nara", "Sakai"],
+        [51] = ["Tokyo", "Yokohama", "Chiba", "Saitama", "Kawasaki"],
+        [52] = ["Fukuoka", "Kumamoto", "Kagoshima", "Nagasaki", "Kitakyushu"],
+        [53] = ["Matsuyama", "Takamatsu", "Kochi", "Tokushima", "Imabari"],
+        [54] = ["Sendai", "Morioka", "Aomori", "Akita", "Koriyama"],
+
+        // India Regions (55–58)
+        [55] = ["Kolkata", "Patna", "Bhubaneswar", "Ranchi", "Guwahati"],
+        [56] = ["New Delhi", "Chandigarh", "Lucknow", "Jaipur", "Amritsar"],
+        [57] = ["Bengaluru", "Chennai", "Hyderabad", "Kochi", "Coimbatore"],
+        [58] = ["Mumbai", "Pune", "Ahmedabad", "Surat", "Nagpur"],
+
+        // Oceania Regions (59–65)
+        [59] = ["Sydney", "Newcastle", "Wollongong", "Parramatta", "Canberra"],
+        [60] = ["Auckland", "Wellington", "Christchurch", "Hamilton", "Dunedin"],
+        [61] = ["Brisbane", "Gold Coast", "Townsville", "Cairns", "Sunshine Coast"],
+        [62] = ["Adelaide", "Mount Gambier", "Whyalla", "Gawler", "Murray Bridge"],
+        [63] = ["Hobart", "Launceston", "Devonport", "Burnie", "Ulverstone"],
+        [64] = ["Melbourne", "Geelong", "Ballarat", "Bendigo", "Shepparton"],
+        [65] = ["Perth", "Fremantle", "Bunbury", "Mandurah", "Kalgoorlie"]
+    };
+
+    public static IReadOnlyList<string> GetHometownsForRegion(int basedInCode) =>
+        HometownsByRegion.TryGetValue(basedInCode, out var list) ? list : [];
+
     public static IReadOnlyList<WorkerOption> Style { get; } = Create(
         (1, "Regular"),
         (2, "Entertainer"),
@@ -444,10 +534,10 @@ public static class WorkerEditorLookups
     );
 
     public static IReadOnlyList<WorkerOption> LanguageProficiency { get; } = Create(
-        (0, "No Proficiency"),
+        (0, "None"),
         (1, "Basic"),
-        (2, "Conversational"),
-        (3, "Intermediate"),
+        (2, "Casual"),
+        (3, "Fair"),
         (4, "Fluent"),
         (5, "Native")
     );

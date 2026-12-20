@@ -102,8 +102,7 @@ public sealed class WorkerGeneralField : ViewModelBase
                 out var numericCode) ? numericCode : (int?)null;
             CodeOptions = approved.Any(option => option.Code == storedCode)
                 ? approved
-                : approved.Concat(new[] { new WorkerOption(storedCode, $"Stored value ({Text})") }).ToArray();
-            SelectedCode = storedCode;
+                : approved;
         }
         else CodeOptions = Array.Empty<WorkerOption>();
         _originalText = Text;
