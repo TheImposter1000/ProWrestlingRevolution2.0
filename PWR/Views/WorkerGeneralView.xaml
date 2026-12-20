@@ -5,481 +5,489 @@
  Width="1672" Height="941" Background="#101114"
  FontFamily="{StaticResource BodyFont}" Foreground="#F1F2F3"
  UseLayoutRounding="True">
- <UserControl.Resources>
-  <Style x:Key="WorkerTextInput" TargetType="TextBox">
-   <Setter Property="Background" Value="#111216"/>
-   <Setter Property="Foreground" Value="#F1F2F3"/>
-   <Setter Property="CaretBrush" Value="White"/>
-   <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-   <Setter Property="FontSize" Value="15"/>
-   <Setter Property="Height" Value="30"/>
-   <Setter Property="Padding" Value="7,3"/>
-   <Setter Property="VerticalContentAlignment" Value="Center"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="TextBox">
-      <Border x:Name="Surface" Background="{TemplateBinding Background}"
+    <UserControl.Resources>
+        <Style x:Key="WorkerTextInput" TargetType="TextBox">
+            <Setter Property="Background" Value="#111216"/>
+            <Setter Property="Foreground" Value="#F1F2F3"/>
+            <Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}"
               BorderBrush="#47494F" BorderThickness="1" CornerRadius="3">
-       <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                      Margin="{TemplateBinding Padding}"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsKeyboardFocusWithin" Value="True">
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
-       </Trigger>
-       <Trigger Property="IsEnabled" Value="False">
-        <Setter TargetName="Surface" Property="Background" Value="#222327"/>
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
-        <Setter Property="Foreground" Value="#8B8D94"/>
-       </Trigger>
-       <Trigger Property="IsReadOnly" Value="True">
-        <Setter TargetName="Surface" Property="Background" Value="#26272B"/>
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#42444A"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Background" Value="#222327"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
+                                <Setter Property="Foreground" Value="#8B8D94"/>
+                            </Trigger>
+                            <Trigger Property="IsReadOnly" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#26272B"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#42444A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-  <Style x:Key="WorkerFlag" TargetType="CheckBox">
-   <Setter Property="FontSize" Value="13"/>
-   <Setter Property="Foreground" Value="#F1F2F3"/>
-   <Setter Property="VerticalContentAlignment" Value="Center"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="CheckBox">
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-       <Border x:Name="Square" Width="24" Height="24" Background="#111216"
+        <Style x:Key="WorkerFlag" TargetType="CheckBox">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#F1F2F3"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="Square" Width="24" Height="24" Background="#111216"
                BorderBrush="#47494F" BorderThickness="1" CornerRadius="3">
-        <Path x:Name="CheckMark" Data="M 6,12 L 10,16 L 18,8"
+                                <Path x:Name="CheckMark" Data="M 6,12 L 10,16 L 18,8"
               Stroke="#F1F2F3" StrokeThickness="2.4" Visibility="Collapsed"/>
-       </Border>
-       <ContentPresenter ContentSource="Content" Margin="5,0,0,0"
+                            </Border>
+                            <ContentPresenter ContentSource="Content" Margin="5,0,0,0"
                          VerticalAlignment="Center" RecognizesAccessKey="True"/>
-      </StackPanel>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsChecked" Value="True">
-        <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
-        <Setter TargetName="Square" Property="BorderBrush" Value="#E32A35"/>
-       </Trigger>
-       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="Square" Property="BorderBrush" Value="#E32A35"/>
-       </Trigger>
-       <Trigger Property="IsEnabled" Value="False">
-        <Setter TargetName="Square" Property="Background" Value="#222327"/>
-        <Setter TargetName="Square" Property="BorderBrush" Value="#37383D"/>
-        <Setter Property="Foreground" Value="#88898D"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Square" Property="BorderBrush" Value="#E32A35"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Square" Property="BorderBrush" Value="#E32A35"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Square" Property="Background" Value="#222327"/>
+                                <Setter TargetName="Square" Property="BorderBrush" Value="#37383D"/>
+                                <Setter Property="Foreground" Value="#88898D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-  <!-- Editable dark selection control: native WPF text entry, keyboard and popup behavior. -->
-  <Style x:Key="WorkerCombo" TargetType="{x:Type ComboBox}">
-   <Setter Property="Height" Value="32"/>
-   <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-   <Setter Property="FontSize" Value="14"/>
-   <Setter Property="Foreground" Value="#F1F2F3"/>
-   <Setter Property="Background" Value="#111216"/>
-   <Setter Property="BorderBrush" Value="#47494F"/>
-   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-   <Setter Property="ItemContainerStyle">
-    <Setter.Value>
-     <Style TargetType="ComboBoxItem">
-      <Setter Property="Background" Value="#18191D"/>
-      <Setter Property="Foreground" Value="#F1F2F3"/>
-      <Setter Property="Padding" Value="7,5"/>
-      <Style.Triggers>
-       <Trigger Property="IsHighlighted" Value="True"><Setter Property="Background" Value="#653A40"/></Trigger>
-       <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#73323B"/></Trigger>
-      </Style.Triggers>
-     </Style>
-    </Setter.Value>
-   </Setter>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="{x:Type ComboBox}">
-      <Grid>
-       <Border x:Name="Surface" Background="#111216" BorderBrush="#47494F"
+        <!-- Editable dark selection control: native WPF text entry, keyboard and popup behavior. -->
+        <Style x:Key="WorkerCombo" TargetType="{x:Type ComboBox}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#F1F2F3"/>
+            <Setter Property="Background" Value="#111216"/>
+            <Setter Property="BorderBrush" Value="#47494F"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Background" Value="#18191D"/>
+                        <Setter Property="Foreground" Value="#F1F2F3"/>
+                        <Setter Property="Padding" Value="7,5"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter Property="Background" Value="#653A40"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#73323B"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid>
+                            <Border x:Name="Surface" Background="#111216" BorderBrush="#47494F"
                BorderThickness="1" CornerRadius="3"/>
-       <Grid Margin="1">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="29"/></Grid.ColumnDefinitions>
-        <ContentPresenter x:Name="ContentSite" Margin="7,0,0,0" VerticalAlignment="Center"
+                            <Grid Margin="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="29"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter x:Name="ContentSite" Margin="7,0,0,0" VerticalAlignment="Center"
                           Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
-        <TextBox x:Name="PART_EditableTextBox" Grid.Column="0"
+                                <TextBox x:Name="PART_EditableTextBox" Grid.Column="0"
                  Margin="6,0,0,0" Background="Transparent" Foreground="#F1F2F3"
                  CaretBrush="White" BorderThickness="0" Padding="0"
                  FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}"
                  VerticalContentAlignment="Center" Visibility="Collapsed"
                  FocusVisualStyle="{x:Null}"/>
-        <ToggleButton Grid.Column="1" Focusable="False" FocusVisualStyle="{x:Null}"
+                                <ToggleButton Grid.Column="1" Focusable="False" FocusVisualStyle="{x:Null}"
                       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-         <ToggleButton.Template>
-          <ControlTemplate TargetType="ToggleButton">
-           <Border BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent">
-            <Path Width="10" Height="5" Stretch="Fill" Fill="#E8E9EC"
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent">
+                                                <Path Width="10" Height="5" Stretch="Fill" Fill="#E8E9EC"
                   Data="M 0,0 L 10,0 L 5,5 Z" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-           </Border>
-          </ControlTemplate>
-         </ToggleButton.Template>
-        </ToggleButton>
-       </Grid>
-       <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom"
+                                            </Border>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                            </Grid>
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom"
               IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False"
               PopupAnimation="Fade">
-        <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1"
+                                <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1"
                 MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-         <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
-          <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-         </ScrollViewer>
-        </Border>
-       </Popup>
-      </Grid>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsEditable" Value="True">
-        <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
-        <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
-       </Trigger>
-       <Trigger Property="IsKeyboardFocusWithin" Value="True">
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
-       </Trigger>
-       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#92939A"/>
-       </Trigger>
-       <Trigger Property="IsEnabled" Value="False">
-        <Setter TargetName="Surface" Property="Background" Value="#222327"/>
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
+                                    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEditable" Value="True">
+                                <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
+                                <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#92939A"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Background" Value="#222327"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-  <!-- DatePicker is explicitly templated to prevent white system textbox backgrounds. -->
-  <Style x:Key="WorkerDatePicker" TargetType="{x:Type DatePicker}">
-   <Setter Property="Height" Value="32"/>
-   <Setter Property="Background" Value="#111216"/>
-   <Setter Property="Foreground" Value="#F1F2F3"/>
-   <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-   <Setter Property="FontSize" Value="14"/>
-   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="{x:Type DatePicker}">
-      <Grid>
-       <Border x:Name="Surface" Background="#111216" BorderBrush="#47494F"
+        <!-- DatePicker is explicitly templated to prevent white system textbox backgrounds. -->
+        <Style x:Key="WorkerDatePicker" TargetType="{x:Type DatePicker}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="#111216"/>
+            <Setter Property="Foreground" Value="#F1F2F3"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DatePicker}">
+                        <Grid>
+                            <Border x:Name="Surface" Background="#111216" BorderBrush="#47494F"
                BorderThickness="1" CornerRadius="3"/>
-       <Grid Margin="1">
-        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="29"/></Grid.ColumnDefinitions>
-        <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="5,0,0,0"
+                            <Grid Margin="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="29"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="5,0,0,0"
                            Background="Transparent" Foreground="#F1F2F3"
                            BorderThickness="0" Padding="2,0" FontSize="14"
                            VerticalContentAlignment="Center">
-         <DatePickerTextBox.Template>
-          <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
-           <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
+                                    <DatePickerTextBox.Template>
+                                        <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
+                                            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
                          VerticalAlignment="Center"/>
-          </ControlTemplate>
-         </DatePickerTextBox.Template>
-        </DatePickerTextBox>
-        <Button x:Name="CalendarLaunchButton" Grid.Column="1" Click="WorkerDateButton_Click" ToolTip="Choose date" Background="Transparent"
+                                        </ControlTemplate>
+                                    </DatePickerTextBox.Template>
+                                </DatePickerTextBox>
+                                <Button x:Name="CalendarLaunchButton" Grid.Column="1" Click="WorkerDateButton_Click" ToolTip="Choose date" Background="Transparent"
                 BorderThickness="0" Padding="0" Margin="0" Focusable="False"
                 FocusVisualStyle="{x:Null}">
-         <Button.Template>
-          <ControlTemplate TargetType="Button">
-           <Border BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent">
-            <Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
-             <Border BorderBrush="#E8E9EC" BorderThickness="1" CornerRadius="1" Margin="1,3,1,1"/>
-             <Rectangle Fill="#E8E9EC" Height="3" VerticalAlignment="Top" Margin="2,5,2,0"/>
-            </Grid>
-           </Border>
-          </ControlTemplate>
-         </Button.Template>
-        </Button>
-       </Grid>
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent">
+                                                <Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Border BorderBrush="#E8E9EC" BorderThickness="1" CornerRadius="1" Margin="1,3,1,1"/>
+                                                    <Rectangle Fill="#E8E9EC" Height="3" VerticalAlignment="Top" Margin="2,5,2,0"/>
+                                                </Grid>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
 
-      </Grid>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsKeyboardFocusWithin" Value="True">
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
-       </Trigger>
-       <Trigger Property="IsEnabled" Value="False">
-        <Setter TargetName="Surface" Property="Background" Value="#222327"/>
-        <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#E32A35"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Background" Value="#222327"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#37383D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-  <!-- Scrollbar uses PWR's palette instead of the Windows white scrollbar. -->
-  <Style x:Key="WorkerScrollBar" TargetType="{x:Type ScrollBar}">
-   <Setter Property="Width" Value="12"/>
-   <Setter Property="Background" Value="#17181C"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="{x:Type ScrollBar}">
-      <Border Background="#17181C" Width="12">
-       <Track x:Name="PART_Track" IsDirectionReversed="True">
-        <Track.DecreaseRepeatButton>
-         <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False"
+        <!-- Scrollbar uses PWR's palette instead of the Windows white scrollbar. -->
+        <Style x:Key="WorkerScrollBar" TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Background" Value="#17181C"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Border Background="#17181C" Width="12">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False"
                        BorderThickness="0" Background="Transparent">
-          <RepeatButton.Template>
-           <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
-          </RepeatButton.Template>
-         </RepeatButton>
-        </Track.DecreaseRepeatButton>
-        <Track.Thumb>
-         <Thumb Background="#62646C" BorderThickness="0">
-          <Thumb.Template>
-           <ControlTemplate TargetType="{x:Type Thumb}">
-            <Border Background="#62646C" CornerRadius="3" Margin="2,1"/>
-           </ControlTemplate>
-          </Thumb.Template>
-         </Thumb>
-        </Track.Thumb>
-        <Track.IncreaseRepeatButton>
-         <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False"
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Background="#62646C" BorderThickness="0">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border Background="#62646C" CornerRadius="3" Margin="2,1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False"
                        BorderThickness="0" Background="Transparent">
-          <RepeatButton.Template>
-           <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
-          </RepeatButton.Template>
-         </RepeatButton>
-        </Track.IncreaseRepeatButton>
-       </Track>
-      </Border>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
-  <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource WorkerScrollBar}"/>
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource WorkerScrollBar}"/>
 
-  <DataTemplate x:Key="GeneralField">
-   <StackPanel Width="199" Height="51" Margin="0"
+        <DataTemplate x:Key="GeneralField">
+            <StackPanel Width="199" Height="51" Margin="0"
                ToolTip="{Binding Column}">
-    <TextBlock Text="{Binding Label}" FontSize="13" Height="19" TextTrimming="CharacterEllipsis" Foreground="#D8D9DC"/>
-    <Grid>
-     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <TextBlock Text="{Binding Label}" FontSize="13" Height="19" TextTrimming="CharacterEllipsis" Foreground="#D8D9DC"/>
+                <Grid>
+                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
               IsEnabled="{Binding Available}">
-      <TextBox.Style>
-       <Style TargetType="TextBox" BasedOn="{StaticResource WorkerTextInput}">
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsPlainText}" Value="False">
-          <Setter Property="Visibility" Value="Collapsed"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </TextBox.Style>
-     </TextBox>
-     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource WorkerTextInput}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlainText}" Value="False">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
               IsEnabled="{Binding Available}">
-      <TextBox.Style>
-       <Style TargetType="TextBox" BasedOn="{StaticResource WorkerTextInput}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers><DataTrigger Binding="{Binding IsNumber}" Value="True">
-         <Setter Property="Visibility" Value="Visible"/>
-        </DataTrigger></Style.Triggers>
-       </Style>
-      </TextBox.Style>
-     </TextBox>
-     <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource WorkerTextInput}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                  IsEnabled="{Binding Available}">
-      <DatePicker.Style>
-       <Style TargetType="DatePicker" BasedOn="{StaticResource WorkerDatePicker}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers><DataTrigger Binding="{Binding IsDate}" Value="True">
-         <Setter Property="Visibility" Value="Visible"/>
-        </DataTrigger></Style.Triggers>
-       </Style>
-      </DatePicker.Style>
-     </DatePicker>
-     <ComboBox ItemsSource="{Binding Options}" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <DatePicker.Style>
+                            <Style TargetType="DatePicker" BasedOn="{StaticResource WorkerDatePicker}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDate}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DatePicker.Style>
+                    </DatePicker>
+                    <ComboBox ItemsSource="{Binding Options}" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                IsEditable="True" IsTextSearchEnabled="False"
                IsEnabled="{Binding Available}">
-      <ComboBox.Style>
-       <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerCombo}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers><DataTrigger Binding="{Binding IsSelection}" Value="True">
-         <Setter Property="Visibility" Value="Visible"/>
-        </DataTrigger></Style.Triggers>
-       </Style>
-      </ComboBox.Style>
-     </ComboBox>
-     <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding Available}"
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerCombo}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
+                    <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding Available}"
                HorizontalAlignment="Left"
                VerticalAlignment="Center">
-      <CheckBox.Style>
-       <Style TargetType="CheckBox" BasedOn="{StaticResource WorkerFlag}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsBoolean}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </CheckBox.Style>
-     </CheckBox>
-    </Grid>
-   </StackPanel>
-  </DataTemplate>
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox" BasedOn="{StaticResource WorkerFlag}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBoolean}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
 
-  <DataTemplate x:Key="FlagField">
-   <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
+        <DataTemplate x:Key="FlagField">
+            <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
              IsEnabled="{Binding Available}" Style="{StaticResource WorkerFlag}"
              Margin="0" Height="24" ToolTip="{Binding Column}"/>
-  </DataTemplate>
-  <DataTemplate x:Key="LanguageField">
-   <StackPanel Width="196" Height="28" Orientation="Horizontal">
-    <TextBlock Text="{Binding Label}" Width="119" FontSize="13"
+        </DataTemplate>
+        <DataTemplate x:Key="LanguageField">
+            <StackPanel Width="196" Height="28" Orientation="Horizontal">
+                <TextBlock Text="{Binding Label}" Width="119" FontSize="13"
                Foreground="#F1F2F3" VerticalAlignment="Center"/>
-    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
              Style="{StaticResource WorkerTextInput}" Width="67" Height="26"
              FontSize="13" IsEnabled="{Binding Available}"
              AutomationProperties.Name="{Binding Label}"/>
-   </StackPanel>
-  </DataTemplate>
-  <ItemsPanelTemplate x:Key="FlowFields"><WrapPanel/></ItemsPanelTemplate>
-  <ItemsPanelTemplate x:Key="ThreeColumns"><UniformGrid Columns="3"/></ItemsPanelTemplate>
-  <ItemsPanelTemplate x:Key="FourColumns"><UniformGrid Columns="4"/></ItemsPanelTemplate>
- </UserControl.Resources>
+            </StackPanel>
+        </DataTemplate>
+        <ItemsPanelTemplate x:Key="FlowFields">
+            <WrapPanel/>
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="ThreeColumns">
+            <UniformGrid Columns="3"/>
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="FourColumns">
+            <UniformGrid Columns="4"/>
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
 
- <Grid Width="1672" Height="941" Background="#111216">
-   <Image Source="{x:Static services:SkinAssets.WorkerEditor}"
+    <Grid Width="1672" Height="941" Background="#111216">
+        <Image Source="{x:Static services:SkinAssets.WorkerEditor}"
           Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
-   <Canvas>
-    <!-- Sidebar: stay on General, save or cancel without introducing other editor sections. -->
-    <TextBlock Canvas.Left="25" Canvas.Top="81" Width="225" Text="WORKER EDITOR"
-               FontFamily="{StaticResource HeaderFont}" FontSize="27"
-               Foreground="White" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="25" Canvas.Top="121" Width="225" Text="GENERAL"
-               FontFamily="{StaticResource HeaderFont}" FontSize="23"
-               Foreground="#EF4550" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="25" Canvas.Top="185" Width="225" Text="{Binding Caption}"
+        <Canvas>
+            <!-- Sidebar: stay on General, save or cancel without introducing other editor sections. -->
+            <TextBlock Canvas.Left="25" Canvas.Top="185" Width="225" Text="{Binding Caption}"
                FontFamily="{StaticResource HeaderFont}" FontSize="20"
                Foreground="White" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="20" Canvas.Top="715" Width="235" Height="104"
+            <TextBlock Canvas.Left="20" Canvas.Top="715" Width="235" Height="104"
                Text="{Binding Error}" TextWrapping="Wrap" Foreground="#FF7A83"
                FontSize="14"/>
-    <Button Canvas.Left="32" Canvas.Top="827" Content="Save"
+            <Button Canvas.Left="32" Canvas.Top="827" Content="Save"
             Width="201" Height="39" Style="{StaticResource PwrMenuButton}"
             Command="{Binding SaveCommand}"/>
-    <Button Canvas.Left="32" Canvas.Top="875" Content="Cancel"
+            <Button Canvas.Left="32" Canvas.Top="875" Content="Cancel"
             Width="201" Height="39" Style="{StaticResource PwrMenuButton}"
             Command="{Binding BackCommand}"/>
 
-    <!-- Upper left. Portrait occupies the user's existing artwork photo well. -->
-    <TextBlock Canvas.Left="275" Canvas.Top="64" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <Image Canvas.Left="296" Canvas.Top="113" Width="151" Height="151"
+            <!-- Upper left. Portrait occupies the user's existing artwork photo well. -->
+            <TextBlock Canvas.Left="275" Canvas.Top="62" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
+               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <Image Canvas.Left="296" Canvas.Top="113" Width="151" Height="151"
            Source="{Binding Portrait}" Stretch="UniformToFill"/>
-    <TextBlock Canvas.Left="298" Canvas.Top="279" Text="Picture file"
-               FontSize="13" Foreground="#D8D9DC"/>
-    <TextBox Canvas.Left="298" Canvas.Top="299" Width="149" Height="30"
-             Style="{StaticResource WorkerTextInput}" Text="{Binding PictureName, UpdateSourceTrigger=PropertyChanged}"/>
-    <ContentControl Canvas.Left="463" Canvas.Top="105" Width="199" Height="51"
+            <ContentControl Canvas.Left="463" Canvas.Top="105" Width="199" Height="51"
                     Content="{Binding Personal[0]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="679" Canvas.Top="105" Width="199" Height="51"
+            <ContentControl Canvas.Left="679" Canvas.Top="105" Width="199" Height="51"
                     Content="{Binding Personal[1]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="463" Canvas.Top="163" Width="199" Height="51"
+            <ContentControl Canvas.Left="463" Canvas.Top="163" Width="199" Height="51"
                     Content="{Binding Personal[2]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="679" Canvas.Top="163" Width="199" Height="51"
+            <ContentControl Canvas.Left="679" Canvas.Top="163" Width="199" Height="51"
                     Content="{Binding Personal[3]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="463" Canvas.Top="221" Width="199" Height="51"
+            <ContentControl Canvas.Left="463" Canvas.Top="221" Width="199" Height="51"
                     Content="{Binding Personal[4]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="679" Canvas.Top="221" Width="199" Height="51"
+            <ContentControl Canvas.Left="679" Canvas.Top="221" Width="199" Height="51"
                     Content="{Binding Personal[5]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="463" Canvas.Top="279" Width="199" Height="51"
+            <ContentControl Canvas.Left="463" Canvas.Top="279" Width="199" Height="51"
                     Content="{Binding Personal[6]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="679" Canvas.Top="279" Width="199" Height="51"
+            <ContentControl Canvas.Left="679" Canvas.Top="279" Width="199" Height="51"
                     Content="{Binding Personal[7]}" ContentTemplate="{StaticResource GeneralField}"/>
 
-    <!-- Biography comes solely from tblWorkerBio, linked via WorkerUID. -->
-    <TextBlock Canvas.Left="932" Canvas.Top="64" Width="700" TextAlignment="Center" Text="BIOGRAPHY"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <TextBlock Canvas.Left="1462" Canvas.Top="72" Width="151"
+            <!-- Biography comes solely from tblWorkerBio, linked via WorkerUID. -->
+            <TextBlock Canvas.Left="932" Canvas.Top="62" Width="700" TextAlignment="Center" Text="BIOGRAPHY"
+               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <TextBlock Canvas.Left="1462" Canvas.Top="72" Width="151"
                Text="{Binding BiographyCount}" HorizontalAlignment="Right"
                TextAlignment="Right" FontSize="14" Foreground="#C4C5C9"/>
-    <TextBox Canvas.Left="951" Canvas.Top="110" Width="662" Height="230"
+            <TextBox Canvas.Left="967" Canvas.Top="111" Width="662" Height="230"
              Style="{StaticResource WorkerTextInput}" Text="{Binding Biography, UpdateSourceTrigger=PropertyChanged}"
              AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap"
              VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
-             MaxLength="5000" AutomationProperties.Name="Worker biography"/>
+             MaxLength="5000" AutomationProperties.Name="Worker biography" HorizontalAlignment="Center" VerticalAlignment="Top"/>
 
-    <!-- Middle left. -->
-    <TextBlock Canvas.Left="275" Canvas.Top="379" Width="441" TextAlignment="Center" Text="BACKGROUND"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <ContentControl Canvas.Left="294" Canvas.Top="417" Width="199" Height="51"
+            <!-- Middle left. -->
+            <TextBlock Canvas.Left="275" Canvas.Top="381" Width="441" TextAlignment="Center" Text="BACKGROUND"
+               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <ContentControl Canvas.Left="294" Canvas.Top="417" Width="199" Height="51"
                     Content="{Binding Background[0]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="507" Canvas.Top="417" Width="199" Height="51"
+            <ContentControl Canvas.Left="507" Canvas.Top="417" Width="199" Height="51"
                     Content="{Binding Background[1]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="294" Canvas.Top="483" Width="199" Height="51"
+            <ContentControl Canvas.Left="294" Canvas.Top="483" Width="199" Height="51"
                     Content="{Binding Background[2]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="507" Canvas.Top="483" Width="199" Height="51"
+            <ContentControl Canvas.Left="507" Canvas.Top="483" Width="199" Height="51"
                     Content="{Binding Background[3]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="294" Canvas.Top="549" Width="199" Height="51"
+            <ContentControl Canvas.Left="294" Canvas.Top="549" Width="199" Height="51"
                     Content="{Binding Background[4]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="507" Canvas.Top="549" Width="199" Height="51"
+            <ContentControl Canvas.Left="507" Canvas.Top="549" Width="199" Height="51"
                     Content="{Binding Background[5]}" ContentTemplate="{StaticResource GeneralField}"/>
 
-    <!-- Middle center. -->
-    <TextBlock Canvas.Left="729" Canvas.Top="379" Width="445" TextAlignment="Center" Text="PHYSICAL &amp; RELATIONSHIP"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <ContentControl Canvas.Left="748" Canvas.Top="416" Width="199" Height="51"
+            <!-- Middle center. -->
+            <TextBlock Canvas.Left="729" Canvas.Top="383" Width="445" TextAlignment="Center" Text="PHYSICAL &amp; RELATIONSHIP"
+               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <ContentControl Canvas.Left="748" Canvas.Top="416" Width="199" Height="51"
                     Content="{Binding Physical[0]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="961" Canvas.Top="416" Width="199" Height="51"
+            <ContentControl Canvas.Left="961" Canvas.Top="416" Width="199" Height="51"
                     Content="{Binding Physical[1]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="748" Canvas.Top="476" Width="199" Height="51"
+            <ContentControl Canvas.Left="748" Canvas.Top="476" Width="199" Height="51"
                     Content="{Binding Physical[2]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="961" Canvas.Top="476" Width="199" Height="51"
+            <ContentControl Canvas.Left="961" Canvas.Top="476" Width="199" Height="51"
                     Content="{Binding Physical[3]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="748" Canvas.Top="536" Width="199" Height="51"
+            <ContentControl Canvas.Left="748" Canvas.Top="536" Width="199" Height="51"
                     Content="{Binding Physical[4]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="961" Canvas.Top="536" Width="199" Height="51"
+            <ContentControl Canvas.Left="961" Canvas.Top="536" Width="199" Height="51"
                     Content="{Binding Physical[5]}" ContentTemplate="{StaticResource GeneralField}"/>
-    <ContentControl Canvas.Left="748" Canvas.Top="596" Width="199" Height="51"
+            <ContentControl Canvas.Left="748" Canvas.Top="596" Width="199" Height="51"
                     Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}"/>
 
-    <!-- Middle right, fixed checkbox groups. -->
-    <TextBlock Canvas.Left="1186" Canvas.Top="379" Width="447" TextAlignment="Center" Text="ROLES &amp; STATUS"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <TextBlock Canvas.Left="1204" Canvas.Top="422" Text="Roles" FontSize="14"
-               FontWeight="SemiBold" Foreground="#F1F2F3"/>
-    <ItemsControl Canvas.Left="1204" Canvas.Top="440" Width="410" Height="84"
+            <!-- Middle right, fixed checkbox groups. -->
+            <TextBlock Canvas.Left="1284" Canvas.Top="381" Width="280" TextAlignment="Center" Text="ROLES &amp; STATUS"
+               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <ItemsControl Canvas.Left="1218" Canvas.Top="440" Width="410" Height="84"
                   ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource ThreeColumns}"/>
-    <TextBlock Canvas.Left="1204" Canvas.Top="543" Text="Status" FontSize="14"
-               FontWeight="SemiBold" Foreground="#F1F2F3"/>
-    <ItemsControl Canvas.Left="1204" Canvas.Top="566" Width="410" Height="87"
+                  ItemsPanel="{StaticResource ThreeColumns}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <ItemsControl Canvas.Left="1218" Canvas.Top="566" Width="410" Height="88"
                   ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource ThreeColumns}"/>
+                  ItemsPanel="{StaticResource ThreeColumns}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-    <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
-    <TextBlock Canvas.Left="275" Canvas.Top="704" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <TextBlock Canvas.Left="294" Canvas.Top="739" Text="Locations" FontSize="14"
-               FontWeight="SemiBold" Foreground="White"/>
-    <ItemsControl Canvas.Left="294" Canvas.Top="758" Width="798" Height="73"
+            <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
+            <TextBlock Canvas.Left="275" Canvas.Top="712" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
+               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <ItemsControl Canvas.Left="294" Canvas.Top="758" Width="798" Height="73"
                   ItemsSource="{Binding Locations}" ItemTemplate="{StaticResource FlagField}"
                   ItemsPanel="{StaticResource FourColumns}"/>
-    <TextBlock Canvas.Left="294" Canvas.Top="831" Text="Languages" FontSize="14"
-               FontWeight="SemiBold" Foreground="White"/>
-    <ItemsControl Canvas.Left="294" Canvas.Top="851" Width="798" Height="58"
+            <ItemsControl Canvas.Left="294" Canvas.Top="851" Width="798" Height="58"
                   ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageField}"
                   ItemsPanel="{StaticResource FourColumns}"/>
 
-    <!-- Bottom right: remaining tblWorker columns in a scrollable panel. -->
-    <TextBlock Canvas.Left="1125" Canvas.Top="704" Width="508" TextAlignment="Center" Text="OTHER INFORMATION"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
-    <ScrollViewer Canvas.Left="1142" Canvas.Top="746" Width="470" Height="157"
+            <!-- Bottom right: remaining tblWorker columns in a scrollable panel. -->
+            <TextBlock Canvas.Left="1204" Canvas.Top="713" Width="407" TextAlignment="Center" Text="OTHER INFORMATION"
+               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            <ScrollViewer Canvas.Left="1142" Canvas.Top="746" Width="470" Height="157"
                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-     <ItemsControl ItemsSource="{Binding Other}" ItemTemplate="{StaticResource GeneralField}"
+                <ItemsControl ItemsSource="{Binding Other}" ItemTemplate="{StaticResource GeneralField}"
                    ItemsPanel="{StaticResource FlowFields}"/>
-    </ScrollViewer>
-   </Canvas>
- </Grid>
+            </ScrollViewer>
+        </Canvas>
+    </Grid>
 </UserControl>

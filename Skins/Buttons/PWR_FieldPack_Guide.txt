@@ -1,0 +1,26 @@
+PWR FIELD GRAPHICS
+
+These are universal interface assets for Pro Wrestling Revolution, not worker-specific graphics.
+
+The PNG files are blank surfaces and visual control symbols. WPF owns all editable text, selection values, focus state, validation, keyboard handling, scrolling, accessibility, and actual interaction.
+
+Preferred default sizes:
+Single line text and dropdown: 256 x 32
+Numeric entry: 112 x 32
+Multiline entry: 512 x 160
+Checkbox and radio: 24 x 24
+Standalone arrows: 16 x 16
+
+The dimensions are source dimensions, not fixed layout requirements. For longer fields, use the same control styling at the desired width. Preserve the 3 pixel corner radius, 1 pixel outline and 32 pixel default height. Prefer native WPF control templates with the matching brushes for arbitrary widths and heights; avoid stretching border thickness or entire dropdown and numeric graphics. Use the separate arrow glyphs in fixed-width control areas when fields are resized. The image templates illustrate the target appearance.
+
+Normal field surface: #111216
+Normal border: #47494F
+Focus border: #E32A35
+Disabled surface: #222327
+Disabled border: #37383D
+Read-only surface: #26272B
+Read-only border: #42444A
+Control glyphs: #E8E9EC
+Main text: #F1F2F3
+
+All files are PNGs with transparent outer rounded corners where applicable. The preview is for reference only; do not use it as a production field.

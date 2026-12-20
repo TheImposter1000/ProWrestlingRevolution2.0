@@ -6,7 +6,7 @@
  <Canvas Width="1672" Height="941" Background="Black" ClipToBounds="True">
   <views:NavigationFrame Canvas.Left="0" Canvas.Top="0" PageTitle="Prototype Build" ShowBack="True" BackCommand="{Binding BackCommand}" HelpText="{Binding InspectionStatus}">
  <views:NavigationFrame.Workspace>
- <views:EditorWorkspace/>
+ <views:EditorWorkspace Loaded="EditorWorkspace_Loaded"/>
  </views:NavigationFrame.Workspace>
  <views:NavigationFrame.LowerBarContent>
  <Grid Margin="24,0">
