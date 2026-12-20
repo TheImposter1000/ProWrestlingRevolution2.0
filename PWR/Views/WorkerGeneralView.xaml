@@ -429,10 +429,10 @@
             <TextBlock Canvas.Left="275" Canvas.Top="62" Width="642" TextAlignment="Center" Text="PERSONAL INFORMATION"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <!-- Transparent hit target remains clickable even with no portrait selected. -->
-            <Border Canvas.Left="296" Canvas.Top="113" Width="151" Height="151"
+            <Border Canvas.Left="302" Canvas.Top="116" Width="152" Height="151"
                     Background="Transparent" Cursor="Hand" ClipToBounds="True"
                     MouseLeftButtonUp="Portrait_Click"
-                    ToolTip="Click to choose or change this worker's picture">
+                    ToolTip="Click to choose or change this worker's picture" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Grid>
                     <Image Source="{Binding Portrait}" Stretch="UniformToFill"
                            IsHitTestVisible="False"/>

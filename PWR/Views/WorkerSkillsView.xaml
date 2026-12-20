@@ -153,8 +153,7 @@
             </StackPanel>
         </Border>
     </Popup>
-    <TextBlock Canvas.Left="223" Canvas.Top="910" Width="830" Height="25" Text="{Binding Status}" Foreground="#D7D7DA" FontSize="12" TextTrimming="CharacterEllipsis"/>
-    <Button Canvas.Left="1100" Canvas.Top="901" Width="145" Height="35" Content="Reload" Command="{Binding RefreshCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
+        <Button Canvas.Left="1100" Canvas.Top="901" Width="145" Height="35" Content="Reload" Command="{Binding RefreshCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
     <Button Canvas.Left="1260" Canvas.Top="901" Width="175" Height="35" Content="Back to General" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
     <Button Canvas.Left="1451" Canvas.Top="901" Width="190" Height="35" Content="SAVE SKILLS" Command="{Binding SaveCommand}" IsEnabled="{Binding Available}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
  </Canvas>

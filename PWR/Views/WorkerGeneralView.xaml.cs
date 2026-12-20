@@ -54,7 +54,7 @@ public partial class WorkerGeneralView : UserControl
             var chooser = new OpenFileDialog
             {
                 Title = "Select Worker Portrait",
-                Filter = "Supported pictures (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|All files (*.*)|*.*",
+                Filter = "Supported pictures (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All files (*.*)|*.*",
                 FilterIndex = 1,
                 InitialDirectory = peopleFolder,
                 CheckFileExists = true,

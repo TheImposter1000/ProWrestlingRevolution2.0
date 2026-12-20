@@ -12,7 +12,7 @@ namespace PWR.Services;
 public static class WorkerPortraitFiles
 {
     private static readonly HashSet<string> SupportedExtensions =
-        new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".bmp" };
+        new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif" };
 
     public static string Import(string selectedPath, string peopleFolder)
     {
@@ -24,7 +24,7 @@ public static class WorkerPortraitFiles
 
         string extension = Path.GetExtension(source);
         if (!SupportedExtensions.Contains(extension))
-            throw new InvalidOperationException("Choose a PNG, JPEG, or BMP worker portrait.");
+            throw new InvalidOperationException("Choose a PNG, JPEG, or GIF worker portrait.");
 
         // Check that WPF can actually decode the file before making a copy.
         using (var stream = File.OpenRead(source))
