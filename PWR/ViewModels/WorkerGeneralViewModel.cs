@@ -266,7 +266,9 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         get => _pictureName;
         set
         {
-            if (!Set(ref _pictureName, value)) return;
+            // Re-read a selected file even when the database already contains
+            // that filename but its picture was missing when the editor opened.
+            if (!Set(ref _pictureName, value) && Portrait is not null) return;
             Portrait = null;
             var path = Path.Combine(GamePaths.Pictures, "People", Path.GetFileName(value ?? ""));
             if (string.IsNullOrWhiteSpace(value) || !File.Exists(path)) return;
