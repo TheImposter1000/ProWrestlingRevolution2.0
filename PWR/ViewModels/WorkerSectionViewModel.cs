@@ -449,9 +449,16 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                         && column.Type != typeof(bool))
                         value = 1;
                 }
+                if (record is null && (Section.Key.Equals("skills", StringComparison.OrdinalIgnoreCase)
+                    || Section.Key.Equals("popularity", StringComparison.OrdinalIgnoreCase))
+                    && column.Type != typeof(string) && column.Type != typeof(DateTime)
+                    && column.Type != typeof(bool))
+                    value = 0;
                 field.Load(value, column.Type, codedOptions: coded,
                     applyDefaults: record is null
-                        && !Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase));
+                        && !Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                        && !Section.Key.Equals("skills", StringComparison.OrdinalIgnoreCase)
+                        && !Section.Key.Equals("popularity", StringComparison.OrdinalIgnoreCase));
                 return field;
             }).ToArray();
         Status = record is null
