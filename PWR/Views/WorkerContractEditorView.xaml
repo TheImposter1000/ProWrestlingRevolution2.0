@@ -262,7 +262,7 @@
         <Border Canvas.Left="28" Canvas.Top="78" Width="150" Height="150" BorderBrush="#44454D" BorderThickness="1" Background="#101115">
             <Grid>
                 <Image Source="{x:Static services:SkinAssets.Placeholder}" Stretch="UniformToFill" IsHitTestVisible="False"/>
-                <Image Source="{Binding ContractCompanyLogo}" Stretch="Uniform" Margin="4"/>
+                <Image Source="{Binding ContractWorkerPortrait}" Stretch="UniformToFill" Margin="4"/>
             </Grid>
         </Border>
 
