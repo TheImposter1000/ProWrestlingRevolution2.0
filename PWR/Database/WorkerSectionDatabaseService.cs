@@ -139,12 +139,6 @@ public sealed class WorkerSectionDatabaseService
         if (movesets.Count > 0) references["Moveset"] = movesets;
         var brand = ReadReferences(connection, "tblCompanyBrand",
             ["UID", "BrandUID"], ["Name", "BrandName"]);
-        if (brand.Count == 0)
-            brand = ReadReferences(connection, "tblBrand",
-                ["UID", "BrandUID"], ["Name", "BrandName"]);
-        if (brand.Count == 0)
-            brand = ReadReferences(connection, "tblFedBrand",
-                ["UID", "BrandUID"], ["Name", "BrandName"]);
         if (brand.Count > 0) references["Brand"] = brand;
         return references;
     }
