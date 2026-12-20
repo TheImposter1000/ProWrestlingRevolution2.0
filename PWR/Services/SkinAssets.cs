@@ -12,6 +12,11 @@ public static class SkinAssets
     public static BitmapSource? MediumHover { get; } = Load("Buttons", "PWR_Button_Medium_Hover.png");
     public static BitmapSource? MediumSelected { get; } = Load("Buttons", "PWR_Button_Medium_Selected.png");
     public static BitmapSource? MediumDisabled { get; } = Load("Buttons", "PWR_Button_Medium_Disabled.png");
+    // Existing universal PWR field-pack controls. Keep the glyphs at their
+    // original size and render field borders natively for variable widths.
+    public static BitmapSource? DropdownGlyph { get; } = Load("Buttons", "PWR_DropdownGlyph.png");
+    public static BitmapSource? IncrementGlyph { get; } = Load("Buttons", "PWR_IncrementGlyph.png");
+    public static BitmapSource? DecrementGlyph { get; } = Load("Buttons", "PWR_DecrementGlyph.png");
 
     public static BitmapSource? NavigationSidebar { get; } = Load("SideBars", "TitleScreen.png");
     public static BitmapSource? NavigationSidebarBack { get; } = Load("SideBars", "TitleScreen__Alt.png");
