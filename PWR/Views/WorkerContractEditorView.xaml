@@ -11,21 +11,21 @@
  Width="1672" Height="941" Background="#0B0C11" Foreground="White"
  FontFamily="{StaticResource BodyFont}">
  <UserControl.Resources>
+  <BooleanToVisibilityConverter x:Key="BooleanVisibility"/>
   <Style x:Key="WorkerSectionInput" TargetType="TextBox"
-         BasedOn="{StaticResource PwrTextField}">
+       BasedOn="{StaticResource PwrTextField}">
    <Setter Property="Height" Value="32"/>
    <Setter Property="FontSize" Value="14"/>
-   <Setter Property="Padding" Value="6,3"/>
   </Style>
   <Style x:Key="WorkerSectionCombo" TargetType="ComboBox"
-         BasedOn="{StaticResource PwrFieldCombo}">
+       BasedOn="{StaticResource PwrFieldCombo}">
    <Setter Property="Height" Value="32"/>
   </Style>
-  <DataTemplate x:Key="WorkerSectionField">
-   <StackPanel Width="235" Margin="9,7,9,11" ToolTip="{Binding Column}">
+  <DataTemplate x:Key="ContractField">
+   <StackPanel Width="235" Margin="5,4,5,5" ToolTip="{Binding Column}">
     <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
-     Height="19" TextTrimming="CharacterEllipsis"/>
-    <Grid>
+      Height="19" TextTrimming="CharacterEllipsis"/>
+    <Grid Height="32">
      <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
       <TextBox.Style>
        <Style TargetType="TextBox" BasedOn="{StaticResource WorkerSectionInput}">
@@ -39,23 +39,22 @@
       </TextBox.Style>
      </TextBox>
      <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    Minimum="-1000000" Maximum="1000000" Height="32">
-       <local:WorkerNumberField.Style>
-        <Style TargetType="{x:Type local:WorkerNumberField}">
-         <Setter Property="Visibility" Value="Collapsed"/>
-         <Style.Triggers>
-          <DataTrigger Binding="{Binding IsNumber}" Value="True">
-           <Setter Property="Visibility" Value="Visible"/>
-          </DataTrigger>
-         </Style.Triggers>
-        </Style>
-       </local:WorkerNumberField.Style>
-      </local:WorkerNumberField>
+      Minimum="-1000000" Maximum="1000000000">
+      <local:WorkerNumberField.Style>
+       <Style TargetType="{x:Type local:WorkerNumberField}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsNumber}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </local:WorkerNumberField.Style>
+     </local:WorkerNumberField>
      <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
       <DatePicker.Style>
        <Style TargetType="DatePicker">
         <Setter Property="Visibility" Value="Collapsed"/>
-        <Setter Property="Height" Value="32"/>
         <Style.Triggers>
          <DataTrigger Binding="{Binding IsDate}" Value="True">
           <Setter Property="Visibility" Value="Visible"/>
@@ -64,24 +63,10 @@
        </Style>
       </DatePicker.Style>
      </DatePicker>
-     <ComboBox ItemsSource="{Binding Options}"
-               Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-               IsEditable="True">
-      <ComboBox.Style>
-       <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
-        <Setter Property="Visibility" Value="Collapsed"/>
-        <Style.Triggers>
-         <DataTrigger Binding="{Binding IsSelection}" Value="True">
-          <Setter Property="Visibility" Value="Visible"/>
-         </DataTrigger>
-        </Style.Triggers>
-       </Style>
-      </ComboBox.Style>
-     </ComboBox>
      <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
-               SelectedValuePath="Code"
-               SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-               IsEditable="False">
+       SelectedValuePath="Code"
+       SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+       IsEditable="False">
       <ComboBox.Style>
        <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
         <Setter Property="Visibility" Value="Collapsed"/>
@@ -93,11 +78,11 @@
        </Style>
       </ComboBox.Style>
      </ComboBox>
-     <CheckBox Content="Enabled" IsChecked="{Binding Checked, Mode=TwoWay}"
-               Foreground="White" Height="32">
+     <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}">
       <CheckBox.Style>
        <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
         <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="Foreground" Value="White"/>
         <Style.Triggers>
          <DataTrigger Binding="{Binding IsBoolean}" Value="True">
           <Setter Property="Visibility" Value="Visible"/>
@@ -109,8 +94,100 @@
     </Grid>
    </StackPanel>
   </DataTemplate>
-  <ItemsPanelTemplate x:Key="WorkerSectionWrap"><WrapPanel/></ItemsPanelTemplate>
+  <DataTemplate x:Key="ContractCompactField">
+   <StackPanel Width="164" Margin="5,4,5,5" ToolTip="{Binding Column}">
+    <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
+      Height="19" TextTrimming="CharacterEllipsis"/>
+    <Grid Height="32">
+     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+      <TextBox.Style>
+       <Style TargetType="TextBox" BasedOn="{StaticResource WorkerSectionInput}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsPlainText}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </TextBox.Style>
+     </TextBox>
+     <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+      Minimum="-1000000" Maximum="1000000000">
+      <local:WorkerNumberField.Style>
+       <Style TargetType="{x:Type local:WorkerNumberField}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsNumber}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </local:WorkerNumberField.Style>
+     </local:WorkerNumberField>
+     <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+      <DatePicker.Style>
+       <Style TargetType="DatePicker">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsDate}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </DatePicker.Style>
+     </DatePicker>
+     <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
+       SelectedValuePath="Code"
+       SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+       IsEditable="False">
+      <ComboBox.Style>
+       <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </ComboBox.Style>
+     </ComboBox>
+     <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}">
+      <CheckBox.Style>
+       <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Style.Triggers>
+         <DataTrigger Binding="{Binding IsBoolean}" Value="True">
+          <Setter Property="Visibility" Value="Visible"/>
+         </DataTrigger>
+        </Style.Triggers>
+       </Style>
+      </CheckBox.Style>
+     </CheckBox>
+    </Grid>
+   </StackPanel>
+  </DataTemplate>
 
+  <DataTemplate x:Key="ContractFlag">
+   <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
+     Style="{StaticResource PwrCheckBox}"
+     Foreground="#F0F0F3" FontSize="13" Height="34" Width="238" Margin="3,0,2,0"
+     ToolTip="{Binding Column}"/>
+  </DataTemplate>
+  <DataTemplate x:Key="ContractRoleFlag">
+   <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
+     Style="{StaticResource PwrCheckBox}"
+     Foreground="#F0F0F3" FontSize="12" Height="32" Width="122" Margin="2,0,0,0"
+     ToolTip="{Binding Column}"/>
+  </DataTemplate>
+  <DataTemplate x:Key="ContractBiographyField">
+   <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+     Style="{StaticResource PwrMultilineField}"
+     Width="488" Height="177" MaxLength="5000" Margin="3,0,0,0"
+     VerticalScrollBarVisibility="Auto"
+     ToolTip="Contract biography, maximum 5,000 characters."/>
+  </DataTemplate>
+  <ItemsPanelTemplate x:Key="ContractWrap"><WrapPanel/></ItemsPanelTemplate>
  </UserControl.Resources>
  <Canvas Width="1672" Height="941" Background="#0B0C11" ClipToBounds="True">
   <!-- The eight panels follow the supplied 1672 by 941 contract artwork. -->
@@ -258,112 +335,121 @@
              FontFamily="{StaticResource HeaderFont}" FontSize="19"
              Foreground="White" TextAlignment="Center"/>
 
-  <!-- Employer visual well in the upper-left panel. -->
+  <!-- Employer logo and fixed contractual identity fields. -->
   <Border Canvas.Left="31" Canvas.Top="69" Width="152" Height="153"
-          BorderBrush="#44454D" BorderThickness="1" Background="#101115">
-   <TextBlock Text="COMPANY" Foreground="#7A7B83" FontSize="13"
-              VerticalAlignment="Center" HorizontalAlignment="Center"
-              FontFamily="{StaticResource HeaderFont}"/>
+    BorderBrush="#44454D" BorderThickness="1" Background="#101115">
+   <Grid>
+    <TextBlock Text="COMPANY LOGO" Foreground="#7A7B83" FontSize="12"
+       VerticalAlignment="Center" HorizontalAlignment="Center"
+       FontFamily="{StaticResource HeaderFont}"/>
+    <Image Source="{Binding ContractCompanyLogo}" Stretch="Uniform" Margin="4"/>
+   </Grid>
   </Border>
-  <TextBlock Canvas.Left="31" Canvas.Top="237" Width="152" Height="53"
-             Text="{Binding SelectedContract.Company}" TextWrapping="Wrap"
-             TextAlignment="Center" Foreground="#E0E1E6" FontSize="13"/>
-  <ScrollViewer Canvas.Left="193" Canvas.Top="66"
-                Width="351" Height="238"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <TextBlock Canvas.Left="31" Canvas.Top="235" Width="152" Height="58"
+    Text="{Binding ContractCompanyName}" TextWrapping="Wrap"
+    TextAlignment="Center" Foreground="#E0E1E6" FontSize="13"/>
+  <ScrollViewer Canvas.Left="193" Canvas.Top="66" Width="351" Height="238"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <ItemsControl ItemsSource="{Binding ContractPanels[0].Fields}"
-                 ItemTemplate="{StaticResource WorkerSectionField}"
-                 ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+      ItemTemplate="{StaticResource ContractCompactField}"
+      ItemsPanel="{StaticResource ContractWrap}"/>
   </ScrollViewer>
-  <ScrollViewer Canvas.Left="23" Canvas.Top="374"
-                Width="520" Height="516"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-   <ItemsControl ItemsSource="{Binding ContractPanels[1].Fields}"
-                 ItemTemplate="{StaticResource WorkerSectionField}"
-                 ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+  <!-- Roster assignments and any genuinely unmapped database fields. -->
+  <ScrollViewer Canvas.Left="23" Canvas.Top="374" Width="520" Height="516"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel>
+    <ItemsControl ItemsSource="{Binding ContractPanels[1].Fields}"
+       ItemTemplate="{StaticResource ContractField}"
+       ItemsPanel="{StaticResource ContractWrap}"/>
+    <TextBlock Text="ADDITIONAL DATABASE FIELDS" Margin="10,14,0,8"
+       FontFamily="{StaticResource HeaderFont}" FontSize="15" Foreground="#ECBCBF"
+       Visibility="{Binding HasUnmappedContractFields, Converter={StaticResource BooleanVisibility}}"/>
+    <ItemsControl ItemsSource="{Binding ContractUnmappedFields}"
+       ItemTemplate="{StaticResource ContractField}"
+       ItemsPanel="{StaticResource ContractWrap}"/>
+   </StackPanel>
   </ScrollViewer>
-  <ScrollViewer Canvas.Left="574" Canvas.Top="65"
-                Width="520" Height="389"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <!-- Wages and appearance-related compensation. -->
+  <ScrollViewer Canvas.Left="574" Canvas.Top="65" Width="520" Height="389"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <ItemsControl ItemsSource="{Binding ContractPanels[2].Fields}"
-                 ItemTemplate="{StaticResource WorkerSectionField}"
-                 ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+      ItemTemplate="{StaticResource ContractField}"
+      ItemsPanel="{StaticResource ContractWrap}"/>
   </ScrollViewer>
-  <ScrollViewer Canvas.Left="574" Canvas.Top="530"
-                Width="520" Height="359"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <!-- Active gimmick, presentation and appearance. -->
+  <ScrollViewer Canvas.Left="574" Canvas.Top="530" Width="520" Height="359"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <ItemsControl ItemsSource="{Binding ContractPanels[3].Fields}"
-                 ItemTemplate="{StaticResource WorkerSectionField}"
-                 ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+      ItemTemplate="{StaticResource ContractField}"
+      ItemsPanel="{StaticResource ContractWrap}"/>
   </ScrollViewer>
-  <ScrollViewer Canvas.Left="1120" Canvas.Top="66"
-                Width="512" Height="146"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <!-- Eight distinct contract role flags. -->
+  <ScrollViewer Canvas.Left="1120" Canvas.Top="66" Width="512" Height="146"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <ItemsControl ItemsSource="{Binding ContractPanels[4].Fields}"
-                 ItemTemplate="{StaticResource WorkerSectionField}"
-                 ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+      ItemTemplate="{StaticResource ContractRoleFlag}"
+      ItemsPanel="{StaticResource ContractWrap}"/>
   </ScrollViewer>
-  <ScrollViewer Canvas.Left="1120" Canvas.Top="288"
-                Width="512" Height="165"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <!-- Actual contractual obligations and clauses. -->
+  <ScrollViewer Canvas.Left="1120" Canvas.Top="288" Width="512" Height="165"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <ItemsControl ItemsSource="{Binding ContractPanels[5].Fields}"
-                 ItemTemplate="{StaticResource WorkerSectionField}"
-                 ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+      ItemTemplate="{StaticResource ContractFlag}"
+      ItemsPanel="{StaticResource ContractWrap}"/>
   </ScrollViewer>
-  <ScrollViewer Canvas.Left="1120" Canvas.Top="528"
-                Width="512" Height="100"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <!-- Contract worker identity. The Employee foreign key is maintained by PWR. -->
+  <ScrollViewer Canvas.Left="1120" Canvas.Top="528" Width="512" Height="100"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <ItemsControl ItemsSource="{Binding ContractPanels[6].Fields}"
-                 ItemTemplate="{StaticResource WorkerSectionField}"
-                 ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+      ItemTemplate="{StaticResource ContractField}"
+      ItemsPanel="{StaticResource ContractWrap}"/>
   </ScrollViewer>
-  <ScrollViewer Canvas.Left="1120" Canvas.Top="698"
-                Width="512" Height="193"
-                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <!-- Real tblContract.Biography instead of example text fields. -->
+  <ScrollViewer Canvas.Left="1120" Canvas.Top="698" Width="512" Height="193"
+    VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <ItemsControl ItemsSource="{Binding ContractPanels[7].Fields}"
-                 ItemTemplate="{StaticResource WorkerSectionField}"
-                 ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+      ItemTemplate="{StaticResource ContractBiographyField}"/>
   </ScrollViewer>
-  <!-- Save and navigation sit below the contract panels, as on Skills. -->
-  <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="911"
-          Width="92" Height="24" Content="WORKER SECTIONS" FontSize="12"
-          Style="{StaticResource PwrMenuButton}"
-          Click="WorkerSections_Click"/>
+  <!-- Same centralized menu button as the Contracts selection page. -->
+  <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="901"
+    Width="180" Height="38" Content="WORKER SECTIONS" FontSize="15"
+    Margin="0" Style="{StaticResource PwrMenuButton}"
+    Click="WorkerSections_Click"/>
   <Popup x:Name="WorkerSectionsPopup"
-         PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
-         DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
-         Placement="Top" StaysOpen="False" AllowsTransparency="True">
+    PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
+    DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
+    Placement="Top" StaysOpen="False" AllowsTransparency="True">
    <Border Width="241" Background="#17181D" BorderBrush="#47494F"
-           BorderThickness="1" Padding="10,8">
+     BorderThickness="1" Padding="10,8">
     <StackPanel>
      <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}"
-                FontSize="19" TextAlignment="Center" Foreground="White"
-                Margin="0,0,0,8"/>
+       FontSize="19" TextAlignment="Center" Foreground="White" Margin="0,0,0,8"/>
      <ItemsControl ItemsSource="{Binding Navigation}">
       <ItemsControl.ItemTemplate>
        <DataTemplate>
         <Button Content="{Binding Label}" Command="{Binding Command}"
-                Style="{StaticResource PwrMenuButton}"
-                Width="211" Height="39" FontSize="15" Margin="0,0,0,4"/>
+          Style="{StaticResource PwrMenuButton}"
+          Width="211" Height="39" FontSize="15" Margin="0,0,0,4"/>
        </DataTemplate>
       </ItemsControl.ItemTemplate>
      </ItemsControl>
     </StackPanel>
    </Border>
   </Popup>
-  <Button Canvas.Left="124" Canvas.Top="911" Width="88" Height="24"
-          Content="SELECTION" FontSize="12"
-          Command="{Binding ContractSelectionCommand}"
-          Style="{StaticResource PwrMenuButton}"/>
-  <Button Canvas.Left="218" Canvas.Top="911" Width="92" Height="24"
-          Content="SAVE" FontSize="13" Command="{Binding SaveCommand}"
-          IsEnabled="{Binding Available}"
-          Style="{StaticResource PwrMenuButton}"/>
-  <Button Canvas.Left="316" Canvas.Top="911" Width="92" Height="24"
-          Content="BACK" FontSize="13" Command="{Binding BackCommand}"
-          Style="{StaticResource PwrMenuButton}"/>
-  <TextBlock Canvas.Left="436" Canvas.Top="908" Width="1175" Height="32"
-             Text="{Binding Status}" TextTrimming="CharacterEllipsis"
-             VerticalAlignment="Center" Foreground="#BFC0C8" FontSize="12"/>
+  <Button Canvas.Left="215" Canvas.Top="901" Width="162" Height="38"
+    Content="SELECTION" FontSize="15" Margin="0"
+    Command="{Binding ContractSelectionCommand}"
+    Style="{StaticResource PwrMenuButton}"/>
+  <Button Canvas.Left="388" Canvas.Top="901" Width="136" Height="38"
+    Content="SAVE" FontSize="15" Margin="0"
+    Command="{Binding SaveCommand}"
+    IsEnabled="{Binding Available}"
+    Style="{StaticResource PwrMenuButton}"/>
+  <Button Canvas.Left="535" Canvas.Top="901" Width="136" Height="38"
+    Content="BACK" FontSize="15" Margin="0"
+    Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}"/>
+  <TextBlock Canvas.Left="690" Canvas.Top="903" Width="938" Height="34"
+    Text="{Binding Status}" TextTrimming="CharacterEllipsis"
+    VerticalAlignment="Center" Foreground="#BFC0C8" FontSize="12"/>
  </Canvas>
 </UserControl>
