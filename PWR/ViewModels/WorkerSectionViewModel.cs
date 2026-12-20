@@ -191,10 +191,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["Name"] = "Name",
-            ["ShortName"] = "ShortName",
+            ["ShortName"] = "Short Name",
             ["Picture"] = "Picture",
             ["Wrestler"] = "Wrestler",
-            ["PartTime"] = "PartTime",
+            ["PartTime"] = "Part_Time",
             ["RoleManager"] = "Manager",
             ["Personality"] = "Personality",
             ["PlayByPlay"] = "PlayByPlay",
@@ -210,6 +210,25 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         if (_contractWorkerGeneral is null) return null;
         if (column.Equals("Biography", StringComparison.OrdinalIgnoreCase))
             return _contractWorkerGeneral.Biography;
+        // General stores two gimmick identities. Use the contract's existing
+        // alignment where possible, otherwise prefer a populated face gimmick.
+        if (column.Equals("Gimmick", StringComparison.OrdinalIgnoreCase)
+            || column.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
+        {
+            var alignment = _selectedRecord?.Values.TryGetValue("Alignment", out var rawAlignment) == true
+                ? Convert.ToString(rawAlignment, CultureInfo.InvariantCulture) : null;
+            var heel = alignment == "2";
+            var suffix = column.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase)
+                ? "_Basis" : "";
+            var first = (heel ? "HeelGimmicks" : "FaceGimmicks") + suffix;
+            var second = (heel ? "FaceGimmicks" : "HeelGimmicks") + suffix;
+            if (_contractWorkerGeneral.Values.TryGetValue(first, out var primary)
+                && primary is not null && !string.IsNullOrWhiteSpace(Convert.ToString(primary)))
+                return primary;
+            if (_contractWorkerGeneral.Values.TryGetValue(second, out var secondary))
+                return secondary;
+            return null;
+        }
         return SharedContractColumns.TryGetValue(column, out var source)
             && _contractWorkerGeneral.Values.TryGetValue(source, out var value)
                 ? value : null;
