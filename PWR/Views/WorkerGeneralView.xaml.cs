@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using PWR.ViewModels;
+using PWR.Editor;
 
 namespace PWR.Views;
 
@@ -45,10 +46,10 @@ public sealed class WorkerGeneralDesignData
     public IReadOnlyList<WorkerGeneralField> Status { get; } = Make(WorkerGeneralLayout.Status, true);
     public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
     public IReadOnlyList<string> InRingStatusOptions { get; } = ["Active", "Retired", "Not a Wrestler"];
-    public IReadOnlyList<int> FameOptions { get; } = Enumerable.Range(0, 256).ToArray();
+    public IReadOnlyList<WorkerOption> FameOptions { get; } = WorkerEditorLookups.Famous;
     public string GameStatus { get; set; } = "Active";
     public string InRingStatus { get; set; } = "Active";
-    public int FameLevel { get; set; }
+    public int FameLevel { get; set; } = 1;
     public bool FameAvailable => true;
     public IReadOnlyList<WorkerGeneralField> Locations { get; } = Make(WorkerGeneralLayout.Locations, true);
     public IReadOnlyList<WorkerGeneralField> Languages { get; } = Make(WorkerGeneralLayout.Languages);
@@ -71,7 +72,7 @@ public sealed class WorkerGeneralDesignData
                     ? typeof(int) : typeof(string);
             object? value = flags ? d.Column is "Wrestler" or "Active" or "USA"
                 : type == typeof(DateTime) ? d.Column == "Born" ? new DateTime(1990, 5, 12) : null
-                : type == typeof(int) ? 75 : d.Column switch
+                : type == typeof(int) ? d.Column.StartsWith("Speak", StringComparison.OrdinalIgnoreCase) ? 4 : 75 : d.Column switch
                 {
                     "Name" => "Sample Wrestler",
                     "Short Name" => "Sample",
@@ -108,10 +109,11 @@ public sealed class WorkerGeneralDesignField
     public bool IsDate { get; set; }
     public bool IsNumber { get; set; }
     public bool IsSelection { get; set; }
-    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection;
+    public bool IsCodedSelection { get; set; }
+    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection && !IsCodedSelection;
     public DateTime? Date { get; set; }
     public IReadOnlyList<string> Options { get; set; } = Array.Empty<string>();
-    public IReadOnlyList<string> LanguageOptions { get; } =
-        Enumerable.Range(0, 101)
-            .Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+    public IReadOnlyList<WorkerOption> CodeOptions { get; set; } = WorkerEditorLookups.LanguageProficiency;
+    public int? SelectedCode { get; set; } = 4;
+    public IReadOnlyList<WorkerOption> LanguageOptions => WorkerEditorLookups.LanguageProficiency;
 }
