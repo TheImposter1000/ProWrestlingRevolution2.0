@@ -22,6 +22,13 @@ public sealed record WorkerSectionData(
     string? Error = null)
 {
     public bool Available => Error is null;
+
+    // tblContract reference labels are loaded from the selected Access database,
+    // never from fabricated company, worker, brand or moveset lists.
+    public IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ReferenceOptions { get; init; }
+        = new Dictionary<string, IReadOnlyList<WorkerOption>>(StringComparer.OrdinalIgnoreCase);
+    public IReadOnlyDictionary<int, string> EmployerLogos { get; init; }
+        = new Dictionary<int, string>();
 }
 
 /// <summary>
@@ -79,6 +86,87 @@ public sealed class WorkerSectionDatabaseService
             c.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Name)
             .FirstOrDefault(name => name is not null);
 
+    private static IReadOnlyList<WorkerOption> ReadReferences(
+        OleDbConnection connection, string table,
+        string[] ids, string[] labels)
+    {
+        try
+        {
+            var columns = Columns(connection, table);
+            var id = FindColumn(columns, ids);
+            var label = FindColumn(columns, labels);
+            if (id is null || label is null) return [];
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT " + Quote(id) + ", " + Quote(label)
+                + " FROM " + Quote(table) + " WHERE " + Quote(id) + " IS NOT NULL";
+            using var reader = command.ExecuteReader();
+            var result = new List<WorkerOption>();
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(0)) continue;
+                if (!int.TryParse(Convert.ToString(reader.GetValue(0), CultureInfo.InvariantCulture),
+                        NumberStyles.Integer, CultureInfo.InvariantCulture, out var code)) continue;
+                var name = reader.IsDBNull(1) ? "" :
+                    Convert.ToString(reader.GetValue(1), CultureInfo.CurrentCulture) ?? "";
+                if (!string.IsNullOrWhiteSpace(name))
+                    result.Add(new WorkerOption(code, name));
+            }
+            return result.DistinctBy(option => option.Code).OrderBy(option => option.Label).ToArray();
+        }
+        catch (OleDbException) { return []; }
+    }
+
+    private static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ContractReferences(
+        OleDbConnection connection)
+    {
+        var references = new Dictionary<string, IReadOnlyList<WorkerOption>>(
+            StringComparer.OrdinalIgnoreCase);
+        var company = ReadReferences(connection, "tblCompany",
+            ["UID", "CompanyUID"], ["Name", "CompanyName", "Initials"]);
+        if (company.Count > 0) references["Employer"] = company;
+        var manager = ReadReferences(connection, "tblWorker",
+            ["WorkerUID", "UID"], ["Name", "ShortName"]);
+        if (manager.Count > 0) references["Manager"] = manager;
+        var movesets = ReadReferences(connection, "tblMoveSet",
+            ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
+        if (movesets.Count > 0) references["Moveset"] = movesets;
+        var brand = ReadReferences(connection, "tblCompanyBrand",
+            ["UID", "BrandUID"], ["Name", "BrandName"]);
+        if (brand.Count == 0)
+            brand = ReadReferences(connection, "tblBrand",
+                ["UID", "BrandUID"], ["Name", "BrandName"]);
+        if (brand.Count > 0) references["Brand"] = brand;
+        return references;
+    }
+
+    private static IReadOnlyDictionary<int, string> ContractEmployerLogos(
+        OleDbConnection connection)
+    {
+        try
+        {
+            var columns = Columns(connection, "tblCompany");
+            var id = FindColumn(columns, "UID", "CompanyUID");
+            var picture = FindColumn(columns, "Logo", "LogoName", "Picture", "LogoFileName");
+            if (id is null || picture is null) return new Dictionary<int, string>();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT " + Quote(id) + ", " + Quote(picture)
+                + " FROM [tblCompany] WHERE " + Quote(id) + " IS NOT NULL";
+            using var reader = command.ExecuteReader();
+            var result = new Dictionary<int, string>();
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(0) || reader.IsDBNull(1)) continue;
+                if (!int.TryParse(Convert.ToString(reader.GetValue(0), CultureInfo.InvariantCulture),
+                        NumberStyles.Integer, CultureInfo.InvariantCulture, out var code)) continue;
+                var file = Convert.ToString(reader.GetValue(1), CultureInfo.CurrentCulture);
+                if (!string.IsNullOrWhiteSpace(file))
+                    result[code] = file;
+            }
+            return result;
+        }
+        catch (OleDbException) { return new Dictionary<int, string>(); }
+    }
+
     public WorkerSectionData Read(WorkerSectionDefinition section, object workerUid)
     {
         ArgumentNullException.ThrowIfNull(workerUid);
@@ -130,7 +218,14 @@ public sealed class WorkerSectionDatabaseService
                 ?? section.Label + " #" + Convert.ToString(key, CultureInfo.InvariantCulture);
             records.Add(new WorkerSectionRow(key, values, label));
         }
-        return new WorkerSectionData(section, rowKey, foreignKey, columns, records);
+        var contracts = section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase);
+        return new WorkerSectionData(section, rowKey, foreignKey, columns, records)
+        {
+            ReferenceOptions = contracts ? ContractReferences(connection) :
+                new Dictionary<string, IReadOnlyList<WorkerOption>>(),
+            EmployerLogos = contracts ? ContractEmployerLogos(connection) :
+                new Dictionary<int, string>()
+        };
     }
 
     private static object ConvertInput(object? input, WorkerSectionColumn column)
