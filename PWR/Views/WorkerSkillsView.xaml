@@ -30,31 +30,24 @@
     <Border Canvas.Left="13" Canvas.Top="25" Width="535" Height="644" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
     <Border Canvas.Left="16" Canvas.Top="29" Width="529" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <Path Canvas.Left="16" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <TextBlock Canvas.Left="113" Canvas.Top="36" Width="335" Height="26" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#F4F4F6" TextAlignment="Center" Text="IN-RING SKILLS"/>
     <Border Canvas.Left="13" Canvas.Top="690" Width="535" Height="203" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
     <Border Canvas.Left="16" Canvas.Top="694" Width="529" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <Path Canvas.Left="16" Canvas.Top="693" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <TextBlock Canvas.Left="113" Canvas.Top="701" Width="335" Height="26" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#F4F4F6" TextAlignment="Center" Text="EXPERIENCE &amp; REPUTATION"/>
     <Border Canvas.Left="562" Canvas.Top="25" Width="526" Height="268" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
     <Border Canvas.Left="565" Canvas.Top="29" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <Path Canvas.Left="565" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <TextBlock Canvas.Left="662" Canvas.Top="36" Width="326" Height="26" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#F4F4F6" TextAlignment="Center" Text="PHYSICAL SKILLS"/>
     <Border Canvas.Left="562" Canvas.Top="311" Width="526" Height="358" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
     <Border Canvas.Left="565" Canvas.Top="315" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <Path Canvas.Left="565" Canvas.Top="314" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <TextBlock Canvas.Left="662" Canvas.Top="322" Width="326" Height="26" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#F4F4F6" TextAlignment="Center" Text="ENTERTAINMENT SKILLS"/>
     <Border Canvas.Left="562" Canvas.Top="690" Width="526" Height="203" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
     <Border Canvas.Left="565" Canvas.Top="694" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <Path Canvas.Left="565" Canvas.Top="693" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <TextBlock Canvas.Left="662" Canvas.Top="701" Width="326" Height="26" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#F4F4F6" TextAlignment="Center" Text="BROADCAST &amp; OFFICIALS"/>
     <Border Canvas.Left="1108" Canvas.Top="25" Width="526" Height="288" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
     <Border Canvas.Left="1111" Canvas.Top="29" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <Path Canvas.Left="1111" Canvas.Top="28" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <TextBlock Canvas.Left="1208" Canvas.Top="36" Width="326" Height="26" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#F4F4F6" TextAlignment="Center" Text="SCOUTING SKILLS"/>
     <Border Canvas.Left="1108" Canvas.Top="332" Width="526" Height="561" BorderBrush="#65656B" BorderThickness="1.5" Background="#101116"/>
     <Border Canvas.Left="1111" Canvas.Top="336" Width="520" Height="42" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333A" Offset="0"/><GradientStop Color="#27272E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
     <Path Canvas.Left="1111" Canvas.Top="335" Data="M0,0 L82,0 L74,9 L23,9 L0,34 Z" Fill="#D5121C"/>
-    <TextBlock Canvas.Left="1208" Canvas.Top="343" Width="326" Height="26" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#F4F4F6" TextAlignment="Center" Text="POTENTIAL"/>
     <!-- Place the supplied 1672x941 PNG in Skins/Backgrounds to replace the vector panel artwork. -->
     <Image Source="{x:Static services:SkinAssets.WorkerSkillsBackground}" Canvas.Left="0" Canvas.Top="0"
            Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
