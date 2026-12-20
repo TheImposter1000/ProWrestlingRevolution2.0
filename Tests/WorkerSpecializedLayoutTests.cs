@@ -71,15 +71,15 @@ public sealed class WorkerSpecializedLayoutTests
         {
             StringAssert.Contains(xaml, "WORKER SECTIONS");
             StringAssert.Contains(xaml, "ItemsSource=\"{Binding Navigation}\"");
-            StringAssert.Contains(xaml, "Style=\"{StaticResource PwrMenuButton}\"");
+            StringAssert.Contains(xaml, "Style=\"{StaticResource SkillsBottomButton}\"");
             StringAssert.Contains(xaml, "Click=\"WorkerSections_Click\"");
             StringAssert.Contains(xaml, "WorkerSectionsPopup");
-            StringAssert.Contains(xaml, "Back to General");
+            StringAssert.Contains(xaml, "Content=\"BACK\"");
         }
 
-        Assert.AreEqual(9, WorkerSectionCatalog.Sections.Count);
-        Assert.AreEqual(9, new WorkerSkillsDesignData().Navigation.Count);
-        Assert.AreEqual(9, new WorkerPopularityDesignData().Navigation.Count);
+        Assert.AreEqual(8, WorkerSectionCatalog.Sections.Count);
+        Assert.AreEqual(8, new WorkerSkillsDesignData().Navigation.Count);
+        Assert.AreEqual(8, new WorkerPopularityDesignData().Navigation.Count);
     }
 
     [TestMethod]
@@ -94,7 +94,7 @@ public sealed class WorkerSpecializedLayoutTests
             StringAssert.Contains(popularity, "FieldMap[" + field + "]");
         StringAssert.Contains(shell, "views:WorkerSkillsView");
         StringAssert.Contains(shell, "views:WorkerPopularityView");
-        StringAssert.Contains(skills, "SAVE SKILLS");
-        StringAssert.Contains(popularity, "SAVE POPULARITY");
+        StringAssert.Contains(skills, "Content=\"SAVE\"");
+        StringAssert.Contains(popularity, "Content=\"SAVE\"");
     }
 }
