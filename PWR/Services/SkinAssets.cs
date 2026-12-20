@@ -19,6 +19,12 @@ public static class SkinAssets
     public static BitmapSource? NavigationLowerBar { get; } = Load("LowerBars", "TitleScreen.png");
     public static BitmapSource? DatabaseEditor { get; } = Load("Backgrounds", "Database_Editor.png");
     public static BitmapSource? WorkerEditor { get; } = Load("Backgrounds", "Worker_Editor.png");
+    // Optional user-supplied full-resolution PNG designs. Both editors also
+    // provide a vector panel fallback when these files are not installed.
+    public static BitmapSource? WorkerSkillsBackground { get; } =
+        Load("Backgrounds", "Worker_Skills.png");
+    public static BitmapSource? WorkerPopularityBackground { get; } =
+        Load("Backgrounds", "Worker_Popularity.png");
 
     private static BitmapSource? Load(string folder, string name)
     {
