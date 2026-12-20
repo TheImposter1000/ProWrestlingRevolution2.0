@@ -34,8 +34,8 @@ public sealed class WorkerGeneralField : ViewModelBase
         "Sexuality", "Hair", "Race", "Gender", "Nationality", "Pronouns",
         "BasedIn", "Hometown", "CompetesAgainst", "Relationship", "BodyType",
         "Style", "Loyalty", "LoyaltyType", "Moveset", "Mask",
-        "FaceGimmicks", "FaceGimmicks_Basis", "HeelGimmicks",
-        "HeelGimmicks_Basis", "CareerGoals"
+        // Gimmick names are free-text fields. Only the basis fields have preset choices.
+        "FaceGimmicks_Basis", "HeelGimmicks_Basis", "CareerGoals"
     };
     public string Column { get; }
     public string Label { get; }
