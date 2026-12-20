@@ -267,6 +267,8 @@ public sealed class WorkerGeneralDatabaseService
         using var connection = Open(writable: true);
         var workerColumns = Columns(connection, "tblWorker");
         var bioColumns = Columns(connection, "tblWorkerBio");
+        var healthColumns = healthSubmitted is { Count: > 0 }
+            ? Columns(connection, "tblWorkerHealth") : null;
         var bioField = BiographyColumn(bioColumns);
         if (!workerColumns.TryGetValue("WorkerUID", out var id))
             throw new InvalidOperationException("tblWorker is missing WorkerUID.");
@@ -335,8 +337,7 @@ public sealed class WorkerGeneralDatabaseService
 
             if (healthSubmitted is { Count: > 0 })
             {
-                var healthColumns = Columns(connection, "tblWorkerHealth");
-                if (healthColumns.TryGetValue("WorkerUID", out _))
+                if (healthColumns is not null && healthColumns.TryGetValue("WorkerUID", out _))
                 {
                     var healthChanges = healthSubmitted
                         .Where(kv => !kv.Key.Equals("WorkerUID", StringComparison.OrdinalIgnoreCase) && healthColumns.ContainsKey(kv.Key))
