@@ -124,7 +124,35 @@
     <ComboBox Canvas.Left="1415" Canvas.Top="780" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialColour].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialColour].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialColour].Available}" ToolTip="PotentialColour"/>
     <TextBlock Canvas.Left="1133" Canvas.Top="848" Width="271" Height="22" Text="Potential Refereeing" FontSize="15" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis" ToolTip="PotentialRefereeing"/>
     <ComboBox Canvas.Left="1415" Canvas.Top="843" Width="192" Height="28" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding FieldMap[PotentialRefereeing].CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding FieldMap[PotentialRefereeing].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[PotentialRefereeing].Available}" ToolTip="PotentialRefereeing"/>
-    <TextBlock Canvas.Left="18" Canvas.Top="910" Width="1010" Height="25" Text="{Binding Status}" Foreground="#D7D7DA" FontSize="12" TextTrimming="CharacterEllipsis"/>
+    <!-- Restored worker section navigation, using the established PWR medium-button visuals.
+         The flyout avoids moving or covering the supplied seven/eleven panel layout
+         except while the user actively chooses a different section. -->
+    <Button x:Name="WorkerSectionsButton" Canvas.Left="14" Canvas.Top="900"
+            Width="192" Height="36" Content="WORKER SECTIONS" FontSize="14"
+            Style="{StaticResource PwrMenuButton}" Margin="0"
+            Click="WorkerSections_Click" ToolTip="Switch between worker editor sections"/>
+    <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
+           Placement="Top" StaysOpen="False" AllowsTransparency="True"
+           PopupAnimation="Fade">
+        <Border Width="241" Background="#17181D" BorderBrush="#47494F"
+                BorderThickness="1" Padding="10,8" CornerRadius="3">
+            <StackPanel>
+                <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}"
+                           FontSize="19" Foreground="White" TextAlignment="Center"
+                           Margin="0,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding Navigation}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Label}" Command="{Binding Command}"
+                                    Style="{StaticResource PwrMenuButton}" Width="211" Height="39"
+                                    FontSize="15" Margin="0,0,0,4"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </Popup>
+    <TextBlock Canvas.Left="223" Canvas.Top="910" Width="830" Height="25" Text="{Binding Status}" Foreground="#D7D7DA" FontSize="12" TextTrimming="CharacterEllipsis"/>
     <Button Canvas.Left="1100" Canvas.Top="901" Width="145" Height="35" Content="Reload" Command="{Binding RefreshCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
     <Button Canvas.Left="1260" Canvas.Top="901" Width="175" Height="35" Content="Back to General" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
     <Button Canvas.Left="1451" Canvas.Top="901" Width="190" Height="35" Content="SAVE SKILLS" Command="{Binding SaveCommand}" IsEnabled="{Binding Available}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
