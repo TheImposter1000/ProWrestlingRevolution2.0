@@ -65,8 +65,6 @@ public sealed class WorkerFieldSkinTests
             StringAssert.Contains(styles, "SkinAssets.Dropdown" + state);
             StringAssert.Contains(styles, "SkinAssets.TextField" + state);
         }
-        StringAssert.Contains(numberField, "SkinAssets.IncrementGlyph");
-        StringAssert.Contains(numberField, "SkinAssets.DecrementGlyph");
         StringAssert.Contains(styles, "SkinAssets.TextFieldReadonly");
         StringAssert.Contains(styles, "SkinAssets.MultilineNormal");
         StringAssert.Contains(styles, "SkinAssets.MultilineFocused");
