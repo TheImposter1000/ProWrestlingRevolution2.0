@@ -25,21 +25,23 @@
  </UserControl.Resources>
  <Grid>
   <!-- Original FieldPack image, with transparent click targets over its built-in arrows. -->
-  <Image Stretch="Fill" IsHitTestVisible="False">
-   <Image.Style>
-    <Style TargetType="Image">
-     <Setter Property="Source" Value="{x:Static services:SkinAssets.NumberFieldNormal}"/>
+  <!-- Render the original 112x32 FieldPack PNG without stretching its arrow
+       artwork. Only the plain center expands to the control width. -->
+  <skin:PwrFieldSurface RightSlice="21" IsHitTestVisible="False">
+   <skin:PwrFieldSurface.Style>
+    <Style TargetType="{x:Type skin:PwrFieldSurface}">
+     <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldNormal}"/>
      <Style.Triggers>
       <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType={x:Type local:WorkerNumberField}}}" Value="True">
-       <Setter Property="Source" Value="{x:Static services:SkinAssets.NumberFieldFocused}"/>
+       <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldFocused}"/>
       </DataTrigger>
       <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType={x:Type local:WorkerNumberField}}}" Value="False">
-       <Setter Property="Source" Value="{x:Static services:SkinAssets.NumberFieldDisabled}"/>
+       <Setter Property="Skin" Value="{x:Static services:SkinAssets.NumberFieldDisabled}"/>
       </DataTrigger>
      </Style.Triggers>
     </Style>
-   </Image.Style>
-  </Image>
+   </skin:PwrFieldSurface.Style>
+  </skin:PwrFieldSurface>
   <Grid Margin="1">
    <Grid.ColumnDefinitions>
     <ColumnDefinition Width="*"/>
