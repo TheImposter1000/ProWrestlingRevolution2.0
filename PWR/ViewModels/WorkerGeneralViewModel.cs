@@ -212,10 +212,10 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
                 throw new ArgumentException("A worker name is required.");
             var writingBiography = !IsExisting || Biography != _originalBiography;
             if (writingBiography) DescriptiveTextRules.Validate(Biography, nameof(Biography));
-            var values = _fields.Values.Where(f => f.Available && (!IsExisting || f.IsDirty)).ToDictionary(
+            var values = _fields.Values.Where(f => f.Available && f.IsDirty).ToDictionary(
                 f => f.Column, f => f.IsBoolean ? (object)f.Checked : f.Text,
                 StringComparer.OrdinalIgnoreCase);
-            if (_pictureColumnExists && (!IsExisting || PictureName != _originalPictureName))
+            if (_pictureColumnExists && PictureName != _originalPictureName)
                 values["Picture"] = PictureName;
             _workerUid = _database.Save(_workerUid, values, writingBiography ? Biography : null);
             return true;
