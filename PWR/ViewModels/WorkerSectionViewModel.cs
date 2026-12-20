@@ -191,11 +191,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             image.Freeze();
             ContractCompanyLogo = image;
-
-
         }
-
-
         catch (Exception) { /* A missing logo must not prevent contract editing. */ }
     }
 
