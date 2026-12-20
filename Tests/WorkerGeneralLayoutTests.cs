@@ -18,7 +18,7 @@ public sealed class WorkerGeneralLayoutTests
             WorkerGeneralLayout.Languages, WorkerGeneralLayout.Other
         };
         var columns = groups.SelectMany(group => group.Select(field => field.Column)).ToArray();
-        Assert.AreEqual(72, columns.Length);
+        Assert.AreEqual(74, columns.Length);
         Assert.AreEqual(columns.Length, columns.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.IsFalse(columns.Contains("WorkerUID"));
         Assert.IsFalse(columns.Contains("Picture"));
@@ -39,7 +39,7 @@ public sealed class WorkerGeneralLayoutTests
             WorkerGeneralLayout.Status.Select(f => f.Column).ToArray());
         CollectionAssert.AreEqual(
             new[] { "Active", "LeftTheBusiness", "Deceased", "Dead",
-                "Retired", "NonWrestler", "Famous" },
+                "Retired", "NonWrestler", "Famous", "GameStatus", "InRingStatus" },
             WorkerGeneralLayout.StatusStorage.Select(f => f.Column).ToArray());
         CollectionAssert.AreEqual(
             new[] { "USA", "Canada", "Mexico", "SouthAmerica", "Japan", "UK", "Europe",
@@ -51,22 +51,22 @@ public sealed class WorkerGeneralLayoutTests
     public void FameIsNumericAndNotABooleanCheckbox()
     {
         var fame = new WorkerGeneralField("Famous", "Fame");
-        fame.Load((byte)7, typeof(byte));
+        fame.Load((byte)4, typeof(byte));
         Assert.IsFalse(fame.IsBoolean);
-        Assert.IsTrue(fame.IsNumber);
-        Assert.AreEqual("7", fame.Text);
+        Assert.IsTrue(fame.IsCodedSelection);
+        Assert.AreEqual("4", fame.Text);
     }
 
     [TestMethod]
     public void LanguagesExposeSelectableProficiencyValuesWithoutChangingDatabaseType()
     {
         var language = new WorkerGeneralField("Speak_English", "English");
-        language.Load((byte)75, typeof(byte));
-        Assert.IsTrue(language.IsNumber);
-        Assert.AreEqual("75", language.Text);
-        Assert.AreEqual(101, language.LanguageOptions.Count);
-        Assert.AreEqual("0", language.LanguageOptions[0]);
-        Assert.AreEqual("100", language.LanguageOptions[100]);
+        language.Load((byte)4, typeof(byte));
+        Assert.IsTrue(language.IsCodedSelection);
+        Assert.AreEqual("4", language.Text);
+        Assert.AreEqual(6, language.LanguageOptions.Count);
+        Assert.AreEqual("No Proficiency", language.LanguageOptions[0].Label);
+        Assert.AreEqual("Native", language.LanguageOptions[5].Label);
     }
 
     [TestMethod]
@@ -77,9 +77,9 @@ public sealed class WorkerGeneralLayoutTests
             preview.GameStatusOptions.ToArray());
         CollectionAssert.AreEqual(new[] { "Active", "Retired", "Not a Wrestler" },
             preview.InRingStatusOptions.ToArray());
-        Assert.AreEqual(256, preview.FameOptions.Count);
-        Assert.AreEqual(0, preview.FameOptions[0]);
-        Assert.AreEqual(255, preview.FameOptions[255]);
+        Assert.AreEqual(5, preview.FameOptions.Count);
+        Assert.AreEqual("No Celebrity", preview.FameOptions[0].Label);
+        Assert.AreEqual("A-List", preview.FameOptions[4].Label);
         Assert.AreEqual(2, preview.Status.Count);
         Assert.IsTrue(preview.Status.All(x => x.IsBoolean));
     }
@@ -96,7 +96,7 @@ public sealed class WorkerGeneralLayoutTests
             "In-Ring Status dropdown must exist in the visual editor.");
         Assert.IsTrue(xaml.Contains("ItemsSource=\"{Binding FameOptions}\"", StringComparison.Ordinal),
             "Fame dropdown must exist in the visual editor.");
-        Assert.IsTrue(xaml.Contains("ItemsSource=\"{Binding LanguageOptions}\"", StringComparison.Ordinal),
+        Assert.IsTrue(xaml.Contains("ItemsSource=\"{Binding CodeOptions}\"", StringComparison.Ordinal),
             "Language inputs must remain dropdowns.");
     }
 
