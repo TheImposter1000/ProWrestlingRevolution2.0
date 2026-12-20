@@ -359,7 +359,7 @@ public static class WorkerEditorLookups
         (38, "Wales"),
         (39, "Central Europe"),
         (40, "Eastern Europe"),
-        (41, "Eastern Central Europe"),
+        (41, "Eastern-Central Europe"),
         (42, "Iberia"),
         (43, "Northern Europe"),
         (44, "Southern Europe"),
@@ -383,7 +383,27 @@ public static class WorkerEditorLookups
         (62, "South Australia"),
         (63, "Tasmania"),
         (64, "Victoria"),
-        (65, "Western Australia")
+        (65, "Western Australia"),
+        // Complete the 72 individual PWR regions. Existing codes 1-65 remain unchanged.
+        (66, "Northern South America"),
+        (67, "Andean Region"),
+        (68, "Brazil"),
+        (69, "Southern Cone"),
+        (70, "Other South America"),
+        (71, "North Africa"),
+        (72, "West Africa"),
+        (73, "Central Africa"),
+        (74, "East Africa"),
+        (75, "Southern Africa"),
+        (76, "China"),
+        (77, "Korea"),
+        (78, "Southeast Asia"),
+        (79, "Central Asia"),
+        (80, "Western Asia"),
+        // The other eight macro choices already have codes 1-8.
+        (81, "South America"),
+        (82, "Africa"),
+        (83, "Continental Asia")
     );
 
     public static IReadOnlyDictionary<int, IReadOnlyList<string>> HometownsByRegion { get; } =
@@ -407,7 +427,7 @@ public static class WorkerEditorLookups
         [13] = ["Boston, MA", "Providence, RI", "Hartford, CT", "Portland, ME", "Burlington, VT", "Manchester, NH"],
         [14] = ["Seattle, WA", "Portland, OR", "Spokane, WA", "Boise, ID", "Tacoma, WA", "Anchorage, AK"],
         [15] = ["Atlanta, GA", "Miami, FL", "Tampa, FL", "Orlando, FL", "Nashville, TN", "Birmingham, AL"],
-        [16] = ["Dallas, TX", "Houston, TX", "San Antonio, TX", "Phoenix, AZ", "Albuquerque, NM", "Las Vegas, NV"],
+        [16] = ["Dallas, TX", "Houston, TX", "San Antonio, TX", "Phoenix, AZ", "Albuquerque, NM", "Las Vegas, NV", "Los Angeles, CA", "San Diego, CA", "San Francisco, CA", "Sacramento, CA"],
         [17] = ["New York, NY", "Philadelphia, PA", "Newark, NJ", "Pittsburgh, PA", "Buffalo, NY", "Atlantic City, NJ"],
         [18] = ["San Juan", "Ponce", "Bayamón", "Mayagüez", "Carolina"],
         [19] = ["Honolulu", "Hilo", "Kailua", "Kahului", "Pearl City"],
@@ -470,7 +490,33 @@ public static class WorkerEditorLookups
         [62] = ["Adelaide", "Mount Gambier", "Whyalla", "Gawler", "Murray Bridge"],
         [63] = ["Hobart", "Launceston", "Devonport", "Burnie", "Ulverstone"],
         [64] = ["Melbourne", "Geelong", "Ballarat", "Bendigo", "Shepparton"],
-        [65] = ["Perth", "Fremantle", "Bunbury", "Mandurah", "Kalgoorlie"]
+        [65] = ["Perth", "Fremantle", "Bunbury", "Mandurah", "Kalgoorlie"],
+
+        // South America regions (66-70)
+        [66] = ["Bogotá, Colombia", "Medellín, Colombia", "Barranquilla, Colombia", "Cartagena, Colombia", "Caracas, Venezuela", "Maracaibo, Venezuela"],
+        [67] = ["Lima, Peru", "Arequipa, Peru", "Cusco, Peru", "Quito, Ecuador", "Guayaquil, Ecuador", "La Paz, Bolivia", "Cochabamba, Bolivia"],
+        [68] = ["São Paulo, Brazil", "Rio de Janeiro, Brazil", "Brasília, Brazil", "Belo Horizonte, Brazil", "Salvador, Brazil", "Recife, Brazil", "Fortaleza, Brazil", "Porto Alegre, Brazil"],
+        [69] = ["Buenos Aires, Argentina", "Córdoba, Argentina", "Rosario, Argentina", "Santiago, Chile", "Valparaíso, Chile", "Montevideo, Uruguay", "Asunción, Paraguay"],
+        [70] = ["Georgetown, Guyana", "Linden, Guyana", "New Amsterdam, Guyana", "Paramaribo, Suriname", "Lelydorp, Suriname", "Cayenne, French Guiana", "Kourou, French Guiana"],
+
+        // Africa regions (71-75)
+        [71] = ["Cairo, Egypt", "Alexandria, Egypt", "Algiers, Algeria", "Oran, Algeria", "Tunis, Tunisia", "Casablanca, Morocco", "Rabat, Morocco", "Tripoli, Libya"],
+        [72] = ["Lagos, Nigeria", "Abuja, Nigeria", "Accra, Ghana", "Kumasi, Ghana", "Dakar, Senegal", "Abidjan, Côte d'Ivoire", "Bamako, Mali"],
+        [73] = ["Kinshasa, DR Congo", "Lubumbashi, DR Congo", "Brazzaville, Republic of Congo", "Douala, Cameroon", "Yaoundé, Cameroon", "Libreville, Gabon", "Bangui, Central African Republic"],
+        [74] = ["Nairobi, Kenya", "Mombasa, Kenya", "Kampala, Uganda", "Dar es Salaam, Tanzania", "Dodoma, Tanzania", "Addis Ababa, Ethiopia", "Kigali, Rwanda"],
+        [75] = ["Johannesburg, South Africa", "Cape Town, South Africa", "Durban, South Africa", "Pretoria, South Africa", "Harare, Zimbabwe", "Bulawayo, Zimbabwe", "Lusaka, Zambia", "Maputo, Mozambique"],
+
+        // Continental Asia regions (76-80)
+        [76] = ["Beijing, China", "Shanghai, China", "Guangzhou, China", "Shenzhen, China", "Chengdu, China", "Wuhan, China", "Xi'an, China", "Chongqing, China"],
+        [77] = ["Seoul, South Korea", "Busan, South Korea", "Incheon, South Korea", "Daegu, South Korea", "Daejeon, South Korea", "Pyongyang, North Korea"],
+        [78] = ["Bangkok, Thailand", "Manila, Philippines", "Jakarta, Indonesia", "Ho Chi Minh City, Vietnam", "Hanoi, Vietnam", "Singapore", "Kuala Lumpur, Malaysia", "Phnom Penh, Cambodia"],
+        [79] = ["Almaty, Kazakhstan", "Astana, Kazakhstan", "Tashkent, Uzbekistan", "Bishkek, Kyrgyzstan", "Dushanbe, Tajikistan", "Ashgabat, Turkmenistan"],
+        [80] = ["Istanbul, Turkey", "Ankara, Turkey", "Tehran, Iran", "Baghdad, Iraq", "Riyadh, Saudi Arabia", "Dubai, UAE", "Beirut, Lebanon", "Amman, Jordan"],
+
+        // Added macro markets (81-83)
+        [81] = ["São Paulo, Brazil", "Rio de Janeiro, Brazil", "Buenos Aires, Argentina", "Lima, Peru", "Bogotá, Colombia", "Santiago, Chile"],
+        [82] = ["Lagos, Nigeria", "Johannesburg, South Africa", "Cairo, Egypt", "Nairobi, Kenya", "Accra, Ghana", "Cape Town, South Africa"],
+        [83] = ["Beijing, China", "Seoul, South Korea", "Bangkok, Thailand", "Jakarta, Indonesia", "Singapore", "Manila, Philippines", "Tehran, Iran", "Dubai, UAE"]
     };
 
     public static IReadOnlyList<string> GetHometownsForRegion(int basedInCode) =>
