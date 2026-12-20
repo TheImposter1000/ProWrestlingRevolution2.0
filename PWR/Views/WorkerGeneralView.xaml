@@ -335,6 +335,22 @@
                             </Style>
                         </ComboBox.Style>
                     </ComboBox>
+                    <!-- Numeric Access codes display approved PWR labels, and save the original code. -->
+                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
+                              SelectedValuePath="Code"
+                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="False" IsEnabled="{Binding Available}">
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerCombo}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
                     <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding Available}"
                HorizontalAlignment="Left"
                VerticalAlignment="Center">
@@ -362,8 +378,8 @@
             <StackPanel Width="196" Height="28" Orientation="Horizontal">
                 <TextBlock Text="{Binding Label}" Width="119" FontSize="13"
                Foreground="#F1F2F3" VerticalAlignment="Center"/>
-                <ComboBox ItemsSource="{Binding LanguageOptions}"
-             SelectedItem="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
+             SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
              Style="{StaticResource WorkerCombo}" Width="67" Height="26"
              FontSize="13" IsEditable="False" IsEnabled="{Binding Available}"
              AutomationProperties.Name="{Binding Label}"/>
@@ -490,8 +506,8 @@
             <ComboBox Canvas.Left="1218" Canvas.Top="648" Width="199" Height="30"
                 Style="{StaticResource WorkerCombo}" IsEditable="False"
                 IsEnabled="{Binding FameAvailable}"
-                ItemsSource="{Binding FameOptions}"
-                SelectedItem="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                ItemsSource="{Binding FameOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                SelectedValue="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
             <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
             <TextBlock Canvas.Left="275" Canvas.Top="712" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
@@ -504,14 +520,14 @@
                   ItemsPanel="{StaticResource FourColumns}" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <d:ItemsControl.ItemsSource>
                     <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
-                        <local:WorkerGeneralDesignField Column="Speak_English" Label="English" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Japanese" Label="Japanese" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Speak_French" Label="French" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Spanish" Label="Spanish" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Mediterranean" Label="Mediterranean" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Germanic" Label="Germanic" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Slavic" Label="Slavic" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Speaks_Hindi" Label="Hindi" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speak_English" Label="English" Text="4" IsNumber="True" SelectedCode="4"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Japanese" Label="Japanese" Text="4" IsNumber="True" SelectedCode="4"/>
+                        <local:WorkerGeneralDesignField Column="Speak_French" Label="French" Text="4" IsNumber="True" SelectedCode="4"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Spanish" Label="Spanish" Text="4" IsNumber="True" SelectedCode="4"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Mediterranean" Label="Mediterranean" Text="4" IsNumber="True" SelectedCode="4"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Germanic" Label="Germanic" Text="4" IsNumber="True" SelectedCode="4"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Slavic" Label="Slavic" Text="4" IsNumber="True" SelectedCode="4"/>
+                        <local:WorkerGeneralDesignField Column="Speaks_Hindi" Label="Hindi" Text="4" IsNumber="True" SelectedCode="4"/>
                     </x:Array>
                 </d:ItemsControl.ItemsSource>
             </ItemsControl>
