@@ -249,6 +249,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     public IReadOnlyList<WorkerGeneralField> Personal { get; }
     public IReadOnlyList<WorkerGeneralField> Background { get; }
     public IReadOnlyList<WorkerGeneralField> Physical { get; }
+    public IReadOnlyList<WorkerGeneralField> Health { get; }
     public IReadOnlyList<WorkerGeneralField> Roles { get; }
     public IReadOnlyList<WorkerGeneralField> Status { get; }
     public IReadOnlyList<WorkerGeneralField> StatusStorage { get; }
@@ -315,6 +316,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         Personal = Create(WorkerGeneralLayout.Personal);
         Background = Create(WorkerGeneralLayout.Background);
         Physical = Create(WorkerGeneralLayout.Physical);
+        Health = Create(WorkerGeneralLayout.Condition);
         Roles = Create(WorkerGeneralLayout.Roles, checkboxes: true);
         Status = Create(WorkerGeneralLayout.Status, checkboxes: true);
         StatusStorage = WorkerGeneralLayout.StatusStorage
@@ -323,7 +325,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         Locations = Create(WorkerGeneralLayout.Locations, checkboxes: true);
         Languages = Create(WorkerGeneralLayout.Languages);
         Other = Create(WorkerGeneralLayout.Other);
-        _fields = new[] { Personal, Background, Physical, Roles, Status, StatusStorage, Locations, Languages, Other }
+        _fields = new[] { Personal, Background, Physical, Health, Roles, Status, StatusStorage, Locations, Languages, Other }
             .SelectMany(group => group).ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
         Load();
     }
