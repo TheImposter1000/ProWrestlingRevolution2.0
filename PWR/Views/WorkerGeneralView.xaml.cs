@@ -95,6 +95,7 @@ public sealed class WorkerGeneralDesignData
     public IReadOnlyList<WorkerGeneralField> Personal { get; } = Make(WorkerGeneralLayout.Personal);
     public IReadOnlyList<WorkerGeneralField> Background { get; } = Make(WorkerGeneralLayout.Background);
     public IReadOnlyList<WorkerGeneralField> Physical { get; } = Make(WorkerGeneralLayout.Physical);
+    public IReadOnlyList<WorkerGeneralField> Health { get; } = Make(WorkerGeneralLayout.Condition);
     public IReadOnlyList<WorkerGeneralField> Roles { get; } = Make(WorkerGeneralLayout.Roles, true);
     public IReadOnlyList<WorkerGeneralField> Status { get; } = Make(WorkerGeneralLayout.Status, true);
     public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
@@ -118,7 +119,8 @@ public sealed class WorkerGeneralDesignData
     private static readonly HashSet<string> DateColumns = new(StringComparer.OrdinalIgnoreCase)
         { "Born", "Debut", "Death" };
     private static readonly HashSet<string> NumberColumns = new(StringComparer.OrdinalIgnoreCase)
-        { "WorkerHeight", "WorkerWeight", "WorkerMinWeight", "WorkerMaxWeight",
+        { "Head", "Body", "Arms", "Legs",
+          "WorkerHeight", "WorkerWeight", "WorkerMinWeight", "WorkerMaxWeight",
           "LoyalStrength", "Age_Matures", "Age_Declines", "Age_Relevant", "Age_Retirement" };
 
 
