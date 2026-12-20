@@ -199,7 +199,35 @@
     <local:WorkerNumberField Canvas.Left="1540" Canvas.Top="777" Width="71" Height="26" Text="{Binding FieldMap[Over71].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Over71].Available}" Step="0.25" ToolTip="Central Asia (Over71)"/>
     <TextBlock Canvas.Left="1260" Canvas.Top="826" Height="21" Width="266" Text="Western Asia" FontSize="13" Foreground="#F1F1F4" TextTrimming="CharacterEllipsis" ToolTip="Western Asia (Over72)"/>
     <local:WorkerNumberField Canvas.Left="1540" Canvas.Top="822" Width="71" Height="26" Text="{Binding FieldMap[Over72].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Over72].Available}" Step="0.25" ToolTip="Western Asia (Over72)"/>
-    <TextBlock Canvas.Left="16" Canvas.Top="903" Width="1048" Height="28" Text="{Binding Status}" Foreground="#D7D7DA" FontSize="12" TextTrimming="CharacterEllipsis"/>
+    <!-- Restored worker section navigation, using the established PWR medium-button visuals.
+         The flyout avoids moving or covering the supplied seven/eleven panel layout
+         except while the user actively chooses a different section. -->
+    <Button x:Name="WorkerSectionsButton" Canvas.Left="14" Canvas.Top="900"
+            Width="192" Height="36" Content="WORKER SECTIONS" FontSize="14"
+            Style="{StaticResource PwrMenuButton}" Margin="0"
+            Click="WorkerSections_Click" ToolTip="Switch between worker editor sections"/>
+    <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
+           Placement="Top" StaysOpen="False" AllowsTransparency="True"
+           PopupAnimation="Fade">
+        <Border Width="241" Background="#17181D" BorderBrush="#47494F"
+                BorderThickness="1" Padding="10,8" CornerRadius="3">
+            <StackPanel>
+                <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}"
+                           FontSize="19" Foreground="White" TextAlignment="Center"
+                           Margin="0,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding Navigation}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Label}" Command="{Binding Command}"
+                                    Style="{StaticResource PwrMenuButton}" Width="211" Height="39"
+                                    FontSize="15" Margin="0,0,0,4"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </Popup>
+    <TextBlock Canvas.Left="223" Canvas.Top="903" Width="825" Height="28" Text="{Binding Status}" Foreground="#D7D7DA" FontSize="12" TextTrimming="CharacterEllipsis"/>
     <Button Canvas.Left="1100" Canvas.Top="899" Width="145" Height="36" Content="Reload" Command="{Binding RefreshCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
     <Button Canvas.Left="1260" Canvas.Top="899" Width="175" Height="36" Content="Back to General" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
     <Button Canvas.Left="1451" Canvas.Top="899" Width="190" Height="36" Content="SAVE POPULARITY" Command="{Binding SaveCommand}" IsEnabled="{Binding Available}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
