@@ -32,9 +32,8 @@ public partial class WorkerGeneralView : UserControl
 // Designer-only preview. Never opens a database or writes game data.
 public sealed class WorkerGeneralDesignData
 {
-    public string Caption => "NEW WORKER";
-    public string PictureName => "worker_portrait.png";
-    public string Biography => "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
+    public string PictureName { get; set; } = "worker_portrait.png";
+    public string Biography { get; set; } = "Sample worker biography.";
     public string BiographyCount => "132 / 5,000";
     public string Error => "";
     public object? Portrait => null;
