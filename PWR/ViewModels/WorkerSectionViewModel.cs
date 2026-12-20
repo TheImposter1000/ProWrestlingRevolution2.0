@@ -239,12 +239,26 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         }
     }
 
+    private void ValidateNumericRatings()
+    {
+        if (Section.Key is not ("skills" or "popularity" or "health" or "business")) return;
+        foreach (var entry in Fields.Where(item => item.IsNumber
+            && !string.IsNullOrWhiteSpace(item.Text)))
+        {
+            if (!decimal.TryParse(entry.Text, NumberStyles.Number,
+                    CultureInfo.InvariantCulture, out var rating)
+                || rating < 0m || rating > 100m)
+                throw new ArgumentException(entry.Label + " must be between 0 and 100.");
+        }
+    }
+
     private void Save()
     {
         if (!Available) return;
         try
         {
             ValidateAttributeAssignment();
+            ValidateNumericRatings();
             var edits = Fields.Where(field => SelectedRecord is null || field.IsDirty)
                 .ToDictionary(field => field.Column,
                     field => field.IsBoolean ? (object)field.Checked : field.Text,
