@@ -1,0 +1,304 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.OleDb;
+using System.Globalization;
+using System.Linq;
+using PWR.Editor;
+
+namespace PWR.Database;
+
+public sealed record WorkerSectionColumn(
+    string Name, Type Type, bool IsKey, bool AutoIncrement, int MaxLength);
+
+public sealed record WorkerSectionRow(object? Key,
+    IReadOnlyDictionary<string, object?> Values, string Label);
+
+public sealed record WorkerSectionData(
+    WorkerSectionDefinition Section,
+    string KeyColumn, string WorkerColumn,
+    IReadOnlyList<WorkerSectionColumn> Columns,
+    IReadOnlyList<WorkerSectionRow> Rows,
+    string? Error = null)
+{
+    public bool Available => Error is null;
+}
+
+/// <summary>
+/// Read/write adapter for worker-owned tables in the selected editable MDB.
+/// Schema is inspected at runtime. No missing table or field is ever created.
+/// For one-to-one tables, the row has the worker's UID. For child collections,
+/// the row has an independent key and an explicit Worker or WorkerUID reference.
+/// </summary>
+public sealed class WorkerSectionDatabaseService
+{
+    private readonly string _path;
+
+    public WorkerSectionDatabaseService(string databasePath) =>
+        _path = AccessDatabaseService.ValidateMdbPath(databasePath);
+
+    private OleDbConnection Open(bool writable = false)
+    {
+        var builder = new OleDbConnectionStringBuilder
+        {
+            Provider = "Microsoft.ACE.OLEDB.12.0",
+            DataSource = _path
+        };
+        if (!writable) builder["Mode"] = "Read";
+        var connection = new OleDbConnection(builder.ConnectionString);
+        connection.Open();
+        return connection;
+    }
+
+    private static string Quote(string name) => "[" + name.Replace("]", "]]") + "]";
+
+    private static List<WorkerSectionColumn> Columns(OleDbConnection connection, string table)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT * FROM " + Quote(table) + " WHERE 1=0";
+        using var reader = command.ExecuteReader(CommandBehavior.SchemaOnly | CommandBehavior.KeyInfo);
+        var schema = reader.GetSchemaTable()
+            ?? throw new InvalidOperationException("Cannot inspect the table " + table + ".");
+        var columns = new List<WorkerSectionColumn>();
+        foreach (DataRow row in schema.Rows)
+        {
+            var name = (string)row["ColumnName"];
+            var type = row["DataType"] as Type ?? typeof(string);
+            var isKey = schema.Columns.Contains("IsKey") && row["IsKey"] is bool key && key;
+            var auto = schema.Columns.Contains("IsAutoIncrement")
+                && row["IsAutoIncrement"] is bool identity && identity;
+            var size = schema.Columns.Contains("ColumnSize")
+                && row["ColumnSize"] is int length ? length : 0;
+            columns.Add(new WorkerSectionColumn(name, type, isKey, auto, size));
+        }
+        return columns;
+    }
+
+    private static string? FindColumn(IEnumerable<WorkerSectionColumn> columns, params string[] names) =>
+        names.Select(name => columns.FirstOrDefault(c =>
+            c.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Name)
+            .FirstOrDefault(name => name is not null);
+
+    public WorkerSectionData Read(WorkerSectionDefinition section, object workerUid)
+    {
+        ArgumentNullException.ThrowIfNull(workerUid);
+        using var connection = Open();
+        List<WorkerSectionColumn> columns;
+        try
+        {
+            columns = Columns(connection, section.Table);
+        }
+        catch (OleDbException)
+        {
+            return new WorkerSectionData(section, "", "", [], [],
+                section.Label + " is unavailable because " + section.Table + " is not in the selected database.");
+        }
+        string? foreignKey = section.MultipleRecords
+            ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler")
+            : FindColumn(columns, "UID", "WorkerUID", "WorkerID");
+        if (foreignKey is null)
+            return new WorkerSectionData(section, "", "", columns, [],
+                section.Table + " has no verified worker identity column. No records were changed.");
+
+        string? rowKey = section.MultipleRecords
+            ? FindColumn(columns.Where(c => !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase)),
+                "UID", "RecordUID", "AlternativeUID", "ContractUID", "AttributeUID")
+                ?? columns.FirstOrDefault(c => c.IsKey &&
+                    !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase))?.Name
+            : FindColumn(columns, foreignKey);
+        if (rowKey is null)
+            return new WorkerSectionData(section, "", foreignKey, columns, [],
+                section.Table + " has no verified record key. Editing is disabled to protect the database.");
+
+        var records = new List<WorkerSectionRow>();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT * FROM " + Quote(section.Table)
+            + " WHERE " + Quote(foreignKey) + "=?";
+        command.Parameters.AddWithValue("@worker", workerUid);
+        using var reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < reader.FieldCount; i++)
+                values.Add(reader.GetName(i), reader.IsDBNull(i) ? null : reader.GetValue(i));
+            var key = values.GetValueOrDefault(rowKey);
+            var label = new[] { "RecordName", "Name", "AltName", "Title", "EmployerInitials" }
+                .Select(name => values.GetValueOrDefault(name))
+                .Select(value => Convert.ToString(value, CultureInfo.CurrentCulture))
+                .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))
+                ?? section.Label + " #" + Convert.ToString(key, CultureInfo.InvariantCulture);
+            records.Add(new WorkerSectionRow(key, values, label));
+        }
+        return new WorkerSectionData(section, rowKey, foreignKey, columns, records);
+    }
+
+    private static object ConvertInput(object? input, WorkerSectionColumn column)
+    {
+        if (input is null) return DBNull.Value;
+        if (input is bool flag)
+        {
+            if (column.Type == typeof(bool)) return flag;
+            if (column.Type == typeof(string)) return flag ? "Yes" : "No";
+            return Convert.ChangeType(flag ? 1 : 0, column.Type, CultureInfo.InvariantCulture);
+        }
+        var text = Convert.ToString(input, CultureInfo.InvariantCulture)?.Trim() ?? "";
+        if (text.Length == 0) return DBNull.Value;
+        if (column.Type == typeof(string))
+        {
+            if (column.MaxLength > 0 && text.Length > column.MaxLength)
+                throw new ArgumentException(column.Name + " must not exceed "
+                    + column.MaxLength.ToString(CultureInfo.InvariantCulture) + " characters.");
+            return text;
+        }
+        try
+        {
+            if (column.Type == typeof(DateTime))
+            {
+                if (!DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out var date))
+                    throw new FormatException();
+                return date;
+            }
+            if (column.Type == typeof(Guid)) return Guid.Parse(text);
+            if (column.Type == typeof(bool))
+            {
+                if (bool.TryParse(text, out var yes)) return yes;
+                if (text is "1" or "0") return text == "1";
+                throw new FormatException();
+            }
+            return Convert.ChangeType(text, column.Type, CultureInfo.InvariantCulture);
+        }
+        catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException)
+        {
+            throw new ArgumentException("Enter a valid value for " + column.Name + ".", ex);
+        }
+    }
+
+    private static OleDbCommand Command(
+        OleDbConnection connection, OleDbTransaction transaction,
+        string sql, IEnumerable<object?> parameters)
+    {
+        var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        foreach (var value in parameters)
+            command.Parameters.AddWithValue("@p", value ?? DBNull.Value);
+        return command;
+    }
+
+    public object Save(WorkerSectionData schema, object workerUid, object? rowKey,
+        IReadOnlyDictionary<string, object> edits)
+    {
+        if (!schema.Available) throw new InvalidOperationException(schema.Error);
+        using var connection = Open(writable: true);
+        var columns = Columns(connection, schema.Section.Table);
+        if (!columns.Any(c => c.Name.Equals(schema.WorkerColumn, StringComparison.OrdinalIgnoreCase))
+            || !columns.Any(c => c.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException("The worker table schema changed. Reopen this section.");
+        var allowed = columns.Where(column => !column.IsKey && !column.AutoIncrement
+            && !column.Name.Equals(schema.WorkerColumn, StringComparison.OrdinalIgnoreCase)
+            && !column.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
+        var changes = edits.Select(pair =>
+        {
+            if (!allowed.TryGetValue(pair.Key, out var column))
+                throw new InvalidOperationException("This field cannot be edited: " + pair.Key);
+            return (Column: column, Value: ConvertInput(pair.Value, column));
+        }).ToList();
+
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            if (rowKey is not null)
+            {
+                if (changes.Count > 0)
+                {
+                    using var update = Command(connection, transaction,
+                        "UPDATE " + Quote(schema.Section.Table) + " SET "
+                        + string.Join(", ", changes.Select(p => Quote(p.Column.Name) + "=?"))
+                        + " WHERE " + Quote(schema.KeyColumn) + "=? AND "
+                        + Quote(schema.WorkerColumn) + "=?",
+                        changes.Select(p => (object?)p.Value).Concat([rowKey, workerUid]));
+                    if (update.ExecuteNonQuery() != 1)
+                        throw new InvalidOperationException("The selected worker record could not be updated.");
+                }
+                transaction.Commit();
+                return rowKey;
+            }
+
+            var insertColumns = new List<string> { schema.WorkerColumn };
+            var insertValues = new List<object?> { workerUid };
+            var key = columns.Single(c => c.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase));
+
+            if (!schema.Section.MultipleRecords)
+            {
+                // Shared identity is the worker UID. No new independent identity is generated.
+                rowKey = workerUid;
+            }
+            else if (!key.AutoIncrement)
+            {
+                if (key.Type != typeof(int) && key.Type != typeof(long)
+                    && key.Type != typeof(short) && key.Type != typeof(byte))
+                    throw new InvalidOperationException("No approved record key generator for " + key.Name + ".");
+                using var maxCommand = Command(connection, transaction,
+                    "SELECT MAX(" + Quote(schema.KeyColumn) + ") FROM " + Quote(schema.Section.Table), []);
+                var max = maxCommand.ExecuteScalar();
+                var number = max is null or DBNull ? 1L :
+                    checked(Convert.ToInt64(max, CultureInfo.InvariantCulture) + 1L);
+                rowKey = Convert.ChangeType(number, key.Type, CultureInfo.InvariantCulture);
+                insertColumns.Add(key.Name);
+                insertValues.Add(rowKey);
+            }
+
+            foreach (var pair in changes)
+            {
+                insertColumns.Add(pair.Column.Name);
+                insertValues.Add(pair.Value);
+            }
+            using var insert = Command(connection, transaction,
+                "INSERT INTO " + Quote(schema.Section.Table) + " ("
+                + string.Join(", ", insertColumns.Select(Quote))
+                + ") VALUES (" + string.Join(", ", insertColumns.Select(_ => "?")) + ")",
+                insertValues);
+            if (insert.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("The worker record could not be created.");
+            if (schema.Section.MultipleRecords && key.AutoIncrement)
+            {
+                using var identity = Command(connection, transaction, "SELECT @@IDENTITY", []);
+                rowKey = Convert.ChangeType(identity.ExecuteScalar()
+                    ?? throw new InvalidOperationException("No record identity was returned."),
+                    key.Type, CultureInfo.InvariantCulture);
+            }
+            transaction.Commit();
+            return rowKey ?? throw new InvalidOperationException("No worker record key was returned.");
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
+    public void Delete(WorkerSectionData schema, object workerUid, object rowKey)
+    {
+        if (!schema.Available) throw new InvalidOperationException(schema.Error);
+        if (!schema.Section.MultipleRecords)
+            throw new InvalidOperationException("The worker's shared section row cannot be deleted.");
+        using var connection = Open(writable: true);
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            using var command = Command(connection, transaction,
+                "DELETE FROM " + Quote(schema.Section.Table) + " WHERE "
+                + Quote(schema.KeyColumn) + "=? AND " + Quote(schema.WorkerColumn) + "=?",
+                [rowKey, workerUid]);
+            if (command.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("The selected record could not be deleted.");
+            transaction.Commit();
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+}
