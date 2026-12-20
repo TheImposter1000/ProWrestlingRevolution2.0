@@ -29,6 +29,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private string _status = "";
     private bool _available;
     private bool _reloading;
+    private bool _contractEditorOpen;
+    private WorkerContractListItem? _selectedContract;
 
     public WorkerSectionDefinition Section { get; }
     public object WorkerUid => _workerUid;
@@ -40,8 +42,26 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public IReadOnlyList<WorkerSectionRow> Records
     {
         get => _records;
-        private set => Set(ref _records, value);
+        private set
+        {
+            if (Set(ref _records, value))
+                OnPropertyChanged(nameof(ContractOptions));
+        }
     }
+    public IReadOnlyList<WorkerContractListItem> ContractOptions =>
+        WorkerContractPresentation.Selection(Records);
+    public WorkerContractListItem? SelectedContract
+    {
+        get => _selectedContract;
+        set => Set(ref _selectedContract, value);
+    }
+    public bool ContractEditorOpen
+    {
+        get => _contractEditorOpen;
+        private set => Set(ref _contractEditorOpen, value);
+    }
+    public IReadOnlyList<WorkerContractPanel> ContractPanels =>
+        WorkerContractPresentation.Panels(Fields);
     public WorkerSectionRow? SelectedRecord
     {
         get => _selectedRecord;
@@ -64,6 +84,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         {
             if (Set(ref _fields, value))
                 OnPropertyChanged(nameof(FieldMap));
+                OnPropertyChanged(nameof(ContractPanels));
         }
     }
     // Dedicated Skills and Popularity screens bind by actual MDB field name.
@@ -92,6 +113,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public ICommand DeleteCommand { get; }
     public ICommand BackCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand ContractOpenCommand { get; }
+    public ICommand ContractNewCommand { get; }
+    public ICommand ContractSelectionCommand { get; }
+    public ICommand ContractDeleteCommand { get; }
     public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
     public Action<string>? NavigateSection { get; set; }
 
@@ -105,6 +130,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         _schema = new WorkerSectionData(Section, "", "", [], [],
             "This section has not been loaded.");
         SaveCommand = new RelayCommand(Save);
+        ContractOpenCommand = new RelayCommand(OpenSelectedContract);
+        ContractNewCommand = new RelayCommand(BeginContract);
+        ContractSelectionCommand = new RelayCommand(ReturnToContractSelection);
+        ContractDeleteCommand = new RelayCommand(DeleteSelectedContract);
         AddCommand = new RelayCommand(AddRecord);
         DeleteCommand = new RelayCommand(DeleteRecord);
         BackCommand = new RelayCommand(() =>
@@ -206,6 +235,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             _schema = _database.Read(Section, _workerUid);
             Available = _schema.Available;
             Records = _schema.Rows;
+            SelectedContract = ContractOptions.FirstOrDefault(item =>
+                selectKey is not null && Equals(item.Record.Key, selectKey))
+                ?? ContractOptions.FirstOrDefault();
             Status = _schema.Error ?? Section.Description;
             if (!Available) { SelectedRecord = null; Fields = []; return; }
             var target = Records.FirstOrDefault(row => selectKey is not null
@@ -228,6 +260,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             Status = "Unable to load " + Section.Label + ": " + ex.Message;
             Fields = [];
             Records = [];
+            SelectedContract = null;
         }
         finally
         {
@@ -250,6 +283,43 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         _selectedRecord = null;
         OnPropertyChanged(nameof(SelectedRecord));
         Populate(null);
+    }
+
+    private void OpenSelectedContract()
+    {
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            || !Available || SelectedContract is null)
+            return;
+        SelectedRecord = SelectedContract.Record;
+        ContractEditorOpen = true;
+    }
+
+    private void BeginContract()
+    {
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            || !Available || !AllowDiscard())
+            return;
+        AddRecord();
+        ContractEditorOpen = true;
+    }
+
+    private void ReturnToContractSelection()
+    {
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            || !AllowDiscard())
+            return;
+        var key = SelectedRecord?.Key;
+        ContractEditorOpen = false;
+        Reload(key);
+    }
+
+    private void DeleteSelectedContract()
+    {
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            || !Available || SelectedContract is null || !AllowDiscard())
+            return;
+        SelectedRecord = SelectedContract.Record;
+        DeleteRecord();
     }
 
     private void ValidateAttributeAssignment()
@@ -326,6 +396,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         try
         {
             _database.Delete(_schema, _workerUid, key);
+            ContractEditorOpen = false;
             Reload();
             Status = "Record deleted from the selected editor database.";
         }
