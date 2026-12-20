@@ -1,6 +1,7 @@
 using System.Data;
 using System.Data.OleDb;
 using System.Globalization;
+using PWR.Editor;
 
 namespace PWR.Database;
 
@@ -8,7 +9,12 @@ public sealed record WorkerGeneralRecord(
     IReadOnlyDictionary<string, object?> Values,
     IReadOnlyDictionary<string, Type> WorkerColumnTypes,
     string Biography,
-    IReadOnlyDictionary<string, IReadOnlyList<string>> Options);
+    IReadOnlyDictionary<string, IReadOnlyList<string>> Options)
+{
+    // Reference fields need real names rather than raw numeric IDs.
+    public IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ReferenceOptions { get; init; }
+        = new Dictionary<string, IReadOnlyList<WorkerOption>>(StringComparer.OrdinalIgnoreCase);
+}
 
 public sealed record WorkerGeneralListItem(object Uid, string Name);
 
@@ -140,9 +146,50 @@ public sealed class WorkerGeneralDatabaseService
             options[column] = list.Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(v => v, StringComparer.OrdinalIgnoreCase).ToArray();
         }
+        var references = new Dictionary<string, IReadOnlyList<WorkerOption>>(
+            StringComparer.OrdinalIgnoreCase);
+        AddReferenceOptions(connection, references, "Loyalty", "tblCompany",
+            ["UID", "CompanyUID"], ["Name", "CompanyName"]);
+        AddReferenceOptions(connection, references, "Moveset", "tblMoveSet",
+            ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
+
         return new WorkerGeneralRecord(values,
             workerColumns.ToDictionary(x => x.Key, x => x.Value.Type, StringComparer.OrdinalIgnoreCase),
-            biography, options);
+            biography, options) { ReferenceOptions = references };
+    }
+
+    private static void AddReferenceOptions(
+        OleDbConnection connection,
+        IDictionary<string, IReadOnlyList<WorkerOption>> output,
+        string field, string table,
+        IReadOnlyList<string> idCandidates, IReadOnlyList<string> nameCandidates)
+    {
+        try
+        {
+            var columns = Columns(connection, table);
+            string? id = idCandidates.FirstOrDefault(columns.ContainsKey);
+            string? label = nameCandidates.FirstOrDefault(columns.ContainsKey);
+            if (id is null || label is null) return;
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = "SELECT " + Quote(id) + ", " + Quote(label)
+                + " FROM " + Quote(table)
+                + " WHERE " + Quote(id) + " IS NOT NULL ORDER BY " + Quote(label);
+            using var reader = cmd.ExecuteReader();
+            var result = new List<WorkerOption> { new(null, "None") };
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(0)) continue;
+                var number = Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
+                var name = reader.IsDBNull(1) ? table + " #" + number
+                    : Convert.ToString(reader.GetValue(1), CultureInfo.InvariantCulture) ?? "";
+                if (number > 0) result.Add(new WorkerOption(number, name));
+            }
+            output[field] = result;
+        }
+        catch (OleDbException)
+        {
+            // Missing optional reference tables never block editing the worker.
+        }
     }
 
     private static object ConvertInput(object input, Type type, string name)
