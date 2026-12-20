@@ -5,9 +5,45 @@
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  xmlns:local="clr-namespace:PWR.Views"
  xmlns:services="clr-namespace:PWR.Services"
+ xmlns:skin="clr-namespace:PWR.Resources"
  mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=local:WorkerPopularityDesignData, IsDesignTimeCreatable=True}"
  Width="1672" Height="941" Background="#0C0D12" Foreground="White" FontFamily="{StaticResource BodyFont}">
 
+    <UserControl.Resources>
+        <Style x:Key="SkillsBottomButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface"
+                             Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                             RightSlice="4"
+                             IsHitTestVisible="False"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Skin"
+                Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Skin"
+                Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
  <Canvas Width="1672" Height="941" ClipToBounds="True" Background="#0B0C10">
     <Border Canvas.Left="13" Canvas.Top="25" Width="396" Height="532" Background="#101116" BorderBrush="#66666C" BorderThickness="1.4"/>
     <Border Canvas.Left="16" Canvas.Top="28" Width="390" Height="43" BorderBrush="#606068" BorderThickness="0,0,0,1"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#33333B" Offset="0"/><GradientStop Color="#26262C" Offset="1"/></LinearGradientBrush></Border.Background></Border>
@@ -199,38 +235,41 @@
     <local:WorkerNumberField Canvas.Left="1540" Canvas.Top="777" Width="71" Height="26" Text="{Binding FieldMap[Over71].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Over71].Available}" Step="0.25" ToolTip="Central Asia (Over71)"/>
     <TextBlock Canvas.Left="1260" Canvas.Top="826" Height="21" Width="266" Text="Western Asia" FontSize="13" Foreground="#F1F1F4" TextTrimming="CharacterEllipsis" ToolTip="Western Asia (Over72)"/>
     <local:WorkerNumberField Canvas.Left="1540" Canvas.Top="822" Width="71" Height="26" Text="{Binding FieldMap[Over72].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding FieldMap[Over72].Available}" Step="0.25" ToolTip="Western Asia (Over72)"/>
-    <!-- Restored worker section navigation, using the established PWR medium-button visuals.
+        <!-- Restored worker section navigation, using the established PWR medium-button visuals.
          The flyout avoids moving or covering the supplied seven/eleven panel layout
          except while the user actively chooses a different section. -->
-    <Button x:Name="WorkerSectionsButton" Canvas.Left="14" Canvas.Top="900"
-            Width="192" Height="36" Content="WORKER SECTIONS" FontSize="14"
-            Style="{StaticResource PwrMenuButton}" Margin="0"
-            Click="WorkerSections_Click" ToolTip="Switch between worker editor sections"/>
-    <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
+        <Button x:Name="WorkerSectionsButton" Canvas.Left="24" Canvas.Top="911"
+            Width="92" Height="24" Content="WORKER SECTIONS" FontSize="13"
+            Style="{StaticResource SkillsBottomButton}"
+            Click="WorkerSections_Click" ToolTip="Switch between worker editor sections" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
            DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
            Placement="Top" StaysOpen="False" AllowsTransparency="True"
            PopupAnimation="Fade">
-        <Border Width="241" Background="#17181D" BorderBrush="#47494F"
+            <Border Width="241" Background="#17181D" BorderBrush="#47494F"
                 BorderThickness="1" Padding="10,8" CornerRadius="3">
-            <StackPanel>
-                <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}"
+                <StackPanel>
+                    <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}"
                            FontSize="19" Foreground="White" TextAlignment="Center"
                            Margin="0,0,0,8"/>
-                <ItemsControl ItemsSource="{Binding Navigation}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button Content="{Binding Label}" Command="{Binding Command}"
-                                    Style="{StaticResource PwrMenuButton}" Width="211" Height="39"
+                    <ItemsControl ItemsSource="{Binding Navigation}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Label}" Command="{Binding Command}"
+                                    Style="{StaticResource SkillsBottomButton}" Width="211" Height="39"
                                     FontSize="15" Margin="0,0,0,4"/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-        </Border>
-    </Popup>
-    <TextBlock Canvas.Left="223" Canvas.Top="903" Width="825" Height="28" Text="{Binding Status}" Foreground="#D7D7DA" FontSize="12" TextTrimming="CharacterEllipsis"/>
-    <Button Canvas.Left="1100" Canvas.Top="899" Width="145" Height="36" Content="Reload" Command="{Binding RefreshCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
-    <Button Canvas.Left="1260" Canvas.Top="899" Width="175" Height="36" Content="Back to General" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
-    <Button Canvas.Left="1451" Canvas.Top="899" Width="190" Height="36" Content="SAVE POPULARITY" Command="{Binding SaveCommand}" IsEnabled="{Binding Available}" Style="{StaticResource PwrMenuButton}" Margin="0"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Popup>
+        <Button Canvas.Left="124" Canvas.Top="911" Width="88" Height="24"
+            Content="SAVE" FontSize="13" Command="{Binding SaveCommand}"
+            IsEnabled="{Binding Available}"
+            Style="{StaticResource SkillsBottomButton}" HorizontalAlignment="Center" VerticalAlignment="Top" RenderTransformOrigin="0.305,0.437"/>
+        <Button Canvas.Left="218" Canvas.Top="911" Width="92" Height="24"
+            Content="BACK" FontSize="13" Command="{Binding BackCommand}"
+            Style="{StaticResource SkillsBottomButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
  </Canvas>
 </UserControl>
