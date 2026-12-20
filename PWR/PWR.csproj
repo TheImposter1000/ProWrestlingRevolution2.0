@@ -13,10 +13,10 @@
     <ApplicationIcon>../System/ProWrestlingRevolution.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="System/Fonts/Brunson.ttf" />
-    <Resource Include="System/Fonts/Archivo-Regular.otf" />
-    <Resource Include="System/Fonts/Archivo-Medium.otf" />
-    <Resource Include="System/Fonts/Archivo-SemiBold.otf" />
+    <Resource Include="../System/Fonts/Brunson.ttf" Link="Fonts/Brunson.ttf" />
+    <Resource Include="../System/Fonts/Archivo-Regular.otf" Link="Fonts/Archivo-Regular.otf" />
+    <Resource Include="../System/Fonts/Archivo-Medium.otf" Link="Fonts/Archivo-Medium.otf" />
+    <Resource Include="../System/Fonts/Archivo-SemiBold.otf" Link="Fonts/Archivo-SemiBold.otf" />
     <PackageReference Include="System.Data.OleDb" Version="10.0.15" />
   </ItemGroup>
   <!-- Runtime data is separate from C# source and is deployed beside PWR.exe. -->
