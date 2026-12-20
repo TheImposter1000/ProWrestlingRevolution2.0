@@ -132,6 +132,7 @@
             Style="{StaticResource PwrMenuButton}" Margin="0"
             Click="WorkerSections_Click" ToolTip="Switch between worker editor sections"/>
     <Popup x:Name="WorkerSectionsPopup" PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
+           DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
            Placement="Top" StaysOpen="False" AllowsTransparency="True"
            PopupAnimation="Fade">
         <Border Width="241" Background="#17181D" BorderBrush="#47494F"
