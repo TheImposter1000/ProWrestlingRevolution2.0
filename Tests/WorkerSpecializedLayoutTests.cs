@@ -1,0 +1,79 @@
+using System;
+using System.IO;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PWR.Editor;
+using PWR.ViewModels;
+using PWR.Views;
+
+namespace PWR.Tests;
+
+[TestClass]
+public sealed class WorkerSpecializedLayoutTests
+{
+    [TestMethod]
+    public void SkillsPageMapsAllFortyOneApprovedFieldsExactlyOnce()
+    {
+        var fields = WorkerSpecializedLayouts.SkillColumns;
+        Assert.AreEqual(41, fields.Count);
+        Assert.AreEqual(41, fields.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.IsTrue(fields.Contains("ScoutingRefereeing"));
+        Assert.IsTrue(fields.Contains("PotentialRefereeing"));
+        Assert.IsTrue(fields.Contains("PotentialPrimary"));
+        Assert.IsTrue(fields.Contains("Announcing"));
+        Assert.IsTrue(fields.Contains("ColorCommentary"));
+        var designer = new WorkerSkillsDesignData();
+        Assert.AreEqual(41, designer.FieldMap.Count);
+        Assert.IsTrue(designer.FieldMap["Brawling"].IsNumber);
+        Assert.IsTrue(designer.FieldMap["PotentialPrimary"].IsCodedSelection);
+        Assert.IsTrue(designer.FieldMap["ScoutingRefereeing"].IsCodedSelection);
+    }
+
+    [TestMethod]
+    public void PopularityPageAlwaysBindsSeventyTwoExistingOverColumns()
+    {
+        var columns = WorkerSpecializedLayouts.PopularityColumns;
+        Assert.AreEqual(72, columns.Count);
+        Assert.AreEqual("Over1", columns[0]);
+        Assert.AreEqual("Over72", columns[71]);
+        Assert.AreEqual(72, columns.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.IsTrue(WorkerSpecializedLayouts.HasCompletePopularitySchema(columns));
+        Assert.IsFalse(WorkerSpecializedLayouts.HasCompletePopularitySchema(columns.Take(71)));
+        var designer = new WorkerPopularityDesignData();
+        Assert.AreEqual(72, designer.FieldMap.Count);
+        Assert.AreEqual("Over72", designer.FieldMap["Over72"].Column);
+    }
+
+    [TestMethod]
+    public void RegionalLabelsAgreeWithBasedInCodesAndNeverChangeSaveFieldNames()
+    {
+        var regions = WorkerSpecializedLayouts.PopularityRegions;
+        Assert.AreEqual(72, regions.Count);
+        for (int index = 0; index < regions.Count; index++)
+        {
+            var region = regions[index];
+            Assert.AreEqual("Over" + (index + 1), region.Column);
+            Assert.AreEqual(WorkerEditorLookups.BasedIn.Single(x => x.Code == index + 9).Label,
+                region.Region);
+        }
+        Assert.AreEqual("Great Lakes", regions[0].Region);
+        Assert.AreEqual("Western Asia", regions[71].Region);
+        Assert.AreEqual(11, regions.Select(x => x.Area).Distinct().Count());
+    }
+
+    [TestMethod]
+    public void BothSpecializedXamlFilesContainAllEditableFieldBindings()
+    {
+        var skills = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WorkerSkillsView.xaml"));
+        var popularity = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WorkerPopularityView.xaml"));
+        var shell = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "MainWindow.xaml"));
+        foreach (var field in WorkerSpecializedLayouts.SkillColumns)
+            StringAssert.Contains(skills, "FieldMap[" + field + "]");
+        foreach (var field in WorkerSpecializedLayouts.PopularityColumns)
+            StringAssert.Contains(popularity, "FieldMap[" + field + "]");
+        StringAssert.Contains(shell, "views:WorkerSkillsView");
+        StringAssert.Contains(shell, "views:WorkerPopularityView");
+        StringAssert.Contains(skills, "SAVE SKILLS");
+        StringAssert.Contains(popularity, "SAVE POPULARITY");
+    }
+}
