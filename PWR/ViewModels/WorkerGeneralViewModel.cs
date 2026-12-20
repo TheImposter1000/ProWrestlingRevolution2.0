@@ -185,6 +185,8 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     private readonly Action _saved;
     public ICommand BackCommand { get; }
     public ICommand SaveCommand { get; }
+    public Action<string>? NavigateSection { get; set; }
+    public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
     private readonly Dictionary<string, WorkerGeneralField> _fields;
     private object? _workerUid;
     private string _biography = "";
@@ -275,6 +277,14 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         _saved = saved;
         BackCommand = new RelayCommand(() => _back());
         SaveCommand = new RelayCommand(() => { if (TrySave()) _saved(); });
+        Navigation = WorkerSectionCatalog.Sections
+            .Select(section => new WorkerEditorNavigationItem(
+                section.Key, section.Label,
+                new RelayCommand(() =>
+                {
+                    if (IsExisting) NavigateSection?.Invoke(section.Key);
+                })))
+            .ToArray();
         _database = new WorkerGeneralDatabaseService(databasePath);
         _workerUid = workerUid;
         Personal = Create(WorkerGeneralLayout.Personal);
