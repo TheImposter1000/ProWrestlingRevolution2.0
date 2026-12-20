@@ -88,3 +88,21 @@ public sealed class WorkerGeneralDesignData
         }).ToArray();
     }
 }
+
+ 
+// Purely visual XAML designer model. Runtime records continue to use WorkerGeneralField.
+public sealed class WorkerGeneralDesignField
+{
+    public string Column { get; set; } = "";
+    public string Label { get; set; } = "";
+    public string Text { get; set; } = "";
+    public bool Checked { get; set; }
+    public bool Available { get; set; } = true;
+    public bool IsBoolean { get; set; }
+    public bool IsDate { get; set; }
+    public bool IsNumber { get; set; }
+    public bool IsSelection { get; set; }
+    public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection;
+    public DateTime? Date { get; set; }
+    public IReadOnlyList<string> Options { get; set; } = Array.Empty<string>();
+}

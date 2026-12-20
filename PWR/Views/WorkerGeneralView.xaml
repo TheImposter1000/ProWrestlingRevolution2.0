@@ -364,7 +364,7 @@
     <TextBlock Canvas.Left="25" Canvas.Top="121" Width="225" Text="GENERAL"
                FontFamily="{StaticResource HeaderFont}" FontSize="23"
                Foreground="#EF4550" TextAlignment="Center"/>
-    <TextBlock Canvas.Left="25" Canvas.Top="185" Width="225" Text="{Binding Caption}"
+    <TextBlock Canvas.Left="25" Canvas.Top="185" Width="225" Text="{Binding Caption}" d:Text="NEW WORKER"
                FontFamily="{StaticResource HeaderFont}" FontSize="20"
                Foreground="White" TextAlignment="Center"/>
     <TextBlock Canvas.Left="20" Canvas.Top="715" Width="235" Height="104"
@@ -385,32 +385,48 @@
     <TextBlock Canvas.Left="298" Canvas.Top="279" Text="Picture file"
                FontSize="13" Foreground="#D8D9DC"/>
     <TextBox Canvas.Left="298" Canvas.Top="299" Width="149" Height="30"
-             Style="{StaticResource WorkerTextInput}" Text="{Binding PictureName, UpdateSourceTrigger=PropertyChanged}"/>
+             Style="{StaticResource WorkerTextInput}" Text="{Binding PictureName, UpdateSourceTrigger=PropertyChanged}" d:Text="sample.png"/>
     <ContentControl Canvas.Left="463" Canvas.Top="105" Width="199" Height="51"
-                    Content="{Binding Personal[0]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Personal[0]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Name" Label="Name" Text="Sample Wrestler"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="679" Canvas.Top="105" Width="199" Height="51"
-                    Content="{Binding Personal[1]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Personal[1]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Short Name" Label="Short Name" Text="Sample"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="463" Canvas.Top="163" Width="199" Height="51"
-                    Content="{Binding Personal[2]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Personal[2]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Born" Label="Born" Text="" IsDate="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="679" Canvas.Top="163" Width="199" Height="51"
-                    Content="{Binding Personal[3]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Personal[3]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Debut" Label="Debut" Text="" IsDate="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="463" Canvas.Top="221" Width="199" Height="51"
-                    Content="{Binding Personal[4]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Personal[4]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Death" Label="Death" Text="" IsDate="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="679" Canvas.Top="221" Width="199" Height="51"
-                    Content="{Binding Personal[5]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Personal[5]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Sexuality" Label="Sexuality" Text="Straight" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="463" Canvas.Top="279" Width="199" Height="51"
-                    Content="{Binding Personal[6]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Personal[6]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="OrganicBio" Label="Organic Bio" Text="Yes"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="679" Canvas.Top="279" Width="199" Height="51"
-                    Content="{Binding Personal[7]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Personal[7]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Hair" Label="Hair" Text="Brown" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
 
     <!-- Biography comes solely from tblWorkerBio, linked via WorkerUID. -->
     <TextBlock Canvas.Left="932" Canvas.Top="64" Width="700" TextAlignment="Center" Text="BIOGRAPHY"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <TextBlock Canvas.Left="1462" Canvas.Top="72" Width="151"
-               Text="{Binding BiographyCount}" HorizontalAlignment="Right"
+               Text="{Binding BiographyCount}" d:Text="0 / 5,000" HorizontalAlignment="Right"
                TextAlignment="Right" FontSize="14" Foreground="#C4C5C9"/>
     <TextBox Canvas.Left="951" Canvas.Top="110" Width="662" Height="230"
-             Style="{StaticResource WorkerTextInput}" Text="{Binding Biography, UpdateSourceTrigger=PropertyChanged}"
+             Style="{StaticResource WorkerTextInput}" Text="{Binding Biography, UpdateSourceTrigger=PropertyChanged}" d:Text="Designer preview: worker biography."
              AcceptsReturn="True" AcceptsTab="False" TextWrapping="Wrap"
              VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
              MaxLength="5000" AutomationProperties.Name="Worker biography"/>
@@ -419,35 +435,61 @@
     <TextBlock Canvas.Left="275" Canvas.Top="379" Width="441" TextAlignment="Center" Text="BACKGROUND"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <ContentControl Canvas.Left="294" Canvas.Top="417" Width="199" Height="51"
-                    Content="{Binding Background[0]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Background[0]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Race" Label="Race" Text="White" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="507" Canvas.Top="417" Width="199" Height="51"
-                    Content="{Binding Background[1]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Background[1]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Gender" Label="Gender" Text="Male" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="294" Canvas.Top="483" Width="199" Height="51"
-                    Content="{Binding Background[2]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Background[2]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Nationality" Label="Nationality" Text="American" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="507" Canvas.Top="483" Width="199" Height="51"
-                    Content="{Binding Background[3]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Background[3]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Pronouns" Label="Pronouns" Text="He/Him" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="294" Canvas.Top="549" Width="199" Height="51"
-                    Content="{Binding Background[4]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Background[4]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="BasedIn" Label="Based In" Text="USA" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="507" Canvas.Top="549" Width="199" Height="51"
-                    Content="{Binding Background[5]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Background[5]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Hometown" Label="Hometown" Text="California" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
 
     <!-- Middle center. -->
     <TextBlock Canvas.Left="729" Canvas.Top="379" Width="445" TextAlignment="Center" Text="PHYSICAL &amp; RELATIONSHIP"
                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"/>
     <ContentControl Canvas.Left="748" Canvas.Top="416" Width="199" Height="51"
-                    Content="{Binding Physical[0]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Physical[0]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="CompetesAgainst" Label="Competes Against" Text="Men" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="961" Canvas.Top="416" Width="199" Height="51"
-                    Content="{Binding Physical[1]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Physical[1]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="Relationship" Label="Relationship" Text="Single" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="748" Canvas.Top="476" Width="199" Height="51"
-                    Content="{Binding Physical[2]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Physical[2]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="BodyType" Label="Body Type" Text="Athletic" IsSelection="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="961" Canvas.Top="476" Width="199" Height="51"
-                    Content="{Binding Physical[3]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Physical[3]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="WorkerHeight" Label="Height" Text="70" IsNumber="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="748" Canvas.Top="536" Width="199" Height="51"
-                    Content="{Binding Physical[4]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Physical[4]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="WorkerWeight" Label="Weight" Text="220" IsNumber="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="961" Canvas.Top="536" Width="199" Height="51"
-                    Content="{Binding Physical[5]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Physical[5]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="WorkerMinWeight" Label="Minimum Weight" Text="200" IsNumber="True"/></d:ContentControl.Content>
+    </ContentControl>
     <ContentControl Canvas.Left="748" Canvas.Top="596" Width="199" Height="51"
-                    Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}"/>
+                    Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}">
+      <d:ContentControl.Content><local:WorkerGeneralDesignField Column="WorkerMaxWeight" Label="Maximum Weight" Text="240" IsNumber="True"/></d:ContentControl.Content>
+    </ContentControl>
 
     <!-- Middle right, fixed checkbox groups. -->
     <TextBlock Canvas.Left="1186" Canvas.Top="379" Width="447" TextAlignment="Center" Text="ROLES &amp; STATUS"
@@ -456,12 +498,39 @@
                FontWeight="SemiBold" Foreground="#F1F2F3"/>
     <ItemsControl Canvas.Left="1204" Canvas.Top="440" Width="410" Height="84"
                   ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource ThreeColumns}"/>
+                  ItemsPanel="{StaticResource ThreeColumns}">
+      <d:ItemsControl.ItemsSource>
+       <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
+       <local:WorkerGeneralDesignField Column="Wrestler" Label="Wrestler" Text="" Checked="True" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="PartTime" Label="Part Time" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Manager" Label="Manager" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Personality" Label="Personality" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="PlaybyPlay" Label="Play by Play" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Color" Label="Color" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Referee" Label="Referee" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Producer" Label="Producer" Text="" Checked="False" IsBoolean="True"/>
+       </x:Array>
+      </d:ItemsControl.ItemsSource>
+     </ItemsControl>
     <TextBlock Canvas.Left="1204" Canvas.Top="543" Text="Status" FontSize="14"
                FontWeight="SemiBold" Foreground="#F1F2F3"/>
     <ItemsControl Canvas.Left="1204" Canvas.Top="566" Width="410" Height="87"
                   ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource ThreeColumns}"/>
+                  ItemsPanel="{StaticResource ThreeColumns}">
+      <d:ItemsControl.ItemsSource>
+       <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
+       <local:WorkerGeneralDesignField Column="User" Label="User" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Regen" Label="Regen" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Active" Label="Active" Text="" Checked="True" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Dead" Label="Dead" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="LeftBusiness" Label="Left Business" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Deceased" Label="Deceased" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Retired" Label="Retired" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Nonwrestler" Label="Nonwrestler" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Famous" Label="Famous" Text="" Checked="False" IsBoolean="True"/>
+       </x:Array>
+      </d:ItemsControl.ItemsSource>
+     </ItemsControl>
 
     <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
     <TextBlock Canvas.Left="275" Canvas.Top="704" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
@@ -470,12 +539,41 @@
                FontWeight="SemiBold" Foreground="White"/>
     <ItemsControl Canvas.Left="294" Canvas.Top="758" Width="798" Height="73"
                   ItemsSource="{Binding Locations}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource FourColumns}"/>
+                  ItemsPanel="{StaticResource FourColumns}">
+      <d:ItemsControl.ItemsSource>
+       <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
+       <local:WorkerGeneralDesignField Column="USA" Label="USA" Text="" Checked="True" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Canada" Label="Canada" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Mexico" Label="Mexico" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="SouthAmerica" Label="South America" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Japan" Label="Japan" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="UK" Label="UK" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Europe" Label="Europe" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Oceania" Label="Oceania" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="India" Label="India" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="ContinentalAsia" Label="Continental Asia" Text="" Checked="False" IsBoolean="True"/>
+       <local:WorkerGeneralDesignField Column="Africa" Label="Africa" Text="" Checked="False" IsBoolean="True"/>
+       </x:Array>
+      </d:ItemsControl.ItemsSource>
+     </ItemsControl>
     <TextBlock Canvas.Left="294" Canvas.Top="831" Text="Languages" FontSize="14"
                FontWeight="SemiBold" Foreground="White"/>
     <ItemsControl Canvas.Left="294" Canvas.Top="851" Width="798" Height="58"
                   ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageField}"
-                  ItemsPanel="{StaticResource FourColumns}"/>
+                  ItemsPanel="{StaticResource FourColumns}">
+      <d:ItemsControl.ItemsSource>
+       <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
+       <local:WorkerGeneralDesignField Column="English" Label="English" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Japanese" Label="Japanese" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="French" Label="French" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Spanish" Label="Spanish" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Mediterranean" Label="Mediterranean" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Germanic" Label="Germanic" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Slavic" Label="Slavic" Text="75" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Hindi" Label="Hindi" Text="75" IsNumber="True"/>
+       </x:Array>
+      </d:ItemsControl.ItemsSource>
+     </ItemsControl>
 
     <!-- Bottom right: remaining tblWorker columns in a scrollable panel. -->
     <TextBlock Canvas.Left="1125" Canvas.Top="704" Width="508" TextAlignment="Center" Text="OTHER INFORMATION"
@@ -483,7 +581,27 @@
     <ScrollViewer Canvas.Left="1142" Canvas.Top="746" Width="470" Height="157"
                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
      <ItemsControl ItemsSource="{Binding Other}" ItemTemplate="{StaticResource GeneralField}"
-                   ItemsPanel="{StaticResource FlowFields}"/>
+                   ItemsPanel="{StaticResource FlowFields}">
+      <d:ItemsControl.ItemsSource>
+       <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
+       <local:WorkerGeneralDesignField Column="Style" Label="Style" Text="Regular" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="Loyalty" Label="Loyalty" Text="None" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="LoyalStrength" Label="Loyalty Strength" Text="50" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="LoyaltyType" Label="Loyalty Type" Text="Normal" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="Moveset" Label="Moveset" Text="Standard" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="Mask" Label="Mask" Text="None" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="Age_Matures" Label="Age Matures" Text="27" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Age_Declines" Label="Age Declines" Text="42" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Age_Relevant" Label="Age Relevant" Text="18" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="Age_Retirement" Label="Age Retirement" Text="55" IsNumber="True"/>
+       <local:WorkerGeneralDesignField Column="FaceGimmicks" Label="Face Gimmicks" Text="" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="FaceGimmicks_Basis" Label="Face Basis" Text="" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="HeelGimmicks" Label="Heel Gimmicks" Text="" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="HeelGimmicks_Basis" Label="Heel Basis" Text="" IsSelection="True"/>
+       <local:WorkerGeneralDesignField Column="CareerGoals" Label="Career Goals" Text="" IsSelection="True"/>
+       </x:Array>
+      </d:ItemsControl.ItemsSource>
+     </ItemsControl>
     </ScrollViewer>
    </Canvas>
  </Grid>
