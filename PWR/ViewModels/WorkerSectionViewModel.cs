@@ -237,6 +237,17 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         if (table.Equals("tblContract", StringComparison.OrdinalIgnoreCase))
         {
+            if (field.Equals("Push", StringComparison.OrdinalIgnoreCase))
+                return [
+                    new WorkerOption(0, "Automatic"),
+                    new WorkerOption(1, "Enhancement Talent"),
+                    new WorkerOption(2, "Opener"),
+                    new WorkerOption(3, "Lower Midcard"),
+                    new WorkerOption(4, "Midcard"),
+                    new WorkerOption(5, "Upper Midcard"),
+                    new WorkerOption(6, "Main Eventer"),
+                    new WorkerOption(7, "Special Attraction")
+                ];
             if (field.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
                 return WorkerEditorLookups.GimmickBasis;
             if (field.Equals("GimmickRating", StringComparison.OrdinalIgnoreCase))
