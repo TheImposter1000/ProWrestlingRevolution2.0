@@ -376,7 +376,9 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         {
             if (record.HealthColumnTypes.TryGetValue(field.Column, out var healthType))
                 field.Load(record.HealthValues.TryGetValue(field.Column, out var value) ? value : null,
-                    healthType, applyDefaults: !IsExisting);
+                    healthType, applyDefaults: false);
+            if (!IsExisting && field.Available)
+                field.Text = "100";
         }
         // Real columns added to tblWorker are never silently discarded.
         var assigned = new HashSet<string>(_fields.Keys, StringComparer.OrdinalIgnoreCase)
