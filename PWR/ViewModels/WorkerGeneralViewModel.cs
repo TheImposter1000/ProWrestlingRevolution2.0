@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows.Input;
 using System.Globalization;
 using System.IO;
@@ -68,6 +69,19 @@ public sealed class WorkerGeneralField : ViewModelBase
         }
     }
     public IReadOnlyList<string> Options { get => _options; private set => Set(ref _options, value); }
+
+    // Hometown options change when Based In changes. An unlisted hometown in an
+    // existing record is preserved instead of being silently overwritten.
+    public void UpdateOptions(IEnumerable<string> available, bool preserveCurrent = false)
+    {
+        var choices = available.Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (preserveCurrent && !string.IsNullOrWhiteSpace(Text)
+            && !choices.Contains(Text, StringComparer.OrdinalIgnoreCase))
+            choices.Add(Text);
+        Options = choices.ToArray();
+    }
+
     public bool IsDirty => IsBoolean ? Checked != _originalChecked : Text != _originalText;
     public WorkerGeneralField(string column, string label, bool boolean = false)
     {
@@ -102,7 +116,10 @@ public sealed class WorkerGeneralField : ViewModelBase
                 out var numericCode) ? numericCode : (int?)null;
             CodeOptions = approved.Any(option => option.Code == storedCode)
                 ? approved
-                : approved;
+                : storedCode.HasValue
+                    ? approved.Concat([new WorkerOption(storedCode, $"Existing value ({storedCode})")]).ToArray()
+                    : approved;
+            SelectedCode = storedCode;
         }
         else CodeOptions = Array.Empty<WorkerOption>();
         _originalText = Text;
@@ -195,6 +212,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     private bool _pictureColumnExists;
     private string _originalPictureName = "";
     private string _originalBiography = "";
+    private int? _lastBasedInCode;
     private string _gameStatus = "Active";
     private string _inRingStatus = "Active";
     private int _fameLevel = 1;
@@ -326,6 +344,12 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         }
         Other = Other.Concat(extra).ToArray();
 
+        // Initialize the dependent hometown dropdown only after the full
+        // record has loaded, then listen for changes to Based In.
+        _lastBasedInCode = GetBasedInCode();
+        RefreshHometownChoices(preserveExisting: true);
+        _fields["BasedIn"].PropertyChanged += BasedIn_PropertyChanged;
+
         GameStatus = StoredStatus("GameStatus", WorkerEditorLookups.GameStatus)
             ?? (FieldFlag("Deceased") || FieldFlag("Dead") ? "Deceased"
                 : FieldFlag("LeftTheBusiness") ? "Left the Business" : "Active");
@@ -346,6 +370,43 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         Biography = record.Biography;
         _originalBiography = Biography;
         _originalPictureName = PictureName;
+    }
+
+    private int? GetBasedInCode()
+    {
+        var field = _fields["BasedIn"];
+        if (field.SelectedCode is int code) return code;
+        if (int.TryParse(field.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out code))
+            return code;
+        return WorkerEditorLookups.BasedIn.FirstOrDefault(option =>
+            option.Label.Equals(field.Text, StringComparison.OrdinalIgnoreCase))?.Code;
+    }
+
+    private void BasedIn_PropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is not (nameof(WorkerGeneralField.SelectedCode) or nameof(WorkerGeneralField.Text)))
+            return;
+
+        var code = GetBasedInCode();
+        if (code == _lastBasedInCode) return;
+        _lastBasedInCode = code;
+        RefreshHometownChoices(preserveExisting: false);
+    }
+
+    private void RefreshHometownChoices(bool preserveExisting)
+    {
+        var hometown = _fields["Hometown"];
+        if (!hometown.Available || !hometown.IsSelection) return;
+
+        var choices = GetBasedInCode() is int region
+            ? WorkerEditorLookups.GetHometownsForRegion(region)
+            : [];
+        // When changing regions, remove a hometown belonging only to the
+        // former region. On initial load, keep legacy custom hometowns.
+        if (!preserveExisting && !string.IsNullOrWhiteSpace(hometown.Text)
+            && !choices.Contains(hometown.Text, StringComparer.OrdinalIgnoreCase))
+            hometown.Text = "";
+        hometown.UpdateOptions(choices, preserveExisting);
     }
 
     private string? StoredStatus(string column, IReadOnlyList<WorkerOption> options)
