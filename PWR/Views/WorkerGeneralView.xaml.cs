@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using PWR.ViewModels;
+using PWR.Editor;
 
 namespace PWR.Views;
 
@@ -44,8 +45,8 @@ public partial class WorkerGeneralView : UserControl
 public sealed class WorkerGeneralDesignData
 {
     public string Caption => "NEW WORKER";
-    public string PictureName => "worker_portrait.png";
-    public string Biography => "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
+    public string PictureName { get; set; } = "worker_portrait.png";
+    public string Biography { get; set; } = "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
     public string BiographyCount => "132 / 5,000";
     public string Error => "";
     public object? Portrait => null;
@@ -57,14 +58,21 @@ public sealed class WorkerGeneralDesignData
     public IReadOnlyList<WorkerGeneralField> Status { get; } = Make(WorkerGeneralLayout.Status, true);
     public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
     public IReadOnlyList<string> InRingStatusOptions { get; } = ["Active", "Retired", "Not a Wrestler"];
-    public IReadOnlyList<int> FameOptions { get; } = Enumerable.Range(0, 256).ToArray();
+    public IReadOnlyList<WorkerOption> FameOptions { get; } = WorkerEditorLookups.Famous;
     public string GameStatus { get; set; } = "Active";
     public string InRingStatus { get; set; } = "Active";
-    public int FameLevel { get; set; }
+    public int FameLevel { get; set; } = 1;
     public bool FameAvailable => true;
     public IReadOnlyList<WorkerGeneralField> Locations { get; } = Make(WorkerGeneralLayout.Locations, true);
     public IReadOnlyList<WorkerGeneralField> Languages { get; } = Make(WorkerGeneralLayout.Languages);
     public IReadOnlyList<WorkerGeneralField> Other { get; } = Make(WorkerGeneralLayout.Other);
+
+    // Designer preview uses the same Based In/Hometown logic as the running game.
+    private readonly WorkerHometownBinding _hometownBinding;
+    public WorkerGeneralDesignData()
+    {
+        _hometownBinding = new WorkerHometownBinding(Background[4], Background[5]);
+    }
 
     private static readonly HashSet<string> DateColumns = new(StringComparer.OrdinalIgnoreCase)
         { "Born", "Debut", "Death" };
@@ -78,12 +86,15 @@ public sealed class WorkerGeneralDesignData
         {
             var field = new WorkerGeneralField(d.Column, d.Label, flags);
             var type = flags ? typeof(bool) : DateColumns.Contains(d.Column) ? typeof(DateTime)
-                : NumberColumns.Contains(d.Column) || d.Column.StartsWith("Speak_", StringComparison.OrdinalIgnoreCase)
+                : (NumberColumns.Contains(d.Column) || d.Column == "BasedIn") || d.Column.StartsWith("Speak_", StringComparison.OrdinalIgnoreCase)
                     || d.Column.StartsWith("Speaks_", StringComparison.OrdinalIgnoreCase)
                     ? typeof(int) : typeof(string);
             object? value = flags ? d.Column is "Wrestler" or "Active" or "USA"
+                : d.Column == "BasedIn" ? 16
                 : type == typeof(DateTime) ? d.Column == "Born" ? new DateTime(1990, 5, 12) : null
-                : type == typeof(int) ? 75 : d.Column switch
+                : type == typeof(int)
+                    ? d.Column.StartsWith("Speak", StringComparison.OrdinalIgnoreCase) ? 4 : 75
+                : d.Column switch
                 {
                     "Name" => "Sample Wrestler",
                     "Short Name" => "Sample",
@@ -91,7 +102,7 @@ public sealed class WorkerGeneralDesignData
                     "Nationality" => "American",
                     "Pronouns" => "He/Him",
                     "BasedIn" => "USA",
-                    "Hometown" => "California",
+                    "Hometown" => "San Diego, CA",
                     "Race" => "White",
                     "Sexuality" => "Straight",
                     "Hair" => "Brown",
