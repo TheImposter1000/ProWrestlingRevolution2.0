@@ -55,7 +55,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         private set => Set(ref _fields, value);
     }
     public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
-    public bool IsDirty => Fields.Any(field => field.IsDirty);
+    public bool IsDirty => Fields.Any(entry => entry.IsDirty);
     public ICommand SaveCommand { get; }
     public ICommand AddCommand { get; }
     public ICommand DeleteCommand { get; }
