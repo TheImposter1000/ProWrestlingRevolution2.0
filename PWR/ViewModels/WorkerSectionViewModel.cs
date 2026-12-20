@@ -433,7 +433,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                     value = SharedContractValue(column.Name);
                 var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
                     ? references : ApprovedOptions(Section.Table, column.Name);
-                field.Load(value, column.Type, codedOptions: coded);
+                field.Load(value, column.Type, codedOptions: coded,
+                    applyDefaults: record is null);
                 return field;
             }).ToArray();
         Status = record is null
