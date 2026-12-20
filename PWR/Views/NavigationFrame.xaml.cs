@@ -44,6 +44,14 @@ public partial class NavigationFrame : UserControl
         if (owner is not null) MessageBox.Show(owner, HelpText, PageTitle, MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
+    private void Calendar_Click(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is not Window owner) return;
+        // The editor has no active save-game clock yet. Use the 2010 test calendar
+        // until game initialization supplies its own starting year and current date.
+        CalendarWindow.PickDate(owner, 2010, new System.DateTime(2010, 1, 1));
+    }
+
     private void Minimize_Click(object sender, RoutedEventArgs e)
     {
         if (Window.GetWindow(this) is Window window) window.WindowState = WindowState.Minimized;
