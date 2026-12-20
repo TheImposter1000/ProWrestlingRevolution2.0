@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 using System.IO;
-using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -48,7 +47,7 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
     private void LoadArtwork()
     {
         // The supplied 760 x 832 calendar graphic is installed in Skins/Graphics.
-        var path = Path.Combine(GamePaths.Skins, "Graphics", "Calendar.webp");
+        var path = Path.Combine(GamePaths.Skins, "Graphics", "Calendar.png");
         if (!File.Exists(path)) return;
         try
         {
