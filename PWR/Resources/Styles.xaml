@@ -165,8 +165,9 @@
     <ControlTemplate TargetType="{x:Type ComboBox}">
      <Grid>
       <!-- Dropdown sprite already includes the 16px arrow and its divider. -->
-      <Image x:Name="Surface" Source="{x:Static services:SkinAssets.DropdownNormal}"
-             Stretch="Fill" IsHitTestVisible="False"/>
+      <skin:PwrFieldSurface x:Name="Surface"
+             Skin="{x:Static services:SkinAssets.DropdownNormal}"
+             RightSlice="32" IsHitTestVisible="False"/>
       <Grid Margin="1">
        <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*"/>
@@ -211,10 +212,10 @@
        <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
       </Trigger>
       <Trigger Property="IsKeyboardFocusWithin" Value="True">
-       <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.DropdownFocused}"/>
+       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.DropdownFocused}"/>
       </Trigger>
       <Trigger Property="IsEnabled" Value="False">
-       <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.DropdownDisabled}"/>
+       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.DropdownDisabled}"/>
        <Setter Property="Foreground" Value="#8B8D94"/>
       </Trigger>
      </ControlTemplate.Triggers>
