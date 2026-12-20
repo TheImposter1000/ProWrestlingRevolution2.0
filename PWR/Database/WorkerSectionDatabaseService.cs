@@ -94,7 +94,8 @@ public sealed class WorkerSectionDatabaseService
                 section.Label + " is unavailable because " + section.Table + " is not in the selected database.");
         }
         string? foreignKey = section.MultipleRecords
-            ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler")
+            ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler",
+                "Employee")
             : FindColumn(columns, "WorkerUID", "UID", "WorkerID");
         if (foreignKey is null)
             return new WorkerSectionData(section, "", "", columns, [],
