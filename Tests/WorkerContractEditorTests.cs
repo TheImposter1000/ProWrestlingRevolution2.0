@@ -30,7 +30,7 @@ public sealed class WorkerContractEditorTests
         Assert.AreEqual("Dynamic National Alliance", entry.Company);
         Assert.AreEqual("Type 1", entry.ContractType);
         Assert.IsTrue(entry.StartDate.Contains("2010"));
-        Assert.AreEqual("-1", entry.EndDate);
+        Assert.AreEqual("Ongoing", entry.EndDate);
     }
 
     [TestMethod]
@@ -77,12 +77,12 @@ public sealed class WorkerContractEditorTests
         ];
         var panels = WorkerContractPresentation.Panels(fields);
         Assert.AreEqual(8, panels.Count);
-        Assert.AreSame(fields[0], panels[0].Fields.Single());
+        CollectionAssert.AreEqual(new[] { "Employer", "ContractBegins", "Exclusive" },
+            panels[0].Fields.Select(entry => entry.Column).ToArray());
         Assert.AreSame(fields[3], panels[1].Fields.Single());
         Assert.AreSame(fields[1], panels[2].Fields.Single());
         Assert.AreSame(fields[5], panels[3].Fields.Single());
         Assert.AreSame(fields[6], panels[4].Fields.Single());
-        Assert.AreSame(fields[4], panels[0].Fields[1]);
         Assert.AreSame(fields[7], panels[7].Fields.Single());
         CollectionAssert.AreEqual(new[] { "UnknownField" },
             WorkerContractPresentation.UnmappedColumns(fields).ToArray());
