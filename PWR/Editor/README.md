@@ -5,7 +5,7 @@ All editable long-form biographies, profiles, descriptions and notes use `PWR.Va
 
 ## Current Section dropdown labels and order (December 19, 2026)
 
-The Current Section dropdown and Database Summary use the 53 user-specified entries below in this exact order rather than applying a fresh alphabetical sort. The application hides unavailable tables if the selected MDB lacks them. This is an interface label and ordering change only, not a schema migration or implementation of the individual editors.
+The Current Section dropdown and Database Summary use the 55 approved independent sections below in this exact order rather than applying a fresh alphabetical sort. The application hides unavailable tables if the selected MDB lacks them. This is an interface label and ordering change only, not a schema migration or implementation of the individual editors.
 
 1. Alliance Members: `tblAllianceMembership`.
 2. Alliance: `tblAlliance`.
@@ -50,18 +50,20 @@ The Current Section dropdown and Database Summary use the 53 user-specified entr
 41. Starting Morale: `tblStartingMorale`.
 42. Starting Storylines: `tblStartStoryline`.
 43. Tag Teams: `tblTagTeam`.
-44. Tag Team Names: `tblGenerateTeam`.
-45. Title: `tblTitleBelt`.
-46. Title Lineage: `tblTitleLineage`.
-47. Training Facilities: `tblTrainingFacility`.
-48. Tribute Shows: `tblTribute`.
-49. TV Show: `tblTVShow`.
-50. Venues and Location: `tblVenuesAndLocations`.
-51. Worker Names: `tblGenerateName`.
-52. Worker Relationship: `tblWorkerRelationship`.
-53. Worker: `tblWorker`.
+44. Tag Team Experience: `tblTagTeamExperience`.
+45. Tag Team Names: `tblGenerateTeam`.
+46. Title: `tblTitleBelt`.
+47. Title Lineage: `tblTitleLineage`.
+48. Title Names: `tblGenerateTitle`.
+49. Training Facilities: `tblTrainingFacility`.
+50. Tribute Shows: `tblTribute`.
+51. TV Show: `tblTVShow`.
+52. Venues and Location: `tblVenuesAndLocations`.
+53. Worker Names: `tblGenerateName`.
+54. Worker Relationship: `tblWorkerRelationship`.
+55. Worker: `tblWorker`.
 
-The revised list omits Tag Team Experience (`tblTagTeamExperience`) and Title Names (`tblGenerateTitle`). Their previously independent classifications remain in `DeferredSections`, but neither is displayed or summarized unless explicitly requested. `tblCompany` is included as Company and `tblCommentaryExperience` is included as Commentary Experience. Attached tables retain their approved parent assignments and do not appear in the dropdown. `tblInfo` and `tblGameAreaStatus` remain part of Database Details, outside Current Section.
+Tag Team Experience (`tblTagTeamExperience`) and Title Names (`tblGenerateTitle`) are both independent sections. Tag Team Experience appears immediately after Tag Teams, and Title Names follows Title Lineage. Attached tables retain their approved parent assignments and do not appear in the dropdown. `tblInfo` and `tblGameAreaStatus` remain part of Database Details, outside Current Section.
 
 Minor spelling errors in the provided list have been normalized for UI readability: Excursions, Sponsorship, Starting Absences, and Training Facilities. No other entry was renamed beyond the supplied names.
 

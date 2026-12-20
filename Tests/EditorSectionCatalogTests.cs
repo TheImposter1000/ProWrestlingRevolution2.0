@@ -14,8 +14,7 @@ public sealed class EditorSectionCatalogTests
         var details = EditorSectionCatalog.DatabaseDetailsTables;
         var all = independent.Concat(attached).Concat(details).ToArray();
 
-        Assert.AreEqual(53, EditorSectionCatalog.CurrentSections.Count);
-        Assert.AreEqual(2, EditorSectionCatalog.DeferredSections.Count);
+        Assert.AreEqual(55, EditorSectionCatalog.CurrentSections.Count);
         Assert.AreEqual(55, EditorSectionCatalog.IndependentSections.Count);
         Assert.AreEqual(25, EditorSectionCatalog.AttachedTables.Count);
         Assert.AreEqual(2, EditorSectionCatalog.DatabaseDetailsTables.Count);
@@ -24,7 +23,7 @@ public sealed class EditorSectionCatalogTests
     }
 
     [TestMethod]
-    public void DropdownNamesFollowExactlyTheSpecified53ItemOrder()
+    public void DropdownNamesFollowApprovedOrderWithRestoredIndependentSections()
     {
         var names = new[]
         {
@@ -71,9 +70,11 @@ public sealed class EditorSectionCatalogTests
             "Starting Morale",
             "Starting Storylines",
             "Tag Teams",
+            "Tag Team Experience",
             "Tag Team Names",
             "Title",
             "Title Lineage",
+            "Title Names",
             "Training Facilities",
             "Tribute Shows",
             "TV Show",
@@ -127,9 +128,11 @@ public sealed class EditorSectionCatalogTests
             "tblStartingMorale",
             "tblStartStoryline",
             "tblTagTeam",
+            "tblTagTeamExperience",
             "tblGenerateTeam",
             "tblTitleBelt",
             "tblTitleLineage",
+            "tblGenerateTitle",
             "tblTrainingFacility",
             "tblTribute",
             "tblTVShow",
@@ -143,12 +146,8 @@ public sealed class EditorSectionCatalogTests
     }
 
     [TestMethod]
-    public void ExcludesOmittedSectionsButPreservesTheirMappings()
+    public void IncludesAllIndependentSectionsAndExcludesAttachedAndDetailsTables()
     {
-        CollectionAssert.AreEqual(
-            new[] { "tblTagTeamExperience", "tblGenerateTitle" },
-            EditorSectionCatalog.DeferredSections.Select(s => s.Table).ToArray());
-
         var installed = EditorSectionCatalog.IndependentSections.Select(s => s.Table)
             .Reverse()
             .Concat(EditorSectionCatalog.AttachedTables.Keys)
@@ -159,9 +158,9 @@ public sealed class EditorSectionCatalogTests
             EditorSectionCatalog.ForTables(installed).Select(s => s.Table).ToArray());
 
         CollectionAssert.AreEqual(
-            new[] { "tblCompany", "tblCompanyRelationship", "tblGenerateName" },
+            new[] { "tblCompany", "tblCompanyRelationship", "tblTagTeamExperience", "tblGenerateTitle", "tblGenerateName" },
             EditorSectionCatalog.ForTables(
-                new[] { "tblInfo", "tblGameAreaStatus", "tblWorkerBio", "TBLGENERATENAME", "tblCompanyRelationship", "tblCompany" })
+                new[] { "tblInfo", "tblGameAreaStatus", "tblWorkerBio", "TBLGENERATENAME", "tblCompanyRelationship", "tblCompany", "tblTagTeamExperience", "tblGenerateTitle" })
             .Select(s => s.Table).ToArray());
     }
 
@@ -175,6 +174,8 @@ public sealed class EditorSectionCatalogTests
     [DataRow("tblStartAway", "Starting Absences")]
     [DataRow("tblTitleLineage", "Title Lineage")]
     [DataRow("tblGraduate", "Graduates")]
+    [DataRow("tblTagTeamExperience", "Tag Team Experience")]
+    [DataRow("tblGenerateTitle", "Title Names")]
     public void SectionLabelsMatchUserFacingNames(string table, string expected)
     {
         Assert.AreEqual(expected, EditorSectionCatalog.ForTables(new[] { table }).Single().Name);

@@ -60,9 +60,11 @@ public static class EditorSectionCatalog
         new("tblStartingMorale", "Starting Morale"),
         new("tblStartStoryline", "Starting Storylines"),
         new("tblTagTeam", "Tag Teams"),
+        new("tblTagTeamExperience", "Tag Team Experience"),
         new("tblGenerateTeam", "Tag Team Names"),
         new("tblTitleBelt", "Title"),
         new("tblTitleLineage", "Title Lineage"),
+        new("tblGenerateTitle", "Title Names"),
         new("tblTrainingFacility", "Training Facilities"),
         new("tblTribute", "Tribute Shows"),
         new("tblTVShow", "TV Show"),
@@ -72,22 +74,10 @@ public static class EditorSectionCatalog
         new("tblWorker", "Worker"),
     ];
 
-    // Two previously independent sections were omitted from the user's
-    // 53-item list. Preserve them for review without adding dropdown entries.
-    private static readonly EditorSection[] DeferredEntries =
-    [
-        new("tblTagTeamExperience", "Tag Team Experience"),
-        new("tblGenerateTitle", "Title Names"),
-    ];
-
     public static IReadOnlyList<EditorSection> CurrentSections { get; } =
         Array.AsReadOnly(DropdownEntries);
 
-    public static IReadOnlyList<EditorSection> DeferredSections { get; } =
-        Array.AsReadOnly(DeferredEntries);
-
-    public static IReadOnlyList<EditorSection> IndependentSections { get; } =
-        Array.AsReadOnly(DropdownEntries.Concat(DeferredEntries).ToArray());
+    public static IReadOnlyList<EditorSection> IndependentSections => CurrentSections;
 
     // These tables are edited inside their parent record rather than appearing
     // as a separate Current Section option.
