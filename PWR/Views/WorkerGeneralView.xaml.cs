@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using System.ComponentModel;
+using Microsoft.Win32;
+using PWR.Services;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -32,7 +35,45 @@ public partial class WorkerGeneralView : UserControl
 
     private void Portrait_Click(object sender, MouseButtonEventArgs e)
     {
-        // TODO: Open portrait picker or forward to your ViewModel
+        if (DesignerProperties.GetIsInDesignMode(this)
+            || DataContext is not WorkerGeneralViewModel worker)
+            return;
+
+        if (!worker.PictureColumnExists)
+        {
+            MessageBox.Show(
+                "This database does not have the worker Picture field, so a portrait cannot be saved.",
+                "Worker Portrait", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        try
+        {
+            string peopleFolder = Path.Combine(GamePaths.Pictures, "People");
+            Directory.CreateDirectory(peopleFolder);
+            var chooser = new OpenFileDialog
+            {
+                Title = "Select Worker Portrait",
+                Filter = "Supported pictures (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|All files (*.*)|*.*",
+                FilterIndex = 1,
+                InitialDirectory = peopleFolder,
+                CheckFileExists = true,
+                Multiselect = false
+            };
+            if (chooser.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            // Preserve existing portraits rather than overwriting a different
+            // worker's file with the same filename.
+            string chosenName = WorkerPortraitFiles.Import(chooser.FileName, peopleFolder);
+            worker.PictureName = chosenName;
+            e.Handled = true;
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Unable to select worker portrait: " + ex.Message,
+                "Worker Portrait", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     private void Button_Click(object sender, RoutedEventArgs e)
