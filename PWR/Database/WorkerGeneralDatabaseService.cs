@@ -62,6 +62,22 @@ public sealed class WorkerGeneralDatabaseService
         return result;
     }
 
+    // The default database defines the biography field. Never assume its name.
+    // WorkerUID is the foreign key; the sole remaining column stores the text.
+    private static string BiographyColumn(IReadOnlyDictionary<string, Column> columns)
+    {
+        if (!columns.ContainsKey("WorkerUID"))
+            throw new InvalidOperationException("tblWorkerBio is missing WorkerUID.");
+        var textColumns = columns.Values
+            .Where(c => !c.Name.Equals("WorkerUID", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        if (textColumns.Length != 1 || textColumns[0].Type != typeof(string))
+            throw new InvalidOperationException(
+                "tblWorkerBio must have WorkerUID and one text biography column. Found: " +
+                string.Join(", ", columns.Keys));
+        return textColumns[0].Name;
+    }
+
     public IReadOnlyList<WorkerGeneralListItem> List()
     {
         using var connection = Open();
@@ -85,9 +101,7 @@ public sealed class WorkerGeneralDatabaseService
         var biographyColumns = Columns(connection, "tblWorkerBio");
         if (!biographyColumns.ContainsKey("WorkerUID"))
             throw new InvalidOperationException("Worker biography is missing WorkerUID.");
-        if (biographyColumns.Count != 2 || !biographyColumns.ContainsKey("Profile"))
-            throw new InvalidOperationException("tblWorkerBio must contain WorkerUID and Profile.");
-        const string textColumn = "Profile";
+        var textColumn = BiographyColumn(biographyColumns);
 
         var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
         if (uid is not null)
@@ -183,9 +197,7 @@ public sealed class WorkerGeneralDatabaseService
         using var connection = Open(writable: true);
         var workerColumns = Columns(connection, "tblWorker");
         var bioColumns = Columns(connection, "tblWorkerBio");
-        if (bioColumns.Count != 2 || !bioColumns.ContainsKey("WorkerUID") || !bioColumns.ContainsKey("Profile"))
-            throw new InvalidOperationException("tblWorkerBio must contain WorkerUID and Profile.");
-        const string bioField = "Profile";
+        var bioField = BiographyColumn(bioColumns);
         if (!workerColumns.TryGetValue("WorkerUID", out var id))
             throw new InvalidOperationException("tblWorker is missing WorkerUID.");
 
