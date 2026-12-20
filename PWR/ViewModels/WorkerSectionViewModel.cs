@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Input;
 using PWR.Database;
 using PWR.Editor;
+using PWR.Gameplay.Attributes;
 
 namespace PWR.ViewModels;
 
@@ -99,6 +100,14 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private static IReadOnlyList<WorkerOption>? ApprovedOptions(string table, string field)
     {
+        if (table.Equals("tblAttribute", StringComparison.OrdinalIgnoreCase)
+            && field.Equals("AttributeUID", StringComparison.OrdinalIgnoreCase))
+            return WorkerAttributeRegistry.Definitions.Values
+                .OrderBy(definition => definition.Category)
+                .ThenBy(definition => definition.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(definition => new WorkerOption(definition.AttributeUID, definition.Name))
+                .ToArray();
+
         IReadOnlyDictionary<string, WorkerDropdownDefinition>? definitions =
             table.Equals("tblWorkerSkills", StringComparison.OrdinalIgnoreCase)
                 ? WorkerDropdownCatalog.Skills
@@ -208,11 +217,34 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         Populate(null);
     }
 
+    private void ValidateAttributeAssignment()
+    {
+        if (!Section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase)) return;
+        var selected = Fields.FirstOrDefault(entry =>
+            entry.Column.Equals("AttributeUID", StringComparison.OrdinalIgnoreCase));
+        if (selected is null || (SelectedRecord is not null && !selected.IsDirty)) return;
+        if (!int.TryParse(selected.Text, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                out var code) || !WorkerAttributeRegistry.Definitions.ContainsKey(code))
+            throw new ArgumentException("Select a recognized worker attribute.");
+        foreach (var row in Records)
+        {
+            if (SelectedRecord is not null && Equals(row.Key, SelectedRecord.Key)) continue;
+            if (!row.Values.TryGetValue("AttributeUID", out var raw) || raw is null) continue;
+            var other = Convert.ToInt32(raw, CultureInfo.InvariantCulture);
+            if (other == code)
+                throw new InvalidOperationException("The worker already has this attribute.");
+            if (WorkerAttributeRegistry.Definitions.ContainsKey(other)
+                && WorkerAttributeRegistry.Incompatible(other, code))
+                throw new InvalidOperationException("This attribute conflicts with an existing worker attribute.");
+        }
+    }
+
     private void Save()
     {
         if (!Available) return;
         try
         {
+            ValidateAttributeAssignment();
             var edits = Fields.Where(field => SelectedRecord is null || field.IsDirty)
                 .ToDictionary(field => field.Column,
                     field => field.IsBoolean ? (object)field.Checked : field.Text,
