@@ -52,7 +52,8 @@ public sealed class WorkerFieldSkinTests
             // actions (navigation, save and back) and their popup buttons.
             Assert.AreEqual(4,
                 Regex.Matches(screen, @"Style=""\{StaticResource PwrWorkerButton\}""").Count);
-            StringAssert.Contains(screen, "SkinAssets.MultilineNormal");
+            // The shared template owns the sprite, not the individual screens.
+            StringAssert.Contains(styles, "SkinAssets.MultilineNormal");
             Assert.IsFalse(screen.Contains("DedicatedRating", StringComparison.Ordinal));
             Assert.IsFalse(screen.Contains("DedicatedCombo", StringComparison.Ordinal));
         }
