@@ -259,96 +259,7 @@
                 </Grid>
             </StackPanel>
         </DataTemplate>
-        <DataTemplate x:Key="HealthValueField">
-            <StackPanel Width="199" Height="51" Margin="0"
-               ToolTip="{Binding Column}">
-                <TextBlock Height="19" Visibility="Hidden"/>
-                <Grid>
-                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-              IsEnabled="{Binding Available}">
-                        <TextBox.Style>
-                            <Style TargetType="TextBox" BasedOn="{StaticResource WorkerTextInput}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsPlainText}" Value="False">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBox.Style>
-                    </TextBox>
-                    <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                  IsEnabled="{Binding Available}" Minimum="-1000000" Maximum="1000000" Height="32">
-                        <local:WorkerNumberField.Style>
-                            <Style TargetType="{x:Type local:WorkerNumberField}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </local:WorkerNumberField.Style>
-                    </local:WorkerNumberField>
-                    <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                 IsEnabled="{Binding Available}">
-                        <DatePicker.Style>
-                            <Style TargetType="DatePicker" BasedOn="{StaticResource WorkerDatePicker}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsDate}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DatePicker.Style>
-                    </DatePicker>
-                    <ComboBox ItemsSource="{Binding Options}" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-               IsEditable="True" IsTextSearchEnabled="False"
-               IsEnabled="{Binding Available}">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
-                    <!-- Numeric Access codes display approved PWR labels, and save the original code. -->
-                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
-                              SelectedValuePath="Code"
-                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="False" IsEnabled="{Binding Available}">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
-                    <CheckBox IsChecked="{Binding Checked, Mode=TwoWay}" IsEnabled="{Binding Available}"
-               HorizontalAlignment="Left"
-               VerticalAlignment="Center">
-                        <CheckBox.Style>
-                            <Style TargetType="CheckBox" BasedOn="{StaticResource WorkerFlag}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsBoolean}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </CheckBox.Style>
-                    </CheckBox>
-                </Grid>
-            </StackPanel>
-        </DataTemplate>
+        
 
         <DataTemplate x:Key="FlagField">
             <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
@@ -496,22 +407,15 @@
                     Content="{Binding Physical[5]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <ContentControl Canvas.Left="750" Canvas.Top="542" Width="200" Height="51"
                     Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-            <TextBlock Canvas.Left="750" Canvas.Top="590" Width="200" Height="19"
-                Text="Head Condition" FontSize="13" Foreground="#D8D9DC" TextTrimming="CharacterEllipsis"/>
-            <TextBlock Canvas.Left="981" Canvas.Top="590" Width="199" Height="19"
-                Text="Body Condition" FontSize="13" Foreground="#D8D9DC" TextTrimming="CharacterEllipsis"/>
-            <TextBlock Canvas.Left="750" Canvas.Top="641" Width="200" Height="19"
-                Text="Arms Condition" FontSize="13" Foreground="#D8D9DC" TextTrimming="CharacterEllipsis"/>
-            <TextBlock Canvas.Left="981" Canvas.Top="641" Width="199" Height="19"
-                Text="Legs Condition" FontSize="13" Foreground="#D8D9DC" TextTrimming="CharacterEllipsis"/>
+            
             <ContentControl Canvas.Left="750" Canvas.Top="590" Width="200" Height="51"
-                    Content="{Binding Health[0]}" ContentTemplate="{StaticResource HealthValueField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                    Content="{Binding Health[0]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <ContentControl Canvas.Left="981" Canvas.Top="590" Width="199" Height="51"
-                    Content="{Binding Health[1]}" ContentTemplate="{StaticResource HealthValueField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                    Content="{Binding Health[1]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <ContentControl Canvas.Left="750" Canvas.Top="641" Width="200" Height="51"
-                    Content="{Binding Health[2]}" ContentTemplate="{StaticResource HealthValueField}"/>
+                    Content="{Binding Health[2]}" ContentTemplate="{StaticResource GeneralField}"/>
             <ContentControl Canvas.Left="981" Canvas.Top="641" Width="199" Height="51"
-                    Content="{Binding Health[3]}" ContentTemplate="{StaticResource HealthValueField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                    Content="{Binding Health[3]}" ContentTemplate="{StaticResource GeneralField}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
 
             <!-- Middle right. Roles can overlap, while the two status groups are exclusive. -->
             <TextBlock Canvas.Left="1284" Canvas.Top="381" Width="280" TextAlignment="Center" Text="ROLES &amp; STATUS"
