@@ -507,6 +507,12 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
 
             if (_pictureColumnExists && PictureName != _originalPictureName)
                 values["Picture"] = PictureName;
+            foreach (var field in Health.Where(field => field.Available))
+            {
+                if (!int.TryParse(field.Text, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                        out var condition) || condition < 0 || condition > 100)
+                    throw new ArgumentException($"{field.Label} must be a whole number between 0 and 100.");
+            }
             var healthValues = Health.Where(field => field.Available &&
                 (field.IsDirty || (!IsExisting && !string.IsNullOrWhiteSpace(field.Text))))
                 .ToDictionary(field => field.Column, field => (object)field.Text,
