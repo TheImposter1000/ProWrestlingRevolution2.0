@@ -362,9 +362,10 @@
             <StackPanel Width="196" Height="28" Orientation="Horizontal">
                 <TextBlock Text="{Binding Label}" Width="119" FontSize="13"
                Foreground="#F1F2F3" VerticalAlignment="Center"/>
-                <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-             Style="{StaticResource WorkerTextInput}" Width="67" Height="26"
-             FontSize="13" IsEnabled="{Binding Available}"
+                <ComboBox ItemsSource="{Binding LanguageOptions}"
+             SelectedItem="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+             Style="{StaticResource WorkerCombo}" Width="67" Height="26"
+             FontSize="13" IsEditable="False" IsEnabled="{Binding Available}"
              AutomationProperties.Name="{Binding Label}"/>
             </StackPanel>
         </DataTemplate>
@@ -462,15 +463,35 @@
             <ContentControl Canvas.Left="748" Canvas.Top="596" Width="199" Height="51"
                     Content="{Binding Physical[6]}" ContentTemplate="{StaticResource GeneralField}"/>
 
-            <!-- Middle right, fixed checkbox groups. -->
+            <!-- Middle right. Roles can overlap, while the two status groups are exclusive. -->
             <TextBlock Canvas.Left="1284" Canvas.Top="381" Width="280" TextAlignment="Center" Text="ROLES &amp; STATUS"
-               FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                FontFamily="{StaticResource HeaderFont}" FontSize="21" Foreground="White"
+                HorizontalAlignment="Center" VerticalAlignment="Top"/>
             <ItemsControl Canvas.Left="1218" Canvas.Top="440" Width="410" Height="84"
-                  ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource ThreeColumns}"/>
-            <ItemsControl Canvas.Left="1218" Canvas.Top="542" Width="410" Height="88"
-                  ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
-                  ItemsPanel="{StaticResource ThreeColumns}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+                ItemsSource="{Binding Roles}" ItemTemplate="{StaticResource FlagField}"
+                ItemsPanel="{StaticResource ThreeColumns}"/>
+            <!-- User and Regen remain individual checkboxes. -->
+            <ItemsControl Canvas.Left="1218" Canvas.Top="534" Width="410" Height="24"
+                ItemsSource="{Binding Status}" ItemTemplate="{StaticResource FlagField}"
+                ItemsPanel="{StaticResource ThreeColumns}"/>
+
+            <TextBlock Canvas.Left="1204" Canvas.Top="566" Text="Game Status" FontSize="13" Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1204" Canvas.Top="586" Width="199" Height="32"
+                Style="{StaticResource WorkerCombo}" IsEditable="False"
+                ItemsSource="{Binding GameStatusOptions}"
+                SelectedItem="{Binding GameStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Canvas.Left="1417" Canvas.Top="566" Text="In-Ring Status" FontSize="13" Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1417" Canvas.Top="586" Width="199" Height="32"
+                Style="{StaticResource WorkerCombo}" IsEditable="False"
+                ItemsSource="{Binding InRingStatusOptions}"
+                SelectedItem="{Binding InRingStatus, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock Canvas.Left="1204" Canvas.Top="629" Text="Fame Level" FontSize="13" Foreground="#D8D9DC"/>
+            <ComboBox Canvas.Left="1204" Canvas.Top="648" Width="199" Height="30"
+                Style="{StaticResource WorkerCombo}" IsEditable="False"
+                IsEnabled="{Binding FameAvailable}"
+                ItemsSource="{Binding FameOptions}"
+                SelectedItem="{Binding FameLevel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
             <!-- Bottom left, location checkboxes and numeric language proficiencies. -->
             <TextBlock Canvas.Left="275" Canvas.Top="712" Width="835" TextAlignment="Center" Text="LOCATIONS &amp; LANGUAGES"
@@ -483,14 +504,14 @@
                   ItemsPanel="{StaticResource FourColumns}" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <d:ItemsControl.ItemsSource>
                     <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
-                        <local:WorkerGeneralDesignField Column="English" Label="English" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Japanese" Label="Japanese" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="French" Label="French" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Spanish" Label="Spanish" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Mediterranean" Label="Mediterranean" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Germanic" Label="Germanic" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Slavic" Label="Slavic" Text="75" IsNumber="True"/>
-                        <local:WorkerGeneralDesignField Column="Hindi" Label="Hindi" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speak_English" Label="English" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Japanese" Label="Japanese" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speak_French" Label="French" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Spanish" Label="Spanish" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Mediterranean" Label="Mediterranean" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Germanic" Label="Germanic" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speak_Slavic" Label="Slavic" Text="75" IsNumber="True"/>
+                        <local:WorkerGeneralDesignField Column="Speaks_Hindi" Label="Hindi" Text="75" IsNumber="True"/>
                     </x:Array>
                 </d:ItemsControl.ItemsSource>
             </ItemsControl>
