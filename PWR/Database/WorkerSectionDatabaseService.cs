@@ -410,6 +410,73 @@ public sealed class WorkerSectionDatabaseService
         }
     }
 
+    public void SaveAttributeDraft(WorkerSectionData schema, object workerUid,
+        IReadOnlyList<(object? Key, int Code, bool Hidden, bool Permanent)> draft)
+    {
+        if (!schema.Available || schema.Section.Key != "attributes")
+            throw new InvalidOperationException("Attributes are unavailable.");
+        if (draft.Select(item => item.Code).Distinct().Count() != draft.Count)
+            throw new InvalidOperationException("Duplicate attributes are not permitted.");
+        for (var i = 0; i < draft.Count; i++)
+        for (var j = i + 1; j < draft.Count; j++)
+            if (PWR.Gameplay.Attributes.WorkerAttributeRegistry.Incompatible(
+                    draft[i].Code, draft[j].Code))
+                throw new InvalidOperationException("Conflicting attributes cannot be saved.");
+        using var connection = Open(writable: true);
+        var columns = Columns(connection, schema.Section.Table);
+        var key = columns.First(c => c.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase));
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            using (var remove = Command(connection, transaction,
+                "DELETE FROM " + Quote(schema.Section.Table) + " WHERE "
+                + Quote(schema.WorkerColumn) + "=?", [workerUid]))
+                remove.ExecuteNonQuery();
+            long next = 1;
+            if (!key.AutoIncrement)
+            {
+                using var max = Command(connection, transaction,
+                    "SELECT MAX(" + Quote(schema.KeyColumn) + ") FROM "
+                    + Quote(schema.Section.Table), []);
+                var value = max.ExecuteScalar();
+                next = value is null or DBNull ? 1 :
+                    checked(Convert.ToInt64(value, CultureInfo.InvariantCulture) + 1);
+            }
+            foreach (var item in draft)
+            {
+                if (!PWR.Gameplay.Attributes.WorkerAttributeRegistry.Definitions.TryGetValue(
+                        item.Code, out var definition))
+                    throw new InvalidOperationException("Unknown attribute " + item.Code);
+                var names = new List<string> { schema.WorkerColumn, "Attribute" };
+                var values = new List<object?> { workerUid, item.Code };
+                if (!key.AutoIncrement)
+                {
+                    names.Add(key.Name);
+                    values.Add(Convert.ChangeType(next++, key.Type, CultureInfo.InvariantCulture));
+                }
+                foreach (var (name, value) in new[] { ("Attribute Name", (object)definition.Name),
+                    ("Hidden", (object)item.Hidden), ("Permanent", (object)item.Permanent) })
+                    if (columns.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        names.Add(name);
+                        values.Add(value);
+                    }
+                using var insert = Command(connection, transaction,
+                    "INSERT INTO " + Quote(schema.Section.Table) + " ("
+                    + string.Join(", ", names.Select(Quote)) + ") VALUES ("
+                    + string.Join(", ", names.Select(_ => "?")) + ")", values);
+                if (insert.ExecuteNonQuery() != 1)
+                    throw new InvalidOperationException("Could not save attribute.");
+            }
+            transaction.Commit();
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
     public object AssignAttribute(WorkerSectionData schema, object workerUid, int attributeCode,
         bool hidden, bool permanent)
     {
