@@ -143,6 +143,44 @@ public sealed class WorkerSectionDatabaseService
         return references;
     }
 
+    // Only offer references for columns that actually exist in this Access table.
+    // Both history editors and Alter Egos use the same company and moveset
+    // dictionaries as contracts, sourced from the selected database itself.
+    private static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> SectionReferences(
+        OleDbConnection connection, WorkerSectionDefinition section,
+        IReadOnlyList<WorkerSectionColumn> columns)
+    {
+        if (section.Key == "contracts") return ContractReferences(connection);
+        var result = new Dictionary<string, IReadOnlyList<WorkerOption>>(
+            StringComparer.OrdinalIgnoreCase);
+        if (section.Key is not ("jobhistory" or "businesshistory" or "alteregos"))
+            return result;
+        var companies = ReadReferences(connection, "tblCompany",
+            ["UID", "CompanyUID"], ["Name", "CompanyName", "Initials"]);
+        if (companies.Count == 0)
+            companies = ReadReferences(connection, "tblFed",
+                ["UID", "FedUID"], ["Name", "FedName", "Initials"]);
+        if (companies.Count > 0)
+            foreach (var name in new[] { "Company", "Employer", "Promotion", "Fed" })
+                if (columns.Any(column => column.Name.Equals(name,
+                        StringComparison.OrdinalIgnoreCase)))
+                    result[name] = companies;
+        if (section.Key == "alteregos")
+        {
+            var movesets = ReadReferences(connection, "tblMoveSet",
+                ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
+            if (movesets.Count == 0)
+                movesets = ReadReferences(connection, "tblMoveset",
+                    ["UID", "MovesetUID"], ["Name", "MovesetName"]);
+            if (movesets.Count > 0)
+                foreach (var name in new[] { "Moveset", "MoveSet" })
+                    if (columns.Any(column => column.Name.Equals(name,
+                            StringComparison.OrdinalIgnoreCase)))
+                        result[name] = movesets;
+        }
+        return result;
+    }
+
     private static IReadOnlyDictionary<int, string> ContractEmployerLogos(
         OleDbConnection connection)
     {
@@ -246,10 +284,34 @@ public sealed class WorkerSectionDatabaseService
             records.Add(new WorkerSectionRow(key, values, label));
         }
         var contracts = section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase);
+        var references = SectionReferences(connection, section, columns);
+        if (section.Key is "jobhistory" or "businesshistory")
+        {
+            var employmentCodes = section.Key == "jobhistory"
+                ? WorkerDropdownCatalog.JobHistory : WorkerDropdownCatalog.BusinessHistory;
+            records = records.Select(row =>
+            {
+                var employerColumn = new[] { "Company", "Employer", "Promotion", "Fed" }
+                    .FirstOrDefault(name => row.Values.TryGetValue(name, out var value)
+                        && value is not null);
+                if (employerColumn is null) return row;
+                var raw = row.Values[employerColumn];
+                if (!int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
+                        out var companyCode)) return row;
+                if (!references.TryGetValue(employerColumn, out var companies))
+                    return row;
+                var employerName = companies.FirstOrDefault(item => item.Code == companyCode)?.Label;
+                if (string.IsNullOrWhiteSpace(employerName)) return row;
+                var typeName = row.Values.TryGetValue("EmploymentType", out var kind)
+                    && int.TryParse(Convert.ToString(kind, CultureInfo.InvariantCulture),
+                        out var code) ? employmentCodes.Label(code) : "";
+                return row with { Label = string.IsNullOrEmpty(typeName)
+                    ? employerName : employerName + " | " + typeName };
+            }).ToList();
+        }
         return new WorkerSectionData(section, rowKey, foreignKey, columns, records)
         {
-            ReferenceOptions = contracts ? ContractReferences(connection) :
-                new Dictionary<string, IReadOnlyList<WorkerOption>>(),
+            ReferenceOptions = references,
             EmployerLogos = contracts ? ContractEmployerLogos(connection) :
                 new Dictionary<int, string>()
         };
