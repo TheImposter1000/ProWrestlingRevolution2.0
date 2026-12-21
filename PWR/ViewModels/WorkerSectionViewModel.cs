@@ -344,12 +344,28 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         if (!Section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase)
             || AvailableAttributeCode is not int code || !Available) return;
-        if (Records.Any(row => row.Values.TryGetValue("Attribute", out var value)
-            && int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), out var existing)
-            && existing == code))
+        if (!WorkerAttributeRegistry.Definitions.TryGetValue(code, out var incoming))
         {
-            Status = "This worker already has the selected attribute.";
+            Status = "Select a recognized worker attribute.";
             return;
+        }
+        foreach (var row in Records)
+        {
+            if (!row.Values.TryGetValue("Attribute", out var raw) || raw is null
+                || !int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
+                    out var existingCode)) continue;
+            if (existingCode == code)
+            {
+                Status = incoming.Name + " is already assigned to this worker.";
+                return;
+            }
+            if (WorkerAttributeRegistry.Definitions.TryGetValue(existingCode, out var existing)
+                && WorkerAttributeRegistry.Incompatible(existingCode, code))
+            {
+                Status = "Cannot add " + incoming.Name + ": conflicts with "
+                    + existing.Name + ". Remove the conflicting attribute first.";
+                return;
+            }
         }
         if (!AllowDiscard()) return;
         try
