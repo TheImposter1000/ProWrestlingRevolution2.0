@@ -856,7 +856,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                     applyDefaults: record is null
                         && !Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
                         && !Section.Key.Equals("skills", StringComparison.OrdinalIgnoreCase)
-                        && !Section.Key.Equals("popularity", StringComparison.OrdinalIgnoreCase));
+                        && !Section.Key.Equals("popularity", StringComparison.OrdinalIgnoreCase)
+                        // No Restrictions is a null Company reference, not company ID 1.
+                        && !(Section.Key.Equals("alteregos", StringComparison.OrdinalIgnoreCase)
+                            && column.Name.Equals("Company", StringComparison.OrdinalIgnoreCase)));
                 return field;
             }).ToArray();
         Status = record is null
