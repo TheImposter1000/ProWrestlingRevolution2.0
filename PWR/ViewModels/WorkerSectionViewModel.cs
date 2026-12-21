@@ -70,23 +70,23 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public bool IsHistorySection => Section.Key is "jobhistory" or "businesshistory";
     public bool IsAlterEgos => Section.Key == "alteregos";
     public IReadOnlyList<WorkerGeneralField> BusinessOwnerFields =>
-        Fields.Where(field => field.Column.StartsWith("Owner", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("PersonalWealth", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("MinCompanySize", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("MaxCompanySize", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("RosterSize", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("OtherCompanies", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("Patience", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("RosterTurnover", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("Finance", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("StylePreference", StringComparison.OrdinalIgnoreCase))
+        Fields.Where(item => item.Column.StartsWith("Owner", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("PersonalWealth", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("MinCompanySize", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("MaxCompanySize", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("RosterSize", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("OtherCompanies", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("Patience", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("RosterTurnover", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("Finance", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("StylePreference", StringComparison.OrdinalIgnoreCase))
         .ToArray();
     public IReadOnlyList<WorkerGeneralField> BusinessBookerFields =>
-        Fields.Where(field => field.Column.StartsWith("HeadBooker", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("Booker", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("HiringPreference", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("FiringPreference", StringComparison.OrdinalIgnoreCase)
-            || field.Column.StartsWith("TitleReigns", StringComparison.OrdinalIgnoreCase))
+        Fields.Where(item => item.Column.StartsWith("HeadBooker", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("Booker", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("HiringPreference", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("FiringPreference", StringComparison.OrdinalIgnoreCase)
+            || item.Column.StartsWith("TitleReigns", StringComparison.OrdinalIgnoreCase))
         .ToArray();
     public IReadOnlyList<WorkerGeneralField> BusinessOtherFields =>
         Fields.Except(BusinessOwnerFields).Except(BusinessBookerFields).ToArray();
