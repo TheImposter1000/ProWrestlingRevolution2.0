@@ -124,7 +124,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 return;
             }
             if (Set(ref _selectedRecord, value))
+            {
                 Populate(value);
+                OnPropertyChanged(nameof(CurrentAttributeDescription));
+            }
         }
     }
     public IReadOnlyList<WorkerGeneralField> Fields
@@ -292,11 +295,30 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public IReadOnlyList<WorkerOption> AvailableAttributes =>
         WorkerAttributeRegistry.Search(_attributeCategory)
             .Select(definition => new WorkerOption(definition.AttributeUID,
-                $"{definition.AttributeUID}: {definition.Name}")).ToArray();
+                definition.Name)).ToArray();
     public int? AvailableAttributeCode
     {
         get => _availableAttributeCode;
-        set => Set(ref _availableAttributeCode, value);
+        set
+        {
+            if (Set(ref _availableAttributeCode, value))
+                OnPropertyChanged(nameof(AvailableAttributeDescription));
+        }
+    }
+    public string AvailableAttributeDescription =>
+        AvailableAttributeCode is int code
+        && WorkerAttributeRegistry.Definitions.TryGetValue(code, out var definition)
+            ? definition.Description : "";
+    public string CurrentAttributeDescription
+    {
+        get
+        {
+            if (SelectedRecord?.Values.TryGetValue("AttributeUID", out var raw) != true
+                || !int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture), out var code)
+                || !WorkerAttributeRegistry.Definitions.TryGetValue(code, out var definition))
+                return "";
+            return definition.Description;
+        }
     }
     public bool NewAttributeHidden
     {
