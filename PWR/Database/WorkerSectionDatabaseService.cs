@@ -224,6 +224,13 @@ public sealed class WorkerSectionDatabaseService
                 .Select(value => Convert.ToString(value, CultureInfo.CurrentCulture))
                 .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))
                 ?? section.Label + " #" + Convert.ToString(key, CultureInfo.InvariantCulture);
+            if (section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase)
+                && values.TryGetValue("AttributeUID", out var rawAttribute)
+                && int.TryParse(Convert.ToString(rawAttribute, CultureInfo.InvariantCulture),
+                    out var attributeCode)
+                && PWR.Gameplay.Attributes.WorkerAttributeRegistry.Definitions.TryGetValue(
+                    attributeCode, out var attributeDefinition))
+                label = attributeDefinition.Name;
             records.Add(new WorkerSectionRow(key, values, label));
         }
         var contracts = section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase);
