@@ -230,23 +230,23 @@ public sealed class WorkerSectionDatabaseService
         {
             columns = Columns(connection, section.Table);
         }
-        catch (OleDbException) when (section.Key == "alteregos"
-            && !section.Table.Equals("tblAlternate", StringComparison.OrdinalIgnoreCase))
+        catch (OleDbException) when (section.Key == "alteregos")
         {
-            // Existing PWR default databases name this table tblAlternate.
-            // Prefer the configured name if present, but safely support the
-            // installed name without changing any table, columns, or records.
-            var fallback = section with { Table = "tblAlternate" };
+            // tblAlternate is PWR's established table. Support the older
+            // tblAlternative mapping only when reading an older database.
+            var alternateName = section.Table.Equals("tblAlternate",
+                StringComparison.OrdinalIgnoreCase) ? "tblAlternative" : "tblAlternate";
+            var fallback = section with { Table = alternateName };
             try
             {
                 columns = Columns(connection, fallback.Table);
-                section = fallback; // Save and Delete must use the resolved table.
+                section = fallback; // Save and Delete use the resolved table.
             }
             catch (OleDbException)
             {
                 return new WorkerSectionData(section, "", "", [], [],
-                    section.Label + " is unavailable because neither "
-                    + section.Table + " nor tblAlternate is in the selected database.");
+                    "Alter Ego records are unavailable because neither tblAlternate "
+                    + "nor tblAlternative exists in the selected database.");
             }
         }
         catch (OleDbException)
