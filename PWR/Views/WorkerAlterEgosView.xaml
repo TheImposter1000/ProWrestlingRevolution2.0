@@ -11,7 +11,7 @@
  FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
         <DataTemplate x:Key="EditorDatabaseField">
-            <StackPanel Width="332" Margin="0" ToolTip="{Binding Column}">
+            <StackPanel Margin="0" ToolTip="{Binding Column}">
                 <TextBlock Text="{Binding Label}" Foreground="#E4E4E7" FontSize="14"
                            Height="20" TextTrimming="CharacterEllipsis"/>
                 <Grid>
@@ -26,7 +26,7 @@
                         </Style>
                     </Grid.Style>
                     <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             AcceptsReturn="True" TextWrapping="Wrap"
+                             AcceptsReturn="False" TextWrapping="NoWrap"
                              VerticalScrollBarVisibility="Auto" IsEnabled="{Binding Available}">
                         <TextBox.Style>
                             <Style TargetType="TextBox" BasedOn="{StaticResource PwrTextField}">
@@ -114,66 +114,88 @@
     </UserControl.Resources>
 
     <Canvas Width="1672" Height="941" ClipToBounds="True">
-        <!-- Background -->
+        <!-- Supplied Alter Ego Editor PNG. Nothing is drawn over its panel artwork. -->
         <Image Source="{x:Static services:SkinAssets.WorkerAlterEgosBackground}"
                Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
                Stretch="Fill" IsHitTestVisible="False"/>
 
-        <!-- Panel Headers -->
-        <TextBlock Canvas.Left="256" Canvas.Top="88" Width="560" Height="31"
+        <!-- Headers use the three panels already present in the supplied background. -->
+        <TextBlock Canvas.Left="33" Canvas.Top="84" Width="818" Height="30"
                    Text="ALTER EGO IDENTITY" Foreground="White"
                    FontFamily="{StaticResource HeaderFont}" FontSize="21"
-                   TextAlignment="Center"/>
-        <TextBlock Canvas.Left="890" Canvas.Top="89" Width="710" Height="31"
+                   TextAlignment="Center" IsHitTestVisible="False"/>
+        <TextBlock Canvas.Left="882" Canvas.Top="92" Width="758" Height="32"
+                   Text="BIOGRAPHY" Foreground="White"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="21"
+                   TextAlignment="Center" IsHitTestVisible="False"/>
+        <TextBlock Canvas.Left="34" Canvas.Top="425" Width="556" Height="30"
                    Text="ALTER EGO SETTINGS" Foreground="White"
                    FontFamily="{StaticResource HeaderFont}" FontSize="21"
-                   TextAlignment="Center"/>
+                   TextAlignment="Center" IsHitTestVisible="False"/>
 
-        <!-- Portrait Frame (150x150 square + Placeholder behind portrait) -->
+        <!-- Portrait uses the provided frame and existing placeholder and button assets. -->
+        <Image Canvas.Left="52" Canvas.Top="125" Width="181" Height="153"
+               Source="{x:Static services:SkinAssets.Placeholder}"
+               Stretch="UniformToFill" IsHitTestVisible="False"/>
+        <Image Canvas.Left="52" Canvas.Top="125" Width="181" Height="153"
+               Source="{Binding AlterEgoPortrait}"
+               Stretch="UniformToFill" IsHitTestVisible="False"/>
+        <Button Canvas.Left="53" Canvas.Top="283" Width="179" Height="28"
+                Content="SELECT PICTURE" FontSize="12"
+                ToolTip="Select a portrait from Pictures/People"
+                Command="{Binding SelectPortraitCommand}"
+                IsEnabled="{Binding Available}"
+                Style="{StaticResource PwrBoxButton}"/>
 
-        <!-- ALTER EGO IDENTITY (draggable fields; Picture text box removed) -->
-        <ContentControl Canvas.Left="331" Canvas.Top="154" Width="332"
-                        Content="{Binding AlterEgoIdentityFields[0], FallbackValue={x:Null}}"
+        <!-- Identity fields: bind by actual MDB column name, not an index. -->
+        <ContentControl Canvas.Left="292" Canvas.Top="141" Width="505"
+                        Content="{Binding FieldMap[RecordName]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="331" Canvas.Top="229" Width="332"
-                        Content="{Binding AlterEgoIdentityFields[1], FallbackValue={x:Null}}"
+        <ContentControl Canvas.Left="292" Canvas.Top="216" Width="505"
+                        Content="{Binding FieldMap[Name]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="331" Canvas.Top="312" Width="332"
-                        Content="{Binding AlterEgoIdentityFields[2], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-
-        <!-- ALTER EGO SETTINGS (draggable fields, no scrollbar) -->
-        <ContentControl Canvas.Left="130" Canvas.Top="598" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[0], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="130" Canvas.Top="755" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[2], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="130" Canvas.Top="812" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[3], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="130" Canvas.Top="677" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[4], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="1248" Canvas.Top="286" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[5], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="890" Canvas.Top="430" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[6], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="1248" Canvas.Top="430" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[7], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="890" Canvas.Top="502" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[8], FallbackValue={x:Null}}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="1248" Canvas.Top="502" Width="332"
-                        Content="{Binding AlterEgoSettingsFields[9], FallbackValue={x:Null}}"
+        <ContentControl Canvas.Left="292" Canvas.Top="291" Width="505"
+                        Content="{Binding FieldMap[ShortName]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
 
-        <!-- Status -->
+        <!-- The existing large upper-right box is exclusively for Biography. -->
+        <TextBox Canvas.Left="903" Canvas.Top="164" Width="718" Height="210"
+                 Text="{Binding FieldMap[Biography].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsEnabled="{Binding FieldMap[Biography].Available}"
+                 Style="{StaticResource PwrMultilineField}"
+                 MaxLength="5000" FontSize="15"
+                 ToolTip="Alter ego biography, maximum 5,000 characters"/>
 
-        <!-- Bottom Bar -->
+        <!-- Existing lower-left settings panel. Controls use the universal FieldPack. -->
+        <ContentControl Canvas.Left="52" Canvas.Top="483" Width="236"
+                        Content="{Binding FieldMap[CompanyRestriction]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <ContentControl Canvas.Left="52" Canvas.Top="555" Width="236"
+                        Content="{Binding FieldMap[Company]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <ContentControl Canvas.Left="52" Canvas.Top="627" Width="236"
+                        Content="{Binding FieldMap[Usage]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <ContentControl Canvas.Left="52" Canvas.Top="699" Width="236"
+                        Content="{Binding FieldMap[Gimmick]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <ContentControl Canvas.Left="52" Canvas.Top="771" Width="236"
+                        Content="{Binding FieldMap[GimmickBasis]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <ContentControl Canvas.Left="318" Canvas.Top="483" Width="242"
+                        Content="{Binding FieldMap[Moveset]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <ContentControl Canvas.Left="318" Canvas.Top="555" Width="242"
+                        Content="{Binding FieldMap[Mask]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <ContentControl Canvas.Left="318" Canvas.Top="627" Width="242"
+                        Content="{Binding FieldMap[MinAgeToUse]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <ContentControl Canvas.Left="318" Canvas.Top="699" Width="242"
+                        Content="{Binding FieldMap[MaxAgeToUse]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+
+        <!-- Preserve the existing shared action buttons and commands. -->
         <Button Canvas.Left="919" Canvas.Top="884" Width="156" Height="32"
                 Content="SELECTION" FontSize="13"
                 Command="{Binding AlterEgoSelectionCommand}"
