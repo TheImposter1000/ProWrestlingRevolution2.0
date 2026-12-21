@@ -9,110 +9,6 @@
  d:DataContext="{d:DesignInstance Type=local:WorkerAlterEgosDesignData, IsDesignTimeCreatable=True}"
  Width="1672" Height="941" Background="#0B0C10" Foreground="White"
  FontFamily="{StaticResource BodyFont}">
-    <UserControl.Resources>
-        <DataTemplate x:Key="EditorDatabaseField">
-            <StackPanel Margin="0" ToolTip="{Binding Column}">
-                <TextBlock Text="{Binding Label}" Foreground="#E4E4E7" FontSize="14"
-                           Height="20" TextTrimming="CharacterEllipsis"/>
-                <Grid>
-                    <Grid.Style>
-                        <Style TargetType="Grid">
-                            <Setter Property="Height" Value="32"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Column}" Value="Biography">
-                                    <Setter Property="Height" Value="180"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Grid.Style>
-                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             AcceptsReturn="False" TextWrapping="NoWrap"
-                             VerticalScrollBarVisibility="Auto" IsEnabled="{Binding Available}">
-                        <TextBox.Style>
-                            <Style TargetType="TextBox" BasedOn="{StaticResource PwrTextField}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsPlainText}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBox.Style>
-                    </TextBox>
-                    <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             Minimum="-1000000" Maximum="1000000" Height="32"
-                                             IsEnabled="{Binding Available}">
-                        <local:WorkerNumberField.Style>
-                            <Style TargetType="{x:Type local:WorkerNumberField}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </local:WorkerNumberField.Style>
-                    </local:WorkerNumberField>
-                    <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                IsEnabled="{Binding Available}">
-                        <DatePicker.Style>
-                            <Style TargetType="DatePicker">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsDate}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DatePicker.Style>
-                    </DatePicker>
-                    <ComboBox ItemsSource="{Binding Options}"
-                              Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="True" IsEnabled="{Binding Available}">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
-                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
-                              SelectedValuePath="Code"
-                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="False" IsEnabled="{Binding Available}">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
-                    <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}"
-                              Foreground="White" Height="32" IsEnabled="{Binding Available}">
-                        <CheckBox.Style>
-                            <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsBoolean}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </CheckBox.Style>
-                    </CheckBox>
-                </Grid>
-            </StackPanel>
-        </DataTemplate>
-    </UserControl.Resources>
-
     <Canvas Width="1672" Height="941" ClipToBounds="True">
         <!-- Supplied Alter Ego Editor PNG. Nothing is drawn over its panel artwork. -->
         <Image Source="{x:Static services:SkinAssets.WorkerAlterEgosBackground}"
@@ -147,18 +43,34 @@
                 MouseLeftButtonDown="Portrait_MouseLeftButtonDown"/>
 
         <!-- Identity fields: bind by actual MDB column name, not an index. -->
-        <ContentControl Canvas.Left="292" Canvas.Top="141" Width="505"
-                        Content="{Binding AlterEgoIdentityFields[0]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="292" Canvas.Top="216" Width="505"
-                        Content="{Binding AlterEgoIdentityFields[1]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="292" Canvas.Top="291" Width="505"
-                        Content="{Binding AlterEgoIdentityFields[2]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <TextBlock x:Name="RecordNameLabel" Canvas.Left="292" Canvas.Top="141"
+                   Width="505" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Record Name"/>
+        <TextBox x:Name="RecordNameInput"
+                  Canvas.Left="292" Canvas.Top="161" Width="505" Height="32"
+                  Style="{StaticResource PwrTextField}"
+                  Text="{Binding AlterEgoIdentityFields[0].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoIdentityFields[0].Available}"/>
+        <TextBlock x:Name="NameLabel" Canvas.Left="292" Canvas.Top="216"
+                   Width="505" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Name"/>
+        <TextBox x:Name="NameInput"
+                  Canvas.Left="292" Canvas.Top="236" Width="505" Height="32"
+                  Style="{StaticResource PwrTextField}"
+                  Text="{Binding AlterEgoIdentityFields[1].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoIdentityFields[1].Available}"/>
+        <TextBlock x:Name="ShortNameLabel" Canvas.Left="292" Canvas.Top="291"
+                   Width="505" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Short Name"/>
+        <TextBox x:Name="ShortNameInput"
+                  Canvas.Left="292" Canvas.Top="311" Width="505" Height="32"
+                  Style="{StaticResource PwrTextField}"
+                  Text="{Binding AlterEgoIdentityFields[2].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoIdentityFields[2].Available}"/>
+
 
         <!-- The existing large upper-right box is exclusively for Biography. -->
-        <TextBox Canvas.Left="903" Canvas.Top="164" Width="718" Height="210"
+        <TextBox x:Name="BiographyInput" Canvas.Left="903" Canvas.Top="164" Width="718" Height="210"
                  Text="{Binding AlterEgoSettingsFields[9].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                  IsEnabled="{Binding AlterEgoSettingsFields[9].Available}"
                  Style="{StaticResource PwrMultilineField}"
@@ -166,33 +78,86 @@
                  ToolTip="Alter ego biography, maximum 5,000 characters"/>
 
         <!-- Existing lower-left settings panel. Controls use the universal FieldPack. -->
-        <ContentControl Canvas.Left="52" Canvas.Top="483" Width="236"
-                        Content="{Binding AlterEgoSettingsFields[0]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="52" Canvas.Top="555" Width="236"
-                        Content="{Binding AlterEgoSettingsFields[1]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="52" Canvas.Top="627" Width="236"
-                        Content="{Binding AlterEgoSettingsFields[2]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="52" Canvas.Top="699" Width="236"
-                        Content="{Binding AlterEgoSettingsFields[4]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="52" Canvas.Top="771" Width="236"
-                        Content="{Binding AlterEgoSettingsFields[5]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="318" Canvas.Top="483" Width="242"
-                        Content="{Binding AlterEgoSettingsFields[3]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="318" Canvas.Top="555" Width="242"
-                        Content="{Binding AlterEgoSettingsFields[6]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="318" Canvas.Top="627" Width="242"
-                        Content="{Binding AlterEgoSettingsFields[7]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
-        <ContentControl Canvas.Left="318" Canvas.Top="699" Width="242"
-                        Content="{Binding AlterEgoSettingsFields[8]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
+        <TextBlock x:Name="CompanyRestrictionLabel" Canvas.Left="52" Canvas.Top="483"
+                   Width="236" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Company Restriction"/>
+        <ComboBox x:Name="CompanyRestrictionInput"
+                  Canvas.Left="52" Canvas.Top="503" Width="236" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding AlterEgoSettingsFields[0].CodeOptions}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding AlterEgoSettingsFields[0].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[0].Available}"/>
+        <TextBlock x:Name="CompanyLabel" Canvas.Left="52" Canvas.Top="555"
+                   Width="236" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Company"/>
+        <ComboBox x:Name="CompanyInput"
+                  Canvas.Left="52" Canvas.Top="575" Width="236" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding AlterEgoSettingsFields[1].CodeOptions}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding AlterEgoSettingsFields[1].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[1].Available}"/>
+        <TextBlock x:Name="UsageLabel" Canvas.Left="52" Canvas.Top="627"
+                   Width="236" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Usage"/>
+        <local:WorkerNumberField x:Name="UsageInput"
+                  Canvas.Left="52" Canvas.Top="647" Width="236" Height="32"
+                  Text="{Binding AlterEgoSettingsFields[2].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[2].Available}"/>
+        <TextBlock x:Name="GimmickLabel" Canvas.Left="52" Canvas.Top="699"
+                   Width="236" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Gimmick"/>
+        <TextBox x:Name="GimmickInput"
+                  Canvas.Left="52" Canvas.Top="719" Width="236" Height="32"
+                  Style="{StaticResource PwrTextField}"
+                  Text="{Binding AlterEgoSettingsFields[4].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[4].Available}"/>
+        <TextBlock x:Name="GimmickBasisLabel" Canvas.Left="52" Canvas.Top="771"
+                   Width="236" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Gimmick Basis"/>
+        <ComboBox x:Name="GimmickBasisInput"
+                  Canvas.Left="52" Canvas.Top="791" Width="236" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding AlterEgoSettingsFields[5].CodeOptions}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding AlterEgoSettingsFields[5].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[5].Available}"/>
+        <TextBlock x:Name="MovesetLabel" Canvas.Left="318" Canvas.Top="483"
+                   Width="242" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Move Set"/>
+        <ComboBox x:Name="MovesetInput"
+                  Canvas.Left="318" Canvas.Top="503" Width="242" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding AlterEgoSettingsFields[3].CodeOptions}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding AlterEgoSettingsFields[3].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[3].Available}"/>
+        <TextBlock x:Name="MaskLabel" Canvas.Left="318" Canvas.Top="555"
+                   Width="242" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Mask"/>
+        <ComboBox x:Name="MaskInput"
+                  Canvas.Left="318" Canvas.Top="575" Width="242" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding AlterEgoSettingsFields[6].CodeOptions}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding AlterEgoSettingsFields[6].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[6].Available}"/>
+        <TextBlock x:Name="MinAgeToUseLabel" Canvas.Left="318" Canvas.Top="627"
+                   Width="242" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Min Age To Use"/>
+        <local:WorkerNumberField x:Name="MinAgeToUseInput"
+                  Canvas.Left="318" Canvas.Top="647" Width="242" Height="32"
+                  Text="{Binding AlterEgoSettingsFields[7].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[7].Available}"/>
+        <TextBlock x:Name="MaxAgeToUseLabel" Canvas.Left="318" Canvas.Top="699"
+                   Width="242" Height="20" Foreground="#E4E4E7" FontSize="14"
+                   Text="Max Age To Use"/>
+        <local:WorkerNumberField x:Name="MaxAgeToUseInput"
+                  Canvas.Left="318" Canvas.Top="719" Width="242" Height="32"
+                  Text="{Binding AlterEgoSettingsFields[8].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding AlterEgoSettingsFields[8].Available}"/>
+
 
         <!-- Preserve the existing shared action buttons and commands. -->
         <Button Canvas.Left="919" Canvas.Top="884" Width="156" Height="32"
