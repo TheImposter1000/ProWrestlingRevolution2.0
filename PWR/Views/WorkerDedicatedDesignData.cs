@@ -147,11 +147,15 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
     public ICommand AddCommand { get; } = new RelayCommand(() => { });
     public ICommand DeleteCommand { get; } = new RelayCommand(() => { });
     public ICommand SelectPortraitCommand { get; } = new RelayCommand(() => { });
+    public ICommand AlterEgoSelectionCommand { get; } = new RelayCommand(() => { });
+    public bool CanDelete => true;
     public IReadOnlyList<WorkerGeneralField> AlterEgoIdentityFields { get; }
     public IReadOnlyList<WorkerGeneralField> AlterEgoSettingsFields { get; }
 
     public WorkerAlterEgosDesignData()
     {
+        // Real fields bind to the selected MDB at runtime. These placeholders
+        // only let the WPF designer display every installed FieldPack control.
         AlterEgoIdentityFields =
         [
             PreviewText("RecordName", "Record Name"),
@@ -161,12 +165,20 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
         ];
         AlterEgoSettingsFields =
         [
-            PreviewText("Gimmick", "Gimmick"),
-            PreviewText("Biography", "Biography"),
+            PreviewCoded("CompanyRestriction", "Company Restriction",
+                [new WorkerOption(1, "In"), new WorkerOption(2, "All But In")]),
+            PreviewText("Company", "Company"),
             PreviewNumber("Usage", "Usage"),
+            PreviewText("Moveset", "Move Set"),
+            PreviewText("Gimmick", "Gimmick"),
+            PreviewCoded("GimmickBasis", "Gimmick Basis", WorkerEditorLookups.GimmickBasis),
+            PreviewNumber("Mask", "Mask"),
             PreviewNumber("MinAgeToUse", "Min Age To Use"),
-            PreviewNumber("MaxAgeToUse", "Max Age To Use")
+            PreviewNumber("MaxAgeToUse", "Max Age To Use"),
+            PreviewText("Biography", "Biography")
         ];
+        FieldMap = AlterEgoIdentityFields.Concat(AlterEgoSettingsFields)
+            .ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
     }
 
     private static WorkerGeneralField PreviewText(string column, string label)
@@ -180,6 +192,14 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
     {
         var entry = new WorkerGeneralField(column, label);
         entry.Load(null, typeof(int));
+        return entry;
+    }
+
+    private static WorkerGeneralField PreviewCoded(string column, string label,
+        IReadOnlyList<WorkerOption> options)
+    {
+        var entry = new WorkerGeneralField(column, label);
+        entry.Load((byte)1, typeof(byte), codedOptions: options);
         return entry;
     }
 }
