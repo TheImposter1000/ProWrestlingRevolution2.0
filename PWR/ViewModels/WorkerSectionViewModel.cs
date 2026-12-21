@@ -109,10 +109,35 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         || name.Equals("ShortName", StringComparison.OrdinalIgnoreCase)
         || name.Equals("Picture", StringComparison.OrdinalIgnoreCase);
 
+    // Named, stable slots preserve the editor's existing design-time bindings
+    // without assuming that Access columns arrive in a particular order.
+    // An absent database column is a disabled visual placeholder, never saved.
+    private WorkerGeneralField AlterEgoField(string column, string? alternative = null) =>
+        Fields.FirstOrDefault(item =>
+            item.Column.Equals(column, StringComparison.OrdinalIgnoreCase)
+            || (alternative is not null
+                && item.Column.Equals(alternative, StringComparison.OrdinalIgnoreCase)))
+        ?? new WorkerGeneralField(column, Label(column));
+
     public IReadOnlyList<WorkerGeneralField> AlterEgoIdentityFields =>
-        Fields.Where(item => IsAlterEgoIdentityColumn(item.Column)).ToArray();
+    [
+        AlterEgoField("RecordName"),
+        AlterEgoField("Name", "AltName"),
+        AlterEgoField("ShortName")
+    ];
     public IReadOnlyList<WorkerGeneralField> AlterEgoSettingsFields =>
-        Fields.Where(item => !IsAlterEgoIdentityColumn(item.Column)).ToArray();
+    [
+        AlterEgoField("CompanyRestriction"),
+        AlterEgoField("Company"),
+        AlterEgoField("Usage"),
+        AlterEgoField("Moveset", "MoveSet"),
+        AlterEgoField("Gimmick"),
+        AlterEgoField("GimmickBasis"),
+        AlterEgoField("Mask"),
+        AlterEgoField("MinAgeToUse"),
+        AlterEgoField("MaxAgeToUse"),
+        AlterEgoField("Biography")
+    ];
 
     private WorkerGeneralField? _alterEgoPictureField;
     private BitmapSource? _alterEgoPortrait;
