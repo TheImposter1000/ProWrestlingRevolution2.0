@@ -7,63 +7,102 @@
  FontFamily="{StaticResource BodyFont}" Title="Pro Wrestling Revolution" Width="1672" Height="941" MinWidth="836" MinHeight="471"
  WindowStartupLocation="CenterScreen" Background="Black"
  WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
- <Window.Resources>
-  <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView/></DataTemplate>
-  <DataTemplate DataType="{x:Type vm:OptionsViewModel}"><views:OptionsView/></DataTemplate>
-  <DataTemplate DataType="{x:Type vm:MenuPageViewModel}"><views:MenuPageView/></DataTemplate>
-  <DataTemplate DataType="{x:Type vm:EditorViewModel}"><views:EditorView/></DataTemplate>
-  <DataTemplate DataType="{x:Type vm:WorkerGeneralViewModel}"><views:WorkerGeneralView/></DataTemplate>
-  <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
-   <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
-    <ContentControl.Style>
-     <Style TargetType="ContentControl">
-      <Setter Property="ContentTemplate">
-       <Setter.Value><DataTemplate><views:WorkerSectionView/></DataTemplate></Setter.Value>
-      </Setter>
-      <Style.Triggers>
-       <DataTrigger Binding="{Binding Section.Key}" Value="skills">
-        <Setter Property="ContentTemplate">
-         <Setter.Value><DataTemplate><views:WorkerSkillsView/></DataTemplate></Setter.Value>
-        </Setter>
-       </DataTrigger>
-       <DataTrigger Binding="{Binding Section.Key}" Value="popularity">
-        <Setter Property="ContentTemplate">
-         <Setter.Value><DataTemplate><views:WorkerPopularityView/></DataTemplate></Setter.Value>
-        </Setter>
-       </DataTrigger>
-       <DataTrigger Binding="{Binding Section.Key}" Value="contracts">
-        <Setter Property="ContentTemplate">
-         <Setter.Value><DataTemplate><views:WorkerContractSelectionView/></DataTemplate></Setter.Value>
-        </Setter>
-       </DataTrigger>
-       <MultiDataTrigger>
-        <MultiDataTrigger.Conditions>
-         <Condition Binding="{Binding Section.Key}" Value="contracts"/>
-         <Condition Binding="{Binding ContractEditorOpen}" Value="True"/>
-        </MultiDataTrigger.Conditions>
-        <Setter Property="ContentTemplate">
-         <Setter.Value><DataTemplate><views:WorkerContractEditorView/></DataTemplate></Setter.Value>
-        </Setter>
-       </MultiDataTrigger>
-      </Style.Triggers>
-     </Style>
-    </ContentControl.Style>
-   </ContentControl>
-  </DataTemplate>
-  <DataTemplate DataType="{x:Type vm:DatabaseViewModel}">
-   <DockPanel Margin="28">
-    <Button DockPanel.Dock="Bottom" Content="Back to Editor" HorizontalAlignment="Left" Margin="0,12,0,0"
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+            <views:HomeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OptionsViewModel}">
+            <views:OptionsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MenuPageViewModel}">
+            <views:MenuPageView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:EditorViewModel}">
+            <views:EditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WorkerGeneralViewModel}">
+            <views:WorkerGeneralView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
+            <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="ContentTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <views:WorkerSectionView/>
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="skills">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerSkillsView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="popularity">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerPopularityView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="attributes">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerAttributesView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="contracts">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerContractSelectionView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Section.Key}" Value="contracts"/>
+                                    <Condition Binding="{Binding ContractEditorOpen}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerContractEditorView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DatabaseViewModel}">
+            <DockPanel Margin="28">
+                <Button DockPanel.Dock="Bottom" Content="Back to Editor" HorizontalAlignment="Left" Margin="0,12,0,0"
             Command="{Binding DataContext.EditorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
-    <views:DatabaseView/>
-   </DockPanel>
-  </DataTemplate>
- </Window.Resources>
- <!-- All full-screen pages share the application's native 1672 x 941 canvas. -->
- <Viewbox Stretch="Uniform" StretchDirection="Both">
-  <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
-   <ContentControl Content="{Binding CurrentPage}"
+                <views:DatabaseView/>
+            </DockPanel>
+        </DataTemplate>
+    </Window.Resources>
+    <!-- All full-screen pages share the application's native 1672 x 941 canvas. -->
+    <Viewbox Stretch="Uniform" StretchDirection="Both">
+        <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
+            <ContentControl Content="{Binding CurrentPage}"
                    HorizontalContentAlignment="Stretch"
                    VerticalContentAlignment="Stretch"/>
-  </Grid>
- </Viewbox>
+        </Grid>
+    </Viewbox>
 </Window>
