@@ -66,6 +66,29 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public string Header => Section.Label.ToUpperInvariant();
     public string Description => Section.Description;
     public bool MultipleRecords => Section.MultipleRecords;
+    public bool IsBusinessSkills => Section.Key == "business";
+    public IReadOnlyList<WorkerGeneralField> BusinessOwnerFields =>
+        Fields.Where(field => field.Column.StartsWith("Owner", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("PersonalWealth", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("MinCompanySize", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("MaxCompanySize", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("RosterSize", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("OtherCompanies", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("Patience", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("RosterTurnover", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("Finance", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("StylePreference", StringComparison.OrdinalIgnoreCase))
+        .ToArray();
+    public IReadOnlyList<WorkerGeneralField> BusinessBookerFields =>
+        Fields.Where(field => field.Column.StartsWith("HeadBooker", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("Booker", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("HiringPreference", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("FiringPreference", StringComparison.OrdinalIgnoreCase)
+            || field.Column.StartsWith("TitleReigns", StringComparison.OrdinalIgnoreCase))
+        .ToArray();
+    public IReadOnlyList<WorkerGeneralField> BusinessOtherFields =>
+        Fields.Except(BusinessOwnerFields).Except(BusinessBookerFields).ToArray();
+
     public bool Available { get => _available; private set => Set(ref _available, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
     public IReadOnlyList<WorkerSectionRow> Records
@@ -144,6 +167,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             if (_employerField is not null)
                 _employerField.PropertyChanged += EmployerChanged;
             UpdateContractCompany();
+            OnPropertyChanged(nameof(BusinessOwnerFields));
+            OnPropertyChanged(nameof(BusinessBookerFields));
+            OnPropertyChanged(nameof(BusinessOtherFields));
             OnPropertyChanged(nameof(FieldMap));
             OnPropertyChanged(nameof(ContractPanels));
             OnPropertyChanged(nameof(ContractUnmappedFields));
