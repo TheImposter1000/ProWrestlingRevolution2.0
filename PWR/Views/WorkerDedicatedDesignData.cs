@@ -147,6 +147,8 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
     public ICommand AddCommand { get; } = new RelayCommand(() => { });
     public ICommand DeleteCommand { get; } = new RelayCommand(() => { });
     public ICommand SelectPortraitCommand { get; } = new RelayCommand(() => { });
+    public ICommand AlterEgoOpenCommand { get; } = new RelayCommand(() => { });
+    public ICommand AlterEgoNewCommand { get; } = new RelayCommand(() => { });
     public ICommand AlterEgoSelectionCommand { get; } = new RelayCommand(() => { });
     public bool CanDelete => true;
     public IReadOnlyList<WorkerGeneralField> AlterEgoIdentityFields { get; }
