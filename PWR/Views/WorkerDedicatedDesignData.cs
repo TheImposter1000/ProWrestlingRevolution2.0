@@ -153,6 +153,7 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
     public bool CanDelete => true;
     public IReadOnlyList<WorkerGeneralField> AlterEgoIdentityFields { get; }
     public IReadOnlyList<WorkerGeneralField> AlterEgoSettingsFields { get; }
+    public WorkerGeneralField AlterEgoCompanyField => FieldMap["Company"];
 
     public WorkerAlterEgosDesignData()
     {

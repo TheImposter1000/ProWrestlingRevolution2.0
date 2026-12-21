@@ -134,7 +134,7 @@
                    TextAlignment="Center" IsHitTestVisible="False"/>
 
         <!-- Clickable Portrait: loaded portrait cleanly replaces Placeholder. -->
-        <Button Canvas.Left="52" Canvas.Top="125" Width="180" Height="180"
+        <Button Canvas.Left="48" Canvas.Top="121" Width="190" Height="190"
                 Command="{Binding SelectPortraitCommand}"
                 IsEnabled="{Binding Available}"
                 Cursor="Hand" ToolTip="Click to choose an alter ego portrait"
@@ -208,9 +208,6 @@
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
 
         <!-- Status message bar so validation/save feedback is visible -->
-        <TextBlock Canvas.Left="52" Canvas.Top="884" Width="840" Height="32"
-                   Text="{Binding Status}" Foreground="#ECBCBF" FontSize="14"
-                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
 
         <!-- Preserve the existing shared action buttons and commands. -->
         <Button Canvas.Left="919" Canvas.Top="884" Width="156" Height="32"

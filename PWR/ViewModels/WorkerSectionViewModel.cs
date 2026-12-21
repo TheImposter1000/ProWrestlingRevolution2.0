@@ -833,6 +833,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private static string Label(string column)
     {
+        if (column.Equals("FedUID", StringComparison.OrdinalIgnoreCase))
+            return "Company";
         var chars = new List<char>(column.Length + 8);
         for (int i = 0; i < column.Length; i++)
         {
@@ -893,9 +895,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                         && !Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
                         && !Section.Key.Equals("skills", StringComparison.OrdinalIgnoreCase)
                         && !Section.Key.Equals("popularity", StringComparison.OrdinalIgnoreCase)
-                        // No Restrictions is a null Company reference, not company ID 1.
+                        // No Restrictions is a null Company/FedUID reference, not company ID 1.
                         && !(Section.Key.Equals("alteregos", StringComparison.OrdinalIgnoreCase)
-                            && column.Name.Equals("Company", StringComparison.OrdinalIgnoreCase)));
+                            && (column.Name.Equals("Company", StringComparison.OrdinalIgnoreCase)
+                                || column.Name.Equals("FedUID", StringComparison.OrdinalIgnoreCase))));
                 return field;
             }).ToArray();
         Status = record is null
