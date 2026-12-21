@@ -69,27 +69,66 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public bool IsBusinessSkills => Section.Key == "business";
     public bool IsHistorySection => Section.Key is "jobhistory" or "businesshistory";
     public bool IsAlterEgos => Section.Key == "alteregos";
+    private static bool IsBookerColumn(string name) =>
+        name.Contains("Booker", StringComparison.OrdinalIgnoreCase)
+        || name.Contains("Booking", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("HiringPreference", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("FiringPreference", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("TitleReigns", StringComparison.OrdinalIgnoreCase);
+
+    // Always display every editable Access column, even when an installed
+    // database has columns that are not part of the approved dropdown catalog.
     public IReadOnlyList<WorkerGeneralField> BusinessOwnerFields =>
-        Fields.Where(item => item.Column.StartsWith("Owner", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("PersonalWealth", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("MinCompanySize", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("MaxCompanySize", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("RosterSize", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("OtherCompanies", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("Patience", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("RosterTurnover", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("Finance", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("StylePreference", StringComparison.OrdinalIgnoreCase))
-        .ToArray();
+        Fields.Where(item => !IsBookerColumn(item.Column)).ToArray();
     public IReadOnlyList<WorkerGeneralField> BusinessBookerFields =>
-        Fields.Where(item => item.Column.StartsWith("HeadBooker", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("Booker", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("HiringPreference", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("FiringPreference", StringComparison.OrdinalIgnoreCase)
-            || item.Column.StartsWith("TitleReigns", StringComparison.OrdinalIgnoreCase))
-        .ToArray();
-    public IReadOnlyList<WorkerGeneralField> BusinessOtherFields =>
-        Fields.Except(BusinessOwnerFields).Except(BusinessBookerFields).ToArray();
+        Fields.Where(item => IsBookerColumn(item.Column)).ToArray();
+
+    private static bool IsAlterEgoIdentityColumn(string name) =>
+        name.Equals("RecordName", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("Name", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("AltName", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("ShortName", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("Picture", StringComparison.OrdinalIgnoreCase);
+
+    public IReadOnlyList<WorkerGeneralField> AlterEgoIdentityFields =>
+        Fields.Where(item => IsAlterEgoIdentityColumn(item.Column)).ToArray();
+    public IReadOnlyList<WorkerGeneralField> AlterEgoSettingsFields =>
+        Fields.Where(item => !IsAlterEgoIdentityColumn(item.Column)).ToArray();
+
+    private WorkerGeneralField? _alterEgoPictureField;
+    private BitmapSource? _alterEgoPortrait;
+    public BitmapSource? AlterEgoPortrait
+    {
+        get => _alterEgoPortrait;
+        private set => Set(ref _alterEgoPortrait, value);
+    }
+
+    private void AlterEgoPictureChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(WorkerGeneralField.Text))
+            LoadAlterEgoPortrait();
+    }
+
+    private void LoadAlterEgoPortrait()
+    {
+        AlterEgoPortrait = null;
+        if (Section.Key != "alteregos" || _alterEgoPictureField is null
+            || string.IsNullOrWhiteSpace(_alterEgoPictureField.Text))
+            return;
+        var name = Path.GetFileName(_alterEgoPictureField.Text);
+        if (string.IsNullOrWhiteSpace(name)) return;
+        var path = Path.Combine(GamePaths.Pictures, "People", name);
+        if (!File.Exists(path)) return;
+        try
+        {
+            using var input = File.OpenRead(path);
+            var image = BitmapFrame.Create(input,
+                BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            image.Freeze();
+            AlterEgoPortrait = image;
+        }
+        catch (Exception) { /* A missing/invalid portrait never blocks editing. */ }
+    }
 
     public bool Available { get => _available; private set => Set(ref _available, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
@@ -169,9 +208,19 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             if (_employerField is not null)
                 _employerField.PropertyChanged += EmployerChanged;
             UpdateContractCompany();
+            if (_alterEgoPictureField is not null)
+                _alterEgoPictureField.PropertyChanged -= AlterEgoPictureChanged;
+            _alterEgoPictureField = Section.Key == "alteregos"
+                ? value.FirstOrDefault(item =>
+                    item.Column.Equals("Picture", StringComparison.OrdinalIgnoreCase))
+                : null;
+            if (_alterEgoPictureField is not null)
+                _alterEgoPictureField.PropertyChanged += AlterEgoPictureChanged;
+            LoadAlterEgoPortrait();
             OnPropertyChanged(nameof(BusinessOwnerFields));
             OnPropertyChanged(nameof(BusinessBookerFields));
-            OnPropertyChanged(nameof(BusinessOtherFields));
+            OnPropertyChanged(nameof(AlterEgoIdentityFields));
+            OnPropertyChanged(nameof(AlterEgoSettingsFields));
             OnPropertyChanged(nameof(FieldMap));
             OnPropertyChanged(nameof(ContractPanels));
             OnPropertyChanged(nameof(ContractUnmappedFields));
