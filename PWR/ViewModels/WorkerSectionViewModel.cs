@@ -372,7 +372,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             return WorkerAttributeRegistry.Definitions.Values
                 .OrderBy(definition => definition.Category)
                 .ThenBy(definition => definition.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(definition => new WorkerOption(definition.AttributeUID, definition.Name))
+                .Select(definition => new WorkerOption(definition.AttributeUID,
+                    $"{definition.AttributeUID}: {definition.Name}"))
                 .ToArray();
 
         IReadOnlyDictionary<string, WorkerDropdownDefinition>? definitions =
