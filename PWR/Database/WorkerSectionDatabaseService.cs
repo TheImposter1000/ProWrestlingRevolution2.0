@@ -167,6 +167,17 @@ public sealed class WorkerSectionDatabaseService
                     result[name] = companies;
         if (section.Key == "alteregos")
         {
+            // An empty Company reference is the original database's
+            // "No Restrictions" choice, not a new company or numeric code.
+            if (columns.Any(column => column.Name.Equals("Company",
+                    StringComparison.OrdinalIgnoreCase)
+                    && column.Type != typeof(string)))
+            {
+                var choices = result.TryGetValue("Company", out var existing)
+                    ? existing : Array.Empty<WorkerOption>();
+                result["Company"] = choices.Prepend(
+                    new WorkerOption(null, "No Restrictions")).ToArray();
+            }
             var movesets = ReadReferences(connection, "tblMoveSet",
                 ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
             if (movesets.Count == 0)
