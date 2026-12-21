@@ -103,16 +103,29 @@
                    FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White"/>
 
         <!-- Category tabs (visual layout ready for filtering) -->
-        <Button Canvas.Left="28" Canvas.Top="64" Width="124" Height="30" Content="PERFORMANCE" FontSize="12" Style="{StaticResource PwrBoxButton}"/>
-        <Button Canvas.Left="160" Canvas.Top="64" Width="124" Height="30" Content="PERSONALITY" FontSize="12" Style="{StaticResource PwrBoxButton}"/>
-        <Button Canvas.Left="292" Canvas.Top="64" Width="124" Height="30" Content="ADDICTIONS" FontSize="12" Style="{StaticResource PwrBoxButton}"/>
-        <Button Canvas.Left="424" Canvas.Top="64" Width="124" Height="30" Content="MISC" FontSize="12" Style="{StaticResource PwrBoxButton}"/>
+        <Button Canvas.Left="28" Canvas.Top="64" Width="124" Height="30" Content="PERFORMANCE" FontSize="12" Command="{Binding AttributePerformanceCommand}" Style="{StaticResource PwrBoxButton}"/>
+        <Button Canvas.Left="160" Canvas.Top="64" Width="124" Height="30" Content="PERSONALITY" FontSize="12" Command="{Binding AttributePersonalityCommand}" Style="{StaticResource PwrBoxButton}"/>
+        <Button Canvas.Left="292" Canvas.Top="64" Width="124" Height="30" Content="ADDICTIONS" FontSize="12" Command="{Binding AttributeAddictionsCommand}" Style="{StaticResource PwrBoxButton}"/>
+        <Button Canvas.Left="424" Canvas.Top="64" Width="124" Height="30" Content="MISC" FontSize="12" Command="{Binding AttributeMiscCommand}" Style="{StaticResource PwrBoxButton}"/>
+
+        <ComboBox Canvas.Left="28" Canvas.Top="99" Width="520" Height="34"
+                  Style="{StaticResource AttrCombo}"
+                  ItemsSource="{Binding AvailableAttributes}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding AvailableAttributeCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
         <TextBlock Canvas.Left="36" Canvas.Top="150" Width="504" Text="ATTRIBUTE DETAILS"
                    FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White" TextAlignment="Center"/>
         <TextBlock Canvas.Left="44" Canvas.Top="198" Width="492" Height="130"
                    Text="Select an attribute in Current Attributes to inspect or edit its settings, or click Add Attribute to assign a new one."
                    TextWrapping="Wrap" FontSize="14" Foreground="#C8C9CE"/>
+
+        <CheckBox Canvas.Left="28" Canvas.Top="368" Width="520" Height="30"
+                  Content="Hidden in game" IsChecked="{Binding NewAttributeHidden, Mode=TwoWay}"
+                  Style="{StaticResource PwrCheckBox}"/>
+        <CheckBox Canvas.Left="28" Canvas.Top="398" Width="520" Height="30"
+                  Content="Permanent" IsChecked="{Binding NewAttributePermanent, Mode=TwoWay}"
+                  Style="{StaticResource PwrCheckBox}"/>
 
         <Button Canvas.Left="28" Canvas.Top="437" Width="190" Height="34"
                 Content="ADD ATTRIBUTE" FontSize="13"
@@ -136,23 +149,19 @@
         <TextBlock Canvas.Left="1002" Canvas.Top="32" Width="638" Text="SELECTED ATTRIBUTE"
                    FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
 
-        <!-- Explicit attribute selector and persisted assignment flags. -->
-        <ComboBox Canvas.Left="28" Canvas.Top="99" Width="520" Height="34"
-                  Style="{StaticResource AttrCombo}"
-                  ItemsSource="{Binding FieldMap[AttributeUID].CodeOptions}"
-                  DisplayMemberPath="Label" SelectedValuePath="Code"
-                  SelectedValue="{Binding FieldMap[AttributeUID].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                  IsEnabled="{Binding FieldMap[AttributeUID].Available}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-        <CheckBox Canvas.Left="28" Canvas.Top="368" Width="520" Height="30"
+        <TextBlock Canvas.Left="1010" Canvas.Top="100" Width="590" Height="210"
+                   Text="Select a current attribute to edit its visibility and permanence."
+                   Foreground="#C8C9CE" FontSize="14" TextWrapping="Wrap"/>
+        <CheckBox Canvas.Left="1010" Canvas.Top="368" Width="520" Height="30"
                   Content="Hidden in game"
                   IsChecked="{Binding FieldMap[Hidden].Checked, Mode=TwoWay}"
                   IsEnabled="{Binding FieldMap[Hidden].Available}"
-                  Style="{StaticResource PwrCheckBox}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-        <CheckBox Canvas.Left="28" Canvas.Top="398" Width="520" Height="30"
+                  Style="{StaticResource PwrCheckBox}"/>
+        <CheckBox Canvas.Left="1010" Canvas.Top="398" Width="520" Height="30"
                   Content="Permanent"
                   IsChecked="{Binding FieldMap[Permanent].Checked, Mode=TwoWay}"
                   IsEnabled="{Binding FieldMap[Permanent].Available}"
-                  Style="{StaticResource PwrCheckBox}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                  Style="{StaticResource PwrCheckBox}"/>
 
         <Button Canvas.Left="1002" Canvas.Top="432" Width="190" Height="34"
                 Content="REMOVE ATTRIBUTE" FontSize="13"
