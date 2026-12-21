@@ -40,7 +40,10 @@ public sealed class WorkerSectionPortTests
         StringAssert.Contains(xaml, "x:Name=\"CompanyInput\"");
         StringAssert.Contains(xaml,
             "ItemsSource=\"{Binding AlterEgoSettingsFields[1].CodeOptions}\"");
-        StringAssert.Contains(xaml, "d:SelectedIndex=\"0\"");
+        StringAssert.Contains(xaml, "x:Name=\"CompanyEditor\"");
+        StringAssert.Contains(xaml, "x:Name=\"CompanyLabel\"");
+        StringAssert.Contains(xaml, "Text=\"Company\"");
+        Assert.IsFalse(xaml.Contains("d:SelectedIndex=\"0\"", StringComparison.Ordinal));
         Assert.IsFalse(xaml.Contains("<ContentControl", StringComparison.Ordinal));
     }
 
