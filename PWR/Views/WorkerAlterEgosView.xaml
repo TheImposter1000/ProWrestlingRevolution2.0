@@ -93,6 +93,7 @@
                    Text="Company"/>
         <ComboBox x:Name="CompanyInput"
                   Canvas.Left="52" Canvas.Top="575" Width="236" Height="32"
+                  d:SelectedIndex="0"
                   Style="{StaticResource PwrFieldCombo}"
                   ItemsSource="{Binding AlterEgoSettingsFields[1].CodeOptions}"
                   DisplayMemberPath="Label" SelectedValuePath="Code"
