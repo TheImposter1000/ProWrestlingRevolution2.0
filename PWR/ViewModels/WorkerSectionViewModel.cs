@@ -293,7 +293,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private bool _newAttributeHidden;
     private bool _newAttributePermanent;
     public IReadOnlyList<WorkerOption> AvailableAttributes =>
-        WorkerAttributeRegistry.Search(_attributeCategory)
+        WorkerAttributeRegistry.Search(_attributeCategory).OrderBy(definition => definition.AttributeUID)
             .Select(definition => new WorkerOption(definition.AttributeUID,
                 definition.Name)).ToArray();
     public int? AvailableAttributeCode
@@ -351,20 +351,25 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             Status = "This worker already has the selected attribute.";
             return;
         }
-        AddRecord();
-        if (SelectedRecord is not null) return;
-        var field = Fields.FirstOrDefault(item =>
-            item.Column.Equals("AttributeUID", StringComparison.OrdinalIgnoreCase));
-        if (field is null) { Status = "The database has no AttributeUID field."; return; }
-        field.SelectedCode = code;
-        foreach (var (column, selected) in new[] { ("Hidden", NewAttributeHidden),
-                     ("Permanent", NewAttributePermanent) })
+        if (!AllowDiscard()) return;
+        try
         {
-            var flag = Fields.FirstOrDefault(item =>
-                item.Column.Equals(column, StringComparison.OrdinalIgnoreCase));
-            if (flag is not null) flag.Checked = selected;
+            var edits = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["AttributeUID"] = code
+            };
+            foreach (var (column, selected) in new[] { ("Hidden", NewAttributeHidden),
+                         ("Permanent", NewAttributePermanent) })
+                if (_schema.Columns.Any(item => item.Name.Equals(column, StringComparison.OrdinalIgnoreCase)))
+                    edits[column] = selected;
+            var key = _database.Save(_schema, _workerUid, null, edits);
+            Reload(key);
+            Status = "Attribute added successfully.";
         }
-        Status = "Attribute selected. Save to assign it to this worker.";
+        catch (Exception ex)
+        {
+            Status = "Unable to add attribute: " + ex.Message;
+        }
     }
     public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
     public bool IsDirty => Fields.Any(entry => entry.IsDirty);
