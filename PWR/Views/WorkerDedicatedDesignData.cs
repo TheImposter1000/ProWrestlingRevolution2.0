@@ -172,7 +172,7 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
             PreviewText("Moveset", "Move Set"),
             PreviewText("Gimmick", "Gimmick"),
             PreviewCoded("GimmickBasis", "Gimmick Basis", WorkerEditorLookups.GimmickBasis),
-            PreviewNumber("Mask", "Mask"),
+            PreviewCoded("Mask", "Mask", WorkerEditorLookups.Mask),
             PreviewNumber("MinAgeToUse", "Min Age To Use"),
             PreviewNumber("MaxAgeToUse", "Max Age To Use"),
             PreviewText("Biography", "Biography")
