@@ -157,6 +157,12 @@
         <DataTrigger Binding="{Binding IsBusinessSkills}" Value="True">
          <Setter Property="Visibility" Value="Collapsed"/>
         </DataTrigger>
+        <DataTrigger Binding="{Binding IsHistorySection}" Value="True">
+         <Setter Property="Visibility" Value="Collapsed"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding IsAlterEgos}" Value="True">
+         <Setter Property="Visibility" Value="Collapsed"/>
+        </DataTrigger>
        </Style.Triggers>
       </Style>
      </Grid.Style>
@@ -256,6 +262,94 @@
        </DockPanel>
       </Border>
      </Grid>
+    </Grid>
+    <!-- Job and Business History share this exact interface, not their data. -->
+    <Grid Grid.Row="2">
+     <Grid.Style>
+      <Style TargetType="Grid">
+       <Setter Property="Visibility" Value="Collapsed"/>
+       <Style.Triggers>
+        <DataTrigger Binding="{Binding IsHistorySection}" Value="True">
+         <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+       </Style.Triggers>
+      </Style>
+     </Grid.Style>
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="385"/>
+      <ColumnDefinition Width="*"/>
+     </Grid.ColumnDefinitions>
+     <Border Grid.Column="0" Background="#101114" BorderBrush="#35373E"
+             BorderThickness="1" CornerRadius="3" Margin="0,0,12,0">
+      <DockPanel Margin="12">
+       <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+        <Button Content="Add History" Command="{Binding AddCommand}"
+                Style="{StaticResource PwrMenuButton}" Height="38" Margin="0,0,0,8"/>
+        <Button Content="Delete Selected" Command="{Binding DeleteCommand}"
+                IsEnabled="{Binding CanDelete}" Style="{StaticResource PwrMenuButton}" Height="38"/>
+       </StackPanel>
+       <TextBlock DockPanel.Dock="Top" Text="HISTORY RECORDS" Foreground="#EF4550"
+                  FontFamily="{StaticResource HeaderFont}" FontSize="19" Margin="4,0,0,12"/>
+       <ListBox ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord, Mode=TwoWay}"
+                DisplayMemberPath="Label" Background="Transparent" Foreground="White"
+                BorderThickness="0" FontSize="15" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+      </DockPanel>
+     </Border>
+     <Border Grid.Column="1" Background="#101114" BorderBrush="#35373E"
+             BorderThickness="1" CornerRadius="3">
+      <DockPanel Margin="12">
+       <TextBlock DockPanel.Dock="Top" Text="HISTORY DETAILS" Foreground="#EF4550"
+                  FontFamily="{StaticResource HeaderFont}" FontSize="19" Margin="4,0,0,12"/>
+       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource WorkerSectionField}"
+                      ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+       </ScrollViewer>
+      </DockPanel>
+     </Border>
+    </Grid>
+    <!-- Alter Egos has an independent record list and identity details. -->
+    <Grid Grid.Row="2">
+     <Grid.Style>
+      <Style TargetType="Grid">
+       <Setter Property="Visibility" Value="Collapsed"/>
+       <Style.Triggers>
+        <DataTrigger Binding="{Binding IsAlterEgos}" Value="True">
+         <Setter Property="Visibility" Value="Visible"/>
+        </DataTrigger>
+       </Style.Triggers>
+      </Style>
+     </Grid.Style>
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="330"/>
+      <ColumnDefinition Width="*"/>
+     </Grid.ColumnDefinitions>
+     <Border Grid.Column="0" Background="#101114" BorderBrush="#35373E"
+             BorderThickness="1" CornerRadius="3" Margin="0,0,12,0">
+      <DockPanel Margin="12">
+       <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+        <Button Content="Add Alter Ego" Command="{Binding AddCommand}"
+                Style="{StaticResource PwrMenuButton}" Height="38" Margin="0,0,0,8"/>
+        <Button Content="Delete Selected" Command="{Binding DeleteCommand}"
+                IsEnabled="{Binding CanDelete}" Style="{StaticResource PwrMenuButton}" Height="38"/>
+       </StackPanel>
+       <TextBlock DockPanel.Dock="Top" Text="ALTER EGOS" Foreground="#EF4550"
+                  FontFamily="{StaticResource HeaderFont}" FontSize="19" Margin="4,0,0,12"/>
+       <ListBox ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord, Mode=TwoWay}"
+                DisplayMemberPath="Label" Background="Transparent" Foreground="White"
+                BorderThickness="0" FontSize="15"/>
+      </DockPanel>
+     </Border>
+     <Border Grid.Column="1" Background="#101114" BorderBrush="#35373E"
+             BorderThickness="1" CornerRadius="3">
+      <DockPanel Margin="12">
+       <TextBlock DockPanel.Dock="Top" Text="ALTER EGO DETAILS" Foreground="#EF4550"
+                  FontFamily="{StaticResource HeaderFont}" FontSize="19" Margin="4,0,0,12"/>
+       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource WorkerSectionField}"
+                      ItemsPanel="{StaticResource WorkerSectionWrap}"/>
+       </ScrollViewer>
+      </DockPanel>
+     </Border>
     </Grid>
     <Grid Grid.Row="3" Margin="0,11,0,0">
      <Grid.ColumnDefinitions>
