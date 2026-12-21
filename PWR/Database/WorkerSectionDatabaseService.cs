@@ -410,6 +410,99 @@ public sealed class WorkerSectionDatabaseService
         }
     }
 
+    public object AssignAttribute(WorkerSectionData schema, object workerUid, int attributeCode,
+        bool hidden, bool permanent)
+    {
+        if (!schema.Available || !schema.Section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The attributes table is not available.");
+        if (!PWR.Gameplay.Attributes.WorkerAttributeRegistry.Definitions.TryGetValue(
+                attributeCode, out var incoming))
+            throw new ArgumentException("Unrecognized attribute code.");
+        using var connection = Open(writable: true);
+        var columns = Columns(connection, schema.Section.Table);
+        var attributeColumn = columns.FirstOrDefault(c => c.Name.Equals("Attribute", StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("Missing Attribute column.");
+        var key = columns.First(c => c.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase));
+        using var transaction = connection.BeginTransaction();
+        try
+        {
+            var conflicts = new List<object>();
+            using (var select = Command(connection, transaction,
+                "SELECT " + Quote(schema.KeyColumn) + ", " + Quote(attributeColumn.Name)
+                + " FROM " + Quote(schema.Section.Table) + " WHERE "
+                + Quote(schema.WorkerColumn) + "=?", [workerUid]))
+            using (var reader = select.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    var existing = Convert.ToInt32(reader.GetValue(1), CultureInfo.InvariantCulture);
+                    if (existing == attributeCode)
+                        throw new InvalidOperationException(incoming.Name + " is already assigned.");
+                    if (PWR.Gameplay.Attributes.WorkerAttributeRegistry.Definitions.TryGetValue(
+                            existing, out _) &&
+                        PWR.Gameplay.Attributes.WorkerAttributeRegistry.Incompatible(existing, attributeCode))
+                        conflicts.Add(reader.GetValue(0));
+                }
+            }
+            // The editor may replace conflicting assignments, including permanent ones.
+            // Perform replacement and insertion in one transaction to avoid partial saves.
+            foreach (var conflictingKey in conflicts)
+            {
+                using var delete = Command(connection, transaction,
+                    "DELETE FROM " + Quote(schema.Section.Table) + " WHERE "
+                    + Quote(schema.KeyColumn) + "=? AND " + Quote(schema.WorkerColumn) + "=?",
+                    [conflictingKey, workerUid]);
+                if (delete.ExecuteNonQuery() != 1)
+                    throw new InvalidOperationException("Could not replace a conflicting attribute.");
+            }
+            var names = new List<string> { schema.WorkerColumn, attributeColumn.Name };
+            var values = new List<object?> { workerUid, attributeCode };
+            if (!key.AutoIncrement)
+            {
+                if (key.Type != typeof(int) && key.Type != typeof(long)
+                    && key.Type != typeof(short) && key.Type != typeof(byte)
+                    && key.Type != typeof(decimal) && key.Type != typeof(double)
+                    && key.Type != typeof(float))
+                    throw new InvalidOperationException("UID must be numeric.");
+                using var maxCommand = Command(connection, transaction,
+                    "SELECT MAX(" + Quote(schema.KeyColumn) + ") FROM " + Quote(schema.Section.Table), []);
+                var max = maxCommand.ExecuteScalar();
+                var next = max is null or DBNull ? 1L :
+                    checked(Convert.ToInt64(max, CultureInfo.InvariantCulture) + 1L);
+                names.Add(key.Name);
+                values.Add(Convert.ChangeType(next, key.Type, CultureInfo.InvariantCulture));
+            }
+            foreach (var (name, value) in new[] { ("Attribute Name", (object)incoming.Name),
+                ("Hidden", (object)hidden), ("Permanent", (object)permanent) })
+                if (columns.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    names.Add(name);
+                    values.Add(value);
+                }
+            using (var insert = Command(connection, transaction,
+                "INSERT INTO " + Quote(schema.Section.Table) + " ("
+                + string.Join(", ", names.Select(Quote)) + ") VALUES ("
+                + string.Join(", ", names.Select(_ => "?")) + ")", values))
+                if (insert.ExecuteNonQuery() != 1)
+                    throw new InvalidOperationException("Attribute insertion failed.");
+            object result;
+            if (key.AutoIncrement)
+            {
+                using var identity = Command(connection, transaction, "SELECT @@IDENTITY", []);
+                result = identity.ExecuteScalar()
+                    ?? throw new InvalidOperationException("Missing inserted UID.");
+            }
+            else result = values[names.IndexOf(key.Name)]!;
+            transaction.Commit();
+            return result;
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
+    }
+
     public void Delete(WorkerSectionData schema, object workerUid, object rowKey)
     {
         if (!schema.Available) throw new InvalidOperationException(schema.Error);
