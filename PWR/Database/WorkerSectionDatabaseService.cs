@@ -143,6 +143,9 @@ public sealed class WorkerSectionDatabaseService
         return references;
     }
 
+    private static readonly string[] CompanyColumnNames =
+        ["Company", "CompanyUID", "Employer", "EmployerUID", "Promotion", "PromotionUID", "Fed", "FedUID"];
+
     // Only offer references for columns that actually exist in this Access table.
     // Both history editors and Alter Egos use the same company and moveset
     // dictionaries as contracts, sourced from the selected database itself.
@@ -161,22 +164,25 @@ public sealed class WorkerSectionDatabaseService
             companies = ReadReferences(connection, "tblFed",
                 ["UID", "FedUID"], ["Name", "FedName", "Initials"]);
         if (companies.Count > 0)
-            foreach (var name in new[] { "Company", "Employer", "Promotion", "Fed" })
+            foreach (var name in CompanyColumnNames)
                 if (columns.Any(column => column.Name.Equals(name,
                         StringComparison.OrdinalIgnoreCase)))
                     result[name] = companies;
         if (section.Key == "alteregos")
         {
-            // An empty Company reference is the original database's
+            // An empty Company/FedUID reference is the original database's
             // "No Restrictions" choice, not a new company or numeric code.
-            if (columns.Any(column => column.Name.Equals("Company",
-                    StringComparison.OrdinalIgnoreCase)
-                    && column.Type != typeof(string)))
+            foreach (var name in CompanyColumnNames)
             {
-                var choices = result.TryGetValue("Company", out var existing)
-                    ? existing : Array.Empty<WorkerOption>();
-                result["Company"] = choices.Prepend(
-                    new WorkerOption(null, "No Restrictions")).ToArray();
+                if (columns.Any(column => column.Name.Equals(name,
+                        StringComparison.OrdinalIgnoreCase)
+                        && column.Type != typeof(string)))
+                {
+                    var choices = result.TryGetValue(name, out var existing)
+                        ? existing : Array.Empty<WorkerOption>();
+                    result[name] = choices.Prepend(
+                        new WorkerOption(null, "No Restrictions")).ToArray();
+                }
             }
             var movesets = ReadReferences(connection, "tblMoveSet",
                 ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
@@ -332,7 +338,7 @@ public sealed class WorkerSectionDatabaseService
                 ? WorkerDropdownCatalog.JobHistory : WorkerDropdownCatalog.BusinessHistory;
             records = records.Select(row =>
             {
-                var employerColumn = new[] { "Company", "Employer", "Promotion", "Fed" }
+                var employerColumn = CompanyColumnNames
                     .FirstOrDefault(name => row.Values.TryGetValue(name, out var value)
                         && value is not null);
                 if (employerColumn is null) return row;
@@ -346,8 +352,11 @@ public sealed class WorkerSectionDatabaseService
                 var typeName = row.Values.TryGetValue("EmploymentType", out var kind)
                     && int.TryParse(Convert.ToString(kind, CultureInfo.InvariantCulture),
                         out var code) ? employmentCodes.Label(code) : "";
-                return row with { Label = string.IsNullOrEmpty(typeName)
-                    ? employerName : employerName + " | " + typeName };
+                return row with
+                {
+                    Label = string.IsNullOrEmpty(typeName)
+                    ? employerName : employerName + " | " + typeName
+                };
             }).ToList();
         }
         return new WorkerSectionData(section, rowKey, foreignKey, columns, records)
@@ -521,10 +530,10 @@ public sealed class WorkerSectionDatabaseService
         if (draft.Select(item => item.Code).Distinct().Count() != draft.Count)
             throw new InvalidOperationException("Duplicate attributes are not permitted.");
         for (var i = 0; i < draft.Count; i++)
-        for (var j = i + 1; j < draft.Count; j++)
-            if (PWR.Gameplay.Attributes.WorkerAttributeRegistry.Incompatible(
-                    draft[i].Code, draft[j].Code))
-                throw new InvalidOperationException("Conflicting attributes cannot be saved.");
+            for (var j = i + 1; j < draft.Count; j++)
+                if (PWR.Gameplay.Attributes.WorkerAttributeRegistry.Incompatible(
+                        draft[i].Code, draft[j].Code))
+                    throw new InvalidOperationException("Conflicting attributes cannot be saved.");
         using var connection = Open(writable: true);
         var columns = Columns(connection, schema.Section.Table);
         var key = columns.First(c => c.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase));

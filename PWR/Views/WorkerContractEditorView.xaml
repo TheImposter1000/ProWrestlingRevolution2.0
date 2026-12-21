@@ -113,6 +113,20 @@
                             </Style>
                         </DatePicker.Style>
                     </DatePicker>
+                    <ComboBox ItemsSource="{Binding Options}"
+                              SelectedItem="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="False">
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
                     <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
                               SelectedValuePath="Code"
                               SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -187,6 +201,20 @@
                             </Style>
                         </DatePicker.Style>
                     </DatePicker>
+                    <ComboBox ItemsSource="{Binding Options}"
+                              SelectedItem="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="False">
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource WorkerSectionCombo}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
                     <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
                               SelectedValuePath="Code"
                               SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

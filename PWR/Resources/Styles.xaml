@@ -2,116 +2,116 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:services="clr-namespace:PWR.Services"
  xmlns:skin="clr-namespace:PWR.Resources">
- <FontFamily x:Key="BodyFont">../System/Fonts/#Archivo, /PWR;component/Fonts/#Archivo, Archivo</FontFamily>
- <FontFamily x:Key="HeaderFont">../System/Fonts/#Brunson, /PWR;component/Fonts/#Brunson, Brunson, Archivo</FontFamily>
- <SolidColorBrush x:Key="WindowBrush" Color="#F2F4F7"/>
- <SolidColorBrush x:Key="NavigationBrush" Color="#182330"/>
- <SolidColorBrush x:Key="TextBrush" Color="#182330"/>
- <SolidColorBrush x:Key="MutedBrush" Color="#536373"/>
- <Style TargetType="Window">
-  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-  <Setter Property="FontSize" Value="14"/>
-  <Setter Property="Background" Value="{StaticResource WindowBrush}"/>
-  <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
- </Style>
- <Style x:Key="PageTitle" TargetType="TextBlock">
-  <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
-  <Setter Property="FontSize" Value="26"/>
-  <Setter Property="FontWeight" Value="Normal"/>
-  <Setter Property="Margin" Value="0,0,0,16"/>
- </Style>
- <!-- Centralized button system. All standard buttons inherit shared typography,
+    <FontFamily x:Key="BodyFont">../System/Fonts/#Archivo, /PWR;component/Fonts/#Archivo, Archivo</FontFamily>
+    <FontFamily x:Key="HeaderFont">../System/Fonts/#Brunson, /PWR;component/Fonts/#Brunson, Brunson, Archivo</FontFamily>
+    <SolidColorBrush x:Key="WindowBrush" Color="#F2F4F7"/>
+    <SolidColorBrush x:Key="NavigationBrush" Color="#182330"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#182330"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#536373"/>
+    <Style TargetType="Window">
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Background" Value="{StaticResource WindowBrush}"/>
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+    </Style>
+    <Style x:Key="PageTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+        <Setter Property="FontSize" Value="26"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="Margin" Value="0,0,0,16"/>
+    </Style>
+    <!-- Centralized button system. All standard buttons inherit shared typography,
       interaction and skin behavior. Layout-specific sizes remain at the call site. -->
- <Style x:Key="PwrButtonBase" TargetType="Button">
-  <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
-  <Setter Property="FontWeight" Value="Normal"/>
-  <Setter Property="Foreground" Value="White"/>
-  <Setter Property="Cursor" Value="Hand"/>
-  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-  <Setter Property="HorizontalContentAlignment" Value="Center"/>
-  <Setter Property="VerticalContentAlignment" Value="Center"/>
-  <Setter Property="Padding" Value="4,2"/>
- </Style>
- <!-- Compact worker controls share one centrally maintained sprite template. -->
- <Style x:Key="PwrWorkerButton" TargetType="Button"
+    <Style x:Key="PwrButtonBase" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Padding" Value="4,2"/>
+    </Style>
+    <!-- Compact worker controls share one centrally maintained sprite template. -->
+    <Style x:Key="PwrWorkerButton" TargetType="Button"
         BasedOn="{StaticResource PwrButtonBase}">
-  <Setter Property="FontSize" Value="15"/>
-  <Setter Property="Margin" Value="0"/>
-  <Setter Property="Template">
-   <Setter.Value>
-    <ControlTemplate TargetType="Button">
-     <Grid>
-      <skin:PwrFieldSurface x:Name="Surface"
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="Margin" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <skin:PwrFieldSurface x:Name="Surface"
         Skin="{x:Static services:SkinAssets.MultilineNormal}"
         RightSlice="4" IsHitTestVisible="False"/>
-      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
         VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
         RecognizesAccessKey="True"/>
-     </Grid>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-       <Setter TargetName="Surface" Property="Skin"
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Surface" Property="Skin"
          Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-      </Trigger>
-      <Trigger Property="IsPressed" Value="True">
-       <Setter TargetName="Surface" Property="Skin"
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Surface" Property="Skin"
          Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-       <Setter Property="Opacity" Value="0.45"/>
-       <Setter Property="Cursor" Value="Arrow"/>
-      </Trigger>
-     </ControlTemplate.Triggers>
-    </ControlTemplate>
-   </Setter.Value>
-  </Setter>
- </Style>
- <Style TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
-  <Setter Property="Padding" Value="12,8"/>
-  <Setter Property="MinHeight" Value="36"/>
-  <Setter Property="Margin" Value="0,0,0,8"/>
- </Style>
- <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-  <Setter Property="HorizontalContentAlignment" Value="Left"/>
- </Style>
- <Style x:Key="PwrMenuButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
-  <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
-  <Setter Property="Width" Value="240"/>
-  <Setter Property="Height" Value="40"/>
-  <Setter Property="Margin" Value="0,0,0,10"/>
-  <Setter Property="HorizontalAlignment" Value="Center"/>
-  <Setter Property="HorizontalContentAlignment" Value="Center"/>
-  <Setter Property="VerticalContentAlignment" Value="Center"/>
-  <Setter Property="FontSize" Value="18"/>
-  <Setter Property="FontWeight" Value="Normal"/>
-  <Setter Property="Foreground" Value="White"/>
-  <Setter Property="Cursor" Value="Hand"/>
-  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-  <Setter Property="Template">
-   <Setter.Value>
-    <ControlTemplate TargetType="Button">
-     <Grid>
-      <Border Background="Transparent"/>
-      <Image x:Name="ButtonGraphic" Source="{x:Static services:SkinAssets.MediumNormal}" Stretch="Fill" IsHitTestVisible="False"/>
-      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
-     </Grid>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-       <Setter TargetName="ButtonGraphic" Property="Source" Value="{x:Static services:SkinAssets.MediumHover}"/>
-      </Trigger>
-      <Trigger Property="IsPressed" Value="True">
-       <Setter TargetName="ButtonGraphic" Property="Source" Value="{x:Static services:SkinAssets.MediumSelected}"/>
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-       <Setter TargetName="ButtonGraphic" Property="Source" Value="{x:Static services:SkinAssets.MediumDisabled}"/>
-       <Setter Property="Foreground" Value="#888888"/>
-       <Setter Property="Cursor" Value="Arrow"/>
-      </Trigger>
-     </ControlTemplate.Triggers>
-    </ControlTemplate>
-   </Setter.Value>
-  </Setter>
- </Style>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="MinHeight" Value="36"/>
+        <Setter Property="Margin" Value="0,0,0,8"/>
+    </Style>
+    <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+    <Style x:Key="PwrMenuButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+        <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+        <Setter Property="Width" Value="240"/>
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Margin" Value="0,0,0,10"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontWeight" Value="Normal"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border Background="Transparent"/>
+                        <Image x:Name="ButtonGraphic" Source="{x:Static services:SkinAssets.MediumNormal}" Stretch="Fill" IsHitTestVisible="False"/>
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonGraphic" Property="Source" Value="{x:Static services:SkinAssets.MediumHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="ButtonGraphic" Property="Source" Value="{x:Static services:SkinAssets.MediumSelected}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ButtonGraphic" Property="Source" Value="{x:Static services:SkinAssets.MediumDisabled}"/>
+                            <Setter Property="Foreground" Value="#888888"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="PwrBoxButton" TargetType="Button">
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
@@ -123,19 +123,19 @@
                 <ControlTemplate TargetType="Button">
                     <Grid Background="Transparent">
                         <skin:PwrFieldSurface x:Name="Surface"
-                                              Skin="{x:Static services:SkinAssets.MultilineNormal}"
-                                              RightSlice="4"
-                                              IsHitTestVisible="False"/>
+                            Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                            RightSlice="4"
+                            IsHitTestVisible="False"/>
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Surface" Property="Skin"
-                                    Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+               Value="{x:Static services:SkinAssets.MultilineFocused}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="Surface" Property="Skin"
-                                    Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+               Value="{x:Static services:SkinAssets.MultilineFocused}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.45"/>
@@ -145,116 +145,125 @@
             </Setter.Value>
         </Setter>
     </Style>
- <!-- The real FieldPack PNGs supply each state. PwrFieldSurface uses nine-slice
+    <!-- The real FieldPack PNGs supply each state. PwrFieldSurface uses nine-slice
       rendering to retain 3px corners and 1px outlines at every control width. -->
- <Style x:Key="PwrTextField" TargetType="{x:Type TextBox}">
-  <Setter Property="Height" Value="32"/>
-  <Setter Property="Background" Value="Transparent"/>
-  <Setter Property="Foreground" Value="#F1F2F3"/>
-  <Setter Property="CaretBrush" Value="#F1F2F3"/>
-  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-  <Setter Property="FontSize" Value="14"/>
-  <Setter Property="Padding" Value="7,4"/>
-  <Setter Property="VerticalContentAlignment" Value="Center"/>
-  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-  <Setter Property="Template">
-   <Setter.Value>
-    <ControlTemplate TargetType="{x:Type TextBox}">
-     <Grid>
-      <Image x:Name="Surface" Source="{x:Static services:SkinAssets.TextFieldNormal}"
+    <Style x:Key="PwrTextField" TargetType="{x:Type TextBox}">
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="#F1F2F3"/>
+        <Setter Property="CaretBrush" Value="#F1F2F3"/>
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="7,4"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Grid>
+                        <Image x:Name="Surface" Source="{x:Static services:SkinAssets.TextFieldNormal}"
              Stretch="Fill" IsHitTestVisible="False"/>
-      <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                     Margin="{TemplateBinding Padding}"/>
-     </Grid>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsKeyboardFocusWithin" Value="True">
-       <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.TextFieldFocused}"/>
-      </Trigger>
-      <Trigger Property="IsReadOnly" Value="True">
-       <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.TextFieldReadonly}"/>
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-       <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.TextFieldDisabled}"/>
-       <Setter Property="Foreground" Value="#8B8D94"/>
-      </Trigger>
-     </ControlTemplate.Triggers>
-    </ControlTemplate>
-   </Setter.Value>
-  </Setter>
- </Style>
-
- <Style x:Key="PwrMultilineField" TargetType="{x:Type TextBox}"
-        BasedOn="{StaticResource PwrTextField}">
-  <Setter Property="Height" Value="160"/>
-  <Setter Property="Padding" Value="8,6"/>
-  <Setter Property="AcceptsReturn" Value="True"/>
-  <Setter Property="TextWrapping" Value="Wrap"/>
-  <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-  <Setter Property="VerticalContentAlignment" Value="Top"/>
-  <Setter Property="Template">
-   <Setter.Value>
-    <ControlTemplate TargetType="{x:Type TextBox}">
-     <Grid>
-      <Image x:Name="Surface" Source="{x:Static services:SkinAssets.MultilineNormal}"
-             Stretch="Fill" IsHitTestVisible="False"/>
-      <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
-                    Margin="{TemplateBinding Padding}"/>
-     </Grid>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsKeyboardFocusWithin" Value="True">
-       <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-       <Setter Property="Opacity" Value="0.5"/>
-       <Setter Property="Foreground" Value="#8B8D94"/>
-      </Trigger>
-     </ControlTemplate.Triggers>
-    </ControlTemplate>
-   </Setter.Value>
-  </Setter>
- </Style>
-
- <Style x:Key="PwrFieldCombo" TargetType="{x:Type ComboBox}">
-  <Setter Property="Height" Value="32"/>
-  <Setter Property="Foreground" Value="#F1F2F3"/>
-  <Setter Property="Background" Value="Transparent"/>
-  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-  <Setter Property="FontSize" Value="14"/>
-  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-  <Setter Property="ItemContainerStyle">
-   <Setter.Value>
-    <Style TargetType="ComboBoxItem">
-     <Setter Property="Background" Value="#18191D"/>
-     <Setter Property="Foreground" Value="#F1F2F3"/>
-     <Setter Property="Padding" Value="7,5"/>
-     <Style.Triggers>
-      <Trigger Property="IsHighlighted" Value="True">
-       <Setter Property="Background" Value="#653A40"/>
-      </Trigger>
-      <Trigger Property="IsSelected" Value="True">
-       <Setter Property="Background" Value="#73323B"/>
-      </Trigger>
-     </Style.Triggers>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.TextFieldFocused}"/>
+                        </Trigger>
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.TextFieldReadonly}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.TextFieldDisabled}"/>
+                            <Setter Property="Foreground" Value="#8B8D94"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
-   </Setter.Value>
-  </Setter>
-  <Setter Property="Template">
-   <Setter.Value>
-    <ControlTemplate TargetType="{x:Type ComboBox}">
-     <Grid>
-      <!-- Dropdown sprite already includes the 16px arrow and its divider. -->
-      <skin:PwrFieldSurface x:Name="Surface"
+
+    <Style x:Key="PwrMultilineField" TargetType="{x:Type TextBox}"
+        BasedOn="{StaticResource PwrTextField}">
+        <Setter Property="Height" Value="160"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="AcceptsReturn" Value="True"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="VerticalContentAlignment" Value="Top"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                    <Grid>
+                        <Image x:Name="Surface" Source="{x:Static services:SkinAssets.MultilineNormal}"
+             Stretch="Fill" IsHitTestVisible="False"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                    Margin="{TemplateBinding Padding}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Surface" Property="Source" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5"/>
+                            <Setter Property="Foreground" Value="#8B8D94"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="PwrFieldCombo" TargetType="{x:Type ComboBox}">
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Foreground" Value="#F1F2F3"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ComboBoxItem">
+                    <Setter Property="Background" Value="#18191D"/>
+                    <Setter Property="Foreground" Value="#F1F2F3"/>
+                    <Setter Property="Padding" Value="7,5"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter Property="Background" Value="#653A40"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="#73323B"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBox}">
+                    <Grid>
+                        <!-- Dropdown sprite already includes the 16px arrow and its divider. -->
+                        <skin:PwrFieldSurface x:Name="Surface"
              Skin="{x:Static services:SkinAssets.DropdownNormal}"
              RightSlice="32" IsHitTestVisible="False"/>
-      <Grid Margin="1">
-       <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="29"/>
-       </Grid.ColumnDefinitions>
-       <ContentPresenter x:Name="ContentSite" Margin="7,0,0,0"
+                        <Grid Margin="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="29"/>
+                            </Grid.ColumnDefinitions>
+                            <ToggleButton Grid.Column="0" Grid.ColumnSpan="2" Focusable="False"
+           FocusVisualStyle="{x:Null}" Background="Transparent" Cursor="Hand"
+           IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="Transparent"/>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="7,0,0,0"
            VerticalAlignment="Center"
            Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
-       <TextBox x:Name="PART_EditableTextBox" Grid.Column="0"
+                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0"
            Style="{x:Null}" Margin="6,0,0,0" Background="Transparent"
            Foreground="#F1F2F3" CaretBrush="White"
            BorderThickness="0" Padding="0"
@@ -262,113 +271,104 @@
            FontFamily="{TemplateBinding FontFamily}"
            VerticalContentAlignment="Center" Visibility="Collapsed"
            FocusVisualStyle="{x:Null}"/>
-       <ToggleButton Grid.Column="1" Focusable="False"
-           FocusVisualStyle="{x:Null}" Background="Transparent"
-           IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
-        <ToggleButton.Template>
-         <ControlTemplate TargetType="ToggleButton">
-          <Border Background="Transparent"/>
-         </ControlTemplate>
-        </ToggleButton.Template>
-       </ToggleButton>
-      </Grid>
-      <Popup x:Name="PART_Popup" AllowsTransparency="True"
+                        </Grid>
+                        <Popup x:Name="PART_Popup" AllowsTransparency="True"
              Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
              Focusable="False" PopupAnimation="Fade">
-       <Border Background="#18191D" BorderBrush="#47494F"
+                            <Border Background="#18191D" BorderBrush="#47494F"
                BorderThickness="1"
                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
-        <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
-         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-        </ScrollViewer>
-       </Border>
-      </Popup>
-     </Grid>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsEditable" Value="True">
-       <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
-       <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
-      </Trigger>
-      <Trigger Property="IsKeyboardFocusWithin" Value="True">
-       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.DropdownFocused}"/>
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-       <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.DropdownDisabled}"/>
-       <Setter Property="Foreground" Value="#8B8D94"/>
-      </Trigger>
-     </ControlTemplate.Triggers>
-    </ControlTemplate>
-   </Setter.Value>
-  </Setter>
- </Style>
+                                <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.DropdownFocused}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.DropdownDisabled}"/>
+                            <Setter Property="Foreground" Value="#8B8D94"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
- <Style x:Key="PwrCheckBox" TargetType="{x:Type CheckBox}">
-  <Setter Property="Foreground" Value="#F1F2F3"/>
-  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-  <Setter Property="VerticalContentAlignment" Value="Center"/>
-  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-  <Setter Property="Template">
-   <Setter.Value>
-    <ControlTemplate TargetType="{x:Type CheckBox}">
-     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-      <Image x:Name="CheckGraphic" Width="24" Height="24" Stretch="None"
+    <Style x:Key="PwrCheckBox" TargetType="{x:Type CheckBox}">
+        <Setter Property="Foreground" Value="#F1F2F3"/>
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type CheckBox}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image x:Name="CheckGraphic" Width="24" Height="24" Stretch="None"
              Source="{x:Static services:SkinAssets.CheckboxUnchecked}"/>
-      <ContentPresenter ContentSource="Content" Margin="5,0,0,0"
+                        <ContentPresenter ContentSource="Content" Margin="5,0,0,0"
                         VerticalAlignment="Center" RecognizesAccessKey="True"/>
-     </StackPanel>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsChecked" Value="True">
-       <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxChecked}"/>
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-       <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxDisabled}"/>
-       <Setter Property="Foreground" Value="#8B8D94"/>
-      </Trigger>
-      <MultiTrigger>
-       <MultiTrigger.Conditions>
-        <Condition Property="IsChecked" Value="True"/>
-        <Condition Property="IsEnabled" Value="False"/>
-       </MultiTrigger.Conditions>
-       <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxDisabledChecked}"/>
-      </MultiTrigger>
-     </ControlTemplate.Triggers>
-    </ControlTemplate>
-   </Setter.Value>
-  </Setter>
- </Style>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxChecked}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxDisabled}"/>
+                            <Setter Property="Foreground" Value="#8B8D94"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="True"/>
+                                <Condition Property="IsEnabled" Value="False"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="CheckGraphic" Property="Source" Value="{x:Static services:SkinAssets.CheckboxDisabledChecked}"/>
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
- <Style x:Key="PwrRadioButton" TargetType="{x:Type RadioButton}">
-  <Setter Property="Foreground" Value="#F1F2F3"/>
-  <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-  <Setter Property="VerticalContentAlignment" Value="Center"/>
-  <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-  <Setter Property="Template">
-   <Setter.Value>
-    <ControlTemplate TargetType="{x:Type RadioButton}">
-     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-      <Image x:Name="RadioGraphic" Width="24" Height="24" Stretch="None"
+    <Style x:Key="PwrRadioButton" TargetType="{x:Type RadioButton}">
+        <Setter Property="Foreground" Value="#F1F2F3"/>
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image x:Name="RadioGraphic" Width="24" Height="24" Stretch="None"
              Source="{x:Static services:SkinAssets.RadioUnselected}"/>
-      <ContentPresenter ContentSource="Content" Margin="5,0,0,0"
+                        <ContentPresenter ContentSource="Content" Margin="5,0,0,0"
                         VerticalAlignment="Center" RecognizesAccessKey="True"/>
-     </StackPanel>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsChecked" Value="True">
-       <Setter TargetName="RadioGraphic" Property="Source" Value="{x:Static services:SkinAssets.RadioSelected}"/>
-      </Trigger>
-      <Trigger Property="IsEnabled" Value="False">
-       <Setter TargetName="RadioGraphic" Property="Opacity" Value="0.4"/>
-       <Setter Property="Foreground" Value="#8B8D94"/>
-      </Trigger>
-     </ControlTemplate.Triggers>
-    </ControlTemplate>
-   </Setter.Value>
-  </Setter>
- </Style>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="RadioGraphic" Property="Source" Value="{x:Static services:SkinAssets.RadioSelected}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="RadioGraphic" Property="Opacity" Value="0.4"/>
+                            <Setter Property="Foreground" Value="#8B8D94"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
- <!-- Universal defaults, with per-screen dimensions still controlled in XAML. -->
- <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource PwrTextField}"/>
- <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource PwrFieldCombo}"/>
- <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource PwrCheckBox}"/>
- <Style TargetType="{x:Type RadioButton}" BasedOn="{StaticResource PwrRadioButton}"/>
+    <!-- Universal defaults, with per-screen dimensions still controlled in XAML. -->
+    <Style TargetType="{x:Type TextBox}" BasedOn="{StaticResource PwrTextField}"/>
+    <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource PwrFieldCombo}"/>
+    <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource PwrCheckBox}"/>
+    <Style TargetType="{x:Type RadioButton}" BasedOn="{StaticResource PwrRadioButton}"/>
 
 </ResourceDictionary>

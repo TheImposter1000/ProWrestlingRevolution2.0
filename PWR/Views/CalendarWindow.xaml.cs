@@ -10,7 +10,7 @@ using PWR.Services;
 
 namespace PWR.Views;
 
-/// <summary>A 25-year in-game date picker. The start year is supplied by the save game.</summary>
+/// <summary>An in-game date picker that opens on the save's start year and allows scrolling back for birth/debut dates.</summary>
 public partial class CalendarWindow : Window, INotifyPropertyChanged
 {
     private readonly int _firstYear;
@@ -23,19 +23,18 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
     public string DisplayMonthYear => _displayMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
     public DateTime SelectedDate => _selectedDate;
 
-    /// <param name="gameStartYear">First calendar year of the save; 25 complete years are available.</param>
-    /// <param name="initialDate">Date initially displayed and selected; defaults to January 1 of the starting year.</param>
     public CalendarWindow(int gameStartYear, DateTime? initialDate = null)
     {
         if (gameStartYear < 1 || gameStartYear > 9975)
             throw new ArgumentOutOfRangeException(nameof(gameStartYear));
-        _firstYear = gameStartYear;
-        _lastYear = gameStartYear + 24;
+        _firstYear = Math.Min(1900, gameStartYear);
+        _lastYear = Math.Max(2100, gameStartYear + 24);
+        var defaultStart = new DateTime(gameStartYear, 1, 1);
         var first = new DateTime(_firstYear, 1, 1);
         var last = new DateTime(_lastYear, 12, 31);
-        _selectedDate = initialDate?.Date ?? first;
-        if (_selectedDate < first || _selectedDate > last)
-            throw new ArgumentOutOfRangeException(nameof(initialDate), "The date must fall within the 25-year calendar.");
+        _selectedDate = initialDate?.Date ?? defaultStart;
+        if (_selectedDate < first) _selectedDate = first;
+        if (_selectedDate > last) _selectedDate = last;
         _displayMonth = new DateTime(_selectedDate.Year, _selectedDate.Month, 1);
 
         InitializeComponent();
@@ -46,7 +45,6 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
 
     private void LoadArtwork()
     {
-        // The supplied 760 x 832 calendar graphic is installed in Skins/Graphics.
         var path = Path.Combine(GamePaths.Skins, "Graphics", "Calendar.png");
         if (!File.Exists(path)) return;
         try
@@ -64,6 +62,7 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
 
     private void RenderMonth()
     {
+        MonthYearText.Text = DisplayMonthYear.ToUpperInvariant();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayMonthYear)));
         DateGrid.Children.Clear();
         int offset = (int)_displayMonth.DayOfWeek;
@@ -83,7 +82,7 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
             {
                 Content = day.ToString(CultureInfo.InvariantCulture),
                 Tag = date,
-                FontSize = 21,
+                FontSize = 24,
                 FontFamily = (FontFamily)FindResource("BodyFont"),
                 Foreground = Brushes.White,
                 Background = isSelected
@@ -91,9 +90,9 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
                     : Brushes.Transparent,
                 BorderBrush = isSelected ? Brushes.White : Brushes.Transparent,
                 BorderThickness = new Thickness(isSelected ? 2 : 0),
-                HorizontalContentAlignment = HorizontalAlignment.Left,
-                VerticalContentAlignment = VerticalAlignment.Top,
-                Padding = new Thickness(12, 8, 0, 0),
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Padding = new Thickness(0),
                 Margin = new Thickness(2),
                 Cursor = System.Windows.Input.Cursors.Hand
             };
@@ -101,6 +100,11 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
             {
                 _selectedDate = date;
                 RenderMonth();
+            };
+            button.MouseDoubleClick += (_, _) =>
+            {
+                _selectedDate = date;
+                DialogResult = true;
             };
             DateGrid.Children.Add(button);
         }

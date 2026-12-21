@@ -57,6 +57,7 @@ public static class SkinAssets
     public static BitmapSource? SelectionScreen { get; } = Load("Backgrounds", "Selection Screen.png");
 
     public static BitmapSource? Placeholder { get; } = Load("Graphics", "Placeholder.png");
+    public static BitmapSource? CalendarBackground { get; } = Load("Graphics", "Calendar.png");
 
     private static BitmapSource? Load(string folder, string name)
     {

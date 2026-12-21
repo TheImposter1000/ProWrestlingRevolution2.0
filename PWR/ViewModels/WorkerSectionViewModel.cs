@@ -139,6 +139,21 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         AlterEgoField("Biography")
     ];
 
+    public WorkerGeneralField AlterEgoCompanyField =>
+        Fields.FirstOrDefault(item =>
+            !item.Column.Equals("CompanyRestriction", StringComparison.OrdinalIgnoreCase)
+            && (item.Column.Equals("Company", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Equals("CompanyUID", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Equals("EmployerUID", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Equals("Promotion", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Equals("PromotionUID", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Equals("Fed", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Equals("FedUID", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Contains("Company", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Contains("Employer", StringComparison.OrdinalIgnoreCase)
+                || item.Column.Contains("Promotion", StringComparison.OrdinalIgnoreCase)))
+        ?? new WorkerGeneralField("Company", "Company");
     private WorkerGeneralField? _alterEgoPictureField;
     private BitmapSource? _alterEgoPortrait;
     public BitmapSource? AlterEgoPortrait
@@ -313,6 +328,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             OnPropertyChanged(nameof(AlterEgoIdentityFields));
             OnPropertyChanged(nameof(AlterEgoSettingsFields));
             OnPropertyChanged(nameof(FieldMap));
+            OnPropertyChanged(nameof(AlterEgoCompanyField));
             OnPropertyChanged(nameof(ContractPanels));
             OnPropertyChanged(nameof(ContractUnmappedFields));
             OnPropertyChanged(nameof(HasUnmappedContractFields));

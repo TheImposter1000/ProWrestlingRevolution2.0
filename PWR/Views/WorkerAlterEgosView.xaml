@@ -133,13 +133,31 @@
                    FontFamily="{StaticResource HeaderFont}" FontSize="21"
                    TextAlignment="Center" IsHitTestVisible="False"/>
 
-        <!-- Portrait uses the provided frame and existing placeholder and button assets. -->
-        <Image Canvas.Left="52" Canvas.Top="119" Width="181" Height="181"
-               Source="{x:Static services:SkinAssets.Placeholder}"
-               Stretch="UniformToFill" IsHitTestVisible="False"/>
-        <Image Canvas.Left="410" Canvas.Top="214" Width="181" Height="154"
-               Source="{Binding AlterEgoPortrait}"
-               Stretch="UniformToFill" IsHitTestVisible="False"/>
+        <!-- Clickable Portrait: loaded portrait cleanly replaces Placeholder. -->
+        <Button Canvas.Left="52" Canvas.Top="125" Width="180" Height="180"
+                Command="{Binding SelectPortraitCommand}"
+                IsEnabled="{Binding Available}"
+                Cursor="Hand" ToolTip="Click to choose an alter ego portrait"
+                Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Center" VerticalAlignment="Top">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Image Stretch="UniformToFill" IsHitTestVisible="False">
+                            <Image.Style>
+                                <Style TargetType="Image">
+                                    <Setter Property="Source" Value="{Binding AlterEgoPortrait}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AlterEgoPortrait}" Value="{x:Null}">
+                                            <Setter Property="Source" Value="{x:Static services:SkinAssets.Placeholder}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Image.Style>
+                        </Image>
+                    </Grid>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
 
         <!-- Identity fields: bind by actual MDB column name, not an index. -->
         <ContentControl Canvas.Left="292" Canvas.Top="141" Width="505"
@@ -161,8 +179,11 @@
                  ToolTip="Alter ego biography, maximum 5,000 characters" TextChanged="TextBox_TextChanged"/>
 
         <!-- Existing lower-left settings panel. Controls use the universal FieldPack. -->
+        <ContentControl Canvas.Left="52" Canvas.Top="483" Width="236"
+                        Content="{Binding FieldMap[CompanyRestriction]}"
+                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="52" Canvas.Top="555" Width="236"
-                        Content="{Binding FieldMap[Company]}"
+                        Content="{Binding AlterEgoCompanyField}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="52" Canvas.Top="627" Width="236"
                         Content="{Binding FieldMap[Usage]}"
@@ -186,6 +207,11 @@
                         Content="{Binding FieldMap[MaxAgeToUse]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
 
+        <!-- Status message bar so validation/save feedback is visible -->
+        <TextBlock Canvas.Left="52" Canvas.Top="884" Width="840" Height="32"
+                   Text="{Binding Status}" Foreground="#ECBCBF" FontSize="14"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
         <!-- Preserve the existing shared action buttons and commands. -->
         <Button Canvas.Left="919" Canvas.Top="884" Width="156" Height="32"
                 Content="SELECTION" FontSize="13"
@@ -205,8 +231,5 @@
                 Content="BACK" FontSize="13"
                 Command="{Binding BackCommand}"
                 Style="{StaticResource PwrBoxButton}"/>
-        <ContentControl Canvas.Left="52" Canvas.Top="483" Width="236"
-                        Content="{Binding FieldMap[CompanyRestriction]}"
-                        ContentTemplate="{StaticResource EditorDatabaseField}"/>
     </Canvas>
 </UserControl>
