@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PWR.Editor;
+using PWR.Database;
 using PWR.ViewModels;
 using PWR.Views;
 
@@ -23,6 +24,33 @@ public sealed class WorkerSectionPortTests
         Assert.IsTrue(sections.Any(s => s.Key == "contracts" && s.Table == "tblContract"));
         Assert.IsTrue(sections.Any(s => s.Key == "jobhistory" && s.Table == "tblJobHistory"));
         Assert.IsTrue(sections.Any(s => s.Key == "businesshistory" && s.Table == "tblBusinessHistory"));
+    }
+
+    [TestMethod]
+    public void AlterEgoNewRecordUsesParentWorkerColumnInBothRealDatabaseLayouts()
+    {
+        // The original PWR tblAlternative used WorkerUID for the record's
+        // primary key, and Worker for its parent worker reference.
+        var original = WorkerSectionDatabaseService.ResolveAlterEgoIdentityColumns(
+        [
+            new WorkerSectionColumn("WorkerUID", typeof(int), true, true, 0),
+            new WorkerSectionColumn("Worker", typeof(int), false, false, 0),
+            new WorkerSectionColumn("Name", typeof(string), false, false, 255)
+        ]);
+        Assert.IsNotNull(original);
+        Assert.AreEqual("Worker", original.Value.WorkerColumn);
+        Assert.AreEqual("WorkerUID", original.Value.KeyColumn);
+
+        // Renamed schema: UID identifies the alter ego, WorkerUID its owner.
+        var renamed = WorkerSectionDatabaseService.ResolveAlterEgoIdentityColumns(
+        [
+            new WorkerSectionColumn("UID", typeof(int), true, true, 0),
+            new WorkerSectionColumn("WorkerUID", typeof(int), false, false, 0),
+            new WorkerSectionColumn("Name", typeof(string), false, false, 255)
+        ]);
+        Assert.IsNotNull(renamed);
+        Assert.AreEqual("WorkerUID", renamed.Value.WorkerColumn);
+        Assert.AreEqual("UID", renamed.Value.KeyColumn);
     }
 
     [TestMethod]
