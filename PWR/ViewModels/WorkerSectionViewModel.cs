@@ -103,6 +103,31 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         private set => Set(ref _alterEgoPortrait, value);
     }
 
+    private void ChooseAlterEgoPortrait()
+    {
+        if (Section.Key != "alteregos" || !Available || _alterEgoPictureField is null)
+            return;
+        try
+        {
+            var folder = Path.Combine(GamePaths.Pictures, "People");
+            Directory.CreateDirectory(folder);
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Select Alter Ego Portrait",
+                Filter = "Pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif",
+                InitialDirectory = folder,
+                CheckFileExists = true
+            };
+            if (dialog.ShowDialog() != true) return;
+            _alterEgoPictureField.Text = WorkerPortraitFiles.Import(dialog.FileName, folder);
+            Status = "Alter ego portrait selected. Save to store the filename in the selected database.";
+        }
+        catch (Exception ex)
+        {
+            Status = "Portrait selection failed: " + ex.Message;
+        }
+    }
+
     private void AlterEgoPictureChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName == nameof(WorkerGeneralField.Text))
@@ -490,6 +515,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     }
     public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
     public bool IsDirty => _attributeDraftDirty || Fields.Any(entry => entry.IsDirty);
+    public ICommand SelectPortraitCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand AddCommand { get; }
     public ICommand DeleteCommand { get; }
@@ -512,6 +538,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         _back = back;
         _schema = new WorkerSectionData(Section, "", "", [], [],
             "This section has not been loaded.");
+        SelectPortraitCommand = new RelayCommand(ChooseAlterEgoPortrait);
         SaveCommand = new RelayCommand(Save);
         ContractOpenCommand = new RelayCommand(OpenSelectedContract);
         ContractNewCommand = new RelayCommand(BeginContract);
