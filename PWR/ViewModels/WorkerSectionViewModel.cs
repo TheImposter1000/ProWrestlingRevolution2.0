@@ -149,8 +149,22 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private void ChooseAlterEgoPortrait()
     {
-        if (Section.Key != "alteregos" || !Available || _alterEgoPictureField is null)
+        if (Section.Key != "alteregos") return;
+        if (!Available)
+        {
+            MessageBox.Show(Status, "Alter Ego Portrait",
+                MessageBoxButton.OK, MessageBoxImage.Information);
             return;
+        }
+        if (_alterEgoPictureField is null)
+        {
+            Status = "The selected tblAlternative database has no editable Picture field. "
+                + "A portrait cannot be saved until the actual database schema supports it.";
+            MessageBox.Show(Status, "Alter Ego Portrait",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
         try
         {
             var folder = Path.Combine(GamePaths.Pictures, "People");
@@ -160,15 +174,21 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 Title = "Select Alter Ego Portrait",
                 Filter = "Pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif",
                 InitialDirectory = folder,
-                CheckFileExists = true
+                CheckFileExists = true,
+                Multiselect = false
             };
             if (dialog.ShowDialog() != true) return;
             _alterEgoPictureField.Text = WorkerPortraitFiles.Import(dialog.FileName, folder);
+            // Refresh immediately, even before Save. A saved record is still required
+            // to persist the portrait filename in the selected Access database.
+            LoadAlterEgoPortrait();
             Status = "Alter ego portrait selected. Save to store the filename in the selected database.";
         }
         catch (Exception ex)
         {
             Status = "Portrait selection failed: " + ex.Message;
+            MessageBox.Show(Status, "Alter Ego Portrait",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
