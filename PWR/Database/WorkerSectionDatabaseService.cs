@@ -221,6 +221,29 @@ public sealed class WorkerSectionDatabaseService
         catch (InvalidOperationException) { return new Dictionary<int, string>(); }
     }
 
+    /// <summary>
+    /// Resolve the two verified tblAlternative identity layouts without confusing
+    /// the alter ego record's primary key with its parent worker reference.
+    /// Original: WorkerUID = record key, Worker = parent worker.
+    /// Renamed: UID = record key, WorkerUID = parent worker.
+    /// No database schema change is performed.
+    /// </summary>
+    public static (string WorkerColumn, string KeyColumn)? ResolveAlterEgoIdentityColumns(
+        IReadOnlyList<WorkerSectionColumn> columns)
+    {
+        var uid = FindColumn(columns, "UID");
+        var workerUid = FindColumn(columns, "WorkerUID");
+        var worker = FindColumn(columns, "Worker");
+
+        if (uid is not null && workerUid is not null)
+            return (workerUid, uid);
+
+        if (uid is null && workerUid is not null && worker is not null)
+            return (worker, workerUid);
+
+        return null;
+    }
+
     public WorkerSectionData Read(WorkerSectionDefinition section, object workerUid)
     {
         ArgumentNullException.ThrowIfNull(workerUid);
@@ -235,23 +258,30 @@ public sealed class WorkerSectionDatabaseService
             return new WorkerSectionData(section, "", "", [], [],
                 section.Label + " is unavailable because " + section.Table + " is not in the selected database.");
         }
+        // tblAlternative's original record key was named WorkerUID while its
+        // parent-worker reference was Worker. Generic field-name priority
+        // mistakenly selected the record key as the foreign key.
+        var alterEgoIdentity = section.Key.Equals("alteregos", StringComparison.OrdinalIgnoreCase)
+            ? ResolveAlterEgoIdentityColumns(columns) : null;
         // tblContract has both Employee (worker foreign key) and Wrestler
         // (a Yes/No role flag). Never mistake the Wrestler checkbox for the key.
-        string? foreignKey = section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
-            ? FindColumn(columns, "Employee", "WorkerUID", "WorkerID", "WorkerId")
-            : section.MultipleRecords
-                ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler")
-                : FindColumn(columns, "WorkerUID", "UID", "WorkerID");
+        string? foreignKey = alterEgoIdentity?.WorkerColumn
+            ?? (section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                ? FindColumn(columns, "Employee", "WorkerUID", "WorkerID", "WorkerId")
+                : section.MultipleRecords
+                    ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler")
+                    : FindColumn(columns, "WorkerUID", "UID", "WorkerID"));
         if (foreignKey is null)
             return new WorkerSectionData(section, "", "", columns, [],
                 section.Table + " has no verified worker identity column. No records were changed.");
 
-        string? rowKey = section.MultipleRecords
-            ? FindColumn(columns.Where(c => !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase)),
-                "UID", "RecordUID", "AlternativeUID", "ContractUID", "AttributeUID")
-                ?? columns.FirstOrDefault(c => c.IsKey &&
-                    !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase))?.Name
-            : FindColumn(columns, foreignKey);
+        string? rowKey = alterEgoIdentity?.KeyColumn
+            ?? (section.MultipleRecords
+                ? FindColumn(columns.Where(c => !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase)),
+                    "UID", "RecordUID", "AlternativeUID", "ContractUID", "AttributeUID")
+                    ?? columns.FirstOrDefault(c => c.IsKey &&
+                        !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase))?.Name
+                : FindColumn(columns, foreignKey));
         if (section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase))
         {
             // The actual Access schema is UID, WorkerUID, Attribute, Hidden,
