@@ -603,7 +603,11 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         HistorySelectionCommand = new RelayCommand(() => { if (AllowDiscard()) { var key = SelectedRecord?.Key; HistoryEditorOpen = false; Reload(key); } });
         AutoNameHistoryCommand = new RelayCommand(AutoNameHistory);
         AlterEgoOpenCommand = new RelayCommand(() => { if (Available && SelectedRecord is not null) AlterEgoEditorOpen = true; });
-        AlterEgoNewCommand = new RelayCommand(() => { if (Available && AllowDiscard()) { AddRecord(); AlterEgoEditorOpen = true; } });
+        AlterEgoNewCommand = new RelayCommand(() =>
+        {
+            if (Section.Key == "alteregos" && AddRecord())
+                AlterEgoEditorOpen = true;
+        });
         AlterEgoSelectionCommand = new RelayCommand(() => { if (AllowDiscard()) { var key = SelectedRecord?.Key; AlterEgoEditorOpen = false; Reload(key); } });
         AttributePerformanceCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Performance));
         AttributePersonalityCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Personality));
@@ -940,14 +944,15 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             == MessageBoxResult.Yes;
     }
 
-    private void AddRecord()
+    private bool AddRecord()
     {
         if (!Available || !MultipleRecords
-            || !(StagesRecordDeletes ? AllowDiscardCurrentRecord() : AllowDiscard())) return;
+            || !(StagesRecordDeletes ? AllowDiscardCurrentRecord() : AllowDiscard())) return false;
         _creatingNewRecord = StagesRecordDeletes;
         _selectedRecord = null;
         OnPropertyChanged(nameof(SelectedRecord));
         Populate(null);
+        return true;
     }
 
     private void OpenSelectedContract()
