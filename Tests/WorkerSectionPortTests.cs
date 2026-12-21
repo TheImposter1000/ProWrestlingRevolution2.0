@@ -35,7 +35,7 @@ public sealed class WorkerSectionPortTests
         Assert.IsTrue(preview.AlterEgoNewCommand.CanExecute(null));
         Assert.IsNotNull(preview.AlterEgoOpenCommand);
         Assert.IsTrue(preview.AlterEgoOpenCommand.CanExecute(null));
-        Assert.AreEqual(3, preview.AlterEgoIdentityFields.Count);
+        Assert.AreEqual(4, preview.AlterEgoIdentityFields.Count);
         Assert.AreEqual(10, preview.AlterEgoSettingsFields.Count);
     }
 
