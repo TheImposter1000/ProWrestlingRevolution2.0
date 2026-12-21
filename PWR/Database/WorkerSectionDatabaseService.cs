@@ -230,19 +230,7 @@ public sealed class WorkerSectionDatabaseService
         {
             columns = Columns(connection, section.Table);
         }
-        catch (OleDbException) when (section.Key == "alteregos")
-        {
-            // tblAlternate is PWR's established table. Support the older
-            // tblAlternative mapping only when reading an older database.
-            var alternateName = section.Table.Equals("tblAlternate",
-                StringComparison.OrdinalIgnoreCase) ? "tblAlternative" : "tblAlternate";
-            var fallback = section with { Table = alternateName };
-            try
-            {
-                columns = Columns(connection, fallback.Table);
-                section = fallback; // Save and Delete use the resolved table.
-            }
-            catch (OleDbException)
+        catch (OleDbException)
             {
                 return new WorkerSectionData(section, "", "", [], [],
                     "Alter Ego records are unavailable because neither tblAlternate "
