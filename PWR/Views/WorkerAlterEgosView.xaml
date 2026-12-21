@@ -140,59 +140,58 @@
         <Image Canvas.Left="52" Canvas.Top="125" Width="181" Height="153"
                Source="{Binding AlterEgoPortrait}"
                Stretch="UniformToFill" IsHitTestVisible="False"/>
-        <Button Canvas.Left="53" Canvas.Top="283" Width="179" Height="28"
-                Content="SELECT PICTURE" FontSize="12"
-                ToolTip="Select a portrait from Pictures/People"
-                Command="{Binding SelectPortraitCommand}"
-                IsEnabled="{Binding Available}"
-                Style="{StaticResource PwrBoxButton}"/>
+        <!-- Double-click the portrait itself, as in the existing selection editors. -->
+        <Border Canvas.Left="52" Canvas.Top="125" Width="181" Height="153"
+                Background="Transparent" Cursor="Hand"
+                ToolTip="Double-click to select a portrait"
+                MouseLeftButtonDown="Portrait_MouseLeftButtonDown"/>
 
         <!-- Identity fields: bind by actual MDB column name, not an index. -->
         <ContentControl Canvas.Left="292" Canvas.Top="141" Width="505"
-                        Content="{Binding FieldMap[RecordName]}"
+                        Content="{Binding AlterEgoIdentityFields[0]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="292" Canvas.Top="216" Width="505"
-                        Content="{Binding FieldMap[Name]}"
+                        Content="{Binding AlterEgoIdentityFields[1]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="292" Canvas.Top="291" Width="505"
-                        Content="{Binding FieldMap[ShortName]}"
+                        Content="{Binding AlterEgoIdentityFields[2]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
 
         <!-- The existing large upper-right box is exclusively for Biography. -->
         <TextBox Canvas.Left="903" Canvas.Top="164" Width="718" Height="210"
-                 Text="{Binding FieldMap[Biography].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                 IsEnabled="{Binding FieldMap[Biography].Available}"
+                 Text="{Binding AlterEgoSettingsFields[9].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 IsEnabled="{Binding AlterEgoSettingsFields[9].Available}"
                  Style="{StaticResource PwrMultilineField}"
                  MaxLength="5000" FontSize="15"
                  ToolTip="Alter ego biography, maximum 5,000 characters"/>
 
         <!-- Existing lower-left settings panel. Controls use the universal FieldPack. -->
         <ContentControl Canvas.Left="52" Canvas.Top="483" Width="236"
-                        Content="{Binding FieldMap[CompanyRestriction]}"
+                        Content="{Binding AlterEgoSettingsFields[0]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="52" Canvas.Top="555" Width="236"
-                        Content="{Binding FieldMap[Company]}"
+                        Content="{Binding AlterEgoSettingsFields[1]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="52" Canvas.Top="627" Width="236"
-                        Content="{Binding FieldMap[Usage]}"
+                        Content="{Binding AlterEgoSettingsFields[2]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="52" Canvas.Top="699" Width="236"
-                        Content="{Binding FieldMap[Gimmick]}"
+                        Content="{Binding AlterEgoSettingsFields[4]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="52" Canvas.Top="771" Width="236"
-                        Content="{Binding FieldMap[GimmickBasis]}"
+                        Content="{Binding AlterEgoSettingsFields[5]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="318" Canvas.Top="483" Width="242"
-                        Content="{Binding FieldMap[Moveset]}"
+                        Content="{Binding AlterEgoSettingsFields[3]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="318" Canvas.Top="555" Width="242"
-                        Content="{Binding FieldMap[Mask]}"
+                        Content="{Binding AlterEgoSettingsFields[6]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="318" Canvas.Top="627" Width="242"
-                        Content="{Binding FieldMap[MinAgeToUse]}"
+                        Content="{Binding AlterEgoSettingsFields[7]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
         <ContentControl Canvas.Left="318" Canvas.Top="699" Width="242"
-                        Content="{Binding FieldMap[MaxAgeToUse]}"
+                        Content="{Binding AlterEgoSettingsFields[8]}"
                         ContentTemplate="{StaticResource EditorDatabaseField}"/>
 
         <!-- Preserve the existing shared action buttons and commands. -->
