@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Input;
 using PWR.Editor;
+using PWR.Database;
+using System.Windows.Media.Imaging;
 using PWR.ViewModels;
 
 namespace PWR.Views;
@@ -59,5 +61,123 @@ public sealed class WorkerPopularityDesignData : WorkerDedicatedDesignData
                 field.Load((t.index % 10) * 8, typeof(int));
                 return field;
             }, StringComparer.OrdinalIgnoreCase);
+    }
+}
+
+
+public sealed class WorkerBusinessSkillsDesignData : WorkerDedicatedDesignData
+{
+    public IReadOnlyList<WorkerGeneralField> BusinessOwnerFields { get; }
+    public IReadOnlyList<WorkerGeneralField> BusinessBookerFields { get; }
+
+    public WorkerBusinessSkillsDesignData()
+    {
+        // Designer examples come from the approved PWR business code catalog.
+        // At runtime the view model displays the actual selected MDB columns.
+        var all = WorkerDropdownCatalog.Business.Values.Select(definition =>
+        {
+            var editorField = new WorkerGeneralField(definition.Column,
+                System.Text.RegularExpressions.Regex.Replace(definition.Column,
+                    "([a-z])([A-Z])", "$1 $2"));
+            editorField.Load((byte)definition.DefaultCode, typeof(byte),
+                codedOptions: definition.Options.Select(option =>
+                    new WorkerOption(option.Code, option.Label)).ToArray());
+            return editorField;
+        }).ToArray();
+        BusinessBookerFields = all.Where(entry =>
+            entry.Column.Contains("Booker", StringComparison.OrdinalIgnoreCase)
+            || entry.Column.Contains("Booking", StringComparison.OrdinalIgnoreCase)
+            || entry.Column is "HiringPreference" or "FiringPreference" or "TitleReigns")
+            .ToArray();
+        BusinessOwnerFields = all.Except(BusinessBookerFields).ToArray();
+    }
+}
+
+public sealed class WorkerHistoryDesignData : WorkerDedicatedDesignData
+{
+    public string Header => "JOB HISTORY";
+    public IReadOnlyList<WorkerSectionRow> Records { get; } =
+    [
+        new(1, new Dictionary<string, object?>(), "Designer preview: history record")
+    ];
+    public WorkerSectionRow? SelectedRecord { get; set; }
+    public IReadOnlyList<WorkerGeneralField> Fields { get; }
+
+    public WorkerHistoryDesignData()
+    {
+        var employment = new WorkerGeneralField("EmploymentType", "Employment Type");
+        employment.Load((byte)1, typeof(byte),
+            codedOptions: WorkerDropdownCatalog.JobHistory.Options.Select(option =>
+                new WorkerOption(option.Code, option.Label)).ToArray());
+        Fields =
+        [
+            PreviewText("RecordName", "Record Name"),
+            PreviewText("Company", "Company"),
+            employment,
+            PreviewDate("StartDate", "Start Date"),
+            PreviewDate("EndDate", "End Date")
+        ];
+    }
+
+    private static WorkerGeneralField PreviewText(string column, string label)
+    {
+        var entry = new WorkerGeneralField(column, label);
+        entry.Load(null, typeof(string));
+        return entry;
+    }
+
+    private static WorkerGeneralField PreviewDate(string column, string label)
+    {
+        var entry = new WorkerGeneralField(column, label);
+        entry.Load(null, typeof(DateTime));
+        return entry;
+    }
+}
+
+public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
+{
+    public IReadOnlyList<WorkerSectionRow> Records { get; } =
+    [
+        new(1, new Dictionary<string, object?>(), "Designer preview: alter ego")
+    ];
+    public WorkerSectionRow? SelectedRecord { get; set; }
+    public BitmapSource? AlterEgoPortrait => null;
+    public ICommand AddCommand { get; } = new RelayCommand(() => { });
+    public ICommand DeleteCommand { get; } = new RelayCommand(() => { });
+    public ICommand SelectPortraitCommand { get; } = new RelayCommand(() => { });
+    public IReadOnlyList<WorkerGeneralField> AlterEgoIdentityFields { get; }
+    public IReadOnlyList<WorkerGeneralField> AlterEgoSettingsFields { get; }
+
+    public WorkerAlterEgosDesignData()
+    {
+        AlterEgoIdentityFields =
+        [
+            PreviewText("RecordName", "Record Name"),
+            PreviewText("Name", "Name"),
+            PreviewText("ShortName", "Short Name"),
+            PreviewText("Picture", "Picture")
+        ];
+        AlterEgoSettingsFields =
+        [
+            PreviewText("Gimmick", "Gimmick"),
+            PreviewText("Biography", "Biography"),
+            PreviewNumber("Usage", "Usage"),
+            PreviewNumber("MinAgeToUse", "Min Age To Use"),
+            PreviewNumber("MaxAgeToUse", "Max Age To Use")
+        ];
+    }
+
+    private static WorkerGeneralField PreviewText(string column, string label)
+    {
+        var entry = new WorkerGeneralField(column, label);
+        entry.Load(null, typeof(string));
+        return entry;
+    }
+
+    private static WorkerGeneralField PreviewNumber(string column, string label)
+    {
+        var entry = new WorkerGeneralField(column, label);
+        entry.Load(null, typeof(int));
+        return entry;
     }
 }
