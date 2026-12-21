@@ -231,13 +231,6 @@ public sealed class WorkerSectionDatabaseService
             columns = Columns(connection, section.Table);
         }
         catch (OleDbException)
-            {
-                return new WorkerSectionData(section, "", "", [], [],
-                    "Alter Ego records are unavailable because neither tblAlternate "
-                    + "nor tblAlternative exists in the selected database.");
-            }
-        }
-        catch (OleDbException)
         {
             return new WorkerSectionData(section, "", "", [], [],
                 section.Label + " is unavailable because " + section.Table + " is not in the selected database.");
