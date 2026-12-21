@@ -35,6 +35,10 @@
                             </Setter.Value>
                         </Setter>
                         <Style.Triggers>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="business"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><views:WorkerBusinessSkillsView/></DataTemplate></Setter.Value></Setter></DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="jobhistory"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><views:WorkerHistoryView/></DataTemplate></Setter.Value></Setter></DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="businesshistory"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><views:WorkerHistoryView/></DataTemplate></Setter.Value></Setter></DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="alteregos"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><views:WorkerAlterEgosView/></DataTemplate></Setter.Value></Setter></DataTrigger>
                             <DataTrigger Binding="{Binding Section.Key}" Value="skills">
                                 <Setter Property="ContentTemplate">
                                     <Setter.Value>
