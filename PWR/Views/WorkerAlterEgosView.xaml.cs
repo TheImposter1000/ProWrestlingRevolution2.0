@@ -19,4 +19,9 @@ public partial class WorkerAlterEgosView : UserControl
         command.Execute(null);
         e.Handled = true;
     }
+
+    private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+
+    }
 }
