@@ -8,12 +8,6 @@ public static class SkinAssets
 {
     public static BitmapSource? OptionsScreen { get; } = Load("Backgrounds", "Options.png");
     public static BitmapSource? TitleScreen { get; } = Load("Backgrounds", "Title_Screen.png");
-    // Universal action-button graphics supplied by the skin owner.
-    // These are read from the installed skin, never generated or overwritten.
-    public static BitmapSource? ButtonNormal { get; } = Load("Buttons", "Button_Normal_Blank_300x44.png");
-    public static BitmapSource? ButtonHover { get; } = Load("Buttons", "Button_Hover_Blank_300x44.png");
-    public static BitmapSource? ButtonPressed { get; } = Load("Buttons", "Button_Pressed_Blank_300x44.png");
-    public static BitmapSource? ButtonDisabled { get; } = Load("Buttons", "Button_Disabled_Blank_300x44.png");
     public static BitmapSource? MediumNormal { get; } = Load("Buttons", "PWR_Button_Medium_Unselected.png");
     public static BitmapSource? MediumHover { get; } = Load("Buttons", "PWR_Button_Medium_Hover.png");
     public static BitmapSource? MediumSelected { get; } = Load("Buttons", "PWR_Button_Medium_Selected.png");
