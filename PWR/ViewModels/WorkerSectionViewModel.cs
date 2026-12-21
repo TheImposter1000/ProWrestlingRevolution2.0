@@ -349,42 +349,13 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             Status = "Select a recognized worker attribute.";
             return;
         }
-        foreach (var row in Records)
-        {
-            if (!row.Values.TryGetValue("Attribute", out var raw) || raw is null
-                || !int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
-                    out var existingCode)) continue;
-            if (existingCode == code)
-            {
-                Status = incoming.Name + " is already assigned to this worker.";
-                return;
-            }
-            if (WorkerAttributeRegistry.Definitions.TryGetValue(existingCode, out var existing)
-                && WorkerAttributeRegistry.Incompatible(existingCode, code))
-            {
-                Status = "Cannot add " + incoming.Name + ": conflicts with "
-                    + existing.Name + ". Remove the conflicting attribute first.";
-                return;
-            }
-        }
         if (!AllowDiscard()) return;
         try
         {
-            var edits = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["Attribute"] = code
-            };
-            if (_schema.Columns.Any(column => column.Name.Equals("Attribute Name",
-                    StringComparison.OrdinalIgnoreCase))
-                && WorkerAttributeRegistry.Definitions.TryGetValue(code, out var definition))
-                edits["Attribute Name"] = definition.Name;
-            foreach (var (column, selected) in new[] { ("Hidden", NewAttributeHidden),
-                         ("Permanent", NewAttributePermanent) })
-                if (_schema.Columns.Any(item => item.Name.Equals(column, StringComparison.OrdinalIgnoreCase)))
-                    edits[column] = selected;
-            var key = _database.Save(_schema, _workerUid, null, edits);
+            var key = _database.AssignAttribute(_schema, _workerUid, code,
+                NewAttributeHidden, NewAttributePermanent);
             Reload(key);
-            Status = "Attribute added successfully.";
+            Status = "Attribute assigned. Incompatible attributes were replaced according to PWR rules.";
         }
         catch (Exception ex)
         {
