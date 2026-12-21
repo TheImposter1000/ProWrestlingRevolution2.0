@@ -118,11 +118,12 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         set
         {
             if (!_reloading && !Equals(_selectedRecord, value)
-                && IsDirty && !AllowDiscard())
+                && Section.Key != "attributes" && IsDirty && !AllowDiscard())
             {
                 OnPropertyChanged(nameof(SelectedRecord));
                 return;
             }
+            if (!_reloading && Section.Key == "attributes") CaptureAttributeFlags();
             if (Set(ref _selectedRecord, value))
             {
                 Populate(value);
@@ -287,6 +288,51 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             return map;
         }
     }
+    private sealed class AttributeDraft
+    {
+        public object? Key { get; init; }
+        public int Code { get; init; }
+        public bool Hidden { get; set; }
+        public bool Permanent { get; set; }
+    }
+    private readonly List<AttributeDraft> _attributeDraft = [];
+    private bool _attributeDraftDirty;
+    private void CaptureAttributeFlags()
+    {
+        if (Section.Key != "attributes" || _selectedRecord is null) return;
+        var item = _attributeDraft.FirstOrDefault(d => Equals(d.Key, _selectedRecord.Key));
+        if (item is null) return;
+        var hidden = Fields.FirstOrDefault(f => f.Column.Equals("Hidden", StringComparison.OrdinalIgnoreCase));
+        var permanent = Fields.FirstOrDefault(f => f.Column.Equals("Permanent", StringComparison.OrdinalIgnoreCase));
+        if (hidden is not null && item.Hidden != hidden.Checked)
+        { item.Hidden = hidden.Checked; _attributeDraftDirty = true; }
+        if (permanent is not null && item.Permanent != permanent.Checked)
+        { item.Permanent = permanent.Checked; _attributeDraftDirty = true; }
+    }
+    private void ShowAttributeDraft(object? selectedKey = null)
+    {
+        Records = _attributeDraft.Select(d =>
+        {
+            var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Attribute"] = d.Code, ["Hidden"] = d.Hidden, ["Permanent"] = d.Permanent
+            };
+            return new WorkerSectionRow(d.Key, values,
+                WorkerAttributeRegistry.Definitions.TryGetValue(d.Code, out var definition)
+                    ? definition.Name : d.Code.ToString(CultureInfo.InvariantCulture));
+        }).ToArray();
+        _reloading = true;
+        try
+        {
+            _selectedRecord = null;
+            OnPropertyChanged(nameof(SelectedRecord));
+            SelectedRecord = Records.FirstOrDefault(r => selectedKey is not null
+                && Equals(r.Key, selectedKey)) ?? Records.FirstOrDefault();
+            if (SelectedRecord is null) Populate(null);
+        }
+        finally { _reloading = false; }
+        OnPropertyChanged(nameof(CanDelete));
+    }
     // Available attribute selector is independent of the selected saved assignment.
     private AttributeCategory _attributeCategory = AttributeCategory.Performance;
     private int? _availableAttributeCode;
@@ -349,21 +395,24 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             Status = "Select a recognized worker attribute.";
             return;
         }
-        if (!AllowDiscard()) return;
-        try
+        CaptureAttributeFlags();
+        if (_attributeDraft.Any(d => d.Code == code))
         {
-            var key = _database.AssignAttribute(_schema, _workerUid, code,
-                NewAttributeHidden, NewAttributePermanent);
-            Reload(key);
-            Status = "Attribute assigned. Incompatible attributes were replaced according to PWR rules.";
+            Status = incoming.Name + " is already assigned.";
+            return;
         }
-        catch (Exception ex)
+        _attributeDraft.RemoveAll(d => WorkerAttributeRegistry.Incompatible(d.Code, code));
+        var key = "pending:" + code.ToString(CultureInfo.InvariantCulture);
+        _attributeDraft.Add(new AttributeDraft
         {
-            Status = "Unable to add attribute: " + ex.Message;
-        }
+            Key = key, Code = code, Hidden = NewAttributeHidden, Permanent = NewAttributePermanent
+        });
+        _attributeDraftDirty = true;
+        ShowAttributeDraft(key);
+        Status = "Attribute change pending. Select Save to commit.";
     }
     public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
-    public bool IsDirty => Fields.Any(entry => entry.IsDirty);
+    public bool IsDirty => _attributeDraftDirty || Fields.Any(entry => entry.IsDirty);
     public ICommand SaveCommand { get; }
     public ICommand AddCommand { get; }
     public ICommand DeleteCommand { get; }
@@ -565,6 +614,23 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             LoadContractEmployee();
             Available = _schema.Available;
             Records = _schema.Rows;
+            if (Section.Key == "attributes")
+            {
+                _attributeDraft.Clear();
+                foreach (var row in _schema.Rows)
+                {
+                    if (!row.Values.TryGetValue("Attribute", out var raw) ||
+                        !int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture), out var code))
+                        continue;
+                    _attributeDraft.Add(new AttributeDraft
+                    {
+                        Key = row.Key, Code = code,
+                        Hidden = row.Values.TryGetValue("Hidden", out var h) && Convert.ToBoolean(h),
+                        Permanent = row.Values.TryGetValue("Permanent", out var p) && Convert.ToBoolean(p)
+                    });
+                }
+                _attributeDraftDirty = false;
+            }
             SelectedContract = ContractOptions.FirstOrDefault(item =>
                 selectKey is not null && Equals(item.Record.Key, selectKey))
                 ?? ContractOptions.FirstOrDefault();
@@ -730,6 +796,15 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         if (!Available) return;
         try
         {
+            if (Section.Key == "attributes")
+            {
+                CaptureAttributeFlags();
+                _database.SaveAttributeDraft(_schema, _workerUid,
+                    _attributeDraft.Select(d => (d.Key, d.Code, d.Hidden, d.Permanent)).ToArray());
+                Reload();
+                Status = "Attributes saved to the selected editor database.";
+                return;
+            }
             // Do not save a partially mapped popularity record. Region labels
             // are a presentation layer over the exact Over1..Over72 MDB columns.
             if (Section.Key == "popularity"
@@ -757,6 +832,16 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private void DeleteRecord()
     {
+        if (Section.Key == "attributes")
+        {
+            if (SelectedRecord is null) return;
+            CaptureAttributeFlags();
+            _attributeDraft.RemoveAll(d => Equals(d.Key, SelectedRecord.Key));
+            _attributeDraftDirty = true;
+            ShowAttributeDraft();
+            Status = "Attribute removal pending. Select Save to commit.";
+            return;
+        }
         if (!CanDelete || SelectedRecord?.Key is not object key) return;
         if (MessageBox.Show("Delete " + SelectedRecord.Label + "?",
                 "Worker Editor", MessageBoxButton.YesNo,
