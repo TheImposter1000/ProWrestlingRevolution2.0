@@ -363,9 +363,14 @@ public sealed class WorkerSectionDatabaseService
             }
             else if (!key.AutoIncrement)
             {
+                // Access Number fields may be exposed as Decimal/Double rather than Int32.
+                // These are valid UID storage types provided the generated key is integral.
                 if (key.Type != typeof(int) && key.Type != typeof(long)
-                    && key.Type != typeof(short) && key.Type != typeof(byte))
-                    throw new InvalidOperationException("No approved record key generator for " + key.Name + ".");
+                    && key.Type != typeof(short) && key.Type != typeof(byte)
+                    && key.Type != typeof(decimal) && key.Type != typeof(double)
+                    && key.Type != typeof(float))
+                    throw new InvalidOperationException("No approved record key generator for "
+                        + key.Name + " (detected type " + key.Type.Name + ").");
                 using var maxCommand = Command(connection, transaction,
                     "SELECT MAX(" + Quote(schema.KeyColumn) + ") FROM " + Quote(schema.Section.Table), []);
                 var max = maxCommand.ExecuteScalar();
