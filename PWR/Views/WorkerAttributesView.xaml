@@ -114,11 +114,11 @@
                    Text="Select an attribute in Current Attributes to inspect or edit its settings, or click Add Attribute to assign a new one."
                    TextWrapping="Wrap" FontSize="14" Foreground="#C8C9CE"/>
 
-        <Button Canvas.Left="28" Canvas.Top="374" Width="190" Height="34"
+        <Button Canvas.Left="28" Canvas.Top="437" Width="190" Height="34"
                 Content="ADD ATTRIBUTE" FontSize="13"
                 Command="{Binding AddCommand}"
                 IsEnabled="{Binding MultipleRecords}"
-                Style="{StaticResource PwrBoxButton}"/>
+                Style="{StaticResource PwrBoxButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
 
         <!-- ===================== MIDDLE COLUMN: CURRENT ATTRIBUTES ===================== -->
         <TextBlock Canvas.Left="580" Canvas.Top="28" Width="396" Text="CURRENT ATTRIBUTES"
@@ -137,49 +137,35 @@
                    FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
 
         <!-- Explicit attribute selector and persisted assignment flags. -->
-        <TextBlock Canvas.Left="1010" Canvas.Top="92" Text="ATTRIBUTE"
-                   FontSize="13" Foreground="#D8D9DC"/>
-        <ComboBox Canvas.Left="1010" Canvas.Top="116" Width="590" Height="34"
+        <ComboBox Canvas.Left="28" Canvas.Top="99" Width="520" Height="34"
                   Style="{StaticResource AttrCombo}"
                   ItemsSource="{Binding FieldMap[AttributeUID].CodeOptions}"
                   DisplayMemberPath="Label" SelectedValuePath="Code"
                   SelectedValue="{Binding FieldMap[AttributeUID].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                  IsEnabled="{Binding FieldMap[AttributeUID].Available}"/>
-        <TextBlock Canvas.Left="1010" Canvas.Top="162" Width="590" Text="Choose an attribute from the complete PWR attribute catalogue."
-                   TextWrapping="Wrap" FontSize="13" Foreground="#BFC0C6"/>
-        <CheckBox Canvas.Left="1010" Canvas.Top="218" Width="580" Height="30"
+                  IsEnabled="{Binding FieldMap[AttributeUID].Available}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <CheckBox Canvas.Left="28" Canvas.Top="368" Width="520" Height="30"
                   Content="Hidden in game"
                   IsChecked="{Binding FieldMap[Hidden].Checked, Mode=TwoWay}"
                   IsEnabled="{Binding FieldMap[Hidden].Available}"
-                  Style="{StaticResource PwrCheckBox}"/>
-        <CheckBox Canvas.Left="1010" Canvas.Top="260" Width="580" Height="30"
+                  Style="{StaticResource PwrCheckBox}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <CheckBox Canvas.Left="28" Canvas.Top="398" Width="520" Height="30"
                   Content="Permanent"
                   IsChecked="{Binding FieldMap[Permanent].Checked, Mode=TwoWay}"
                   IsEnabled="{Binding FieldMap[Permanent].Available}"
-                  Style="{StaticResource PwrCheckBox}"/>
-        <TextBlock Canvas.Left="1010" Canvas.Top="306" Width="590" Height="48"
-                   Text="Hidden controls in-game visibility. Permanent prevents normal gameplay removal."
-                   TextWrapping="Wrap" FontSize="13" Foreground="#BFC0C6"/>
+                  Style="{StaticResource PwrCheckBox}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
-        <Button Canvas.Left="1002" Canvas.Top="370" Width="190" Height="34"
+        <Button Canvas.Left="1002" Canvas.Top="432" Width="190" Height="34"
                 Content="REMOVE ATTRIBUTE" FontSize="13"
                 Command="{Binding DeleteCommand}"
                 IsEnabled="{Binding CanDelete}"
-                Style="{StaticResource PwrBoxButton}"/>
-        <Button Canvas.Left="1204" Canvas.Top="370" Width="140" Height="34"
-                Content="SAVE" FontSize="13"
-                Command="{Binding SaveCommand}"
-                IsEnabled="{Binding Available}"
-                Style="{StaticResource PwrBoxButton}"/>
+                Style="{StaticResource PwrBoxButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
 
         <!-- Status message -->
-        <TextBlock Canvas.Left="1002" Canvas.Top="424" Width="638" Height="44"
-                   Text="{Binding Status}" Foreground="#D8D9DC" FontSize="13" TextWrapping="Wrap"/>
 
         <!-- ===================== BOTTOM BAR ===================== -->
-        <Button x:Name="WorkerSectionsButton" Canvas.Left="28" Canvas.Top="896"
+        <Button x:Name="WorkerSectionsButton" Canvas.Left="28" Canvas.Top="890"
                 Width="170" Height="32" Content="WORKER SECTIONS" FontSize="13"
-                Style="{StaticResource PwrBoxButton}" Click="WorkerSections_Click"/>
+                Style="{StaticResource PwrBoxButton}" Click="WorkerSections_Click" HorizontalAlignment="Center" VerticalAlignment="Top"/>
         <Popup x:Name="WorkerSectionsPopup"
                PlacementTarget="{Binding ElementName=WorkerSectionsButton}"
                DataContext="{Binding DataContext, ElementName=WorkerSectionsButton}"
@@ -200,13 +186,23 @@
                 </StackPanel>
             </Border>
         </Popup>
-        <Button Canvas.Left="210" Canvas.Top="896" Width="120" Height="32"
+        <Button Canvas.Left="210" Canvas.Top="890" Width="120" Height="32"
                 Content="SAVE" FontSize="13"
                 Command="{Binding SaveCommand}" IsEnabled="{Binding Available}"
-                Style="{StaticResource PwrBoxButton}"/>
-        <Button Canvas.Left="342" Canvas.Top="896" Width="120" Height="32"
+                Style="{StaticResource PwrBoxButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        <Button Canvas.Left="342" Canvas.Top="890" Width="120" Height="32"
                 Content="BACK" FontSize="13"
                 Command="{Binding BackCommand}"
-                Style="{StaticResource PwrBoxButton}"/>
+                Style="{StaticResource PwrBoxButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        <CheckBox Canvas.Left="1002" Canvas.Top="368" Width="520" Height="30"
+            Content="Hidden in game"
+            IsChecked="{Binding FieldMap[Hidden].Checked, Mode=TwoWay}"
+            IsEnabled="{Binding FieldMap[Hidden].Available}"
+            Style="{StaticResource PwrCheckBox}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <CheckBox Canvas.Left="1002" Canvas.Top="398" Width="520" Height="30"
+            Content="Permanent"
+            IsChecked="{Binding FieldMap[Permanent].Checked, Mode=TwoWay}"
+            IsEnabled="{Binding FieldMap[Permanent].Available}"
+            Style="{StaticResource PwrCheckBox}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
     </Canvas>
 </UserControl>
