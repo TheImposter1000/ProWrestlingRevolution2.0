@@ -31,6 +31,9 @@
     <None Include="../PWR/Views/WorkerNumberField.xaml"
           Link="WorkerNumberField.xaml"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../PWR/Views/WorkerAlterEgosView.xaml"
+          Link="WorkerAlterEgosView.xaml"
+          CopyToOutputDirectory="PreserveNewest" />
     <None Include="../PWR/Views/EditorWorkspace.xaml"
           Link="EditorWorkspace.xaml"
           CopyToOutputDirectory="PreserveNewest" />

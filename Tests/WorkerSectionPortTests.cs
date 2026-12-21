@@ -27,6 +27,27 @@ public sealed class WorkerSectionPortTests
     }
 
     [TestMethod]
+    public void AlterEgoCompanyDropdownIsVisibleAndDirectlySelectableInDesigner()
+    {
+        var preview = new WorkerAlterEgosDesignData();
+        var company = preview.AlterEgoSettingsFields[1];
+        Assert.AreEqual("Company", company.Column);
+        Assert.IsTrue(company.IsCodedSelection);
+        Assert.AreEqual("No Restrictions", company.CodeOptions[0].Label);
+
+        var xaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
+            "WorkerAlterEgosView.xaml"));
+        StringAssert.Contains(xaml, "x:Name=\"CompanyInput\"");
+        StringAssert.Contains(xaml,
+            "ItemsSource=\"{Binding AlterEgoSettingsFields[1].CodeOptions}\"");
+        StringAssert.Contains(xaml, "x:Name=\"CompanyEditor\"");
+        StringAssert.Contains(xaml, "x:Name=\"CompanyLabel\"");
+        StringAssert.Contains(xaml, "Text=\"Company\"");
+        Assert.IsFalse(xaml.Contains("d:SelectedIndex=\"0\"", StringComparison.Ordinal));
+        Assert.IsFalse(xaml.Contains("<ContentControl", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     public void AlterEgoNewRecordUsesParentWorkerColumnInBothRealDatabaseLayouts()
     {
         // The original PWR tblAlternative used WorkerUID for the record's

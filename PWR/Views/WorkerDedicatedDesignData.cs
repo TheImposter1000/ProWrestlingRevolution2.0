@@ -169,9 +169,10 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
         [
             PreviewCoded("CompanyRestriction", "Company Restriction",
                 [new WorkerOption(1, "In"), new WorkerOption(2, "All But In")]),
-            PreviewText("Company", "Company"),
+            PreviewNullableCoded("Company", "Company",
+                [new WorkerOption(null, "No Restrictions")]),
             PreviewNumber("Usage", "Usage"),
-            PreviewText("Moveset", "Move Set"),
+            PreviewNullableCoded("Moveset", "Move Set", []),
             PreviewText("Gimmick", "Gimmick"),
             PreviewCoded("GimmickBasis", "Gimmick Basis", WorkerEditorLookups.GimmickBasis),
             PreviewCoded("Mask", "Mask", WorkerEditorLookups.Mask),
@@ -181,6 +182,16 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
         ];
         FieldMap = AlterEgoIdentityFields.Concat(AlterEgoSettingsFields)
             .ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
+    }
+
+    // Design-time company and moveset controls are real dropdowns, but company
+    // records must only be retrieved from the selected MDB at runtime.
+    private static WorkerGeneralField PreviewNullableCoded(
+        string column, string label, IReadOnlyList<WorkerOption> options)
+    {
+        var entry = new WorkerGeneralField(column, label);
+        entry.Load(null, typeof(int), codedOptions: options);
+        return entry;
     }
 
     private static WorkerGeneralField PreviewText(string column, string label)

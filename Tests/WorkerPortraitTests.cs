@@ -69,6 +69,18 @@ public sealed class WorkerPortraitTests
     }
 
     [TestMethod]
+    public void AlterEgoPortraitUsesTheExistingSingleClickPickerWithoutAnExtraButton()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "WorkerAlterEgosView.xaml");
+        string xaml = File.ReadAllText(path);
+        StringAssert.Contains(xaml, "x:Name=\"PortraitPicker\"");
+        StringAssert.Contains(xaml, "MouseLeftButtonUp=\"Portrait_Click\"");
+        StringAssert.Contains(xaml, "Background=\"Transparent\" Cursor=\"Hand\"");
+        StringAssert.Contains(xaml, "Source=\"{Binding AlterEgoPortrait}\"");
+        Assert.IsFalse(xaml.Contains("SELECT PICTURE", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     public void WorkerPortraitSlotIsClickableEvenWhenThereIsNoImage()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "WorkerGeneralView.xaml");
