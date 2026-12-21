@@ -428,10 +428,32 @@ public sealed class WorkerSectionDatabaseService
         using var transaction = connection.BeginTransaction();
         try
         {
-            using (var remove = Command(connection, transaction,
-                "DELETE FROM " + Quote(schema.Section.Table) + " WHERE "
-                + Quote(schema.WorkerColumn) + "=?", [workerUid]))
-                remove.ExecuteNonQuery();
+            var retainedKeys = draft.Where(d => d.Key is not null
+                && !Convert.ToString(d.Key, CultureInfo.InvariantCulture)!.StartsWith("pending:",
+                    StringComparison.Ordinal)).Select(d => d.Key).ToArray();
+            using (var existing = Command(connection, transaction,
+                "SELECT " + Quote(schema.KeyColumn) + " FROM " + Quote(schema.Section.Table)
+                + " WHERE " + Quote(schema.WorkerColumn) + "=?", [workerUid]))
+            using (var reader = existing.ExecuteReader())
+            {
+                var removed = new List<object>();
+                while (reader.Read())
+                {
+                    var value = reader.GetValue(0);
+                    if (!retainedKeys.Any(k => Equals(Convert.ToString(k, CultureInfo.InvariantCulture),
+                        Convert.ToString(value, CultureInfo.InvariantCulture))))
+                        removed.Add(value);
+                }
+                reader.Close();
+                foreach (var value in removed)
+                {
+                    using var delete = Command(connection, transaction,
+                        "DELETE FROM " + Quote(schema.Section.Table) + " WHERE "
+                        + Quote(schema.KeyColumn) + "=? AND " + Quote(schema.WorkerColumn) + "=?",
+                        [value, workerUid]);
+                    delete.ExecuteNonQuery();
+                }
+            }
             long next = 1;
             if (!key.AutoIncrement)
             {
@@ -444,6 +466,29 @@ public sealed class WorkerSectionDatabaseService
             }
             foreach (var item in draft)
             {
+                if (item.Key is not null &&
+                    !Convert.ToString(item.Key, CultureInfo.InvariantCulture)!.StartsWith(
+                        "pending:", StringComparison.Ordinal))
+                {
+                    var updates = new List<string> { Quote("Attribute") + "=?" };
+                    var parameters = new List<object?> { item.Code };
+                    foreach (var (name, value) in new[] { ("Hidden", (object)item.Hidden),
+                        ("Permanent", (object)item.Permanent) })
+                        if (columns.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            updates.Add(Quote(name) + "=?");
+                            parameters.Add(value);
+                        }
+                    parameters.Add(item.Key);
+                    parameters.Add(workerUid);
+                    using var update = Command(connection, transaction,
+                        "UPDATE " + Quote(schema.Section.Table) + " SET "
+                        + string.Join(", ", updates) + " WHERE " + Quote(schema.KeyColumn)
+                        + "=? AND " + Quote(schema.WorkerColumn) + "=?", parameters);
+                    if (update.ExecuteNonQuery() != 1)
+                        throw new InvalidOperationException("Could not update saved attribute.");
+                    continue;
+                }
                 if (!PWR.Gameplay.Attributes.WorkerAttributeRegistry.Definitions.TryGetValue(
                         item.Code, out var definition))
                     throw new InvalidOperationException("Unknown attribute " + item.Code);
