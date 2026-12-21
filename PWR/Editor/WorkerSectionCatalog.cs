@@ -31,7 +31,7 @@ public static class WorkerSectionCatalog
             "The worker's prior wrestling employment records."),
         new("businesshistory", "Business History", "tblBusinessHistory", true,
             "Previous owner, booker and other business positions."),
-        new("alteregos", "Alter Egos", "tblAlternative", true,
+        new("alteregos", "Alter Egos", "tblAlternate", true,
             "Alternate worker identities and their associated settings.")
     ];
 
