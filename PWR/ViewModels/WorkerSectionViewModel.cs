@@ -215,6 +215,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             if (!_reloading && Section.Key == "attributes") CaptureAttributeFlags();
             if (Set(ref _selectedRecord, value))
             {
+                if (!_reloading && StagesRecordDeletes && value is not null)
+                    _creatingNewRecord = false;
                 Populate(value);
                 OnPropertyChanged(nameof(CurrentAttributeDescription));
             }
