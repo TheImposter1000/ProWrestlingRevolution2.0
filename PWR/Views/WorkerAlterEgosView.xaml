@@ -36,11 +36,11 @@
         <Image Canvas.Left="52" Canvas.Top="125" Width="181" Height="153"
                Source="{Binding AlterEgoPortrait}"
                Stretch="UniformToFill" IsHitTestVisible="False"/>
-        <!-- Double-click the portrait itself, as in the existing selection editors. -->
-        <Border Canvas.Left="52" Canvas.Top="125" Width="181" Height="153"
-                Background="Transparent" Cursor="Hand"
-                ToolTip="Double-click to select a portrait"
-                MouseLeftButtonDown="Portrait_MouseLeftButtonDown"/>
+        <!-- The same single-click portrait interaction as Worker General. -->
+        <Border x:Name="PortraitPicker" Canvas.Left="52" Canvas.Top="125"
+                Width="181" Height="153" Background="Transparent" Cursor="Hand"
+                ToolTip="Click to select a portrait"
+                MouseLeftButtonUp="Portrait_Click"/>
 
         <!-- Identity fields: bind by actual MDB column name, not an index. -->
         <TextBlock x:Name="RecordNameLabel" Canvas.Left="292" Canvas.Top="141"
@@ -88,17 +88,18 @@
                   DisplayMemberPath="Label" SelectedValuePath="Code"
                   SelectedValue="{Binding AlterEgoSettingsFields[0].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                   IsEnabled="{Binding AlterEgoSettingsFields[0].Available}"/>
-        <TextBlock x:Name="CompanyLabel" Canvas.Left="52" Canvas.Top="555"
-                   Width="236" Height="20" Foreground="#E4E4E7" FontSize="14"
-                   Text="Company"/>
-        <ComboBox x:Name="CompanyInput"
-                  Canvas.Left="52" Canvas.Top="575" Width="236" Height="32"
-                  d:SelectedIndex="0"
-                  Style="{StaticResource PwrFieldCombo}"
-                  ItemsSource="{Binding AlterEgoSettingsFields[1].CodeOptions}"
-                  DisplayMemberPath="Label" SelectedValuePath="Code"
-                  SelectedValue="{Binding AlterEgoSettingsFields[1].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                  IsEnabled="{Binding AlterEgoSettingsFields[1].Available}"/>
+        <!-- Keep Company label and lookup together in one visible, designer-selectable slot. -->
+        <StackPanel x:Name="CompanyEditor" Canvas.Left="52" Canvas.Top="555"
+                    Width="236" Height="52" Orientation="Vertical">
+            <TextBlock x:Name="CompanyLabel" Height="20" Foreground="#E4E4E7"
+                       FontSize="14" Text="Company"/>
+            <ComboBox x:Name="CompanyInput" Width="236" Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding AlterEgoSettingsFields[1].CodeOptions}"
+                      DisplayMemberPath="Label" SelectedValuePath="Code"
+                      SelectedValue="{Binding AlterEgoSettingsFields[1].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                      IsEnabled="{Binding AlterEgoSettingsFields[1].Available}"/>
+        </StackPanel>
         <TextBlock x:Name="UsageLabel" Canvas.Left="52" Canvas.Top="627"
                    Width="236" Height="20" Foreground="#E4E4E7" FontSize="14"
                    Text="Usage"/>
