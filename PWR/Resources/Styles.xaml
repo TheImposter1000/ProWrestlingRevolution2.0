@@ -121,7 +121,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid>
+                    <Grid Background="Transparent">
                         <skin:PwrFieldSurface x:Name="Surface"
                                               Skin="{x:Static services:SkinAssets.MultilineNormal}"
                                               RightSlice="4"
