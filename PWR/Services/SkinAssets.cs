@@ -52,6 +52,9 @@ public static class SkinAssets
     public static BitmapSource? WorkerPopularityBackground { get; } =
         Load("Backgrounds", "Popularity_Editor.png");
 
+    public static BitmapSource? WorkerBusinessSkillsBackground { get; } = Load("Backgrounds", "BusinessSkills_Editor.png");
+    public static BitmapSource? WorkerHistoryBackground { get; } = Load("Backgrounds", "History_Editor.png");
+    public static BitmapSource? WorkerAlterEgosBackground { get; } = Load("Backgrounds", "AlterEgo_Editor.png");
     public static BitmapSource? WorkerAttributesBackground { get; } = Load("Backgrounds", "Attributes_Editor.png");
 
     public static BitmapSource? Placeholder { get; } = Load("Graphics", "Placeholder.png");
