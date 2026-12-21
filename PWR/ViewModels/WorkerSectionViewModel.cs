@@ -67,6 +67,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public string Description => Section.Description;
     public bool MultipleRecords => Section.MultipleRecords;
     public bool IsBusinessSkills => Section.Key == "business";
+    public bool IsHistorySection => Section.Key is "jobhistory" or "businesshistory";
+    public bool IsAlterEgos => Section.Key == "alteregos";
     public IReadOnlyList<WorkerGeneralField> BusinessOwnerFields =>
         Fields.Where(field => field.Column.StartsWith("Owner", StringComparison.OrdinalIgnoreCase)
             || field.Column.StartsWith("PersonalWealth", StringComparison.OrdinalIgnoreCase)
