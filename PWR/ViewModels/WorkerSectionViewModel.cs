@@ -284,6 +284,66 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             return map;
         }
     }
+    // Available attribute selector is independent of the selected saved assignment.
+    private AttributeCategory _attributeCategory = AttributeCategory.Performance;
+    private int? _availableAttributeCode;
+    private bool _newAttributeHidden;
+    private bool _newAttributePermanent;
+    public IReadOnlyList<WorkerOption> AvailableAttributes =>
+        WorkerAttributeRegistry.Search(_attributeCategory)
+            .Select(definition => new WorkerOption(definition.AttributeUID,
+                $"{definition.AttributeUID}: {definition.Name}")).ToArray();
+    public int? AvailableAttributeCode
+    {
+        get => _availableAttributeCode;
+        set => Set(ref _availableAttributeCode, value);
+    }
+    public bool NewAttributeHidden
+    {
+        get => _newAttributeHidden;
+        set => Set(ref _newAttributeHidden, value);
+    }
+    public bool NewAttributePermanent
+    {
+        get => _newAttributePermanent;
+        set => Set(ref _newAttributePermanent, value);
+    }
+    public ICommand AttributePerformanceCommand { get; private set; } = null!;
+    public ICommand AttributePersonalityCommand { get; private set; } = null!;
+    public ICommand AttributeAddictionsCommand { get; private set; } = null!;
+    public ICommand AttributeMiscCommand { get; private set; } = null!;
+    private void SelectAttributeCategory(AttributeCategory category)
+    {
+        _attributeCategory = category;
+        OnPropertyChanged(nameof(AvailableAttributes));
+        AvailableAttributeCode = AvailableAttributes.FirstOrDefault()?.Code;
+    }
+    private void BeginSelectedAttribute()
+    {
+        if (!Section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase)
+            || AvailableAttributeCode is not int code || !Available) return;
+        if (Records.Any(row => row.Values.TryGetValue("AttributeUID", out var value)
+            && int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), out var existing)
+            && existing == code))
+        {
+            Status = "This worker already has the selected attribute.";
+            return;
+        }
+        AddRecord();
+        if (SelectedRecord is not null) return;
+        var field = Fields.FirstOrDefault(item =>
+            item.Column.Equals("AttributeUID", StringComparison.OrdinalIgnoreCase));
+        if (field is null) { Status = "The database has no AttributeUID field."; return; }
+        field.SelectedCode = code;
+        foreach (var (column, selected) in new[] { ("Hidden", NewAttributeHidden),
+                     ("Permanent", NewAttributePermanent) })
+        {
+            var flag = Fields.FirstOrDefault(item =>
+                item.Column.Equals(column, StringComparison.OrdinalIgnoreCase));
+            if (flag is not null) flag.Checked = selected;
+        }
+        Status = "Attribute selected. Save to assign it to this worker.";
+    }
     public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
     public bool IsDirty => Fields.Any(entry => entry.IsDirty);
     public ICommand SaveCommand { get; }
@@ -313,7 +373,17 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         ContractNewCommand = new RelayCommand(BeginContract);
         ContractSelectionCommand = new RelayCommand(ReturnToContractSelection);
         ContractDeleteCommand = new RelayCommand(DeleteSelectedContract);
-        AddCommand = new RelayCommand(AddRecord);
+        AttributePerformanceCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Performance));
+        AttributePersonalityCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Personality));
+        AttributeAddictionsCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Addictions));
+        AttributeMiscCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Other));
+        SelectAttributeCategory(AttributeCategory.Performance);
+        AddCommand = new RelayCommand(() =>
+        {
+            if (Section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase))
+                BeginSelectedAttribute();
+            else AddRecord();
+        });
         DeleteCommand = new RelayCommand(DeleteRecord);
         BackCommand = new RelayCommand(() =>
         {
