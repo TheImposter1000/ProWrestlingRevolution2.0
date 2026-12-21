@@ -26,6 +26,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private readonly WorkerSectionDatabaseService _database;
     private readonly string _databasePath;
     private readonly object _workerUid;
+    private readonly bool _companyMode;
     private readonly Action _back;
     private WorkerSectionData _schema;
     private IReadOnlyList<WorkerSectionRow> _records = [];
@@ -57,6 +58,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private WorkerContractListItem? _selectedContract;
     private WorkerGeneralField? _employerField;
     private WorkerGeneralField? _divisionField;
+    private WorkerGeneralField? _brandField;
     private string _contractCompanyName = "No company selected";
     private BitmapSource? _contractCompanyLogo;
     private BitmapSource? _contractWorkerPortrait;
@@ -69,7 +71,12 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private IReadOnlyList<WorkerOption> _employeeOptions = [];
     private int? _selectedEmployeeUid;
-    public bool CanChangeEmployee => false;
+    private int? _initialEmployeeUid;
+    public bool IsCompanyMode => _companyMode;
+    public bool CanChangeEmployee => _companyMode && SelectedRecord is null;
+    public bool CanChangeEmployer => !_companyMode && SelectedRecord is null;
+    public string ContractSelectionColumnHeader => _companyMode ? "WORKER" : "COMPANY";
+    public string NavigationButtonLabel => _companyMode ? "COMPANY SECTIONS" : "WORKER SECTIONS";
     public IReadOnlyList<WorkerOption> EmployeeOptions
     {
         get => _employeeOptions;
@@ -78,7 +85,18 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public int? SelectedEmployeeUid
     {
         get => _selectedEmployeeUid;
-        set => Set(ref _selectedEmployeeUid, value);
+        set
+        {
+            if (!Set(ref _selectedEmployeeUid, value)) return;
+            if (!_reloading && _companyMode
+                && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+            {
+                LoadContractWorkerIdentity(value);
+                if (SelectedRecord is null)
+                    ApplySelectedWorkerSharedFields();
+                OnPropertyChanged(nameof(IsDirty));
+            }
+        }
     }
 
     public WorkerSectionDefinition Section { get; }
@@ -89,6 +107,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public bool IsBusinessSkills => Section.Key == "business";
     public bool IsHistorySection => Section.Key is "jobhistory" or "businesshistory";
     public bool IsAlterEgos => Section.Key == "alteregos";
+    private string EditorTitle => _companyMode ? "Company Editor" : "Worker Editor";
     private static bool IsBookerColumn(string name) =>
         name.Contains("Booker", StringComparison.OrdinalIgnoreCase)
         || name.Contains("Booking", StringComparison.OrdinalIgnoreCase)
@@ -247,8 +266,11 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         }
     }
     public IReadOnlyList<WorkerContractListItem> ContractOptions =>
-        WorkerContractPresentation.Selection(Records,
-            _schema.ReferenceOptions.TryGetValue("Employer", out var names) ? names : null);
+        WorkerContractPresentation.Selection(
+            Records,
+            _schema.ReferenceOptions.TryGetValue("Employer", out var employers) ? employers : null,
+            companyMode: _companyMode,
+            employees: _schema.ReferenceOptions.TryGetValue("Employee", out var employees) ? employees : null);
     public string ContractCompanyName
     {
         get => _contractCompanyName;
@@ -314,6 +336,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 entry.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase));
             _divisionField = value.FirstOrDefault(entry =>
                 entry.Column.Equals("Division", StringComparison.OrdinalIgnoreCase));
+            _brandField = value.FirstOrDefault(entry =>
+                entry.Column.Equals("Brand", StringComparison.OrdinalIgnoreCase));
             if (_employerField is not null)
                 _employerField.PropertyChanged += EmployerChanged;
             UpdateContractCompany();
@@ -345,6 +369,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         {
             UpdateContractCompany();
             UpdateContractDivisions();
+            UpdateContractBrands();
         }
     }
 
@@ -354,6 +379,13 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         && divisions.Count > 0
             ? divisions
             : WorkerContractPresentation.DefaultDivisionOptions;
+
+    private IReadOnlyList<WorkerOption> BrandsForEmployer(int? employerCode) =>
+        employerCode is int id
+        && _schema.EmployerBrands.TryGetValue(id, out var brands)
+        && brands.Count > 0
+            ? brands
+            : WorkerContractPresentation.DefaultBrandOptions;
 
     private void UpdateContractDivisions()
     {
@@ -371,7 +403,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             currentCode = parsedDivision;
         var columnType = _schema.Columns
             .FirstOrDefault(c => c.Name.Equals("Division", StringComparison.OrdinalIgnoreCase))?.Type
-            ?? typeof(double);
+            ?? typeof(byte);
         var validCode = currentCode is int code && divisions.Any(option => option.Code == code)
             ? code : 0;
         _divisionField.Load(currentCode ?? 0, columnType, codedOptions: divisions, applyDefaults: false);
@@ -379,37 +411,133 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             _divisionField.SelectedCode = validCode;
     }
 
-    private void LoadContractEmployee()
+    private void UpdateContractBrands()
     {
-        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
-            return;
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            || _brandField is null) return;
+        var employerCode = _employerField?.SelectedCode;
+        if (employerCode is null && _employerField is not null
+            && int.TryParse(_employerField.Text, NumberStyles.Integer,
+                CultureInfo.InvariantCulture, out var parsedEmployer))
+            employerCode = parsedEmployer;
+        var brands = BrandsForEmployer(employerCode);
+        var currentCode = _brandField.SelectedCode;
+        if (currentCode is null && int.TryParse(_brandField.Text,
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedBrand))
+            currentCode = parsedBrand;
+        var columnType = _schema.Columns
+            .FirstOrDefault(c => c.Name.Equals("Brand", StringComparison.OrdinalIgnoreCase))?.Type
+            ?? typeof(int);
+        var validCode = currentCode is int code && brands.Any(option => option.Code == code)
+            ? code : 0;
+        _brandField.Load(currentCode ?? 0, columnType, codedOptions: brands, applyDefaults: false);
+        if (validCode != (currentCode ?? 0))
+            _brandField.SelectedCode = validCode;
+    }
 
-        // Shared identity is read from Worker General, not from a contract
-        // employer, company logo, or a potentially empty tblContract record.
-        var general = new WorkerGeneralDatabaseService(_databasePath).Read(_workerUid);
-        _contractWorkerGeneral = general;
-        var uid = Convert.ToInt32(_workerUid, CultureInfo.InvariantCulture);
-        var name = general.Values.TryGetValue("Name", out var rawName)
-            ? Convert.ToString(rawName, CultureInfo.CurrentCulture) : null;
-        EmployeeOptions = [new WorkerOption(uid, string.IsNullOrWhiteSpace(name)
-            ? "Worker #" + uid.ToString(CultureInfo.InvariantCulture) : name)];
-        SelectedEmployeeUid = uid;
+    private int? ActiveCompanyCode =>
+        int.TryParse(Convert.ToString(_workerUid, CultureInfo.InvariantCulture),
+            NumberStyles.Integer, CultureInfo.InvariantCulture, out var id)
+            ? id : null;
 
+    private static int? ParseContractEmployeeUid(WorkerSectionRow? record)
+    {
+        if (record is null) return null;
+        foreach (var name in new[] { "Employee", "WorkerUID", "WorkerID", "WorkerId" })
+        {
+            if (record.Values.TryGetValue(name, out var raw) && raw is not null
+                && int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
+                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var uid))
+                return uid;
+        }
+        return null;
+    }
+
+    private void LoadContractWorkerIdentity(int? employeeUid)
+    {
+        _contractWorkerGeneral = null;
         ContractWorkerPortrait = null;
-        if (!general.Values.TryGetValue("Picture", out var rawPicture)) return;
-        var filename = Convert.ToString(rawPicture, CultureInfo.CurrentCulture);
-        if (string.IsNullOrWhiteSpace(filename)) return;
-        var path = Path.Combine(GamePaths.Pictures, "People", Path.GetFileName(filename));
-        if (!File.Exists(path)) return;
+        if (employeeUid is not int uid) return;
+
         try
         {
+            var general = new WorkerGeneralDatabaseService(_databasePath).Read(uid);
+            _contractWorkerGeneral = general;
+            if (!general.Values.TryGetValue("Picture", out var rawPicture)) return;
+            var filename = Convert.ToString(rawPicture, CultureInfo.CurrentCulture);
+            if (string.IsNullOrWhiteSpace(filename)) return;
+            var path = Path.Combine(GamePaths.Pictures, "People", Path.GetFileName(filename));
+            if (!File.Exists(path)) return;
             using var stream = File.OpenRead(path);
             var portrait = BitmapFrame.Create(stream,
                 BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
             portrait.Freeze();
             ContractWorkerPortrait = portrait;
         }
-        catch (Exception) { /* Missing portrait must not block contract editing. */ }
+        catch (Exception) { /* Missing worker record or portrait must not block contract editing. */ }
+    }
+
+    private void ApplySelectedWorkerSharedFields()
+    {
+        if (!_companyMode || !Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            || SelectedRecord is not null)
+            return;
+        var columnLookup = _schema.Columns.ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
+        foreach (var field in Fields)
+        {
+            if (field.IsDirty) continue;
+            if (!SharedContractColumns.ContainsKey(field.Column)
+                && !field.Column.Equals("Biography", StringComparison.OrdinalIgnoreCase)
+                && !field.Column.Equals("Gimmick", StringComparison.OrdinalIgnoreCase)
+                && !field.Column.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (!columnLookup.TryGetValue(field.Column, out var column)) continue;
+            var shared = SharedContractValue(field.Column);
+            var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
+                ? references : ApprovedOptions(Section.Table, column.Name);
+            object? value = shared;
+            if (value is null or DBNull)
+            {
+                if (column.Name.Equals("Wrestler", StringComparison.OrdinalIgnoreCase))
+                    value = true;
+                else if (column.Name.Equals("Moveset", StringComparison.OrdinalIgnoreCase))
+                    value = 0;
+                else if (WorkerContractPresentation.CodedOptions.ContainsKey(column.Name)
+                    && coded is { Count: > 0 })
+                    value = coded[0].Code;
+                else if (column.Type != typeof(string)
+                    && column.Type != typeof(DateTime)
+                    && column.Type != typeof(bool)
+                    && !_schema.ReferenceOptions.ContainsKey(column.Name))
+                    value = 0;
+            }
+            field.Load(value, column.Type, codedOptions: coded, applyDefaults: false);
+        }
+    }
+
+    private void LoadContractEmployee()
+    {
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (_companyMode)
+        {
+            EmployeeOptions = _schema.ReferenceOptions.TryGetValue("Employee", out var workers)
+                ? workers : [];
+            return;
+        }
+
+        // Shared identity is read from Worker General, not from a contract
+        // employer, company logo, or a potentially empty tblContract record.
+        var uid = Convert.ToInt32(_workerUid, CultureInfo.InvariantCulture);
+        LoadContractWorkerIdentity(uid);
+        var name = _contractWorkerGeneral is not null
+            && _contractWorkerGeneral.Values.TryGetValue("Name", out var rawName)
+            ? Convert.ToString(rawName, CultureInfo.CurrentCulture) : null;
+        EmployeeOptions = [new WorkerOption(uid, string.IsNullOrWhiteSpace(name)
+            ? "Worker #" + uid.ToString(CultureInfo.InvariantCulture) : name)];
+        _initialEmployeeUid = uid;
+        SelectedEmployeeUid = uid;
     }
 
     private static readonly IReadOnlyDictionary<string, string> SharedContractColumns =
@@ -469,6 +597,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         if (code is null && int.TryParse(_employerField.Text,
                 NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
             code = number;
+        if (code is null && _companyMode)
+            code = ActiveCompanyCode;
         if (code is null) return;
         ContractCompanyName = _schema.ReferenceOptions.TryGetValue("Employer", out var names)
             ? names.FirstOrDefault(option => option.Code == code)?.Label
@@ -641,7 +771,11 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         Status = "Attribute change pending. Select Save to commit.";
     }
     public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
-    public bool IsDirty => _attributeDraftDirty || _pendingRecordDeletions.Count != 0 || Fields.Any(entry => entry.IsDirty);
+    public bool IsDirty => _attributeDraftDirty
+        || _pendingRecordDeletions.Count != 0
+        || Fields.Any(entry => entry.IsDirty)
+        || (_companyMode && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            && SelectedRecord is not null && SelectedEmployeeUid != _initialEmployeeUid);
     public ICommand SelectPortraitCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand AddCommand { get; }
@@ -656,11 +790,13 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public Action<string>? NavigateSection { get; set; }
 
     public WorkerSectionViewModel(
-        string databasePath, object workerUid, string sectionKey, Action back)
+        string databasePath, object workerUid, string sectionKey, Action back,
+        bool companyMode = false)
     {
         _databasePath = databasePath;
         _database = new WorkerSectionDatabaseService(databasePath);
         _workerUid = workerUid ?? throw new ArgumentNullException(nameof(workerUid));
+        _companyMode = companyMode;
         Section = WorkerSectionCatalog.Find(sectionKey);
         _back = back;
         _schema = new WorkerSectionData(Section, "", "", [], [],
@@ -702,16 +838,18 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         {
             if (AllowDiscard()) Reload();
         });
-        Navigation = WorkerSectionCatalog.Sections
-            .Select(section => new WorkerEditorNavigationItem(
-                section.Key, section.Label,
-                new RelayCommand(() =>
-                {
-                    if (string.Equals(Section.Key, section.Key, StringComparison.OrdinalIgnoreCase))
-                        return;
-                    if (AllowDiscard()) NavigateSection?.Invoke(section.Key);
-                })))
-            .ToArray();
+        Navigation = _companyMode
+            ? [new WorkerEditorNavigationItem(Section.Key, Section.Label, new RelayCommand(() => { }))]
+            : WorkerSectionCatalog.Sections
+                .Select(section => new WorkerEditorNavigationItem(
+                    section.Key, section.Label,
+                    new RelayCommand(() =>
+                    {
+                        if (string.Equals(Section.Key, section.Key, StringComparison.OrdinalIgnoreCase))
+                            return;
+                        if (AllowDiscard()) NavigateSection?.Invoke(section.Key);
+                    })))
+                .ToArray();
         Reload();
     }
 
@@ -863,6 +1001,23 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private void Populate(WorkerSectionRow? record)
     {
         if (!Available) { Fields = []; return; }
+
+        if (_companyMode && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+        {
+            var recordEmployeeUid = ParseContractEmployeeUid(record);
+            _initialEmployeeUid = recordEmployeeUid;
+            _selectedEmployeeUid = recordEmployeeUid;
+            OnPropertyChanged(nameof(SelectedEmployeeUid));
+            LoadContractWorkerIdentity(recordEmployeeUid);
+        }
+
+        int? recordEmployerId = record is not null
+            && record.Values.TryGetValue("Employer", out var rawRecordEmployer)
+            && int.TryParse(Convert.ToString(rawRecordEmployer, CultureInfo.InvariantCulture),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedRecordEmployer)
+            ? parsedRecordEmployer
+            : (_companyMode ? ActiveCompanyCode : null);
+
         Fields = _schema.Columns
             .Where(c => !c.AutoIncrement && !c.IsKey
                 && !c.Name.Equals(_schema.KeyColumn, StringComparison.OrdinalIgnoreCase)
@@ -885,27 +1040,46 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
                     ? references : ApprovedOptions(Section.Table, column.Name);
                 if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                    && column.Name.Equals("Employer", StringComparison.OrdinalIgnoreCase)
+                    && (_companyMode || record is not null)
+                    && recordEmployerId is int lockedEmployerId)
+                {
+                    var matchingCompany = coded?.FirstOrDefault(option => option.Code == lockedEmployerId);
+                    coded = [matchingCompany ?? new WorkerOption(lockedEmployerId,
+                        "Company #" + lockedEmployerId.ToString(CultureInfo.InvariantCulture))];
+                }
+                if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
                     && column.Name.Equals("Division", StringComparison.OrdinalIgnoreCase))
                 {
-                    int? recordEmployer = record is not null
-                        && record.Values.TryGetValue("Employer", out var rawEmp)
-                        && int.TryParse(Convert.ToString(rawEmp, CultureInfo.InvariantCulture),
-                            NumberStyles.Integer, CultureInfo.InvariantCulture, out var empId)
-                        ? empId : null;
-                    coded = DivisionsForEmployer(recordEmployer);
+                    coded = DivisionsForEmployer(recordEmployerId);
+                }
+                if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                    && column.Name.Equals("Brand", StringComparison.OrdinalIgnoreCase))
+                {
+                    coded = BrandsForEmployer(recordEmployerId);
                 }
                 if (record is null && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
                 {
-                    // New contracts use the approved first/neutral option for static coded dropdowns.
-                    // Financial amounts and database reference fields (Employer, Manager, Brand, Moveset) stay unset unless inherited.
-                    if (column.Name.Equals("Wage", StringComparison.OrdinalIgnoreCase)
+                    // New contracts default None/Random/Automatic/Unlimited Appearances fields to 0,
+                    // and ContractBegins to the 1st of the database's GameStartMonth / GameStartYear.
+                    // Employer defaults to the active company in Company Mode, or stays unset in Worker Mode.
+                    // Financial amounts (Wage, Downside, BonusAmount) stay blank unless entered.
+                    if (column.Name.Equals("Employer", StringComparison.OrdinalIgnoreCase))
+                        value = _companyMode ? (ActiveCompanyCode ?? _workerUid) : null;
+                    else if (column.Name.Equals("ContractBegins", StringComparison.OrdinalIgnoreCase))
+                        value = _schema.DefaultContractStartDate;
+                    else if (column.Name.Equals("Wage", StringComparison.OrdinalIgnoreCase)
                         || column.Name.Equals("Downside", StringComparison.OrdinalIgnoreCase)
-                        || column.Name.Equals("BonusAmount", StringComparison.OrdinalIgnoreCase)
-                        || _schema.ReferenceOptions.ContainsKey(column.Name))
-                        value = value is not null && column.Name.Equals("Moveset", StringComparison.OrdinalIgnoreCase)
-                            ? value : null;
+                        || column.Name.Equals("BonusAmount", StringComparison.OrdinalIgnoreCase))
+                        value = null;
+                    else if (column.Name.Equals("Brand", StringComparison.OrdinalIgnoreCase)
+                        || column.Name.Equals("Division", StringComparison.OrdinalIgnoreCase)
+                        || column.Name.Equals("Manager", StringComparison.OrdinalIgnoreCase))
+                        value = 0;
+                    else if (column.Name.Equals("Moveset", StringComparison.OrdinalIgnoreCase))
+                        value = value is not null && value is not DBNull ? value : 0;
                     else if (column.Name.Equals("Wrestler", StringComparison.OrdinalIgnoreCase))
-                        value = true;
+                        value = value is not null && value is not DBNull ? value : true;
                     else if (value is null or DBNull
                         && WorkerContractPresentation.CodedOptions.ContainsKey(column.Name)
                         && coded is { Count: > 0 })
@@ -936,6 +1110,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             ? "New " + Section.Label.ToLowerInvariant() + " record. Save to add it."
             : "Editing " + record.Label + ". Changes are written only when you select Save.";
         OnPropertyChanged(nameof(CanDelete));
+        OnPropertyChanged(nameof(CanChangeEmployee));
+        OnPropertyChanged(nameof(CanChangeEmployer));
+        OnPropertyChanged(nameof(IsDirty));
     }
 
     public void Reload(object? selectKey = null)
@@ -943,7 +1120,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         _reloading = true;
         try
         {
-            _schema = _database.Read(Section, _workerUid);
+            _schema = _database.Read(Section, _workerUid, companyMode: _companyMode);
             LoadContractEmployee();
             Available = _schema.Available;
             Records = _schema.Rows;
@@ -1002,9 +1179,12 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private bool AllowDiscardCurrentRecord()
     {
-        if (!Fields.Any(item => item.IsDirty)) return true;
+        if (!Fields.Any(item => item.IsDirty)
+            && !(_companyMode && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                && SelectedRecord is not null && SelectedEmployeeUid != _initialEmployeeUid))
+            return true;
         return MessageBox.Show("This record has unsaved edits. Discard those edits?",
-            "Worker Editor", MessageBoxButton.YesNo, MessageBoxImage.Question)
+            EditorTitle, MessageBoxButton.YesNo, MessageBoxImage.Question)
             == MessageBoxResult.Yes;
     }
 
@@ -1012,8 +1192,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         if (!IsDirty) return true;
         return MessageBox.Show(
-            "This worker section has unsaved changes. Discard them?",
-            "Worker Editor", MessageBoxButton.YesNo, MessageBoxImage.Question)
+            "This section has unsaved changes. Discard them?",
+            EditorTitle, MessageBoxButton.YesNo, MessageBoxImage.Question)
             == MessageBoxResult.Yes;
     }
 
@@ -1143,6 +1323,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
             return;
+        if (_companyMode && SelectedEmployeeUid is null)
+            throw new ArgumentException("Select a worker before saving a contract.");
         var lookup = _schema.Columns.ToDictionary(column => column.Name,
             StringComparer.OrdinalIgnoreCase);
         foreach (var entry in Fields.Where(item =>
@@ -1169,7 +1351,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 && entry.Text.Length > 5000)
                 throw new ArgumentException("Contract biography must not exceed 5,000 characters.");
         }
-        if (SelectedRecord is null
+        if (SelectedRecord is null && !_companyMode
             && Fields.FirstOrDefault(entry =>
                 entry.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase))
                 is { Text: var employer }
@@ -1221,11 +1403,24 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                     field => field.IsBoolean ? (object)field.Checked : field.Text,
                     StringComparer.OrdinalIgnoreCase);
             object? key = SelectedRecord?.Key;
-            if (!StagesRecordDeletes || _creatingNewRecord || Fields.Any(item => item.IsDirty))
-                key = _database.Save(_schema, _workerUid, key, edits);
+            if (!StagesRecordDeletes || _creatingNewRecord || Fields.Any(item => item.IsDirty)
+                || (_companyMode && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                    && SelectedEmployeeUid != _initialEmployeeUid))
+            {
+                if (_companyMode && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+                {
+                    var employeeUid = SelectedEmployeeUid
+                        ?? throw new ArgumentException("Select a worker before saving a contract.");
+                    key = _database.Save(_schema, employeeUid, key, edits, companyUid: _workerUid);
+                }
+                else
+                {
+                    key = _database.Save(_schema, _workerUid, key, edits);
+                }
+            }
             var deletedCount = _pendingRecordDeletions.Count;
             foreach (var deletedKey in _pendingRecordDeletions)
-                _database.Delete(_schema, _workerUid, deletedKey);
+                _database.Delete(_schema, _workerUid, deletedKey, companyMode: _companyMode);
             Reload(key);
             Status = deletedCount > 0
                 ? "Saved " + Section.Label + " and deleted " + deletedCount + " record(s)."
@@ -1251,7 +1446,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         }
         if (!CanDelete || SelectedRecord?.Key is not object key) return;
         if (MessageBox.Show("Delete " + SelectedRecord.Label + "?",
-                "Worker Editor", MessageBoxButton.YesNo,
+                EditorTitle, MessageBoxButton.YesNo,
                 MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
         if (StagesRecordDeletes)
@@ -1276,7 +1471,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         }
         try
         {
-            _database.Delete(_schema, _workerUid, key);
+            _database.Delete(_schema, _workerUid, key, companyMode: _companyMode);
             ContractEditorOpen = false;
             Reload();
             Status = "Record deleted from the selected editor database.";

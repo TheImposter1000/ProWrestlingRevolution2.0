@@ -23,6 +23,12 @@ public sealed record WorkerSectionData(
 {
     public bool Available => Error is null;
 
+    // For tblContract in Company Mode, identifies the company/employer foreign key column.
+    public string? CompanyColumn { get; init; }
+
+    // First day of tblInfo's GameStartMonth / GameStartYear for new contracts.
+    public DateTime? DefaultContractStartDate { get; init; }
+
     // tblContract reference labels are loaded from the selected Access database,
     // never from fabricated company, worker, brand or moveset lists.
     public IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ReferenceOptions { get; init; }
@@ -30,6 +36,8 @@ public sealed record WorkerSectionData(
     public IReadOnlyDictionary<int, string> EmployerLogos { get; init; }
         = new Dictionary<int, string>();
     public IReadOnlyDictionary<int, IReadOnlyList<WorkerOption>> EmployerDivisions { get; init; }
+        = new Dictionary<int, IReadOnlyList<WorkerOption>>();
+    public IReadOnlyDictionary<int, IReadOnlyList<WorkerOption>> EmployerBrands { get; init; }
         = new Dictionary<int, IReadOnlyList<WorkerOption>>();
 }
 
@@ -90,16 +98,21 @@ public sealed class WorkerSectionDatabaseService
 
     private static IReadOnlyList<WorkerOption> ReadReferences(
         OleDbConnection connection, string table,
-        string[] ids, string[] labels)
+        string[] ids, string[] labels, string[]? fallbackLabels = null)
     {
         try
         {
             var columns = Columns(connection, table);
             var id = FindColumn(columns, ids);
             var label = FindColumn(columns, labels);
-            if (id is null || label is null) return [];
+            var fallback = fallbackLabels is not null ? FindColumn(columns, fallbackLabels) : null;
+            if (id is null || (label is null && fallback is null)) return [];
+            var primary = label ?? fallback!;
+            var hasFallback = fallback is not null
+                && !fallback.Equals(primary, StringComparison.OrdinalIgnoreCase);
             using var command = connection.CreateCommand();
-            command.CommandText = "SELECT " + Quote(id) + ", " + Quote(label)
+            command.CommandText = "SELECT " + Quote(id) + ", " + Quote(primary)
+                + (hasFallback ? ", " + Quote(fallback!) : "")
                 + " FROM " + Quote(table) + " WHERE " + Quote(id) + " IS NOT NULL";
             using var reader = command.ExecuteReader();
             var result = new List<WorkerOption>();
@@ -109,7 +122,9 @@ public sealed class WorkerSectionDatabaseService
                 if (!int.TryParse(Convert.ToString(reader.GetValue(0), CultureInfo.InvariantCulture),
                         NumberStyles.Integer, CultureInfo.InvariantCulture, out var code)) continue;
                 var name = reader.IsDBNull(1) ? "" :
-                    Convert.ToString(reader.GetValue(1), CultureInfo.CurrentCulture) ?? "";
+                    Convert.ToString(reader.GetValue(1), CultureInfo.CurrentCulture)?.Trim() ?? "";
+                if (string.IsNullOrWhiteSpace(name) && hasFallback && !reader.IsDBNull(2))
+                    name = Convert.ToString(reader.GetValue(2), CultureInfo.CurrentCulture)?.Trim() ?? "";
                 if (!string.IsNullOrWhiteSpace(name))
                     result.Add(new WorkerOption(code, name));
             }
@@ -119,29 +134,66 @@ public sealed class WorkerSectionDatabaseService
         catch (InvalidOperationException) { return []; }
     }
 
+    private static IReadOnlyList<WorkerOption> WithNone(IReadOnlyList<WorkerOption> options) =>
+        new[] { new WorkerOption(0, "None") }
+            .Concat(options.Where(option => option.Code != 0))
+            .ToArray();
+
+    private static DateTime? ReadDatabaseStartDate(OleDbConnection connection)
+    {
+        try
+        {
+            var columns = Columns(connection, "tblInfo");
+            var monthCol = FindColumn(columns, "GameStartMonth");
+            var yearCol = FindColumn(columns, "GameStartYear");
+            if (monthCol is null || yearCol is null) return null;
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT TOP 1 " + Quote(monthCol) + ", " + Quote(yearCol)
+                + " FROM [tblInfo]";
+            using var reader = command.ExecuteReader();
+            if (!reader.Read() || reader.IsDBNull(0) || reader.IsDBNull(1)) return null;
+            if (!int.TryParse(Convert.ToString(reader.GetValue(0), CultureInfo.InvariantCulture),
+                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var month))
+                return null;
+            if (!int.TryParse(Convert.ToString(reader.GetValue(1), CultureInfo.InvariantCulture),
+                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var year))
+                return null;
+            if (month < 1 || month > 12 || year < 1 || year > 9999) return null;
+            return new DateTime(year, month, 1);
+        }
+        catch (OleDbException) { return null; }
+        catch (InvalidOperationException) { return null; }
+    }
+
     private static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ContractReferences(
         OleDbConnection connection)
     {
         var references = new Dictionary<string, IReadOnlyList<WorkerOption>>(
             StringComparer.OrdinalIgnoreCase);
+        // Contracts display company initials (e.g. DNA), falling back to full name only if initials are blank.
         var company = ReadReferences(connection, "tblCompany",
-            ["UID", "CompanyUID"], ["Name", "CompanyName", "Initials"]);
+            ["FedUID", "UID", "CompanyUID"],
+            ["Initals", "Initials"],
+            ["Name", "CompanyName"]);
         if (company.Count == 0)
             company = ReadReferences(connection, "tblFed",
-                ["UID", "FedUID"], ["Name", "FedName", "Initials"]);
+                ["FedUID", "UID"],
+                ["Initals", "Initials"],
+                ["Name", "FedName"]);
         if (company.Count > 0) references["Employer"] = company;
-        var manager = ReadReferences(connection, "tblWorker",
+        var workers = ReadReferences(connection, "tblWorker",
             ["WorkerUID", "UID"], ["Name", "ShortName"]);
-        if (manager.Count > 0) references["Manager"] = manager;
+        if (workers.Count > 0) references["Employee"] = workers;
+        references["Manager"] = WithNone(workers);
         var movesets = ReadReferences(connection, "tblMoveSet",
-            ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
+            ["UID", "MoveSetUID"], ["Record Name", "Name", "MoveSetName", "RecordName"]);
         if (movesets.Count == 0)
             movesets = ReadReferences(connection, "tblMoveset",
-                ["UID", "MovesetUID"], ["Name", "MovesetName"]);
-        if (movesets.Count > 0) references["Moveset"] = movesets;
+                ["UID", "MovesetUID"], ["Record Name", "Name", "MovesetName", "RecordName"]);
+        references["Moveset"] = WithNone(movesets);
         var brand = ReadReferences(connection, "tblCompanyBrand",
-            ["UID", "BrandUID"], ["Name", "BrandName"]);
-        if (brand.Count > 0) references["Brand"] = brand;
+            ["UID", "BrandUID"], ["BrandName", "Name"]);
+        references["Brand"] = WithNone(brand);
         return references;
     }
 
@@ -161,10 +213,10 @@ public sealed class WorkerSectionDatabaseService
         if (section.Key is not ("jobhistory" or "businesshistory" or "alteregos"))
             return result;
         var companies = ReadReferences(connection, "tblCompany",
-            ["UID", "CompanyUID"], ["Name", "CompanyName", "Initials"]);
+            ["FedUID", "UID", "CompanyUID"], ["Name", "CompanyName", "Initals", "Initials"]);
         if (companies.Count == 0)
             companies = ReadReferences(connection, "tblFed",
-                ["UID", "FedUID"], ["Name", "FedName", "Initials"]);
+                ["FedUID", "UID"], ["Name", "FedName", "Initals", "Initials"]);
         if (companies.Count > 0)
             foreach (var name in CompanyColumnNames)
                 if (columns.Any(column => column.Name.Equals(name,
@@ -187,10 +239,10 @@ public sealed class WorkerSectionDatabaseService
                 }
             }
             var movesets = ReadReferences(connection, "tblMoveSet",
-                ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
+                ["UID", "MoveSetUID"], ["Record Name", "Name", "MoveSetName", "RecordName"]);
             if (movesets.Count == 0)
                 movesets = ReadReferences(connection, "tblMoveset",
-                    ["UID", "MovesetUID"], ["Name", "MovesetName"]);
+                    ["UID", "MovesetUID"], ["Record Name", "Name", "MovesetName", "RecordName"]);
             if (movesets.Count > 0)
                 foreach (var name in new[] { "Moveset", "MoveSet" })
                     if (columns.Any(column => column.Name.Equals(name,
@@ -206,7 +258,7 @@ public sealed class WorkerSectionDatabaseService
         try
         {
             var columns = Columns(connection, "tblCompany");
-            var id = FindColumn(columns, "UID", "CompanyUID");
+            var id = FindColumn(columns, "FedUID", "UID", "CompanyUID");
             var picture = FindColumn(columns, "Logo", "LogoName", "Picture", "LogoFileName");
             if (id is null || picture is null) return new Dictionary<int, string>();
             using var command = connection.CreateCommand();
@@ -235,7 +287,7 @@ public sealed class WorkerSectionDatabaseService
         try
         {
             var columns = Columns(connection, "tblCompanyProduct");
-            var id = FindColumn(columns, "UID", "CompanyUID", "Company");
+            var id = FindColumn(columns, "FedUID", "UID", "CompanyUID", "Company");
             if (id is null) return new Dictionary<int, IReadOnlyList<WorkerOption>>();
             var slots = new List<(int Slot, string Column)>();
             for (var i = 1; i <= 10; i++)
@@ -272,6 +324,51 @@ public sealed class WorkerSectionDatabaseService
         catch (InvalidOperationException) { return new Dictionary<int, IReadOnlyList<WorkerOption>>(); }
     }
 
+    private static IReadOnlyDictionary<int, IReadOnlyList<WorkerOption>> ContractEmployerBrands(
+        OleDbConnection connection)
+    {
+        try
+        {
+            var columns = Columns(connection, "tblCompanyBrand");
+            var brandId = FindColumn(columns, "UID", "BrandUID");
+            var companyId = FindColumn(columns, "FedUID", "CompanyUID", "Company");
+            var name = FindColumn(columns, "BrandName", "Name");
+            if (brandId is null || companyId is null || name is null)
+                return new Dictionary<int, IReadOnlyList<WorkerOption>>();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT " + Quote(companyId) + ", " + Quote(brandId) + ", " + Quote(name)
+                + " FROM [tblCompanyBrand] WHERE " + Quote(companyId) + " IS NOT NULL AND "
+                + Quote(brandId) + " IS NOT NULL";
+            using var reader = command.ExecuteReader();
+            var grouped = new Dictionary<int, List<WorkerOption>>();
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(0) || reader.IsDBNull(1)) continue;
+                if (!int.TryParse(Convert.ToString(reader.GetValue(0), CultureInfo.InvariantCulture),
+                        NumberStyles.Integer, CultureInfo.InvariantCulture, out var employer))
+                    continue;
+                if (!int.TryParse(Convert.ToString(reader.GetValue(1), CultureInfo.InvariantCulture),
+                        NumberStyles.Integer, CultureInfo.InvariantCulture, out var uid) || uid == 0)
+                    continue;
+                var label = reader.IsDBNull(2) ? "" :
+                    Convert.ToString(reader.GetValue(2), CultureInfo.CurrentCulture)?.Trim() ?? "";
+                if (string.IsNullOrWhiteSpace(label)) continue;
+                if (!grouped.TryGetValue(employer, out var list))
+                {
+                    list = [];
+                    grouped[employer] = list;
+                }
+                list.Add(new WorkerOption(uid, label));
+            }
+            return grouped.ToDictionary(
+                pair => pair.Key,
+                pair => (IReadOnlyList<WorkerOption>)WithNone(
+                    pair.Value.DistinctBy(o => o.Code).OrderBy(o => o.Label).ToArray()));
+        }
+        catch (OleDbException) { return new Dictionary<int, IReadOnlyList<WorkerOption>>(); }
+        catch (InvalidOperationException) { return new Dictionary<int, IReadOnlyList<WorkerOption>>(); }
+    }
+
     /// <summary>
     /// Resolve the two verified tblAlternative identity layouts without confusing
     /// the alter ego record's primary key with its parent worker reference.
@@ -295,7 +392,7 @@ public sealed class WorkerSectionDatabaseService
         return null;
     }
 
-    public WorkerSectionData Read(WorkerSectionDefinition section, object workerUid)
+    public WorkerSectionData Read(WorkerSectionDefinition section, object workerUid, bool companyMode = false)
     {
         ArgumentNullException.ThrowIfNull(workerUid);
         using var connection = Open();
@@ -314,10 +411,11 @@ public sealed class WorkerSectionDatabaseService
         // mistakenly selected the record key as the foreign key.
         var alterEgoIdentity = section.Key.Equals("alteregos", StringComparison.OrdinalIgnoreCase)
             ? ResolveAlterEgoIdentityColumns(columns) : null;
+        var contracts = section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase);
         // tblContract has both Employee (worker foreign key) and Wrestler
         // (a Yes/No role flag). Never mistake the Wrestler checkbox for the key.
         string? foreignKey = alterEgoIdentity?.WorkerColumn
-            ?? (section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            ?? (contracts
                 ? FindColumn(columns, "Employee", "WorkerUID", "WorkerID", "WorkerId")
                 : section.MultipleRecords
                     ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler")
@@ -326,12 +424,22 @@ public sealed class WorkerSectionDatabaseService
             return new WorkerSectionData(section, "", "", columns, [],
                 section.Table + " has no verified worker identity column. No records were changed.");
 
+        string? companyColumn = contracts ? FindColumn(columns, CompanyColumnNames) : null;
+        if (companyMode && contracts && companyColumn is null)
+            return new WorkerSectionData(section, "", foreignKey, columns, [],
+                section.Table + " has no verified company identity column. No records were changed.");
+
+        var filterColumn = companyMode && contracts ? companyColumn! : foreignKey;
+
         string? rowKey = alterEgoIdentity?.KeyColumn
             ?? (section.MultipleRecords
-                ? FindColumn(columns.Where(c => !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase)),
+                ? FindColumn(columns.Where(c =>
+                        !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase)
+                        && (companyColumn is null || !c.Name.Equals(companyColumn, StringComparison.OrdinalIgnoreCase))),
                     "UID", "RecordUID", "AlternativeUID", "ContractUID", "AttributeUID")
                     ?? columns.FirstOrDefault(c => c.IsKey &&
-                        !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase))?.Name
+                        !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase)
+                        && (companyColumn is null || !c.Name.Equals(companyColumn, StringComparison.OrdinalIgnoreCase)))?.Name
                 : FindColumn(columns, foreignKey));
         if (section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase))
         {
@@ -352,8 +460,8 @@ public sealed class WorkerSectionDatabaseService
         var records = new List<WorkerSectionRow>();
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT * FROM " + Quote(section.Table)
-            + " WHERE " + Quote(foreignKey) + "=?";
-        command.Parameters.AddWithValue("@worker", workerUid);
+            + " WHERE " + Quote(filterColumn) + "=?";
+        command.Parameters.AddWithValue("@owner", workerUid);
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
@@ -375,7 +483,6 @@ public sealed class WorkerSectionDatabaseService
                 label = attributeDefinition.Name;
             records.Add(new WorkerSectionRow(key, values, label));
         }
-        var contracts = section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase);
         var references = SectionReferences(connection, section, columns);
         if (section.Key is "jobhistory" or "businesshistory")
         {
@@ -406,10 +513,14 @@ public sealed class WorkerSectionDatabaseService
         }
         return new WorkerSectionData(section, rowKey, foreignKey, columns, records)
         {
+            CompanyColumn = companyColumn,
+            DefaultContractStartDate = contracts ? ReadDatabaseStartDate(connection) : null,
             ReferenceOptions = references,
             EmployerLogos = contracts ? ContractEmployerLogos(connection) :
                 new Dictionary<int, string>(),
             EmployerDivisions = contracts ? ContractEmployerDivisions(connection) :
+                new Dictionary<int, IReadOnlyList<WorkerOption>>(),
+            EmployerBrands = contracts ? ContractEmployerBrands(connection) :
                 new Dictionary<int, IReadOnlyList<WorkerOption>>()
         };
     }
@@ -468,31 +579,61 @@ public sealed class WorkerSectionDatabaseService
     }
 
     public object Save(WorkerSectionData schema, object workerUid, object? rowKey,
-        IReadOnlyDictionary<string, object> edits)
+        IReadOnlyDictionary<string, object> edits, object? companyUid = null)
     {
         if (!schema.Available) throw new InvalidOperationException(schema.Error);
+        var isCompanyContract = companyUid is not null
+            && !string.IsNullOrWhiteSpace(schema.CompanyColumn);
         using var connection = Open(writable: true);
         var columns = Columns(connection, schema.Section.Table);
-        if (!columns.Any(c => c.Name.Equals(schema.WorkerColumn, StringComparison.OrdinalIgnoreCase))
-            || !columns.Any(c => c.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase)))
+        var workerColumn = columns.FirstOrDefault(c =>
+            c.Name.Equals(schema.WorkerColumn, StringComparison.OrdinalIgnoreCase));
+        var keyColumn = columns.FirstOrDefault(c =>
+            c.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase));
+        var companyColumn = isCompanyContract
+            ? columns.FirstOrDefault(c =>
+                c.Name.Equals(schema.CompanyColumn!, StringComparison.OrdinalIgnoreCase))
+            : null;
+        if (workerColumn is null || keyColumn is null || (isCompanyContract && companyColumn is null))
             throw new InvalidOperationException("The worker table schema changed. Reopen this section.");
         var allowed = columns.Where(column => !column.IsKey && !column.AutoIncrement
             && !column.Name.Equals(schema.WorkerColumn, StringComparison.OrdinalIgnoreCase)
-            && !column.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase))
+            && !column.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase)
+            && (!isCompanyContract || !column.Name.Equals(schema.CompanyColumn!, StringComparison.OrdinalIgnoreCase)))
             .ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
-        var changes = edits.Select(pair =>
-        {
-            if (!allowed.TryGetValue(pair.Key, out var column))
-                throw new InvalidOperationException("This field cannot be edited: " + pair.Key);
-            return (Column: column, Value: ConvertInput(pair.Value, column));
-        }).ToList();
+        var changes = edits
+            .Where(pair => !isCompanyContract
+                || !pair.Key.Equals(schema.CompanyColumn!, StringComparison.OrdinalIgnoreCase))
+            .Select(pair =>
+            {
+                if (!allowed.TryGetValue(pair.Key, out var column))
+                    throw new InvalidOperationException("This field cannot be edited: " + pair.Key);
+                return (Column: column, Value: ConvertInput(pair.Value, column));
+            }).ToList();
 
         using var transaction = connection.BeginTransaction();
         try
         {
             if (rowKey is not null)
             {
-                if (changes.Count > 0)
+                if (isCompanyContract)
+                {
+                    var updateFields = new List<(WorkerSectionColumn Column, object Value)>
+                    {
+                        (workerColumn, ConvertInput(workerUid, workerColumn))
+                    };
+                    updateFields.AddRange(changes);
+                    using var update = Command(connection, transaction,
+                        "UPDATE " + Quote(schema.Section.Table) + " SET "
+                        + string.Join(", ", updateFields.Select(p => Quote(p.Column.Name) + "=?"))
+                        + " WHERE " + Quote(schema.KeyColumn) + "=? AND "
+                        + Quote(schema.CompanyColumn!) + "=?",
+                        updateFields.Select(p => (object?)p.Value)
+                            .Concat([rowKey, ConvertInput(companyUid, companyColumn!)]));
+                    if (update.ExecuteNonQuery() != 1)
+                        throw new InvalidOperationException("The selected contract record could not be updated.");
+                }
+                else if (changes.Count > 0)
                 {
                     using var update = Command(connection, transaction,
                         "UPDATE " + Quote(schema.Section.Table) + " SET "
@@ -508,8 +649,16 @@ public sealed class WorkerSectionDatabaseService
             }
 
             var insertColumns = new List<string> { schema.WorkerColumn };
-            var insertValues = new List<object?> { workerUid };
-            var key = columns.Single(c => c.Name.Equals(schema.KeyColumn, StringComparison.OrdinalIgnoreCase));
+            var insertValues = new List<object?>
+            {
+                isCompanyContract ? ConvertInput(workerUid, workerColumn) : workerUid
+            };
+            if (isCompanyContract)
+            {
+                insertColumns.Add(schema.CompanyColumn!);
+                insertValues.Add(ConvertInput(companyUid, companyColumn!));
+            }
+            var key = keyColumn;
 
             if (!schema.Section.MultipleRecords)
             {
@@ -774,18 +923,21 @@ public sealed class WorkerSectionDatabaseService
         }
     }
 
-    public void Delete(WorkerSectionData schema, object workerUid, object rowKey)
+    public void Delete(WorkerSectionData schema, object workerUid, object rowKey, bool companyMode = false)
     {
         if (!schema.Available) throw new InvalidOperationException(schema.Error);
         if (!schema.Section.MultipleRecords)
             throw new InvalidOperationException("The worker's shared section row cannot be deleted.");
+        var ownerColumn = companyMode && !string.IsNullOrWhiteSpace(schema.CompanyColumn)
+            ? schema.CompanyColumn!
+            : schema.WorkerColumn;
         using var connection = Open(writable: true);
         using var transaction = connection.BeginTransaction();
         try
         {
             using var command = Command(connection, transaction,
                 "DELETE FROM " + Quote(schema.Section.Table) + " WHERE "
-                + Quote(schema.KeyColumn) + "=? AND " + Quote(schema.WorkerColumn) + "=?",
+                + Quote(schema.KeyColumn) + "=? AND " + Quote(ownerColumn) + "=?",
                 [rowKey, workerUid]);
             if (command.ExecuteNonQuery() != 1)
                 throw new InvalidOperationException("The selected record could not be deleted.");

@@ -1,12 +1,12 @@
 <Window x:Class="PWR.Views.MainWindow"
- xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:vm="clr-namespace:PWR.ViewModels"
- xmlns:views="clr-namespace:PWR.Views"
- xmlns:services="clr-namespace:PWR.Services"
- FontFamily="{StaticResource BodyFont}" Title="Pro Wrestling Revolution" Width="1672" Height="941" MinWidth="836" MinHeight="471"
- WindowStartupLocation="CenterScreen" Background="Black"
- WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PWR.ViewModels"
+        xmlns:views="clr-namespace:PWR.Views"
+        xmlns:services="clr-namespace:PWR.Services"
+        FontFamily="{StaticResource BodyFont}" Title="Pro Wrestling Revolution" Width="1672" Height="941" MinWidth="836" MinHeight="471"
+        WindowStartupLocation="CenterScreen" Background="Black"
+        WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:HomeViewModel}">
             <views:HomeView/>
@@ -25,6 +25,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:CompanyGeneralViewModel}">
             <views:CompanyGeneralView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyPowerViewModel}">
+            <views:CompanyPowerView/>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
             <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">

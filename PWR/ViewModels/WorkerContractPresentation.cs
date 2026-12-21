@@ -53,7 +53,7 @@ public static class WorkerContractPresentation
 
     public static IReadOnlyList<WorkerOption> AppearancesLeftOptions { get; } =
     [
-        new WorkerOption(0, "Unlimited"),
+        new WorkerOption(0, "Unlimited Appearances"),
         new WorkerOption(1, "1 Appearance"),
         new WorkerOption(2, "2 Appearances"),
         new WorkerOption(3, "3 Appearances"),
@@ -72,7 +72,7 @@ public static class WorkerContractPresentation
             "Special Attraction");
 
     public static IReadOnlyList<WorkerOption> AlignmentOptions { get; } =
-        Sequential(0, "Neutral", "Face", "Heel", "Tweener");
+        Sequential(0, "Tweener", "Face", "Heel");
 
     public static IReadOnlyList<WorkerOption> LastTurnOptions { get; } =
         Sequential(0, "Random", "Recent", "Over 3 Months", "1 Year Ago",
@@ -136,6 +136,11 @@ public static class WorkerContractPresentation
         new WorkerOption(0, "None")
     ];
 
+    public static IReadOnlyList<WorkerOption> DefaultBrandOptions { get; } =
+    [
+        new WorkerOption(0, "None")
+    ];
+
     public static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> CodedOptions { get; } =
         new Dictionary<string, IReadOnlyList<WorkerOption>>(StringComparer.OrdinalIgnoreCase)
         {
@@ -157,6 +162,7 @@ public static class WorkerContractPresentation
             ["IntendedRole"] = IntendedRoleOptions,
             ["ShowsControl"] = ShowsControlOptions,
             ["BonusType"] = BonusTypeOptions,
+            ["Brand"] = DefaultBrandOptions,
             ["Division"] = DefaultDivisionOptions
         };
 
@@ -257,10 +263,12 @@ public static class WorkerContractPresentation
 
     public static IReadOnlyList<WorkerContractListItem> Selection(
         IEnumerable<WorkerSectionRow> records,
-        IReadOnlyList<WorkerOption>? employers = null) => records.Select(row =>
+        IReadOnlyList<WorkerOption>? employers = null,
+        bool companyMode = false,
+        IReadOnlyList<WorkerOption>? employees = null) => records.Select(row =>
             new WorkerContractListItem(
                 row,
-                EmployerName(row, employers),
+                companyMode ? EmployeeName(row, employees) : EmployerName(row, employers),
                 ContractType(row),
                 Date(row, "ContractBegins"),
                 Expiration(row),
@@ -279,6 +287,21 @@ public static class WorkerContractPresentation
             return "Company #" + id.ToString(CultureInfo.InvariantCulture);
         }
         return Value(row, "EmployerInitials", "CompanyName", "EmployerName");
+    }
+
+    private static string EmployeeName(WorkerSectionRow row,
+        IReadOnlyList<WorkerOption>? employees)
+    {
+        var raw = Raw(row, "Employee") ?? Raw(row, "WorkerUID")
+            ?? Raw(row, "WorkerID") ?? Raw(row, "WorkerId");
+        if (raw is not null && int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
+            NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
+        {
+            var name = employees?.FirstOrDefault(option => option.Code == id)?.Label;
+            if (!string.IsNullOrWhiteSpace(name)) return name;
+            return "Worker #" + id.ToString(CultureInfo.InvariantCulture);
+        }
+        return Value(row, "Name", "ShortName");
     }
 
     private static string ContractType(WorkerSectionRow row)

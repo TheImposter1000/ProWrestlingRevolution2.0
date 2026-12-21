@@ -329,7 +329,7 @@
         <Path Canvas.Left="461" Canvas.Top="16" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
         <TextBlock Canvas.Left="476" Canvas.Top="22" Width="362" Height="27" Text="{Binding ContractPanels[0].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
 
-        <ContentControl Canvas.Left="478" Canvas.Top="68" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[0]}" ContentTemplate="{StaticResource ContractCompactField}"/>
+        <ContentControl Canvas.Left="478" Canvas.Top="68" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[0]}" ContentTemplate="{StaticResource ContractCompactField}" IsEnabled="{Binding CanChangeEmployer}"/>
         <ContentControl Canvas.Left="666" Canvas.Top="68" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[1]}" ContentTemplate="{StaticResource ContractCompactField}"/>
         <ContentControl Canvas.Left="478" Canvas.Top="130" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[2]}" ContentTemplate="{StaticResource ContractCompactField}"/>
         <ContentControl Canvas.Left="666" Canvas.Top="130" Width="168" Height="52" Content="{Binding ContractPanels[0].Fields[3]}" ContentTemplate="{StaticResource ContractCompactField}"/>
