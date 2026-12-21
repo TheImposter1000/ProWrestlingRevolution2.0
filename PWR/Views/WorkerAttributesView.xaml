@@ -169,10 +169,6 @@
                 IsEnabled="{Binding CanDelete}"
                 Style="{StaticResource PwrBoxButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
 
-        <TextBlock Canvas.Left="28" Canvas.Top="842" Width="920" Height="42"
-                   Text="{Binding Status}" TextWrapping="Wrap" FontSize="13"
-                   Foreground="#E6A1A1"/>
-
         <!-- ===================== BOTTOM BAR ===================== -->
         <Button x:Name="WorkerSectionsButton" Canvas.Left="28" Canvas.Top="890"
                 Width="170" Height="32" Content="WORKER SECTIONS" FontSize="13"
@@ -205,10 +201,5 @@
                 Content="BACK" FontSize="13"
                 Command="{Binding BackCommand}"
                 Style="{StaticResource PwrBoxButton}" HorizontalAlignment="Center" VerticalAlignment="Top"/>
-        <CheckBox Canvas.Left="1002" Canvas.Top="368" Width="520" Height="30"
-            Content="Hidden in game"
-            IsChecked="{Binding FieldMap[Hidden].Checked, Mode=TwoWay}"
-            IsEnabled="{Binding FieldMap[Hidden].Available}"
-            Style="{StaticResource PwrCheckBox}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
     </Canvas>
 </UserControl>

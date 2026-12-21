@@ -1,27 +1,237 @@
-<UserControl x:Class="PWR.Views.WorkerHistoryView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:PWR.Views" xmlns:services="clr-namespace:PWR.Services" mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=local:WorkerHistoryDesignData, IsDesignTimeCreatable=True}" Width="1672" Height="941" Background="#0B0C10" Foreground="White" FontFamily="{StaticResource BodyFont}"><UserControl.Resources><DataTemplate x:Key="EditorDatabaseField">
-  <StackPanel Width="288" Margin="0,0,12,8" ToolTip="{Binding Column}">
-   <TextBlock Text="{Binding Label}" Foreground="#E4E4E7" FontSize="14" Height="20" TextTrimming="CharacterEllipsis"/>
-   <Grid>
-    <Grid.Style><Style TargetType="Grid"><Setter Property="Height" Value="32"/><Style.Triggers><DataTrigger Binding="{Binding Column}" Value="Biography"><Setter Property="Height" Value="108"/></DataTrigger></Style.Triggers></Style></Grid.Style>
-    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding Available}">
-     <TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource PwrTextField}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsPlainText}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style>
-    </TextBox>
-    <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-1000000" Maximum="1000000" Height="32" IsEnabled="{Binding Available}">
-     <local:WorkerNumberField.Style><Style TargetType="{x:Type local:WorkerNumberField}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsNumber}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></local:WorkerNumberField.Style>
-    </local:WorkerNumberField>
-    <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Available}">
-     <DatePicker.Style><Style TargetType="DatePicker"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsDate}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></DatePicker.Style>
-    </DatePicker>
-    <ComboBox ItemsSource="{Binding Options}" Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" IsEnabled="{Binding Available}">
-     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsSelection}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
-    </ComboBox>
-    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEditable="False" IsEnabled="{Binding Available}">
-     <ComboBox.Style><Style TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsCodedSelection}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ComboBox.Style>
-    </ComboBox>
-    <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}" Foreground="White" Height="32" IsEnabled="{Binding Available}">
-     <CheckBox.Style><Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsBoolean}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></CheckBox.Style>
-    </CheckBox>
-   </Grid>
-  </StackPanel>
- </DataTemplate><ItemsPanelTemplate x:Key="EditorWrap"><WrapPanel/></ItemsPanelTemplate></UserControl.Resources><Canvas Width="1672" Height="941" ClipToBounds="True"><Image Source="{x:Static services:SkinAssets.WorkerHistoryBackground}" Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/><TextBlock Canvas.Left="337" Canvas.Top="214" Width="974" Height="31" Text="{Binding Header}" Foreground="White" FontFamily="{StaticResource HeaderFont}" FontSize="21" TextAlignment="Center"/><ListBox Canvas.Left="328" Canvas.Top="290" Width="320" Height="402" ItemsSource="{Binding Records}" SelectedItem="{Binding SelectedRecord, Mode=TwoWay}" DisplayMemberPath="Label" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="16" ScrollViewer.VerticalScrollBarVisibility="Auto" IsEnabled="{Binding Available}"/><ScrollViewer Canvas.Left="675" Canvas.Top="289" Width="649" Height="403" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource EditorDatabaseField}" ItemsPanel="{StaticResource EditorWrap}"/></ScrollViewer><Button Canvas.Left="332" Canvas.Top="736" Width="179" Height="38" Content="ADD RECORD" Command="{Binding AddCommand}" Style="{StaticResource PwrMenuButton}"/><Button Canvas.Left="523" Canvas.Top="736" Width="179" Height="38" Content="DELETE RECORD" Command="{Binding DeleteCommand}" Style="{StaticResource PwrMenuButton}"/><TextBlock Canvas.Left="42" Canvas.Top="882" Width="940" Height="35" Text="{Binding Status}" Foreground="#D7D8DD" FontSize="13" TextWrapping="Wrap"/>
-<Button Canvas.Left="1028" Canvas.Top="880" Width="195" Height="38" Content="BACK TO GENERAL" Command="{Binding BackCommand}" Style="{StaticResource PwrMenuButton}"/><Button Canvas.Left="1235" Canvas.Top="880" Width="157" Height="38" Content="RELOAD" Command="{Binding RefreshCommand}" Style="{StaticResource PwrMenuButton}"/><Button Canvas.Left="1404" Canvas.Top="880" Width="219" Height="38" Content="SAVE" Command="{Binding SaveCommand}" Style="{StaticResource PwrMenuButton}"/></Canvas></UserControl>
+<UserControl x:Class="PWR.Views.WorkerHistoryView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:local="clr-namespace:PWR.Views"
+ xmlns:services="clr-namespace:PWR.Services"
+ mc:Ignorable="d"
+ d:DataContext="{d:DesignInstance Type=local:WorkerHistoryDesignData, IsDesignTimeCreatable=True}"
+ Width="1672" Height="941" Background="#0B0C10" Foreground="White"
+ FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <Style x:Key="HistoryDatePicker" TargetType="{x:Type DatePicker}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="#111216"/>
+            <Setter Property="Foreground" Value="#F1F2F3"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DatePicker}">
+                        <Grid>
+                            <Image x:Name="Surface" Source="{x:Static services:SkinAssets.TextFieldNormal}"
+                                   Stretch="Fill" IsHitTestVisible="False"/>
+                            <Grid Margin="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="29"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="5,0,0,0"
+                                                   Background="Transparent" Foreground="#F1F2F3"
+                                                   BorderThickness="0" Padding="2,0" FontSize="14"
+                                                   VerticalContentAlignment="Center">
+                                    <DatePickerTextBox.Template>
+                                        <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
+                                            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
+                                                          VerticalAlignment="Center"/>
+                                        </ControlTemplate>
+                                    </DatePickerTextBox.Template>
+                                </DatePickerTextBox>
+                                <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#47494F"
+                                        Background="Transparent" IsHitTestVisible="False">
+                                    <Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border BorderBrush="#E8E9EC" BorderThickness="1" CornerRadius="1" Margin="1,3,1,1"/>
+                                        <Rectangle Fill="#E8E9EC" Height="3" VerticalAlignment="Top" Margin="2,5,2,0"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Surface" Property="Source"
+                                        Value="{x:Static services:SkinAssets.TextFieldFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Source"
+                                        Value="{x:Static services:SkinAssets.TextFieldDisabled}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HistoryListRow" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#E8E9EC"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Surface" Background="Transparent"
+                                BorderBrush="#2A2C33" BorderThickness="0,0,0,1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#25272F"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#3A1A20"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#D5121C"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="EditorDatabaseField">
+            <StackPanel Width="288" Margin="0,0,14,12" ToolTip="{Binding Column}">
+                <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
+                           Height="19" TextTrimming="CharacterEllipsis"/>
+                <Grid>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Height" Value="32"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Column}" Value="Biography">
+                                    <Setter Property="Height" Value="108"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" IsEnabled="{Binding Available}">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource PwrTextField}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlainText}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Minimum="-1000000" Maximum="1000000" Height="32"
+                                             IsEnabled="{Binding Available}">
+                        <local:WorkerNumberField.Style>
+                            <Style TargetType="{x:Type local:WorkerNumberField}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </local:WorkerNumberField.Style>
+                    </local:WorkerNumberField>
+                    <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                IsEnabled="{Binding Available}">
+                        <DatePicker.Style>
+                            <Style TargetType="DatePicker" BasedOn="{StaticResource HistoryDatePicker}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDate}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DatePicker.Style>
+                    </DatePicker>
+                    <ComboBox ItemsSource="{Binding Options}"
+                              Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="True" IsEnabled="{Binding Available}">
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
+                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
+                              SelectedValuePath="Code"
+                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEditable="False" IsEnabled="{Binding Available}">
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
+                    <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}"
+                              Foreground="White" Height="32" IsEnabled="{Binding Available}">
+                        <CheckBox.Style>
+                            <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBoolean}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                </Grid>
+            </StackPanel>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="EditorWrap">
+            <WrapPanel/>
+        </ItemsPanelTemplate>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Supplied History Background -->
+        <Image Source="{x:Static services:SkinAssets.WorkerHistoryBackground}"
+               Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
+               Stretch="Fill" IsHitTestVisible="False"/>
+
+        <!-- Header -->
+        <TextBlock Canvas.Left="337" Canvas.Top="214" Width="974" Height="31"
+                   Text="{Binding Header}" Foreground="White"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="21"
+                   TextAlignment="Center"/>
+
+        <!-- Scaled Record Fields (fills inner card without stretching shapes) -->
+        <Viewbox Canvas.Left="352" Canvas.Top="314" Width="968" Height="409" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Top">
+            <ItemsControl ItemsSource="{Binding Fields}"
+                          Width="604"
+                          ItemTemplate="{StaticResource EditorDatabaseField}"
+                          ItemsPanel="{StaticResource EditorWrap}" Height="187"/>
+        </Viewbox>
+
+        <!-- Record Action Button -->
+
+        <!-- Bottom Bar -->
+        <Button Canvas.Left="1098" Canvas.Top="884" Width="156" Height="32"
+                Content="AUTO NAME" FontSize="13"
+                Command="{Binding AutoNameHistoryCommand}"
+                IsEnabled="{Binding Available}"
+                Style="{StaticResource PwrBoxButton}"/>
+        <Button Canvas.Left="1277" Canvas.Top="884" Width="156" Height="32"
+                Content="SAVE" FontSize="13"
+                Command="{Binding SaveCommand}"
+                IsEnabled="{Binding Available}"
+                Style="{StaticResource PwrBoxButton}"/>
+        <Button Canvas.Left="1456" Canvas.Top="884" Width="156" Height="32"
+                Content="BACK" FontSize="13"
+                Command="{Binding BackCommand}"
+                Style="{StaticResource PwrBoxButton}"/>
+    </Canvas>
+</UserControl>

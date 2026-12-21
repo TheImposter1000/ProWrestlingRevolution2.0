@@ -35,6 +35,25 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private bool _available;
     private bool _reloading;
     private bool _contractEditorOpen;
+    private bool _historyEditorOpen;
+    public bool HistoryEditorOpen
+    {
+        get => _historyEditorOpen;
+        private set => Set(ref _historyEditorOpen, value);
+    }
+    public ICommand HistoryOpenCommand { get; }
+    public ICommand HistoryNewCommand { get; }
+    public ICommand HistorySelectionCommand { get; }
+    private bool _alterEgoEditorOpen;
+    public bool AlterEgoEditorOpen
+    {
+        get => _alterEgoEditorOpen;
+        private set => Set(ref _alterEgoEditorOpen, value);
+    }
+    public ICommand AlterEgoOpenCommand { get; }
+    public ICommand AlterEgoNewCommand { get; }
+    public ICommand AlterEgoSelectionCommand { get; }
+    public ICommand AutoNameHistoryCommand { get; }
     private WorkerContractListItem? _selectedContract;
     private WorkerGeneralField? _employerField;
     private string _contractCompanyName = "No company selected";
@@ -422,7 +441,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         {
             var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
-                ["Attribute"] = d.Code, ["Hidden"] = d.Hidden, ["Permanent"] = d.Permanent
+                ["Attribute"] = d.Code,
+                ["Hidden"] = d.Hidden,
+                ["Permanent"] = d.Permanent
             };
             return new WorkerSectionRow(d.Key, values,
                 WorkerAttributeRegistry.Definitions.TryGetValue(d.Code, out var definition)
@@ -512,7 +533,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         var key = "pending:" + code.ToString(CultureInfo.InvariantCulture);
         _attributeDraft.Add(new AttributeDraft
         {
-            Key = key, Code = code, Hidden = NewAttributeHidden, Permanent = NewAttributePermanent
+            Key = key,
+            Code = code,
+            Hidden = NewAttributeHidden,
+            Permanent = NewAttributePermanent
         });
         _attributeDraftDirty = true;
         ShowAttributeDraft(key);
@@ -549,6 +573,13 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         ContractNewCommand = new RelayCommand(BeginContract);
         ContractSelectionCommand = new RelayCommand(ReturnToContractSelection);
         ContractDeleteCommand = new RelayCommand(DeleteSelectedContract);
+        HistoryOpenCommand = new RelayCommand(() => { if (Available && SelectedRecord is not null) HistoryEditorOpen = true; });
+        HistoryNewCommand = new RelayCommand(() => { if (Available && AllowDiscard()) { AddRecord(); HistoryEditorOpen = true; } });
+        HistorySelectionCommand = new RelayCommand(() => { if (AllowDiscard()) { var key = SelectedRecord?.Key; HistoryEditorOpen = false; Reload(key); } });
+        AutoNameHistoryCommand = new RelayCommand(AutoNameHistory);
+        AlterEgoOpenCommand = new RelayCommand(() => { if (Available && SelectedRecord is not null) AlterEgoEditorOpen = true; });
+        AlterEgoNewCommand = new RelayCommand(() => { if (Available && AllowDiscard()) { AddRecord(); AlterEgoEditorOpen = true; } });
+        AlterEgoSelectionCommand = new RelayCommand(() => { if (AllowDiscard()) { var key = SelectedRecord?.Key; AlterEgoEditorOpen = false; Reload(key); } });
         AttributePerformanceCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Performance));
         AttributePersonalityCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Personality));
         AttributeAddictionsCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Addictions));
@@ -580,6 +611,88 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 })))
             .ToArray();
         Reload();
+    }
+
+    private void AutoNameHistory()
+    {
+        if (!Available || !IsHistorySection) return;
+
+        var recordName = Fields.FirstOrDefault(f =>
+            f.Column.Equals("RecordName", StringComparison.OrdinalIgnoreCase)
+            || f.Column.Equals("Name", StringComparison.OrdinalIgnoreCase)
+            || f.Label.Contains("Record Name", StringComparison.OrdinalIgnoreCase));
+
+        if (recordName is null)
+        {
+            Status = "No Record Name field found to auto-name.";
+            return;
+        }
+
+        string company = "";
+
+        // Prefer initials (e.g. ROH, WWE, AEW) if filled in.
+        var initialsField = Fields.FirstOrDefault(f =>
+            f.Column.Equals("EmployerInitials", StringComparison.OrdinalIgnoreCase)
+            || f.Column.Equals("CompanyInitials", StringComparison.OrdinalIgnoreCase)
+            || f.Label.Contains("Initials", StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(initialsField?.Text))
+        {
+            company = initialsField.Text.Trim();
+        }
+        else
+        {
+            var employerField = Fields.FirstOrDefault(f =>
+                f.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase)
+                || f.Column.Equals("Company", StringComparison.OrdinalIgnoreCase)
+                || f.Label.Contains("Employer", StringComparison.OrdinalIgnoreCase)
+                || f.Label.Contains("Company", StringComparison.OrdinalIgnoreCase));
+
+            if (employerField is not null)
+            {
+                var code = employerField.SelectedCode;
+                if (code is null && int.TryParse(employerField.Text,
+                        NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedCode))
+                    code = parsedCode;
+
+                if (code is not null
+                    && _schema.ReferenceOptions.TryGetValue(employerField.Column, out var options))
+                {
+                    company = options.FirstOrDefault(o => o.Code == code)?.Label?.Trim() ?? "";
+                }
+
+                if (string.IsNullOrWhiteSpace(company))
+                    company = employerField.Text.Trim();
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(company))
+        {
+            Status = "Enter a company or employer first before using Auto Name.";
+            return;
+        }
+
+        var startField = Fields.FirstOrDefault(f =>
+            f.Column.Equals("StartDate", StringComparison.OrdinalIgnoreCase)
+            || f.Column.Equals("EmployedFrom", StringComparison.OrdinalIgnoreCase)
+            || f.Label.Contains("Start Date", StringComparison.OrdinalIgnoreCase)
+            || f.Label.Contains("Employed From", StringComparison.OrdinalIgnoreCase));
+
+        var endField = Fields.FirstOrDefault(f =>
+            f.Column.Equals("EndDate", StringComparison.OrdinalIgnoreCase)
+            || f.Column.Equals("EmployedUntil", StringComparison.OrdinalIgnoreCase)
+            || f.Label.Contains("End Date", StringComparison.OrdinalIgnoreCase)
+            || f.Label.Contains("Employed Until", StringComparison.OrdinalIgnoreCase));
+
+        string generated = (startField?.Date, endField?.Date) switch
+        {
+            (DateTime from, DateTime to) => $"{company} ({from.Year} - {to.Year})",
+            (DateTime from, null) => $"{company} ({from.Year} - Present)",
+            (null, DateTime to) => $"{company} (- {to.Year})",
+            _ => company
+        };
+
+        recordName.Text = generated;
+        Status = $"Record Name set to \"{generated}\". Select Save to keep it.";
     }
 
     private static IReadOnlyList<WorkerOption>? ApprovedOptions(string table, string field)
@@ -742,7 +855,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                         continue;
                     _attributeDraft.Add(new AttributeDraft
                     {
-                        Key = row.Key, Code = code,
+                        Key = row.Key,
+                        Code = code,
                         Hidden = row.Values.TryGetValue("Hidden", out var h) && Convert.ToBoolean(h),
                         Permanent = row.Values.TryGetValue("Permanent", out var p) && Convert.ToBoolean(p)
                     });

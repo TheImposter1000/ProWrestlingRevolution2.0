@@ -1,0 +1,87 @@
+﻿<UserControl x:Class="PWR.Views.WorkerAlterEgoSelectionView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+ xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+ xmlns:local="clr-namespace:PWR.Views"
+ xmlns:services="clr-namespace:PWR.Services"
+ mc:Ignorable="d"
+ d:DataContext="{d:DesignInstance Type=local:WorkerAlterEgosDesignData, IsDesignTimeCreatable=True}"
+ Width="1672" Height="941" FontFamily="{StaticResource BodyFont}"
+ Background="#0B0C11" Foreground="#F3F3F4">
+    <UserControl.Resources>
+        <Style x:Key="AlterEgoSelectionRow" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#E4E5E9"/>
+            <Setter Property="Padding" Value="14,11"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Surface" BorderBrush="#303239" BorderThickness="0,0,0,1"
+                                Background="Transparent" MinHeight="44"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#282930"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#343239"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#D5121C"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Real Selection Screen Asset -->
+        <Image Source="{x:Static services:SkinAssets.SelectionScreen}"
+               Canvas.Left="0" Canvas.Top="4" Width="1672" Height="941"
+               Stretch="Fill" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+
+        <!-- Title inside header bar -->
+        <TextBlock Canvas.Left="160" Canvas.Top="21" Width="1350" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="36" Foreground="White" Text="AlterEgo Editor" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+
+        <!-- 5 Column Headers -->
+        <TextBlock Canvas.Left="32" Canvas.Top="151" Width="320" Text="RECORD NAME" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="36" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        <TextBlock Canvas.Left="354" Canvas.Top="149" Width="320" Text="NAME" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="36" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        <TextBlock Canvas.Left="676" Canvas.Top="149" Width="320" Text="SHORT NAME" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="36" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        <TextBlock Canvas.Left="998" Canvas.Top="149" Width="320" Text="USAGE" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="36" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+        <TextBlock Canvas.Left="1320" Canvas.Top="149" Width="320" Text="GIMMICK" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="36" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+
+        <!-- Records List -->
+        <ListBox x:Name="AlterEgoList" Canvas.Left="32" Canvas.Top="190"
+                 Width="1608" Height="640" BorderThickness="0" Background="Transparent"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ItemContainerStyle="{StaticResource AlterEgoSelectionRow}"
+                 ItemsSource="{Binding Records}"
+                 SelectedItem="{Binding SelectedRecord, Mode=TwoWay}"
+                 DisplayMemberPath="Label"
+                 MouseDoubleClick="AlterEgoList_DoubleClick"/>
+
+        <!-- Bottom Bar -->
+        <Button Canvas.Left="32" Canvas.Top="852" Width="170" Height="38"
+                Content="BACK" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}"/>
+        <Button Canvas.Left="1100" Canvas.Top="852" Width="170" Height="38"
+                Content="DELETE SELECTED" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}"/>
+        <Button Canvas.Left="1282" Canvas.Top="852" Width="170" Height="38"
+                Content="EDIT SELECTED" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding AlterEgoOpenCommand}" IsEnabled="{Binding Available}"/>
+        <Button Canvas.Left="1464" Canvas.Top="852" Width="176" Height="38"
+                Content="NEW ALTER EGO" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding AlterEgoNewCommand}" IsEnabled="{Binding Available}"/>
+    </Canvas>
+</UserControl>

@@ -35,10 +35,37 @@
                             </Setter.Value>
                         </Setter>
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding Section.Key}" Value="business"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><views:WorkerBusinessSkillsView/></DataTemplate></Setter.Value></Setter></DataTrigger>
-                            <DataTrigger Binding="{Binding Section.Key}" Value="jobhistory"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><views:WorkerHistoryView/></DataTemplate></Setter.Value></Setter></DataTrigger>
-                            <DataTrigger Binding="{Binding Section.Key}" Value="businesshistory"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><views:WorkerHistoryView/></DataTemplate></Setter.Value></Setter></DataTrigger>
-                            <DataTrigger Binding="{Binding Section.Key}" Value="alteregos"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><views:WorkerAlterEgosView/></DataTemplate></Setter.Value></Setter></DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="business">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerBusinessSkillsView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="alteregos">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerAlterEgoSelectionView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Section.Key}" Value="alteregos"/>
+                                    <Condition Binding="{Binding AlterEgoEditorOpen}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerAlterEgosView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </MultiDataTrigger>
                             <DataTrigger Binding="{Binding Section.Key}" Value="skills">
                                 <Setter Property="ContentTemplate">
                                     <Setter.Value>
@@ -88,6 +115,50 @@
                                     </Setter.Value>
                                 </Setter>
                             </MultiDataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="jobhistory">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerHistorySelectionView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Section.Key}" Value="businesshistory">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerHistorySelectionView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Section.Key}" Value="jobhistory"/>
+                                    <Condition Binding="{Binding HistoryEditorOpen}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerHistoryView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Section.Key}" Value="businesshistory"/>
+                                    <Condition Binding="{Binding HistoryEditorOpen}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:WorkerHistoryView/>
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </MultiDataTrigger>
                         </Style.Triggers>
                     </Style>
                 </ContentControl.Style>
@@ -96,7 +167,7 @@
         <DataTemplate DataType="{x:Type vm:DatabaseViewModel}">
             <DockPanel Margin="28">
                 <Button DockPanel.Dock="Bottom" Content="Back to Editor" HorizontalAlignment="Left" Margin="0,12,0,0"
-            Command="{Binding DataContext.EditorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        Command="{Binding DataContext.EditorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
                 <views:DatabaseView/>
             </DockPanel>
         </DataTemplate>
@@ -105,8 +176,8 @@
     <Viewbox Stretch="Uniform" StretchDirection="Both">
         <Grid Width="1672" Height="941" Background="Black" ClipToBounds="True">
             <ContentControl Content="{Binding CurrentPage}"
-                   HorizontalContentAlignment="Stretch"
-                   VerticalContentAlignment="Stretch"/>
+                            HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch"/>
         </Grid>
     </Viewbox>
 </Window>
