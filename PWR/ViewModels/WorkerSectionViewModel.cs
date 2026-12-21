@@ -207,7 +207,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         set
         {
             if (!_reloading && !Equals(_selectedRecord, value)
-                && Section.Key != "attributes" && IsDirty && !AllowDiscard())
+                && Section.Key != "attributes" && Fields.Any(item => item.IsDirty) && !AllowDiscardCurrentRecord())
             {
                 OnPropertyChanged(nameof(SelectedRecord));
                 return;
@@ -397,6 +397,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         public bool Hidden { get; set; }
         public bool Permanent { get; set; }
     }
+    private readonly List<object> _pendingRecordDeletions = [];
+    private bool _creatingNewRecord;
+    private bool StagesRecordDeletes => Section.Key is "jobhistory" or "businesshistory" or "alteregos";
     private readonly List<AttributeDraft> _attributeDraft = [];
     private bool _attributeDraftDirty;
     private void CaptureAttributeFlags()
@@ -514,7 +517,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         Status = "Attribute change pending. Select Save to commit.";
     }
     public bool CanDelete => MultipleRecords && SelectedRecord?.Key is not null && Available;
-    public bool IsDirty => _attributeDraftDirty || Fields.Any(entry => entry.IsDirty);
+    public bool IsDirty => _attributeDraftDirty || _pendingRecordDeletions.Count != 0 || Fields.Any(entry => entry.IsDirty);
     public ICommand SelectPortraitCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand AddCommand { get; }
@@ -718,6 +721,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             LoadContractEmployee();
             Available = _schema.Available;
             Records = _schema.Rows;
+            _pendingRecordDeletions.Clear();
+            _creatingNewRecord = StagesRecordDeletes && Records.Count == 0;
             if (Section.Key == "attributes")
             {
                 _attributeDraft.Clear();
@@ -768,6 +773,14 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         }
     }
 
+    private bool AllowDiscardCurrentRecord()
+    {
+        if (!Fields.Any(item => item.IsDirty)) return true;
+        return MessageBox.Show("This record has unsaved edits. Discard those edits?",
+            "Worker Editor", MessageBoxButton.YesNo, MessageBoxImage.Question)
+            == MessageBoxResult.Yes;
+    }
+
     private bool AllowDiscard()
     {
         if (!IsDirty) return true;
@@ -779,7 +792,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private void AddRecord()
     {
-        if (!Available || !MultipleRecords || !AllowDiscard()) return;
+        if (!Available || !MultipleRecords
+            || !(StagesRecordDeletes ? AllowDiscardCurrentRecord() : AllowDiscard())) return;
+        _creatingNewRecord = StagesRecordDeletes;
         _selectedRecord = null;
         OnPropertyChanged(nameof(SelectedRecord));
         Populate(null);
@@ -857,6 +872,45 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         }
     }
 
+    private void ValidateSpecializedFields()
+    {
+        if (Section.Key is not ("alteregos" or "jobhistory" or "businesshistory"))
+            return;
+        string? Read(string name) => Fields.FirstOrDefault(item =>
+            item.Column.Equals(name, StringComparison.OrdinalIgnoreCase))?.Text;
+        if (Section.Key == "alteregos")
+        {
+            if ((_creatingNewRecord || Fields.Any(item => item.IsDirty))
+                && string.IsNullOrWhiteSpace(Read("Name"))
+                && Fields.Any(item => item.Column.Equals("Name", StringComparison.OrdinalIgnoreCase)))
+                throw new ArgumentException("Alter ego Name is required.");
+            if (Read("Biography") is { Length: > 5000 })
+                throw new ArgumentException("Alter ego Biography must not exceed 5,000 characters.");
+            foreach (var name in new[] { "Usage", "MinAgeToUse", "MaxAgeToUse" })
+            {
+                var value = Read(name);
+                if (string.IsNullOrWhiteSpace(value)) continue;
+                if (!int.TryParse(value, NumberStyles.Integer,
+                        CultureInfo.InvariantCulture, out var result)
+                    || result < 0 || result > 100)
+                    throw new ArgumentException(name + " must be a whole number between 0 and 100.");
+            }
+            if (int.TryParse(Read("MinAgeToUse"), out var minAge)
+                && int.TryParse(Read("MaxAgeToUse"), out var maxAge)
+                && minAge > maxAge)
+                throw new ArgumentException("Minimum alter ego age cannot exceed maximum age.");
+        }
+        else
+        {
+            var start = Fields.FirstOrDefault(item =>
+                item.Column.Equals("StartDate", StringComparison.OrdinalIgnoreCase));
+            var end = Fields.FirstOrDefault(item =>
+                item.Column.Equals("EndDate", StringComparison.OrdinalIgnoreCase));
+            if (start?.Date is DateTime from && end?.Date is DateTime to && from > to)
+                throw new ArgumentException("Employment end date cannot precede the start date.");
+        }
+    }
+
     private void ValidateContractFields()
     {
         if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
@@ -920,13 +974,34 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             ValidateAttributeAssignment();
             ValidateNumericRatings();
             ValidateContractFields();
+            ValidateSpecializedFields();
+            if (StagesRecordDeletes && SelectedRecord is null && !_creatingNewRecord
+                && _pendingRecordDeletions.Count == 0)
+            {
+                Status = "Select Add Record before creating a new entry.";
+                return;
+            }
+            if (StagesRecordDeletes && SelectedRecord is not null
+                && !Fields.Any(item => item.IsDirty)
+                && _pendingRecordDeletions.Count == 0)
+            {
+                Status = "No unsaved changes.";
+                return;
+            }
             var edits = Fields.Where(field => SelectedRecord is null || field.IsDirty)
                 .ToDictionary(field => field.Column,
                     field => field.IsBoolean ? (object)field.Checked : field.Text,
                     StringComparer.OrdinalIgnoreCase);
-            var key = _database.Save(_schema, _workerUid, SelectedRecord?.Key, edits);
+            object? key = SelectedRecord?.Key;
+            if (!StagesRecordDeletes || _creatingNewRecord || Fields.Any(item => item.IsDirty))
+                key = _database.Save(_schema, _workerUid, key, edits);
+            var deletedCount = _pendingRecordDeletions.Count;
+            foreach (var deletedKey in _pendingRecordDeletions)
+                _database.Delete(_schema, _workerUid, deletedKey);
             Reload(key);
-            Status = "Saved " + Section.Label + " to the selected editor database.";
+            Status = deletedCount > 0
+                ? "Saved " + Section.Label + " and deleted " + deletedCount + " record(s)."
+                : "Saved " + Section.Label + " to the selected editor database.";
         }
         catch (Exception ex)
         {
@@ -951,6 +1026,26 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 "Worker Editor", MessageBoxButton.YesNo,
                 MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
+        if (StagesRecordDeletes)
+        {
+            _pendingRecordDeletions.Add(key);
+            Records = Records.Where(row => !Equals(row.Key, key)).ToArray();
+            _creatingNewRecord = false;
+            _reloading = true;
+            try
+            {
+                _selectedRecord = null;
+                OnPropertyChanged(nameof(SelectedRecord));
+                var next = Records.FirstOrDefault();
+                if (next is null) Populate(null);
+                else SelectedRecord = next;
+            }
+            finally { _reloading = false; }
+            Status = "Record marked for deletion. Select Save to commit or Reload to discard.";
+            OnPropertyChanged(nameof(IsDirty));
+            OnPropertyChanged(nameof(CanDelete));
+            return;
+        }
         try
         {
             _database.Delete(_schema, _workerUid, key);
