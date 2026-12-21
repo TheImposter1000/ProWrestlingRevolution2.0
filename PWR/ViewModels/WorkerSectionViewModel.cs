@@ -620,6 +620,13 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                     definition.Name))
                 .ToArray();
 
+        if (table.Equals("tblAlternative", StringComparison.OrdinalIgnoreCase))
+        {
+            if (field.Equals("CompanyRestriction", StringComparison.OrdinalIgnoreCase))
+                return [new WorkerOption(1, "In"), new WorkerOption(2, "All But In")];
+            if (field.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
+                return WorkerEditorLookups.GimmickBasis;
+        }
         IReadOnlyDictionary<string, WorkerDropdownDefinition>? definitions =
             table.Equals("tblWorkerSkills", StringComparison.OrdinalIgnoreCase)
                 ? WorkerDropdownCatalog.Skills
