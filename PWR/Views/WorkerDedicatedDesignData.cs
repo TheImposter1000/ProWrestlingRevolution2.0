@@ -95,6 +95,8 @@ public sealed class WorkerBusinessSkillsDesignData : WorkerDedicatedDesignData
 
 public sealed class WorkerHistoryDesignData : WorkerDedicatedDesignData
 {
+    public ICommand AddCommand { get; } = new RelayCommand(() => { });
+    public ICommand DeleteCommand { get; } = new RelayCommand(() => { });
     public string Header => "JOB HISTORY";
     public IReadOnlyList<WorkerSectionRow> Records { get; } =
     [
