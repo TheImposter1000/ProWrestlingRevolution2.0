@@ -741,6 +741,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 return [new WorkerOption(1, "In"), new WorkerOption(2, "All But In")];
             if (field.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
                 return WorkerEditorLookups.GimmickBasis;
+            if (field.Equals("Mask", StringComparison.OrdinalIgnoreCase))
+                return WorkerEditorLookups.Mask;
         }
         IReadOnlyDictionary<string, WorkerDropdownDefinition>? definitions =
             table.Equals("tblWorkerSkills", StringComparison.OrdinalIgnoreCase)
