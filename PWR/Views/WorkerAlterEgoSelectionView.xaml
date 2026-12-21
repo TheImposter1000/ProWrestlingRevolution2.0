@@ -82,6 +82,7 @@
                 Command="{Binding AlterEgoOpenCommand}" IsEnabled="{Binding Available}"/>
         <Button Canvas.Left="1464" Canvas.Top="852" Width="176" Height="38"
                 Content="NEW ALTER EGO" Style="{StaticResource PwrBoxButton}"
-                Command="{Binding AlterEgoNewCommand}" IsEnabled="{Binding Available}"/>
+                Command="{Binding AlterEgoNewCommand}" IsEnabled="{Binding Available}"
+                ToolTip="{Binding Status}" ToolTipService.ShowOnDisabled="True"/>
     </Canvas>
 </UserControl>
