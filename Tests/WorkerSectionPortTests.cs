@@ -1,6 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PWR.Editor;
 using PWR.ViewModels;
+using PWR.Views;
 
 namespace PWR.Tests;
 
@@ -22,6 +23,20 @@ public sealed class WorkerSectionPortTests
         Assert.IsTrue(sections.Any(s => s.Key == "contracts" && s.Table == "tblContract"));
         Assert.IsTrue(sections.Any(s => s.Key == "jobhistory" && s.Table == "tblJobHistory"));
         Assert.IsTrue(sections.Any(s => s.Key == "businesshistory" && s.Table == "tblBusinessHistory"));
+    }
+
+    [TestMethod]
+    public void AlterEgoDesignerPreviewExposesNewAndEditCommandsAndFieldData()
+    {
+        var preview = new WorkerAlterEgosDesignData();
+        Assert.IsTrue(preview.Available);
+        Assert.IsTrue(preview.Records.Count > 0);
+        Assert.IsNotNull(preview.AlterEgoNewCommand);
+        Assert.IsTrue(preview.AlterEgoNewCommand.CanExecute(null));
+        Assert.IsNotNull(preview.AlterEgoOpenCommand);
+        Assert.IsTrue(preview.AlterEgoOpenCommand.CanExecute(null));
+        Assert.AreEqual(3, preview.AlterEgoIdentityFields.Count);
+        Assert.AreEqual(10, preview.AlterEgoSettingsFields.Count);
     }
 
     [TestMethod]
