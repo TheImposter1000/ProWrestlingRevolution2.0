@@ -469,7 +469,7 @@
 
         <!-- ===================== BOTTOM BAR ===================== -->
         <Button x:Name="WorkerSectionsButton" Canvas.Left="14" Canvas.Top="901"
-                Width="170" Height="30" Content="WORKER SECTIONS" FontSize="13"
+                Width="170" Height="30" Content="{Binding NavigationButtonLabel, FallbackValue='WORKER SECTIONS'}" FontSize="13"
                 Margin="0" Style="{StaticResource PwrBoxButton}"
                 Click="WorkerSections_Click"/>
         <Popup x:Name="WorkerSectionsPopup"
@@ -478,7 +478,7 @@
                Placement="Top" StaysOpen="False" AllowsTransparency="True">
             <Border Width="241" Background="#17181D" BorderBrush="#47494F" BorderThickness="1" Padding="10,8">
                 <StackPanel>
-                    <TextBlock Text="WORKER SECTIONS" FontFamily="{StaticResource HeaderFont}" FontSize="19" TextAlignment="Center" Foreground="White" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding NavigationButtonLabel, FallbackValue='WORKER SECTIONS'}" FontFamily="{StaticResource HeaderFont}" FontSize="19" TextAlignment="Center" Foreground="White" Margin="0,0,0,8"/>
                     <ItemsControl ItemsSource="{Binding Navigation}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

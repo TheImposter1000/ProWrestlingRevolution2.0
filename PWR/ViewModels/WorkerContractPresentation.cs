@@ -20,6 +20,146 @@ public sealed record WorkerContractPanel(
 
 public static class WorkerContractPresentation
 {
+    private static IReadOnlyList<WorkerOption> Sequential(int first, params string[] labels) =>
+        labels.Select((label, index) => new WorkerOption(first + index, label)).ToArray();
+
+    // Approved PWR contract lookup tables sourced from ContractEditorLookups.cs.
+    public static IReadOnlyList<WorkerOption> ContractTypeOptions { get; } =
+        Sequential(1, "Written", "Handshake");
+
+    public static IReadOnlyList<WorkerOption> PayOptions { get; } =
+        Sequential(1, "Per Appearance", "Monthly");
+
+    public static IReadOnlyList<WorkerOption> ExpiresInOptions { get; } =
+    [
+        new WorkerOption(0, "Random"),
+        new WorkerOption(1, "1 Month"),
+        new WorkerOption(3, "3 Months"),
+        new WorkerOption(6, "6 Months"),
+        new WorkerOption(9, "9 Months"),
+        new WorkerOption(12, "1 Year"),
+        new WorkerOption(18, "18 Months"),
+        new WorkerOption(24, "2 Years"),
+        new WorkerOption(36, "3 Years"),
+        new WorkerOption(48, "4 Years"),
+        new WorkerOption(60, "5 Years"),
+        new WorkerOption(72, "6 Years"),
+        new WorkerOption(84, "7 Years"),
+        new WorkerOption(96, "8 Years"),
+        new WorkerOption(108, "9 Years"),
+        new WorkerOption(120, "10 Years"),
+        new WorkerOption(-1, "Ongoing")
+    ];
+
+    public static IReadOnlyList<WorkerOption> AppearancesLeftOptions { get; } =
+    [
+        new WorkerOption(0, "Unlimited"),
+        new WorkerOption(1, "1 Appearance"),
+        new WorkerOption(2, "2 Appearances"),
+        new WorkerOption(3, "3 Appearances"),
+        new WorkerOption(4, "4 Appearances"),
+        new WorkerOption(5, "5 Appearances"),
+        new WorkerOption(6, "6 Appearances"),
+        new WorkerOption(7, "7 Appearances"),
+        new WorkerOption(8, "8 Appearances"),
+        new WorkerOption(9, "9 Appearances"),
+        new WorkerOption(10, "10 Appearances")
+    ];
+
+    public static IReadOnlyList<WorkerOption> PushOptions { get; } =
+        Sequential(0, "Automatic", "Enhancement Talent", "Opener",
+            "Lower Midcard", "Midcard", "Upper Midcard", "Main Eventer",
+            "Special Attraction");
+
+    public static IReadOnlyList<WorkerOption> AlignmentOptions { get; } =
+        Sequential(0, "Neutral", "Face", "Heel", "Tweener");
+
+    public static IReadOnlyList<WorkerOption> LastTurnOptions { get; } =
+        Sequential(0, "Random", "Recent", "Over 3 Months", "1 Year Ago",
+            "2 Years Ago", "3 Years Ago", "4 Years Ago", "5 Years Ago");
+
+    public static IReadOnlyList<WorkerOption> CompetesInOptions { get; } =
+        Sequential(0, "Unassigned", "Men's Division", "Women's Division",
+            "Unrestricted");
+
+    // Approved PWR 2.0 10-band Momentum scale (025. Worker Momentum) plus Random.
+    public static IReadOnlyList<WorkerOption> MomentumOptions { get; } =
+        Sequential(0, "Random", "Ice Cold", "Very Cold", "Cold",
+            "Cooling Down", "Lukewarm", "Neutral", "Warming Up",
+            "Hot", "Red Hot", "White Hot");
+
+    public static IReadOnlyList<WorkerOption> GimmickBasisOptions { get; } =
+        new[] { new WorkerOption(0, "None") }
+            .Concat(WorkerEditorLookups.GimmickBasis)
+            .ToArray();
+
+    public static IReadOnlyList<WorkerOption> GimmickRatingOptions { get; } =
+        Sequential(0, "Random", "Awful", "Poor", "Average", "Very Good",
+            "Great", "Legendary");
+
+    public static IReadOnlyList<WorkerOption> GimmickStatusOptions { get; } =
+        Sequential(0, "Random", "Brand New", "Established", "Stale",
+            "Very Stale");
+
+    public static IReadOnlyList<WorkerOption> MerchandiseCutOptions { get; } =
+        new[] { new WorkerOption(0, "Automatic") }
+            .Concat(Enumerable.Range(1, 20)
+                .Select(step => new WorkerOption(step * 5, (step * 5).ToString(CultureInfo.InvariantCulture) + "%")))
+            .ToArray();
+
+    public static IReadOnlyList<WorkerOption> RosterUsageOptions { get; } =
+        Sequential(0, "Unrestricted", "Wrestler Only", "Manager Only",
+            "Personality Only", "Play by Play Announcer Only",
+            "Colour Commentator Only", "Referee Only", "Producer Only",
+            "Non Wrestling Roles Only");
+
+    public static IReadOnlyList<WorkerOption> IntendedRoleOptions { get; } =
+        Sequential(0, "Normal", "Icon", "Special Attraction", "Gatekeeper",
+            "Passing the Torch", "Future Main Eventer", "Backbone",
+            "Blue Chipper", "Nostalgia Act", "Developing", "Franchise Player",
+            "Championship Contender", "Established Main Eventer", "Rising Star",
+            "Enhancement Talent", "Veteran Mentor", "Division Cornerstone",
+            "Part Time Attraction", "Major Events Only",
+            "Occasional Appearance", "Supporting Act", "Utility Talent");
+
+    public static IReadOnlyList<WorkerOption> ShowsControlOptions { get; } =
+        Sequential(0, "All Shows", "All Except House Shows",
+            "Events and A TV Shows Only", "Events Only", "Television Only",
+            "Major Events Only");
+
+    public static IReadOnlyList<WorkerOption> BonusTypeOptions { get; } =
+        Sequential(0, "None", "Per Show", "Per Event",
+            "Per Television Show", "Per Major Event");
+
+    public static IReadOnlyList<WorkerOption> DefaultDivisionOptions { get; } =
+    [
+        new WorkerOption(0, "None")
+    ];
+
+    public static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> CodedOptions { get; } =
+        new Dictionary<string, IReadOnlyList<WorkerOption>>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ContractType"] = ContractTypeOptions,
+            ["Pay"] = PayOptions,
+            ["ExpiresIn"] = ExpiresInOptions,
+            ["AppearancesLeft"] = AppearancesLeftOptions,
+            ["Push"] = PushOptions,
+            ["Alignment"] = AlignmentOptions,
+            ["LastTurn"] = LastTurnOptions,
+            ["CompetesIn"] = CompetesInOptions,
+            ["Mask"] = WorkerEditorLookups.Mask,
+            ["Momentum"] = MomentumOptions,
+            ["GimmickBasis"] = GimmickBasisOptions,
+            ["GimmickRating"] = GimmickRatingOptions,
+            ["GimmickStatus"] = GimmickStatusOptions,
+            ["MerchandiseCut"] = MerchandiseCutOptions,
+            ["RosterUsage"] = RosterUsageOptions,
+            ["IntendedRole"] = IntendedRoleOptions,
+            ["ShowsControl"] = ShowsControlOptions,
+            ["BonusType"] = BonusTypeOptions,
+            ["Division"] = DefaultDivisionOptions
+        };
+
     // Deliberate field placement, not automatic guesses from fragments of a
     // database column name. UID and Employee are keys owned by the database
     // service and are not editable form fields.
@@ -45,30 +185,54 @@ public static class WorkerContractPresentation
     public static IReadOnlyDictionary<string, string> Labels { get; } =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            ["Employer"] = "Company", ["ContractType"] = "Contract Type",
-            ["ContractBegins"] = "Contract Begins", ["ExpiresIn"] = "Expires In",
-            ["Exclusive"] = "Exclusive", ["Touring"] = "Touring",
-            ["Push"] = "Push", ["Alignment"] = "Alignment",
-            ["LastTurn"] = "Last Turn", ["CompetesIn"] = "Competes In",
-            ["Brand"] = "Brand", ["Division"] = "Division",
-            ["Manager"] = "Manager", ["Momentum"] = "Momentum",
-            ["RosterUsage"] = "Roster Usage", ["IntendedRole"] = "Intended Role",
-            ["ShowsControl"] = "Shows Control", ["Pay"] = "Pay Type",
-            ["Wage"] = "Wage", ["Downside"] = "Downside Guarantee",
-            ["AppearancesLeft"] = "Appearances Left", ["BonusType"] = "Bonus Type",
-            ["BonusAmount"] = "Bonus Amount", ["MerchandiseCut"] = "Merchandise Cut",
-            ["Gimmick"] = "Gimmick", ["GimmickBasis"] = "Gimmick Basis",
-            ["GimmickRating"] = "Gimmick Rating", ["GimmickStatus"] = "Gimmick Status",
-            ["Mask"] = "Mask", ["Moveset"] = "Moveset",
-            ["Wrestler"] = "Wrestler", ["PartTime"] = "Part Time",
-            ["RoleManager"] = "Manager", ["Personality"] = "Personality",
-            ["PlayByPlay"] = "Play by Play", ["ColourCommentator"] = "Color",
-            ["Referee"] = "Referee", ["Producer"] = "Producer",
-            ["IronClad"] = "Iron Clad", ["OnLoan"] = "On Loan",
-            ["Developmental"] = "Developmental", ["CreativeControl"] = "Creative Control",
-            ["HiringVeto"] = "Hiring Veto", ["WageMatching"] = "Wage Matching",
-            ["TravelCover"] = "Travel Covered", ["Name"] = "Contract Name",
-            ["ShortName"] = "Short Name", ["Picture"] = "Picture",
+            ["Employer"] = "Company",
+            ["ContractType"] = "Contract Type",
+            ["ContractBegins"] = "Contract Begins",
+            ["ExpiresIn"] = "Expires In",
+            ["Exclusive"] = "Exclusive",
+            ["Touring"] = "Touring",
+            ["Push"] = "Push",
+            ["Alignment"] = "Alignment",
+            ["LastTurn"] = "Last Turn",
+            ["CompetesIn"] = "Competes In",
+            ["Brand"] = "Brand",
+            ["Division"] = "Division",
+            ["Manager"] = "Manager",
+            ["Momentum"] = "Momentum",
+            ["RosterUsage"] = "Roster Usage",
+            ["IntendedRole"] = "Intended Role",
+            ["ShowsControl"] = "Shows Control",
+            ["Pay"] = "Pay Type",
+            ["Wage"] = "Wage",
+            ["Downside"] = "Downside Guarantee",
+            ["AppearancesLeft"] = "Appearances Left",
+            ["BonusType"] = "Bonus Type",
+            ["BonusAmount"] = "Bonus Amount",
+            ["MerchandiseCut"] = "Merchandise Cut",
+            ["Gimmick"] = "Gimmick",
+            ["GimmickBasis"] = "Gimmick Basis",
+            ["GimmickRating"] = "Gimmick Rating",
+            ["GimmickStatus"] = "Gimmick Status",
+            ["Mask"] = "Mask",
+            ["Moveset"] = "Moveset",
+            ["Wrestler"] = "Wrestler",
+            ["PartTime"] = "Part Time",
+            ["RoleManager"] = "Manager",
+            ["Personality"] = "Personality",
+            ["PlayByPlay"] = "Play by Play",
+            ["ColourCommentator"] = "Color",
+            ["Referee"] = "Referee",
+            ["Producer"] = "Producer",
+            ["IronClad"] = "Iron Clad",
+            ["OnLoan"] = "On Loan",
+            ["Developmental"] = "Developmental",
+            ["CreativeControl"] = "Creative Control",
+            ["HiringVeto"] = "Hiring Veto",
+            ["WageMatching"] = "Wage Matching",
+            ["TravelCover"] = "Travel Covered",
+            ["Name"] = "Contract Name",
+            ["ShortName"] = "Short Name",
+            ["Picture"] = "Picture",
             ["Biography"] = "Biography"
         };
 
@@ -119,12 +283,15 @@ public static class WorkerContractPresentation
 
     private static string ContractType(WorkerSectionRow row)
     {
-        // The Byte codes have not been certified against the PWR lookup table.
-        // Display the real stored value rather than inventing a Written/Handshake
-        // mapping that could misidentify every existing contract.
         var raw = Raw(row, "ContractType");
-        return raw is null ? "Not set" : "Type " +
-            Convert.ToString(raw, CultureInfo.InvariantCulture);
+        if (raw is null) return "Not set";
+        if (int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
+            NumberStyles.Integer, CultureInfo.InvariantCulture, out var code))
+        {
+            var label = ContractTypeOptions.FirstOrDefault(option => option.Code == code)?.Label;
+            if (!string.IsNullOrWhiteSpace(label)) return label;
+        }
+        return "Type " + Convert.ToString(raw, CultureInfo.InvariantCulture);
     }
 
     private static string Date(WorkerSectionRow row, string field)
@@ -140,8 +307,11 @@ public static class WorkerContractPresentation
         var raw = Raw(row, "ExpiresIn");
         if (raw is null) return "Not set";
         if (int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
-                NumberStyles.Integer, CultureInfo.InvariantCulture, out var duration)
-            && duration == -1) return "Ongoing";
+            NumberStyles.Integer, CultureInfo.InvariantCulture, out var duration))
+        {
+            var label = ExpiresInOptions.FirstOrDefault(option => option.Code == duration)?.Label;
+            if (!string.IsNullOrWhiteSpace(label)) return label;
+        }
         return Convert.ToString(raw, CultureInfo.InvariantCulture) ?? "Not set";
     }
 

@@ -29,6 +29,8 @@ public sealed record WorkerSectionData(
         = new Dictionary<string, IReadOnlyList<WorkerOption>>(StringComparer.OrdinalIgnoreCase);
     public IReadOnlyDictionary<int, string> EmployerLogos { get; init; }
         = new Dictionary<int, string>();
+    public IReadOnlyDictionary<int, IReadOnlyList<WorkerOption>> EmployerDivisions { get; init; }
+        = new Dictionary<int, IReadOnlyList<WorkerOption>>();
 }
 
 /// <summary>
@@ -227,6 +229,49 @@ public sealed class WorkerSectionDatabaseService
         catch (InvalidOperationException) { return new Dictionary<int, string>(); }
     }
 
+    private static IReadOnlyDictionary<int, IReadOnlyList<WorkerOption>> ContractEmployerDivisions(
+        OleDbConnection connection)
+    {
+        try
+        {
+            var columns = Columns(connection, "tblCompanyProduct");
+            var id = FindColumn(columns, "UID", "CompanyUID", "Company");
+            if (id is null) return new Dictionary<int, IReadOnlyList<WorkerOption>>();
+            var slots = new List<(int Slot, string Column)>();
+            for (var i = 1; i <= 10; i++)
+            {
+                var name = FindColumn(columns, "Division" + i.ToString(CultureInfo.InvariantCulture));
+                if (name is not null) slots.Add((i, name));
+            }
+            if (slots.Count == 0) return new Dictionary<int, IReadOnlyList<WorkerOption>>();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT " + Quote(id) + ", "
+                + string.Join(", ", slots.Select(s => Quote(s.Column)))
+                + " FROM [tblCompanyProduct] WHERE " + Quote(id) + " IS NOT NULL";
+            using var reader = command.ExecuteReader();
+            var result = new Dictionary<int, IReadOnlyList<WorkerOption>>();
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(0)) continue;
+                if (!int.TryParse(Convert.ToString(reader.GetValue(0), CultureInfo.InvariantCulture),
+                        NumberStyles.Integer, CultureInfo.InvariantCulture, out var companyId))
+                    continue;
+                var list = new List<WorkerOption> { new WorkerOption(0, "None") };
+                for (var idx = 0; idx < slots.Count; idx++)
+                {
+                    if (reader.IsDBNull(idx + 1)) continue;
+                    var label = Convert.ToString(reader.GetValue(idx + 1), CultureInfo.CurrentCulture)?.Trim();
+                    if (!string.IsNullOrWhiteSpace(label))
+                        list.Add(new WorkerOption(slots[idx].Slot, label));
+                }
+                result[companyId] = list.ToArray();
+            }
+            return result;
+        }
+        catch (OleDbException) { return new Dictionary<int, IReadOnlyList<WorkerOption>>(); }
+        catch (InvalidOperationException) { return new Dictionary<int, IReadOnlyList<WorkerOption>>(); }
+    }
+
     /// <summary>
     /// Resolve the two verified tblAlternative identity layouts without confusing
     /// the alter ego record's primary key with its parent worker reference.
@@ -363,7 +408,9 @@ public sealed class WorkerSectionDatabaseService
         {
             ReferenceOptions = references,
             EmployerLogos = contracts ? ContractEmployerLogos(connection) :
-                new Dictionary<int, string>()
+                new Dictionary<int, string>(),
+            EmployerDivisions = contracts ? ContractEmployerDivisions(connection) :
+                new Dictionary<int, IReadOnlyList<WorkerOption>>()
         };
     }
 

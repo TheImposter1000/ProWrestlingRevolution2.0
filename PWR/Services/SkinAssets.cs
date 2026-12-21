@@ -45,6 +45,7 @@ public static class SkinAssets
     public static BitmapSource? NavigationLowerBar { get; } = Load("LowerBars", "TitleScreen.png");
     public static BitmapSource? DatabaseEditor { get; } = Load("Backgrounds", "Database_Editor.png");
     public static BitmapSource? WorkerEditor { get; } = Load("Backgrounds", "Worker_Editor.png");
+    public static BitmapSource? CompanyEditor { get; } = Load("Backgrounds", "Company_Editor.png");
     public static BitmapSource? WorkerSkillsBackground { get; } =
         Load("Backgrounds", "Skill_Editor.png");
     public static BitmapSource? WorkerPopularityBackground { get; } =

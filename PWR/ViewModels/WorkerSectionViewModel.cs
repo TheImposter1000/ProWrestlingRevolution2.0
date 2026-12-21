@@ -56,6 +56,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public ICommand AutoNameHistoryCommand { get; }
     private WorkerContractListItem? _selectedContract;
     private WorkerGeneralField? _employerField;
+    private WorkerGeneralField? _divisionField;
     private string _contractCompanyName = "No company selected";
     private BitmapSource? _contractCompanyLogo;
     private BitmapSource? _contractWorkerPortrait;
@@ -311,6 +312,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 _employerField.PropertyChanged -= EmployerChanged;
             _employerField = value.FirstOrDefault(entry =>
                 entry.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase));
+            _divisionField = value.FirstOrDefault(entry =>
+                entry.Column.Equals("Division", StringComparison.OrdinalIgnoreCase));
             if (_employerField is not null)
                 _employerField.PropertyChanged += EmployerChanged;
             UpdateContractCompany();
@@ -339,7 +342,41 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         if (e.PropertyName is nameof(WorkerGeneralField.SelectedCode)
             or nameof(WorkerGeneralField.Text))
+        {
             UpdateContractCompany();
+            UpdateContractDivisions();
+        }
+    }
+
+    private IReadOnlyList<WorkerOption> DivisionsForEmployer(int? employerCode) =>
+        employerCode is int id
+        && _schema.EmployerDivisions.TryGetValue(id, out var divisions)
+        && divisions.Count > 0
+            ? divisions
+            : WorkerContractPresentation.DefaultDivisionOptions;
+
+    private void UpdateContractDivisions()
+    {
+        if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+            || _divisionField is null) return;
+        var employerCode = _employerField?.SelectedCode;
+        if (employerCode is null && _employerField is not null
+            && int.TryParse(_employerField.Text, NumberStyles.Integer,
+                CultureInfo.InvariantCulture, out var parsedEmployer))
+            employerCode = parsedEmployer;
+        var divisions = DivisionsForEmployer(employerCode);
+        var currentCode = _divisionField.SelectedCode;
+        if (currentCode is null && int.TryParse(_divisionField.Text,
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsedDivision))
+            currentCode = parsedDivision;
+        var columnType = _schema.Columns
+            .FirstOrDefault(c => c.Name.Equals("Division", StringComparison.OrdinalIgnoreCase))?.Type
+            ?? typeof(double);
+        var validCode = currentCode is int code && divisions.Any(option => option.Code == code)
+            ? code : 0;
+        _divisionField.Load(currentCode ?? 0, columnType, codedOptions: divisions, applyDefaults: false);
+        if (validCode != (currentCode ?? 0))
+            _divisionField.SelectedCode = validCode;
     }
 
     private void LoadContractEmployee()
@@ -762,35 +799,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
     private static IReadOnlyList<WorkerOption>? ApprovedOptions(string table, string field)
     {
-        if (table.Equals("tblContract", StringComparison.OrdinalIgnoreCase))
-        {
-            if (field.Equals("Push", StringComparison.OrdinalIgnoreCase))
-                return [
-                    new WorkerOption(0, "Automatic"),
-                    new WorkerOption(1, "Enhancement Talent"),
-                    new WorkerOption(2, "Opener"),
-                    new WorkerOption(3, "Lower Midcard"),
-                    new WorkerOption(4, "Midcard"),
-                    new WorkerOption(5, "Upper Midcard"),
-                    new WorkerOption(6, "Main Eventer"),
-                    new WorkerOption(7, "Special Attraction")
-                ];
-            if (field.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
-                return WorkerEditorLookups.GimmickBasis;
-            if (field.Equals("GimmickRating", StringComparison.OrdinalIgnoreCase))
-                return [
-                    new WorkerOption(0, "Random"), new WorkerOption(1, "Awful"),
-                    new WorkerOption(2, "Poor"), new WorkerOption(3, "Average"),
-                    new WorkerOption(4, "Very Good"), new WorkerOption(5, "Great"),
-                    new WorkerOption(6, "Legendary")
-                ];
-            if (field.Equals("GimmickStatus", StringComparison.OrdinalIgnoreCase))
-                return [
-                    new WorkerOption(0, "Random"), new WorkerOption(1, "Brand New"),
-                    new WorkerOption(2, "Established"), new WorkerOption(3, "Stale"),
-                    new WorkerOption(4, "Very Stale")
-                ];
-        }
+        if (table.Equals("tblContract", StringComparison.OrdinalIgnoreCase)
+            && WorkerContractPresentation.CodedOptions.TryGetValue(field, out var contractOptions))
+            return contractOptions;
         if (table.Equals("tblAttribute", StringComparison.OrdinalIgnoreCase)
             && field.Equals("Attribute", StringComparison.OrdinalIgnoreCase))
             return WorkerAttributeRegistry.Definitions.Values
@@ -859,7 +870,11 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 && c.Type != typeof(byte[]))
             .Select(column =>
             {
-                var field = new WorkerGeneralField(column.Name, Label(column.Name));
+                var displayLabel = Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                    && WorkerContractPresentation.Labels.TryGetValue(column.Name, out var contractLabel)
+                        ? contractLabel
+                        : Label(column.Name);
+                var field = new WorkerGeneralField(column.Name, displayLabel);
                 object? value = null;
                 if (record is not null) record.Values.TryGetValue(column.Name, out value);
                 // Only inherit missing shared fields. Never replace a contract's
@@ -869,21 +884,37 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                     value = SharedContractValue(column.Name);
                 var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
                     ? references : ApprovedOptions(Section.Table, column.Name);
+                if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                    && column.Name.Equals("Division", StringComparison.OrdinalIgnoreCase))
+                {
+                    int? recordEmployer = record is not null
+                        && record.Values.TryGetValue("Employer", out var rawEmp)
+                        && int.TryParse(Convert.ToString(rawEmp, CultureInfo.InvariantCulture),
+                            NumberStyles.Integer, CultureInfo.InvariantCulture, out var empId)
+                        ? empId : null;
+                    coded = DivisionsForEmployer(recordEmployer);
+                }
                 if (record is null && Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
                 {
-                    // New contracts start with code 1 for coded numeric fields.
-                    // Preserve inherited worker gimmicks and other populated shared values.
-                    // Financial amounts are intentionally left unset.
+                    // New contracts use the approved first/neutral option for static coded dropdowns.
+                    // Financial amounts and database reference fields (Employer, Manager, Brand, Moveset) stay unset unless inherited.
                     if (column.Name.Equals("Wage", StringComparison.OrdinalIgnoreCase)
-                        || column.Name.Equals("Downside", StringComparison.OrdinalIgnoreCase))
-                        value = null;
+                        || column.Name.Equals("Downside", StringComparison.OrdinalIgnoreCase)
+                        || column.Name.Equals("BonusAmount", StringComparison.OrdinalIgnoreCase)
+                        || _schema.ReferenceOptions.ContainsKey(column.Name))
+                        value = value is not null && column.Name.Equals("Moveset", StringComparison.OrdinalIgnoreCase)
+                            ? value : null;
                     else if (column.Name.Equals("Wrestler", StringComparison.OrdinalIgnoreCase))
                         value = true;
+                    else if (value is null or DBNull
+                        && WorkerContractPresentation.CodedOptions.ContainsKey(column.Name)
+                        && coded is { Count: > 0 })
+                        value = coded[0].Code;
                     else if (value is null or DBNull
                         && column.Type != typeof(string)
                         && column.Type != typeof(DateTime)
                         && column.Type != typeof(bool))
-                        value = 1;
+                        value = 0;
                 }
                 if (record is null && (Section.Key.Equals("skills", StringComparison.OrdinalIgnoreCase)
                     || Section.Key.Equals("popularity", StringComparison.OrdinalIgnoreCase))

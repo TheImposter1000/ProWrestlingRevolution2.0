@@ -1,8 +1,12 @@
-using System.Windows.Input;
-using System.Windows;
 using PWR.Database;
+using PWR.Editor;
 using PWR.Services;
+using System;
+using System.Windows;
+using System.Windows.Input;
+
 namespace PWR.ViewModels;
+
 public sealed class MainViewModel : ViewModelBase
 {
     private ViewModelBase _currentPage;
@@ -14,17 +18,19 @@ public sealed class MainViewModel : ViewModelBase
             if (Set(ref _currentPage, value))
             {
                 IsEditorFrameworkVisible = value is EditorViewModel;
-                IsWorkerPage = value is WorkerGeneralViewModel or WorkerSectionViewModel;
-                IsFullScreenPage = value is EditorViewModel or WorkerGeneralViewModel or WorkerSectionViewModel;
+                IsWorkerPage = value is WorkerGeneralViewModel or WorkerSectionViewModel or CompanyGeneralViewModel;
+                IsFullScreenPage = value is EditorViewModel or WorkerGeneralViewModel or WorkerSectionViewModel or CompanyGeneralViewModel;
             }
         }
     }
+
     private bool _isFullScreenPage;
     public bool IsFullScreenPage { get => _isFullScreenPage; private set => Set(ref _isFullScreenPage, value); }
     private bool _isWorkerPage;
     public bool IsWorkerPage { get => _isWorkerPage; private set => Set(ref _isWorkerPage, value); }
     private bool _isEditorFrameworkVisible;
     public bool IsEditorFrameworkVisible { get => _isEditorFrameworkVisible; private set => Set(ref _isEditorFrameworkVisible, value); }
+
     public ICommand HomeCommand { get; }
     public ICommand DatabaseCommand { get; }
     public ICommand EditorCommand { get; }
@@ -43,6 +49,7 @@ public sealed class MainViewModel : ViewModelBase
         var editorDatabases = new EditorDatabaseService();
         var editorDialogs = new EditorDialogService(editorDatabases, log);
         var editor = new EditorViewModel(editorDialogs.CreateDatabase, HomeCommand, DatabaseCommand, editorDatabases, database, log);
+
         editor.OpenWorker = uid =>
         {
             if (editor.SelectedDatabase is null)
@@ -92,6 +99,64 @@ public sealed class MainViewModel : ViewModelBase
                     "Worker Editor", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         };
+
+        editor.OpenCompany = uid =>
+        {
+            if (editor.SelectedDatabase is null)
+            {
+                MessageBox.Show("Select an editor database before adding a company.",
+                    "Company Editor", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+            try
+            {
+                var databasePath = editor.SelectedDatabase.DefaultDatabasePath;
+                var general = new CompanyGeneralViewModel(
+                    databasePath, uid,
+                    () => CurrentPage = editor,
+                    () =>
+                    {
+                        editor.RefreshCompanyRecords();
+                        CurrentPage = editor;
+                    });
+                void OpenCompanySection(string sectionKey)
+                {
+                    if (general.CompanyUid is not object companyKey) return;
+                    if (!string.Equals(sectionKey, "contracts", StringComparison.OrdinalIgnoreCase))
+                    {
+                        MessageBox.Show($"The Company {CompanySectionCatalog.Find(sectionKey).Label} screen is next on the build list.",
+                            "Company Editor", MessageBoxButton.OK, MessageBoxImage.Information);
+                        return;
+                    }
+                    try
+                    {
+                        var section = new WorkerSectionViewModel(
+                            databasePath, companyKey, sectionKey,
+                            () => CurrentPage = general,
+                            companyMode: true);
+                        section.NavigateSection = OpenCompanySection;
+                        CurrentPage = section;
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Write("Unable to open company section " + sectionKey, ex);
+                        editor.SetWorkerError(ex.Message);
+                        MessageBox.Show(ex.Message, "Company Editor", MessageBoxButton.OK,
+                            MessageBoxImage.Error);
+                    }
+                }
+                general.NavigateSection = OpenCompanySection;
+                CurrentPage = general;
+            }
+            catch (Exception ex)
+            {
+                log.Write("Unable to open company editor", ex);
+                editor.SetWorkerError(ex.Message);
+                MessageBox.Show("The Company General screen could not open.\n\n" + ex.Message,
+                    "Company Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        };
+
         var newGame = new MenuPageViewModel("New Game", "New game initialization awaits the approved database mapping.", HomeCommand);
         var loadGame = new MenuPageViewModel("Load Game", "Save game loading has not yet been implemented.", HomeCommand);
         OptionsViewModel? options = null;
@@ -100,6 +165,7 @@ public sealed class MainViewModel : ViewModelBase
         var skinSelector = new MenuPageViewModel("Skin Selector", "Skin selection awaits its approved interface and functionality.", returnToOptions);
         var achievements = new MenuPageViewModel("Achievements", "Achievements await their approved specifications.", returnToOptions);
         var credits = new MenuPageViewModel("Credits", "Credits await their approved content.", returnToOptions);
+
         NewGameCommand = new RelayCommand(() => CurrentPage = newGame);
         LoadGameCommand = new RelayCommand(() => CurrentPage = loadGame);
         OptionsCommand = returnToOptions;
@@ -119,5 +185,6 @@ public sealed class MainViewModel : ViewModelBase
             new RelayCommand(exit));
         _currentPage = _home;
     }
+
     private readonly HomeViewModel _home;
 }

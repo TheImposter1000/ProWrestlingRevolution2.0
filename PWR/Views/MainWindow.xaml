@@ -23,6 +23,9 @@
         <DataTemplate DataType="{x:Type vm:WorkerGeneralViewModel}">
             <views:WorkerGeneralView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyGeneralViewModel}">
+            <views:CompanyGeneralView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
             <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ContentControl.Style>

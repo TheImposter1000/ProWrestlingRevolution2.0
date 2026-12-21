@@ -64,8 +64,9 @@
           BorderBrush="#A7A7AF" BorderThickness="1">
             <UniformGrid Rows="1" Columns="5">
                 <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
-                    <TextBlock Text="COMPANY" VerticalAlignment="Center" TextAlignment="Center"
-       FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
+                    <TextBlock Text="{Binding ContractSelectionColumnHeader, FallbackValue='COMPANY'}"
+                               VerticalAlignment="Center" TextAlignment="Center"
+                               FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White"/>
                 </Border>
                 <Border BorderBrush="#84858B" BorderThickness="0,0,1,0" Background="#292A32">
                     <TextBlock Text="CONTRACT TYPE" VerticalAlignment="Center" TextAlignment="Center"
