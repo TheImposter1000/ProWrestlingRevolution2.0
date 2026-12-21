@@ -358,6 +358,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             {
                 ["Attribute"] = code
             };
+            if (_schema.Columns.Any(column => column.Name.Equals("Attribute Name",
+                    StringComparison.OrdinalIgnoreCase))
+                && WorkerAttributeRegistry.Definitions.TryGetValue(code, out var definition))
+                edits["Attribute Name"] = definition.Name;
             foreach (var (column, selected) in new[] { ("Hidden", NewAttributeHidden),
                          ("Permanent", NewAttributePermanent) })
                 if (_schema.Columns.Any(item => item.Name.Equals(column, StringComparison.OrdinalIgnoreCase)))
