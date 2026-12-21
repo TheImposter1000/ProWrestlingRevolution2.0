@@ -219,6 +219,25 @@ public sealed class WorkerSectionDatabaseService
         {
             columns = Columns(connection, section.Table);
         }
+        catch (OleDbException) when (section.Key == "alteregos"
+            && !section.Table.Equals("tblAlternate", StringComparison.OrdinalIgnoreCase))
+        {
+            // Existing PWR default databases name this table tblAlternate.
+            // Prefer the configured name if present, but safely support the
+            // installed name without changing any table, columns, or records.
+            var fallback = section with { Table = "tblAlternate" };
+            try
+            {
+                columns = Columns(connection, fallback.Table);
+                section = fallback; // Save and Delete must use the resolved table.
+            }
+            catch (OleDbException)
+            {
+                return new WorkerSectionData(section, "", "", [], [],
+                    section.Label + " is unavailable because neither "
+                    + section.Table + " nor tblAlternate is in the selected database.");
+            }
+        }
         catch (OleDbException)
         {
             return new WorkerSectionData(section, "", "", [], [],
