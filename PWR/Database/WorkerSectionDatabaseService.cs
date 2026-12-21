@@ -203,9 +203,21 @@ public sealed class WorkerSectionDatabaseService
                 ?? columns.FirstOrDefault(c => c.IsKey &&
                     !c.Name.Equals(foreignKey, StringComparison.OrdinalIgnoreCase))?.Name
             : FindColumn(columns, foreignKey);
+        if (section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase))
+        {
+            // The actual Access schema is UID, WorkerUID, Attribute, Hidden,
+            // Permanent and Strutter. UID identifies the assignment.
+            rowKey = FindColumn(columns, "UID");
+            if (rowKey is null || !columns.Any(c =>
+                    c.Name.Equals("Attribute", StringComparison.OrdinalIgnoreCase)))
+                return new WorkerSectionData(section, "", foreignKey, columns, [],
+                    "tblAttribute must contain UID and Attribute. Detected columns: "
+                    + string.Join(", ", columns.Select(c => c.Name)));
+        }
         if (rowKey is null)
             return new WorkerSectionData(section, "", foreignKey, columns, [],
-                section.Table + " has no verified record key. Editing is disabled to protect the database.");
+                section.Table + " has no verified record key. Detected columns: "
+                + string.Join(", ", columns.Select(c => c.Name)));
 
         var records = new List<WorkerSectionRow>();
         using var command = connection.CreateCommand();
@@ -225,7 +237,7 @@ public sealed class WorkerSectionDatabaseService
                 .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value))
                 ?? section.Label + " #" + Convert.ToString(key, CultureInfo.InvariantCulture);
             if (section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase)
-                && values.TryGetValue("AttributeUID", out var rawAttribute)
+                && values.TryGetValue("Attribute", out var rawAttribute)
                 && int.TryParse(Convert.ToString(rawAttribute, CultureInfo.InvariantCulture),
                     out var attributeCode)
                 && PWR.Gameplay.Attributes.WorkerAttributeRegistry.Definitions.TryGetValue(
