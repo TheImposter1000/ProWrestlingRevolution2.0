@@ -313,7 +313,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         get
         {
-            if (SelectedRecord?.Values.TryGetValue("AttributeUID", out var raw) != true
+            if (SelectedRecord?.Values.TryGetValue("Attribute", out var raw) != true
                 || !int.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture), out var code)
                 || !WorkerAttributeRegistry.Definitions.TryGetValue(code, out var definition))
                 return "";
@@ -344,7 +344,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         if (!Section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase)
             || AvailableAttributeCode is not int code || !Available) return;
-        if (Records.Any(row => row.Values.TryGetValue("AttributeUID", out var value)
+        if (Records.Any(row => row.Values.TryGetValue("Attribute", out var value)
             && int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), out var existing)
             && existing == code))
         {
@@ -356,7 +356,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         {
             var edits = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase)
             {
-                ["AttributeUID"] = code
+                ["Attribute"] = code
             };
             foreach (var (column, selected) in new[] { ("Hidden", NewAttributeHidden),
                          ("Permanent", NewAttributePermanent) })
@@ -465,12 +465,12 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 ];
         }
         if (table.Equals("tblAttribute", StringComparison.OrdinalIgnoreCase)
-            && field.Equals("AttributeUID", StringComparison.OrdinalIgnoreCase))
+            && field.Equals("Attribute", StringComparison.OrdinalIgnoreCase))
             return WorkerAttributeRegistry.Definitions.Values
                 .OrderBy(definition => definition.Category)
-                .ThenBy(definition => definition.Name, StringComparer.OrdinalIgnoreCase)
+                 .ThenBy(definition => definition.AttributeUID)
                 .Select(definition => new WorkerOption(definition.AttributeUID,
-                    $"{definition.AttributeUID}: {definition.Name}"))
+                    definition.Name))
                 .ToArray();
 
         IReadOnlyDictionary<string, WorkerDropdownDefinition>? definitions =
@@ -665,7 +665,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     {
         if (!Section.Key.Equals("attributes", StringComparison.OrdinalIgnoreCase)) return;
         var selected = Fields.FirstOrDefault(entry =>
-            entry.Column.Equals("AttributeUID", StringComparison.OrdinalIgnoreCase));
+            entry.Column.Equals("Attribute", StringComparison.OrdinalIgnoreCase));
         if (selected is null || (SelectedRecord is not null && !selected.IsDirty)) return;
         if (!int.TryParse(selected.Text, NumberStyles.Integer, CultureInfo.InvariantCulture,
                 out var code) || !WorkerAttributeRegistry.Definitions.ContainsKey(code))
@@ -673,7 +673,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         foreach (var row in Records)
         {
             if (SelectedRecord is not null && Equals(row.Key, SelectedRecord.Key)) continue;
-            if (!row.Values.TryGetValue("AttributeUID", out var raw) || raw is null) continue;
+            if (!row.Values.TryGetValue("Attribute", out var raw) || raw is null) continue;
             var other = Convert.ToInt32(raw, CultureInfo.InvariantCulture);
             if (other == code)
                 throw new InvalidOperationException("The worker already has this attribute.");
