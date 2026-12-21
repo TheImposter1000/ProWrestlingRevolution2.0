@@ -18,7 +18,7 @@ public sealed class WorkerSectionPortTests
         Assert.IsTrue(sections.Any(s => s.Key == "attributes" && s.Table == "tblAttribute"));
         Assert.IsTrue(sections.Any(s => s.Key == "popularity" && s.Table == "tblWorkerPopularity"));
         Assert.IsTrue(sections.Any(s => s.Key == "business" && s.Table == "tblWorkerBusinessSkills"));
-        Assert.IsTrue(sections.Any(s => s.Key == "alteregos" && s.Table == "tblAlternative"));
+        Assert.IsTrue(sections.Any(s => s.Key == "alteregos" && s.Table == "tblAlternate"));
         Assert.IsTrue(sections.Any(s => s.Key == "contracts" && s.Table == "tblContract"));
         Assert.IsTrue(sections.Any(s => s.Key == "jobhistory" && s.Table == "tblJobHistory"));
         Assert.IsTrue(sections.Any(s => s.Key == "businesshistory" && s.Table == "tblBusinessHistory"));
