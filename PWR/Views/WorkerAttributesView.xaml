@@ -117,7 +117,7 @@
         <TextBlock Canvas.Left="36" Canvas.Top="150" Width="504" Text="ATTRIBUTE DETAILS"
                    FontFamily="{StaticResource HeaderFont}" FontSize="18" Foreground="White" TextAlignment="Center"/>
         <TextBlock Canvas.Left="44" Canvas.Top="198" Width="492" Height="130"
-                   Text="Select an attribute in Current Attributes to inspect or edit its settings, or click Add Attribute to assign a new one."
+                   Text="{Binding AvailableAttributeDescription}"
                    TextWrapping="Wrap" FontSize="14" Foreground="#C8C9CE"/>
 
         <CheckBox Canvas.Left="28" Canvas.Top="368" Width="520" Height="30"
@@ -150,7 +150,7 @@
                    FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
 
         <TextBlock Canvas.Left="1010" Canvas.Top="100" Width="590" Height="210"
-                   Text="Select a current attribute to edit its visibility and permanence."
+                   Text="{Binding CurrentAttributeDescription}"
                    Foreground="#C8C9CE" FontSize="14" TextWrapping="Wrap"/>
         <CheckBox Canvas.Left="1010" Canvas.Top="368" Width="520" Height="30"
                   Content="Hidden in game"
