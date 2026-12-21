@@ -136,12 +136,30 @@
         <TextBlock Canvas.Left="1002" Canvas.Top="32" Width="638" Text="SELECTED ATTRIBUTE"
                    FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
 
-        <ScrollViewer Canvas.Left="1010" Canvas.Top="88" Width="622" Height="250"
-                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Fields}"
-                          ItemTemplate="{StaticResource AttrField}"
-                          ItemsPanel="{StaticResource AttrWrap}"/>
-        </ScrollViewer>
+        <!-- Explicit attribute selector and persisted assignment flags. -->
+        <TextBlock Canvas.Left="1010" Canvas.Top="92" Text="ATTRIBUTE"
+                   FontSize="13" Foreground="#D8D9DC"/>
+        <ComboBox Canvas.Left="1010" Canvas.Top="116" Width="590" Height="34"
+                  Style="{StaticResource AttrCombo}"
+                  ItemsSource="{Binding FieldMap[AttributeUID].CodeOptions}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding FieldMap[AttributeUID].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  IsEnabled="{Binding FieldMap[AttributeUID].Available}"/>
+        <TextBlock Canvas.Left="1010" Canvas.Top="162" Width="590" Text="Choose an attribute from the complete PWR attribute catalogue."
+                   TextWrapping="Wrap" FontSize="13" Foreground="#BFC0C6"/>
+        <CheckBox Canvas.Left="1010" Canvas.Top="218" Width="580" Height="30"
+                  Content="Hidden in game"
+                  IsChecked="{Binding FieldMap[Hidden].Checked, Mode=TwoWay}"
+                  IsEnabled="{Binding FieldMap[Hidden].Available}"
+                  Style="{StaticResource PwrCheckBox}"/>
+        <CheckBox Canvas.Left="1010" Canvas.Top="260" Width="580" Height="30"
+                  Content="Permanent"
+                  IsChecked="{Binding FieldMap[Permanent].Checked, Mode=TwoWay}"
+                  IsEnabled="{Binding FieldMap[Permanent].Available}"
+                  Style="{StaticResource PwrCheckBox}"/>
+        <TextBlock Canvas.Left="1010" Canvas.Top="306" Width="590" Height="48"
+                   Text="Hidden controls in-game visibility. Permanent prevents normal gameplay removal."
+                   TextWrapping="Wrap" FontSize="13" Foreground="#BFC0C6"/>
 
         <Button Canvas.Left="1002" Canvas.Top="370" Width="190" Height="34"
                 Content="REMOVE ATTRIBUTE" FontSize="13"
