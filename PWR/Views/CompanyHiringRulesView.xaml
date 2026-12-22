@@ -1,0 +1,98 @@
+﻿<UserControl x:Class="PWR.Views.CompanyHiringRulesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             Width="1672" Height="941" Background="#0B0C11" Foreground="White"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <Style x:Key="RuleLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FFE8E8E8" />
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941">
+        <Image Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
+               Source="{x:Static services:SkinAssets.GenericScreen4Background}"
+               Stretch="Fill" IsHitTestVisible="False" />
+
+        <!-- Left Panel: Rules List -->
+        <TextBlock Canvas.Left="234" Canvas.Top="188" Width="320" Height="28"
+                   Text="HIRING RULES" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#FFF5F5F5" />
+
+        <ListBox Canvas.Left="234" Canvas.Top="238" Width="482" Height="442"
+                 Background="#121318" BorderBrush="#3C3E46" BorderThickness="1" Foreground="White"
+                 ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="8,6">
+                        <TextBlock Text="{Binding DisplayName}" FontFamily="{StaticResource HeaderFont}" FontSize="16" Foreground="White" />
+                        <TextBlock Text="{Binding Subtitle}" FontFamily="{StaticResource BodyFont}" FontSize="12" Foreground="#FFB8BCC4" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Button Canvas.Left="234" Canvas.Top="696" Width="232" Height="36"
+                Content="Add Rule" Style="{StaticResource PwrBoxButton}" Command="{Binding AddCommand}" />
+        <Button Canvas.Left="484" Canvas.Top="696" Width="232" Height="36"
+                Content="Delete" Style="{StaticResource PwrBoxButton}" Command="{Binding DeleteCommand}"
+                IsEnabled="{Binding CanDelete}" />
+
+        <!-- Right Panel: Rule Details -->
+        <TextBlock Canvas.Left="768" Canvas.Top="188" Width="320" Height="28"
+                   Text="RULE DETAILS" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="#FFF5F5F5" />
+
+        <TextBlock Canvas.Left="786" Canvas.Top="282" Width="168" Height="22" Text="Rule Name" Style="{StaticResource RuleLabel}" />
+        <TextBox Canvas.Left="960" Canvas.Top="276" Width="460" Height="32" Style="{StaticResource PwrTextField}"
+                 Text="{Binding RuleName.Text, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="786" Canvas.Top="362" Width="168" Height="22" Text="Rule Type" Style="{StaticResource RuleLabel}" />
+        <ComboBox Canvas.Left="960" Canvas.Top="356" Width="460" Height="32" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding RuleType.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding RuleType.SelectedCode}" />
+
+        <TextBlock Canvas.Left="786" Canvas.Top="442" Width="168" Height="22" Text="Rule Value" Style="{StaticResource RuleLabel}" />
+        <TextBox Canvas.Left="960" Canvas.Top="436" Width="460" Height="32" Style="{StaticResource PwrTextField}"
+                 Text="{Binding RuleValue.Text, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="786" Canvas.Top="522" Width="168" Height="22" Text="Gender Applicability" Style="{StaticResource RuleLabel}" />
+        <ComboBox Canvas.Left="960" Canvas.Top="516" Width="460" Height="32" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding GenderApplicability.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding GenderApplicability.SelectedCode}" />
+
+        <!-- Bottom Bar -->
+        <Button x:Name="CompanySectionsButton"
+                Canvas.Left="216" Canvas.Top="796" Width="190" Height="36"
+                Content="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
+                FontSize="13" Style="{StaticResource PwrBoxButton}" Click="CompanySections_Click" />
+
+        <Popup x:Name="CompanySectionsPopup" Placement="Top" StaysOpen="False" AllowsTransparency="True">
+            <Border Width="241" Background="#17181D" BorderBrush="#47494F" BorderThickness="1" Padding="10,8">
+                <StackPanel>
+                    <TextBlock Text="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
+                               FontFamily="{StaticResource HeaderFont}" FontSize="19"
+                               TextAlignment="Center" Foreground="White" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Navigation}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Label}" Command="{Binding Command}"
+                                        Style="{StaticResource PwrBoxButton}" Width="211" Height="34" FontSize="14" Margin="0,0,0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <TextBlock Canvas.Left="424" Canvas.Top="806" Width="690" Height="22"
+                   Text="{Binding Status}" FontSize="13" Foreground="#FFDADADA" TextTrimming="CharacterEllipsis" />
+
+        <Button Canvas.Left="1136" Canvas.Top="796" Width="154" Height="36"
+                Content="Save" Style="{StaticResource PwrBoxButton}" Command="{Binding SaveCommand}" />
+        <Button Canvas.Left="1302" Canvas.Top="796" Width="154" Height="36"
+                Content="Back" Style="{StaticResource PwrBoxButton}" Command="{Binding BackCommand}" />
+    </Canvas>
+</UserControl>

@@ -797,7 +797,10 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         _database = new WorkerSectionDatabaseService(databasePath);
         _workerUid = workerUid ?? throw new ArgumentNullException(nameof(workerUid));
         _companyMode = companyMode;
-        Section = WorkerSectionCatalog.Find(sectionKey);
+        var resolvedSection = WorkerSectionCatalog.Find(sectionKey);
+        Section = companyMode && resolvedSection.Key.Equals("popularity", StringComparison.OrdinalIgnoreCase)
+            ? resolvedSection with { Table = "tblCompanyPopularity" }
+            : resolvedSection;
         _back = back;
         _schema = new WorkerSectionData(Section, "", "", [], [],
             "This section has not been loaded.");

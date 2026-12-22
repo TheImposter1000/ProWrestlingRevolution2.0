@@ -419,7 +419,9 @@ public sealed class WorkerSectionDatabaseService
                 ? FindColumn(columns, "Employee", "WorkerUID", "WorkerID", "WorkerId")
                 : section.MultipleRecords
                     ? FindColumn(columns, "WorkerUID", "Worker", "WorkerID", "WorkerId", "Wrestler")
-                    : FindColumn(columns, "WorkerUID", "UID", "WorkerID"));
+                    : companyMode
+                        ? FindColumn(columns, "FedUID", "CompanyUID", "WorkerUID", "UID", "WorkerID")
+                        : FindColumn(columns, "WorkerUID", "UID", "WorkerID"));
         if (foreignKey is null)
             return new WorkerSectionData(section, "", "", columns, [],
                 section.Table + " has no verified worker identity column. No records were changed.");

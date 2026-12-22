@@ -170,7 +170,49 @@ public sealed class MainViewModel : ViewModelBase
                                 CurrentPage = stables;
                                 return;
 
+                            case "titlebelts":
+                            case "titles":
+                            case "belts":
+                                var titleBelts = new CompanyTitleBeltsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                titleBelts.NavigateSection = OpenCompanySection;
+                                CurrentPage = titleBelts;
+                                return;
+
+                            case "brands":
+                                var brands = new CompanyBrandsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                brands.NavigateSection = OpenCompanySection;
+                                CurrentPage = brands;
+                                return;
+
+                            case "divisions":
+                                var divisions = new CompanyDivisionsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                divisions.NavigateSection = OpenCompanySection;
+                                CurrentPage = divisions;
+                                return;
+
+                            case "schedule":
+                                var schedule = new CompanyScheduleViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                schedule.NavigateSection = OpenCompanySection;
+                                CurrentPage = schedule;
+                                return;
+
+                            case "hiring":
+                            case "hiringrules":
+                            case "hiring_rules":
+                                var hiring = new CompanyHiringRulesViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                hiring.NavigateSection = OpenCompanySection;
+                                CurrentPage = hiring;
+                                return;
+
+                            case "production":
+                            case "deptproduction":
+                                var production = new CompanyProductionViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                production.NavigateSection = OpenCompanySection;
+                                CurrentPage = production;
+                                return;
+
                             case "contracts":
+                            case "popularity":
                                 var contracts = new WorkerSectionViewModel(
                                     databasePath, companyKey, sectionKey,
                                     () => CurrentPage = general,

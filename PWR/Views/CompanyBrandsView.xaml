@@ -1,0 +1,170 @@
+﻿<UserControl x:Class="PWR.Views.CompanyBrandsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             Width="1672" Height="941" Background="#0B0C11" Foreground="White"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <Style x:Key="BrandPanelTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="Foreground" Value="#FFF5F5F5" />
+        </Style>
+
+        <Style x:Key="BrandLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FFE8E8E8" />
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941">
+        <!-- Background -->
+        <Image Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
+               Source="{x:Static services:SkinAssets.CompanyBrandsEditorBackground}"
+               Stretch="Fill" IsHitTestVisible="False" />
+
+        <!-- ==================== PANEL HEADERS ==================== -->
+        <TextBlock Canvas.Left="164" Canvas.Top="148" Width="320" Height="28" Text="BRANDS" Style="{StaticResource BrandPanelTitle}" />
+        <TextBlock Canvas.Left="598" Canvas.Top="148" Width="420" Height="28" Text="BRAND DETAILS" Style="{StaticResource BrandPanelTitle}" />
+
+        <!-- ==================== LEFT PANEL: BRAND LIST ==================== -->
+        <ListBox Canvas.Left="164" Canvas.Top="198" Width="384" Height="524"
+                 Background="#121318" BorderBrush="#3C3E46" BorderThickness="1" Foreground="White"
+                 ItemsSource="{Binding Brands}" SelectedItem="{Binding SelectedBrand}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="8,6">
+                        <TextBlock Text="{Binding DisplayName}" FontFamily="{StaticResource HeaderFont}" FontSize="16" Foreground="White" />
+                        <TextBlock Text="{Binding Subtitle}" FontFamily="{StaticResource BodyFont}" FontSize="12" Foreground="#FFB8BCC4" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Button Canvas.Left="164" Canvas.Top="736" Width="184" Height="36"
+                Content="Add Brand" Style="{StaticResource PwrBoxButton}" Command="{Binding AddCommand}" />
+        <Button Canvas.Left="364" Canvas.Top="736" Width="184" Height="36"
+                Content="Delete" Style="{StaticResource PwrBoxButton}" Command="{Binding DeleteCommand}"
+                IsEnabled="{Binding CanDelete}" />
+
+        <!-- ==================== RIGHT PANEL: LOGO & BACKDROP SQUARES ==================== -->
+        <Image Canvas.Left="603" Canvas.Top="201" Width="150" Height="150" Stretch="Uniform">
+            <Image.Style>
+                <Style TargetType="Image">
+                    <Setter Property="Source" Value="{Binding LogoImage}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding LogoImage}" Value="{x:Null}">
+                            <Setter Property="Source" Value="{x:Static services:SkinAssets.Placeholder}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Image.Style>
+        </Image>
+
+        <TextBox Canvas.Left="601" Canvas.Top="362" Width="114" Height="28" Style="{StaticResource PwrTextField}"
+                 Text="{Binding Logo.Text, UpdateSourceTrigger=PropertyChanged}"
+                 ToolTip="Brand Logo filename (Pictures/Brands/)" />
+        <Button Canvas.Left="719" Canvas.Top="362" Width="35" Height="28" Content="..." FontSize="12"
+                Style="{StaticResource PwrBoxButton}" Command="{Binding BrowseLogoCommand}" />
+
+        <Image Canvas.Left="773" Canvas.Top="201" Width="150" Height="150" Stretch="Uniform">
+            <Image.Style>
+                <Style TargetType="Image">
+                    <Setter Property="Source" Value="{Binding BackdropImage}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding BackdropImage}" Value="{x:Null}">
+                            <Setter Property="Source" Value="{x:Static services:SkinAssets.Placeholder}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Image.Style>
+        </Image>
+
+        <TextBox Canvas.Left="771" Canvas.Top="362" Width="114" Height="28" Style="{StaticResource PwrTextField}"
+                 Text="{Binding Backdrop.Text, UpdateSourceTrigger=PropertyChanged}"
+                 ToolTip="Brand Backdrop filename (Pictures/Brand_Backdrops/)" />
+        <Button Canvas.Left="889" Canvas.Top="362" Width="35" Height="28" Content="..." FontSize="12"
+                Style="{StaticResource PwrBoxButton}" Command="{Binding BrowseBackdropCommand}" />
+
+        <!-- ==================== RIGHT PANEL: IDENTITY FIELDS ==================== -->
+        <TextBlock Canvas.Left="954" Canvas.Top="214" Width="120" Height="22" Text="Brand Name" Style="{StaticResource BrandLabel}" />
+        <TextBox Canvas.Left="1080" Canvas.Top="209" Width="424" Height="30" Style="{StaticResource PwrTextField}"
+                 Text="{Binding BrandName.Text, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="954" Canvas.Top="268" Width="120" Height="22" Text="Brand Level" Style="{StaticResource BrandLabel}" />
+        <ComboBox Canvas.Left="1080" Canvas.Top="263" Width="424" Height="30" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding BrandLevel.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding BrandLevel.SelectedCode}" />
+
+        <TextBlock Canvas.Left="954" Canvas.Top="322" Width="120" Height="22" Text="Brand Focus" Style="{StaticResource BrandLabel}" />
+        <ComboBox Canvas.Left="1080" Canvas.Top="317" Width="424" Height="30" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding BrandFocus.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding BrandFocus.SelectedCode}" />
+
+        <!-- ==================== RIGHT PANEL: PRODUCT & ANNOUNCERS ==================== -->
+        <TextBlock Canvas.Left="602" Canvas.Top="440" Width="154" Height="22" Text="Product Preset" Style="{StaticResource BrandLabel}" />
+        <ComboBox Canvas.Left="762" Canvas.Top="435" Width="272" Height="30" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ProductPreset.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding ProductPreset.SelectedCode}" />
+
+        <TextBlock Canvas.Left="602" Canvas.Top="498" Width="154" Height="22" Text="Crowd Expressiveness" Style="{StaticResource BrandLabel}" />
+        <ComboBox Canvas.Left="762" Canvas.Top="493" Width="272" Height="30" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding CrowdExpressiveness.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding CrowdExpressiveness.SelectedCode}" />
+
+        <TextBlock Canvas.Left="602" Canvas.Top="556" Width="154" Height="22" Text="Crowd Temperament" Style="{StaticResource BrandLabel}" />
+        <ComboBox Canvas.Left="762" Canvas.Top="551" Width="272" Height="30" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding CrowdTemperament.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding CrowdTemperament.SelectedCode}" />
+
+        <TextBlock Canvas.Left="1072" Canvas.Top="440" Width="110" Height="22" Text="Announcer 1" Style="{StaticResource BrandLabel}" />
+        <ComboBox Canvas.Left="1188" Canvas.Top="435" Width="316" Height="30" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Announcer1.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding Announcer1.SelectedCode}" />
+
+        <TextBlock Canvas.Left="1072" Canvas.Top="498" Width="110" Height="22" Text="Announcer 2" Style="{StaticResource BrandLabel}" />
+        <ComboBox Canvas.Left="1188" Canvas.Top="493" Width="316" Height="30" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Announcer2.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding Announcer2.SelectedCode}" />
+
+        <TextBlock Canvas.Left="1072" Canvas.Top="556" Width="110" Height="22" Text="Announcer 3" Style="{StaticResource BrandLabel}" />
+        <ComboBox Canvas.Left="1188" Canvas.Top="551" Width="316" Height="30" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Announcer3.Options}" DisplayMemberPath="Label" SelectedValuePath="Code"
+                  SelectedValue="{Binding Announcer3.SelectedCode}" />
+
+        <!-- ==================== BOTTOM BAR ==================== -->
+        <Button x:Name="CompanySectionsButton"
+                Canvas.Left="148" Canvas.Top="826" Width="190" Height="36"
+                Content="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
+                FontSize="13" Style="{StaticResource PwrBoxButton}" Click="CompanySections_Click" />
+
+        <Popup x:Name="CompanySectionsPopup"
+               Placement="Top" StaysOpen="False" AllowsTransparency="True">
+            <Border Width="241" Background="#17181D" BorderBrush="#47494F" BorderThickness="1" Padding="10,8">
+                <StackPanel>
+                    <TextBlock Text="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
+                               FontFamily="{StaticResource HeaderFont}" FontSize="19"
+                               TextAlignment="Center" Foreground="White" Margin="0,0,0,8" />
+                    <ItemsControl ItemsSource="{Binding Navigation}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Label}" Command="{Binding Command}"
+                                        Style="{StaticResource PwrBoxButton}" Width="211" Height="34" FontSize="14" Margin="0,0,0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <TextBlock Canvas.Left="356" Canvas.Top="836" Width="820" Height="22"
+                   Text="{Binding Status}" FontSize="13" Foreground="#FFDADADA" TextTrimming="CharacterEllipsis" />
+
+        <Button Canvas.Left="1200" Canvas.Top="826" Width="154" Height="36"
+                Content="Save" Style="{StaticResource PwrBoxButton}" Command="{Binding SaveCommand}" />
+        <Button Canvas.Left="1370" Canvas.Top="826" Width="154" Height="36"
+                Content="Back" Style="{StaticResource PwrBoxButton}" Command="{Binding BackCommand}" />
+    </Canvas>
+</UserControl>

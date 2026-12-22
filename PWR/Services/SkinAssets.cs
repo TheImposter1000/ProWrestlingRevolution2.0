@@ -43,37 +43,46 @@ public static class SkinAssets
     public static BitmapSource? TextField360Focused => Load("Buttons", "PWR_TextField_Focused_360x32.png");
     public static BitmapSource? TextField360Disabled => Load("Buttons", "PWR_TextField_Disabled_360x32.png");
     public static BitmapSource? TextField360Readonly => Load("Buttons", "PWR_TextField_Readonly_360x32.png");
-
     public static BitmapSource? TextField480Normal => Load("Buttons", "PWR_TextField_Normal_480x32.png");
     public static BitmapSource? TextField480Focused => Load("Buttons", "PWR_TextField_Focused_480x32.png");
     public static BitmapSource? TextField480Disabled => Load("Buttons", "PWR_TextField_Disabled_480x32.png");
     public static BitmapSource? TextField480Readonly => Load("Buttons", "PWR_TextField_Readonly_480x32.png");
-
     public static BitmapSource? TextField600Normal => Load("Buttons", "PWR_TextField_Normal_600x32.png");
     public static BitmapSource? TextField600Focused => Load("Buttons", "PWR_TextField_Focused_600x32.png");
     public static BitmapSource? TextField600Disabled => Load("Buttons", "PWR_TextField_Disabled_600x32.png");
     public static BitmapSource? TextField600Readonly => Load("Buttons", "PWR_TextField_Readonly_600x32.png");
-
     // Extended Dropdowns (360, 480, 600)
     public static BitmapSource? Dropdown360Normal => Load("Buttons", "PWR_Dropdown_Normal_360x32.png");
     public static BitmapSource? Dropdown360Focused => Load("Buttons", "PWR_Dropdown_Focused_360x32.png");
     public static BitmapSource? Dropdown360Disabled => Load("Buttons", "PWR_Dropdown_Disabled_360x32.png");
-
     public static BitmapSource? Dropdown480Normal => Load("Buttons", "PWR_Dropdown_Normal_480x32.png");
     public static BitmapSource? Dropdown480Focused => Load("Buttons", "PWR_Dropdown_Focused_480x32.png");
     public static BitmapSource? Dropdown480Disabled => Load("Buttons", "PWR_Dropdown_Disabled_480x32.png");
-
     public static BitmapSource? Dropdown600Normal => Load("Buttons", "PWR_Dropdown_Normal_600x32.png");
     public static BitmapSource? Dropdown600Focused => Load("Buttons", "PWR_Dropdown_Focused_600x32.png");
     public static BitmapSource? Dropdown600Disabled => Load("Buttons", "PWR_Dropdown_Disabled_600x32.png");
-
     // Extended Multiline (640x180, 900x200)
     public static BitmapSource? Multiline640Normal => Load("Buttons", "PWR_Multiline_Normal_640x180.png");
     public static BitmapSource? Multiline640Focused => Load("Buttons", "PWR_Multiline_Focused_640x180.png");
-
     public static BitmapSource? Multiline900Normal => Load("Buttons", "PWR_Multiline_Normal_900x200.png");
     public static BitmapSource? Multiline900Focused => Load("Buttons", "PWR_Multiline_Focused_900x200.png");
-
+    // Sliders (Skins/Buttons/)
+    public static BitmapSource? SliderTrackNormal200 => Load("Buttons", "PWR_Slider_Track_Normal_200x10.png");
+    public static BitmapSource? SliderTrackNormal280 => Load("Buttons", "PWR_Slider_Track_Normal_280x10.png");
+    public static BitmapSource? SliderTrackNormal360 => Load("Buttons", "PWR_Slider_Track_Normal_360x10.png");
+    public static BitmapSource? SliderTrackDisabled200 => Load("Buttons", "PWR_Slider_Track_Disabled_200x10.png");
+    public static BitmapSource? SliderTrackDisabled280 => Load("Buttons", "PWR_Slider_Track_Disabled_280x10.png");
+    public static BitmapSource? SliderTrackDisabled360 => Load("Buttons", "PWR_Slider_Track_Disabled_360x10.png");
+    public static BitmapSource? SliderFillActive200 => Load("Buttons", "PWR_Slider_Fill_Active_200x10.png");
+    public static BitmapSource? SliderFillActive280 => Load("Buttons", "PWR_Slider_Fill_Active_280x10.png");
+    public static BitmapSource? SliderFillActive360 => Load("Buttons", "PWR_Slider_Fill_Active_360x10.png");
+    public static BitmapSource? SliderFillDisabled200 => Load("Buttons", "PWR_Slider_Fill_Disabled_200x10.png");
+    public static BitmapSource? SliderFillDisabled280 => Load("Buttons", "PWR_Slider_Fill_Disabled_280x10.png");
+    public static BitmapSource? SliderFillDisabled360 => Load("Buttons", "PWR_Slider_Fill_Disabled_360x10.png");
+    public static BitmapSource? SliderThumbNormal => Load("Buttons", "PWR_Slider_Thumb_Normal_16x26.png");
+    public static BitmapSource? SliderThumbHover => Load("Buttons", "PWR_Slider_Thumb_Hover_16x26.png");
+    public static BitmapSource? SliderThumbPressed => Load("Buttons", "PWR_Slider_Thumb_Pressed_16x26.png");
+    public static BitmapSource? SliderThumbDisabled => Load("Buttons", "PWR_Slider_Thumb_Disabled_16x26.png");
     public static BitmapSource? NavigationSidebar { get; } = Load("SideBars", "TitleScreen.png");
     public static BitmapSource? NavigationSidebarBack { get; } = Load("SideBars", "TitleScreen_Alt.png");
     public static BitmapSource? NavigationTopBar { get; } = Load("TopBars", "TitleScreen.png");
@@ -95,7 +104,12 @@ public static class SkinAssets
     public static BitmapSource? CompanyTVShowBackground => Load("Backgrounds", "TV_Editor.png");
     public static BitmapSource? CompanyTagTeamBackground => Load("Backgrounds", "TagTeam_Editor.png");
     public static BitmapSource? CompanyStableBackground => Load("Backgrounds", "Stable_Editor.png");
-
+    public static BitmapSource? TitleBeltEditorBackground => Load("Backgrounds", "TitleBelt_Editor.png");
+    public static BitmapSource? CompanyBrandsEditorBackground => Load("Backgrounds", "CompanyBrands_Editor.png");
+    public static BitmapSource? GenericScreen2Background => Load("Backgrounds", "Generic_Screen #2.png");
+    public static BitmapSource? GenericScreen3Background => Load("Backgrounds", "Generic_Screen #3.png");
+    public static BitmapSource? GenericScreen4Background => Load("Backgrounds", "Generic_Screen #4.png");
+    public static BitmapSource? GeneralScreenBackground => Load("Backgrounds", "GeneralScreen.png");
 
     private static BitmapSource? Load(string folder, string name)
     {

@@ -26,6 +26,8 @@ public sealed record CompanyRecordData(
     IReadOnlyList<WorkerOption> Brands,
     IReadOnlyList<WorkerOption> Venues,
     IReadOnlyList<WorkerOption> TVShows,
+    IReadOnlyList<WorkerOption>? Companies = null,
+    IReadOnlyList<WorkerOption>? Events = null,
     string? Error = null)
 {
     public bool Available => Error is null;
@@ -101,6 +103,8 @@ public sealed class CompanyRecordsDatabaseService
             var brands = ReadOptions(connection, "tblCompanyBrand", ["UID", "ID"], ["BrandName", "Name"], "FedUID", companyUid);
             var venues = ReadOptions(connection, "tblVenuesAndLocations", ["UID", "VenueUID", "ID"], ["Name", "VenueName"], null, null, "Anywhere");
             var tvShows = ReadOptions(connection, "tblTVShow", ["UID", "ID"], ["Name"], "FedUID", companyUid);
+            var companies = ReadOptions(connection, "tblCompany", ["UID", "FedUID", "ID"], ["Name", "Initials"], null, null);
+            var events = ReadOptions(connection, "tblEvent", ["UID", "ID"], ["Name"], "FedUID", companyUid);
 
             var rows = new List<CompanyRecordRow>();
             var companyColInfo = columns.First(c => c.Name.Equals(companyCol, StringComparison.OrdinalIgnoreCase));
@@ -131,7 +135,7 @@ public sealed class CompanyRecordsDatabaseService
 
             return new CompanyRecordData(
                 tableName, keyCol, companyCol, multipleRecords, companyName,
-                columns, rows, workers, brands, venues, tvShows);
+                columns, rows, workers, brands, venues, tvShows, companies, events);
         }
         catch (Exception ex)
         {
@@ -139,6 +143,7 @@ public sealed class CompanyRecordsDatabaseService
                 tableName, multipleRecords ? "UID" : "FedUID", "FedUID", multipleRecords, "Company",
                 [], [], [new WorkerOption(0, "None")], [new WorkerOption(0, "None")],
                 [new WorkerOption(0, "Anywhere")], [new WorkerOption(0, "None")],
+                [new WorkerOption(0, "None")], [new WorkerOption(0, "None")],
                 $"Unable to load {tableName}: {ex.Message}");
         }
     }
@@ -370,7 +375,7 @@ public sealed class CompanyRecordsDatabaseService
             return null;
         }
 
-        return Pick("Name", "TeamName", "RecordName", "StyleName")
+        return Pick("TitleName", "BrandName", "Name", "TeamName", "RecordName", "StyleName")
             ?? $"{tableName} #{Convert.ToString(key, CultureInfo.InvariantCulture)}";
     }
 
@@ -402,6 +407,12 @@ public sealed class CompanyRecordsDatabaseService
 
         if (tableName.Equals("tblStable", StringComparison.OrdinalIgnoreCase))
             return $"{LabelOf(CompanyRecordLookups.StableDisposition, IntOf("Disposition"))} • {LabelOf(CompanyRecordLookups.StableStatus, IntOf("Status"))}";
+
+        if (tableName.Equals("tblTitleBelt", StringComparison.OrdinalIgnoreCase))
+            return $"{LabelOf(CompanyRecordLookups.TitleLevel, IntOf("TitleLevel"))} {LabelOf(CompanyRecordLookups.TitleType, IntOf("TitleType"))} • {LabelOf(CompanyRecordLookups.TitleStatus, IntOf("Status"))}";
+
+        if (tableName.Equals("tblCompanyBrand", StringComparison.OrdinalIgnoreCase))
+            return $"Brand";
 
         return "";
     }

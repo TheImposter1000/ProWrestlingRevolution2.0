@@ -104,6 +104,96 @@ xmlns:skin="clr-namespace:PWR.Resources">
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- Reusable Skinned Slider -->
+    <Style x:Key="PwrSlider" TargetType="Slider">
+        <Setter Property="Height" Value="26" />
+        <Setter Property="Minimum" Value="0" />
+        <Setter Property="Maximum" Value="100" />
+        <Setter Property="SmallChange" Value="1" />
+        <Setter Property="LargeChange" Value="5" />
+        <Setter Property="TickFrequency" Value="1" />
+        <Setter Property="IsSnapToTickEnabled" Value="True" />
+        <Setter Property="IsMoveToPointEnabled" Value="True" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid Height="26" VerticalAlignment="Center" Background="Transparent">
+                        <Image x:Name="TrackImage"
+                           Height="10"
+                           VerticalAlignment="Center"
+                           Source="{x:Static services:SkinAssets.SliderTrackNormal280}"
+                           Stretch="Fill" />
+
+                        <Track x:Name="PART_Track" VerticalAlignment="Center">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Grid Height="26" Background="Transparent">
+                                                <Image x:Name="FillImage"
+                                                   Height="10"
+                                                   VerticalAlignment="Center"
+                                                   Source="{x:Static services:SkinAssets.SliderFillActive280}"
+                                                   Stretch="Fill" />
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Slider}}" Value="False">
+                                                    <Setter TargetName="FillImage" Property="Source" Value="{x:Static services:SkinAssets.SliderFillDisabled280}" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="26" Background="Transparent" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+
+                            <Track.Thumb>
+                                <Thumb Width="16" Height="26" Cursor="Hand" Focusable="False">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Image x:Name="ThumbImage"
+                                               Width="16"
+                                               Height="26"
+                                               Source="{x:Static services:SkinAssets.SliderThumbNormal}"
+                                               Stretch="Fill" />
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ThumbImage" Property="Source" Value="{x:Static services:SkinAssets.SliderThumbHover}" />
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="ThumbImage" Property="Source" Value="{x:Static services:SkinAssets.SliderThumbPressed}" />
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="ThumbImage" Property="Source" Value="{x:Static services:SkinAssets.SliderThumbDisabled}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="TrackImage" Property="Source" Value="{x:Static services:SkinAssets.SliderTrackDisabled280}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style x:Key="PwrBoxButton" TargetType="Button">
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
@@ -193,7 +283,6 @@ xmlns:skin="clr-namespace:PWR.Resources">
             </Setter.Value>
         </Setter>
     </Style>
-
     <Style x:Key="PwrTextField480" TargetType="{x:Type TextBox}" BasedOn="{StaticResource PwrTextField}">
         <Setter Property="Width" Value="480"/>
         <Setter Property="Template">

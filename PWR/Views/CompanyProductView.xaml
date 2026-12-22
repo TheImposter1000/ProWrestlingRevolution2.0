@@ -1,228 +1,607 @@
 ﻿<UserControl x:Class="PWR.Views.CompanyProductView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:PWR.Views"
-             xmlns:services="clr-namespace:PWR.Services"
-             Width="1672" Height="941"
-             Background="#0B0C10" Foreground="White"
-             FontFamily="{StaticResource BodyFont}">
+             xmlns:services="clr-namespace:PWR.Services">
     <UserControl.Resources>
-        <Style x:Key="ProductInput" TargetType="TextBox" BasedOn="{StaticResource PwrTextField}">
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="FontSize" Value="14"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="ProductPanelTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="Foreground" Value="#FFF5F5F5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
-        <Style x:Key="ProductCombo" TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}">
-            <Setter Property="Height" Value="32"/>
+
+        <Style x:Key="ProductLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#FFE8E8E8" />
+            <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
-        <!-- Compact field template for Top-Left 4-column grid -->
-        <DataTemplate x:Key="IdentityFieldTemplate">
-            <StackPanel Width="208" Margin="0,0,10,12" ToolTip="{Binding Column}">
-                <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
-                           Height="20" TextTrimming="CharacterEllipsis"/>
-                <Grid Height="32">
-                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                        <TextBox.Style>
-                            <Style TargetType="TextBox" BasedOn="{StaticResource ProductInput}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsText}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBox.Style>
-                    </TextBox>
-                    <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             Minimum="0" Maximum="999">
-                        <local:WorkerNumberField.Style>
-                            <Style TargetType="{x:Type local:WorkerNumberField}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </local:WorkerNumberField.Style>
-                    </local:WorkerNumberField>
-                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
-                              SelectedValuePath="Code"
-                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="False">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource ProductCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
-                </Grid>
-            </StackPanel>
-        </DataTemplate>
+        <Style x:Key="ProductPercentText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
 
-        <!-- Wide field template for Top-Right 2-column grid -->
-        <DataTemplate x:Key="MatchFieldTemplate">
-            <StackPanel Width="320" Margin="0,0,14,16" ToolTip="{Binding Column}">
-                <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13"
-                           Height="20" TextTrimming="CharacterEllipsis"/>
-                <Grid Height="32">
-                    <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             Minimum="0" Maximum="100">
-                        <local:WorkerNumberField.Style>
-                            <Style TargetType="{x:Type local:WorkerNumberField}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </local:WorkerNumberField.Style>
-                    </local:WorkerNumberField>
-                    <ComboBox ItemsSource="{Binding CodeOptions}" DisplayMemberPath="Label"
-                              SelectedValuePath="Code"
-                              SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="False">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource ProductCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
-                </Grid>
-            </StackPanel>
-        </DataTemplate>
+        <Style x:Key="ProductHeaderLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#FFD8D8D8" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
 
-        <!-- Toggle template for Bottom-Right panel -->
-        <DataTemplate x:Key="RuleToggleTemplate">
-            <CheckBox Content="{Binding Label}" IsChecked="{Binding Checked, Mode=TwoWay}"
-                      Style="{StaticResource PwrCheckBox}"
-                      Foreground="#F0F0F3" FontSize="14"
-                      Width="318" Height="36" Margin="0,0,14,10"
-                      ToolTip="{Binding Column}"/>
-        </DataTemplate>
-
-        <ItemsPanelTemplate x:Key="WrapItemsPanel">
-            <WrapPanel/>
-        </ItemsPanelTemplate>
+        <Style x:Key="RulesTabButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
     </UserControl.Resources>
 
-    <Grid Width="1672" Height="941" Background="#0B0C10">
-        <!-- Your PNG background template -->
-        <Image Source="{x:Static services:SkinAssets.CompanyProductBackground}"
-               Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
-
+    <Viewbox Stretch="Uniform">
         <Canvas Width="1672" Height="941">
-            <!-- ==================== TOP-LEFT: PRODUCT IDENTITY & PRESET ==================== -->
-            <TextBlock Canvas.Left="46" Canvas.Top="36" Width="860" Height="28"
-                       Text="{Binding Panels[0].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="#F2F3F5" VerticalAlignment="Center"/>
+            <!-- Background Skin -->
+            <Image Width="1672"
+                   Height="941"
+                   Source="{x:Static services:SkinAssets.CompanyProductBackground}"
+                   Stretch="Fill"
+                   IsHitTestVisible="False" />
 
-            <ItemsControl Canvas.Left="42" Canvas.Top="86" Width="874" Height="168"
-                          ItemsSource="{Binding Panels[0].Fields}"
-                          ItemTemplate="{StaticResource IdentityFieldTemplate}"
-                          ItemsPanel="{StaticResource WrapItemsPanel}"/>
+            <!-- ==================== PANEL HEADER TITLES ==================== -->
+            <TextBlock Canvas.Left="54" Canvas.Top="36" Text="PRODUCT SETTINGS" Style="{StaticResource ProductPanelTitle}" />
+            <TextBlock Canvas.Left="54" Canvas.Top="292" Text="PRODUCT APPEAL" Style="{StaticResource ProductPanelTitle}" />
+            <TextBlock Canvas.Left="968" Canvas.Top="36" Text="BOOKING AND MATCH RULES" Style="{StaticResource ProductPanelTitle}" />
+            <TextBlock Canvas.Left="968" Canvas.Top="462" Text="ANALYSIS" Style="{StaticResource ProductPanelTitle}" />
 
-            <!-- ==================== BOTTOM-LEFT: PRODUCT STYLE APPEAL ==================== -->
-            <TextBlock Canvas.Left="46" Canvas.Top="289" Width="860" Height="28"
-                       Text="PRODUCT STYLE APPEAL"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="#F2F3F5" VerticalAlignment="Center"/>
-
-            <Grid Canvas.Left="42" Canvas.Top="334" Width="872" Height="564">
+            <!-- ==================== TOP-LEFT: PRODUCT SETTINGS ==================== -->
+            <Grid Canvas.Left="48" Canvas.Top="86" Width="856" Height="168">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="136" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="26" />
+                    <ColumnDefinition Width="154" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="28"/>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="40" />
+                    <RowDefinition Height="40" />
                 </Grid.RowDefinitions>
 
-                <!-- Column Headers -->
-                <Grid Grid.Row="0" Margin="4,0,4,4">
+                <!-- Row 0 -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Style Name" Style="{StaticResource ProductLabel}" />
+                <TextBox Grid.Row="0" Grid.Column="1" Height="30"
+                         Style="{StaticResource PwrTextField}"
+                         Text="{Binding StyleName.Text, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="Crowd Expressiveness" Style="{StaticResource ProductLabel}" />
+                <ComboBox Grid.Row="0" Grid.Column="4" Height="30"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding CrowdExpressiveness.Options}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Code"
+                          SelectedValue="{Binding CrowdExpressiveness.SelectedCode}" />
+
+                <!-- Row 1 -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Gender Setting" Style="{StaticResource ProductLabel}" />
+                <ComboBox Grid.Row="1" Grid.Column="1" Height="30"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding GenderSetting.Options}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Code"
+                          SelectedValue="{Binding GenderSetting.SelectedCode}" />
+
+                <TextBlock Grid.Row="1" Grid.Column="3" Text="Crowd Temperament" Style="{StaticResource ProductLabel}" />
+                <ComboBox Grid.Row="1" Grid.Column="4" Height="30"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding CrowdTemperament.Options}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Code"
+                          SelectedValue="{Binding CrowdTemperament.SelectedCode}" />
+
+                <!-- Row 2 -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Face / Heel Divide" Style="{StaticResource ProductLabel}" />
+                <CheckBox Grid.Row="2" Grid.Column="1"
+                          Style="{StaticResource PwrCheckBox}"
+                          Content="Enabled"
+                          IsChecked="{Binding FaceHeelDivide.Checked}" />
+
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="Stables" Style="{StaticResource ProductLabel}" />
+                <CheckBox Grid.Row="2" Grid.Column="4"
+                          Style="{StaticResource PwrCheckBox}"
+                          Content="Enabled"
+                          IsChecked="{Binding Stables.Checked}" />
+
+                <!-- Row 3 -->
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Product Presets" Style="{StaticResource ProductLabel}" />
+                <ComboBox Grid.Row="3" Grid.Column="1" Height="30"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding ProductPreset.Options}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Code"
+                          SelectedValue="{Binding ProductPreset.SelectedCode}" />
+
+                <TextBlock Grid.Row="3" Grid.Column="3" Text="Managers" Style="{StaticResource ProductLabel}" />
+                <CheckBox Grid.Row="3" Grid.Column="4"
+                          Style="{StaticResource PwrCheckBox}"
+                          Content="Enabled"
+                          IsChecked="{Binding Managers.Checked}" />
+            </Grid>
+
+            <!-- ==================== BOTTOM-LEFT: PRODUCT APPEAL ==================== -->
+            <Grid Canvas.Left="48" Canvas.Top="342" Width="856" Height="452">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="26" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="190"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="168" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="STYLE" Foreground="#A5A8B2" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock Grid.Column="1" Text="MINIMUM" Foreground="#A5A8B2" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,0"/>
-                    <TextBlock Grid.Column="2" Text="CURRENT" Foreground="#A5A8B2" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,0"/>
-                    <TextBlock Grid.Column="3" Text="MAXIMUM" Foreground="#A5A8B2" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    <TextBlock Grid.Column="1" Text="CURRENT" Style="{StaticResource ProductHeaderLabel}" />
+                    <TextBlock Grid.Column="3" Text="MINIMUM" Style="{StaticResource ProductHeaderLabel}" />
+                    <TextBlock Grid.Column="5" Text="MAXIMUM" Style="{StaticResource ProductHeaderLabel}" />
                 </Grid>
 
-                <!-- 12 Style Rows -->
                 <ItemsControl Grid.Row="1" ItemsSource="{Binding ProductStyles}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Grid Height="43" Margin="4,0,4,0">
+                            <Grid Height="35">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="190"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="168" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding StyleLabel}"
-                                           Foreground="#ECEEF2" FontSize="14" VerticalAlignment="Center"/>
-                                <ComboBox Grid.Column="1" Margin="6,4,6,4"
-                                          Style="{StaticResource ProductCombo}"
-                                          ItemsSource="{Binding Minimum.CodeOptions}" DisplayMemberPath="Label"
+
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding StyleLabel}"
+                                           Style="{StaticResource ProductLabel}" />
+
+                                <ComboBox Grid.Column="1" Height="28"
+                                          Style="{StaticResource PwrFieldCombo}"
+                                          ItemsSource="{Binding Current.Options}"
+                                          DisplayMemberPath="Label"
                                           SelectedValuePath="Code"
-                                          SelectedValue="{Binding Minimum.SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                          IsEditable="False"/>
-                                <ComboBox Grid.Column="2" Margin="6,4,6,4"
-                                          Style="{StaticResource ProductCombo}"
-                                          ItemsSource="{Binding Current.CodeOptions}" DisplayMemberPath="Label"
+                                          SelectedValue="{Binding Current.SelectedCode}" />
+
+                                <ComboBox Grid.Column="3" Height="28"
+                                          Style="{StaticResource PwrFieldCombo}"
+                                          ItemsSource="{Binding Minimum.Options}"
+                                          DisplayMemberPath="Label"
                                           SelectedValuePath="Code"
-                                          SelectedValue="{Binding Current.SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                          IsEditable="False"/>
-                                <ComboBox Grid.Column="3" Margin="6,4,6,4"
-                                          Style="{StaticResource ProductCombo}"
-                                          ItemsSource="{Binding Maximum.CodeOptions}" DisplayMemberPath="Label"
+                                          SelectedValue="{Binding Minimum.SelectedCode}" />
+
+                                <ComboBox Grid.Column="5" Height="28"
+                                          Style="{StaticResource PwrFieldCombo}"
+                                          ItemsSource="{Binding Maximum.Options}"
+                                          DisplayMemberPath="Label"
                                           SelectedValuePath="Code"
-                                          SelectedValue="{Binding Maximum.SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                          IsEditable="False"/>
+                                          SelectedValue="{Binding Maximum.SelectedCode}" />
                             </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </Grid>
 
-            <!-- ==================== TOP-RIGHT: MATCH & AUDIENCE SETTINGS ==================== -->
-            <TextBlock Canvas.Left="960" Canvas.Top="36" Width="664" Height="28"
-                       Text="{Binding Panels[1].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="#F2F3F5" VerticalAlignment="Center"/>
+            <!-- ==================== TOP-RIGHT: BOOKING AND MATCH RULES ==================== -->
+            <Grid Canvas.Left="962" Canvas.Top="86" Width="662" Height="336">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="42" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-            <ItemsControl Canvas.Left="958" Canvas.Top="86" Width="672" Height="336"
-                          ItemsSource="{Binding Panels[1].Fields}"
-                          ItemTemplate="{StaticResource MatchFieldTemplate}"
-                          ItemsPanel="{StaticResource WrapItemsPanel}"/>
+                <!-- 3 Tabs: Events, TV Shows, In-Ring -->
+                <UniformGrid Grid.Row="0" Rows="1" Columns="3" Margin="0,0,0,8">
+                    <Button Content="EVENTS"
+                            Command="{Binding SelectEventsTabCommand}"
+                            Style="{StaticResource RulesTabButton}" />
+                    <Button Content="TV SHOWS"
+                            Command="{Binding SelectTVShowsTabCommand}"
+                            Style="{StaticResource RulesTabButton}" />
+                    <Button Content="IN-RING"
+                            Command="{Binding SelectInRingTabCommand}"
+                            Style="{StaticResource RulesTabButton}"
+                            Margin="0" />
+                </UniformGrid>
 
-            <!-- ==================== BOTTOM-RIGHT: PRODUCT RULES & TOGGLES ==================== -->
-            <TextBlock Canvas.Left="960" Canvas.Top="460" Width="664" Height="28"
-                       Text="{Binding Panels[2].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="#F2F3F5" VerticalAlignment="Center"/>
+                <!-- TAB 1: EVENTS -->
+                <Grid Grid.Row="1" Visibility="{Binding IsEventsTab, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="52" />
+                    </Grid.RowDefinitions>
 
-            <ItemsControl Canvas.Left="958" Canvas.Top="510" Width="672" Height="330"
-                          ItemsSource="{Binding Panels[2].Fields}"
-                          ItemTemplate="{StaticResource RuleToggleTemplate}"
-                          ItemsPanel="{StaticResource WrapItemsPanel}"/>
+                    <!-- 8 Auto-Balancing Event Match Type Sliders -->
+                    <Grid Grid.Row="0" Margin="2,8,2,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="84" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="84" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="48" />
+                            <RowDefinition Height="48" />
+                            <RowDefinition Height="48" />
+                            <RowDefinition Height="48" />
+                        </Grid.RowDefinitions>
 
-            <!-- Status line at bottom of right panel -->
-            <TextBlock Canvas.Left="958" Canvas.Top="866" Width="668" Height="28"
-                       Text="{Binding Status}" Foreground="#C8CCD4" FontSize="13"
-                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        <!-- Left Column -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="1 vs 1" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding EventMatchTypes.OneVsOne.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding EventMatchTypes.OneVsOne.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="2 vs 2" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding EventMatchTypes.TwoVsTwo.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding EventMatchTypes.TwoVsTwo.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="3 vs 3" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding EventMatchTypes.ThreeVsThree.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding EventMatchTypes.ThreeVsThree.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Triangle" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="3" Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding EventMatchTypes.Triangle.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding EventMatchTypes.Triangle.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <!-- Right Column -->
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="Four Way" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="0" Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding EventMatchTypes.FourWay.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="0" Grid.Column="6" Text="{Binding EventMatchTypes.FourWay.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="Five Way" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="1" Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding EventMatchTypes.FiveWay.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="6" Text="{Binding EventMatchTypes.FiveWay.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="4" Text="Six Way" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="2" Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding EventMatchTypes.SixWay.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="2" Grid.Column="6" Text="{Binding EventMatchTypes.SixWay.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="4" Text="Battle Royal" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="3" Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding EventMatchTypes.BattleRoyal.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="3" Grid.Column="6" Text="{Binding EventMatchTypes.BattleRoyal.PercentageText}" Style="{StaticResource ProductPercentText}" />
+                    </Grid>
+
+                    <!-- Mirrored Match Ratio & Angle Ratio Dropdowns -->
+                    <Grid Grid.Row="1" Margin="2,8,2,0" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="26" />
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="Match Ratio" Style="{StaticResource ProductLabel}" />
+                        <ComboBox Grid.Column="1" Height="30"
+                                  Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding EventMatchRatio.Options}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding EventMatchRatio.SelectedCode}" />
+
+                        <TextBlock Grid.Column="3" Text="Angle Ratio" Style="{StaticResource ProductLabel}" />
+                        <ComboBox Grid.Column="4" Height="30"
+                                  Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding EventAngleRatio.Options}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding EventAngleRatio.SelectedCode}" />
+                    </Grid>
+                </Grid>
+
+                <!-- TAB 2: TV SHOWS -->
+                <Grid Grid.Row="1" Visibility="{Binding IsTVShowsTab, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="52" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 8 Auto-Balancing TV Match Type Sliders -->
+                    <Grid Grid.Row="0" Margin="2,8,2,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="84" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="84" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="40" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="48" />
+                            <RowDefinition Height="48" />
+                            <RowDefinition Height="48" />
+                            <RowDefinition Height="48" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Left Column -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="1 vs 1" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="0" Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding TVMatchTypes.OneVsOne.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding TVMatchTypes.OneVsOne.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="2 vs 2" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="1" Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding TVMatchTypes.TwoVsTwo.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding TVMatchTypes.TwoVsTwo.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="3 vs 3" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="2" Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding TVMatchTypes.ThreeVsThree.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding TVMatchTypes.ThreeVsThree.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Triangle" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="3" Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding TVMatchTypes.Triangle.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding TVMatchTypes.Triangle.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <!-- Right Column -->
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="Four Way" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="0" Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding TVMatchTypes.FourWay.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="0" Grid.Column="6" Text="{Binding TVMatchTypes.FourWay.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="4" Text="Five Way" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="1" Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding TVMatchTypes.FiveWay.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="1" Grid.Column="6" Text="{Binding TVMatchTypes.FiveWay.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="4" Text="Six Way" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="2" Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding TVMatchTypes.SixWay.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="2" Grid.Column="6" Text="{Binding TVMatchTypes.SixWay.PercentageText}" Style="{StaticResource ProductPercentText}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="4" Text="Battle Royal" Style="{StaticResource ProductLabel}" />
+                        <Slider Grid.Row="3" Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding TVMatchTypes.BattleRoyal.Percentage, Mode=TwoWay}" />
+                        <TextBlock Grid.Row="3" Grid.Column="6" Text="{Binding TVMatchTypes.BattleRoyal.PercentageText}" Style="{StaticResource ProductPercentText}" />
+                    </Grid>
+
+                    <!-- Mirrored Match Ratio & Angle Ratio Dropdowns -->
+                    <Grid Grid.Row="1" Margin="2,8,2,0" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="26" />
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="Match Ratio" Style="{StaticResource ProductLabel}" />
+                        <ComboBox Grid.Column="1" Height="30"
+                                  Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding TVMatchRatio.Options}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding TVMatchRatio.SelectedCode}" />
+
+                        <TextBlock Grid.Column="3" Text="Angle Ratio" Style="{StaticResource ProductLabel}" />
+                        <ComboBox Grid.Column="4" Height="30"
+                                  Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding TVAngleRatio.Options}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding TVAngleRatio.SelectedCode}" />
+                    </Grid>
+                </Grid>
+
+                <!-- TAB 3: IN-RING -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding IsInRingTab, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Margin="2,6,8,4">
+                        <!-- Match Intensity & Match Danger Sliders (0-100) -->
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="116" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="40" />
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="106" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="40" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Match Intensity" Style="{StaticResource ProductLabel}" />
+                            <Slider Grid.Column="1" Style="{StaticResource PwrSlider}" Value="{Binding MatchIntensityValue, Mode=TwoWay}" />
+                            <TextBlock Grid.Column="2" Text="{Binding MatchIntensityText}" Style="{StaticResource ProductPercentText}" />
+
+                            <TextBlock Grid.Column="4" Text="Match Danger" Style="{StaticResource ProductLabel}" />
+                            <Slider Grid.Column="5" Style="{StaticResource PwrSlider}" Value="{Binding MatchDangerValue, Mode=TwoWay}" />
+                            <TextBlock Grid.Column="6" Text="{Binding MatchDangerText}" Style="{StaticResource ProductPercentText}" />
+                        </Grid>
+
+                        <!-- In-Ring Checkboxes -->
+                        <UniformGrid Columns="2" Margin="0,0,0,10">
+                            <CheckBox Style="{StaticResource PwrCheckBox}" Margin="0,2,8,6"
+                                      Content="No Spinal-Impact Moves"
+                                      IsChecked="{Binding SpinalImpactMovesNotAllowed.Checked}" />
+                            <CheckBox Style="{StaticResource PwrCheckBox}" Margin="0,2,0,6"
+                                      Content="No High Risk Moves"
+                                      IsChecked="{Binding HighRiskMovesNotAllowed.Checked}" />
+                            <CheckBox Style="{StaticResource PwrCheckBox}" Margin="0,2,8,6"
+                                      Content="Matches Called In-Ring"
+                                      IsChecked="{Binding MatchesCalledInRing.Checked}" />
+                            <CheckBox Style="{StaticResource PwrCheckBox}" Margin="0,2,0,6"
+                                      Content="Matches Scripted"
+                                      IsChecked="{Binding MatchesScripted.Checked}" />
+                            <CheckBox Style="{StaticResource PwrCheckBox}" Margin="0,2,8,6"
+                                      Content="Angle Dialogue Scripted"
+                                      IsChecked="{Binding AngleDialogueScripted.Checked}" />
+                            <CheckBox Style="{StaticResource PwrCheckBox}" Margin="0,2,0,6"
+                                      Content="Men's Weight Split"
+                                      IsChecked="{Binding MensWeightSplit.Checked}" />
+                        </UniformGrid>
+
+                        <!-- Additional Product Rules -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="136" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="126" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="36" />
+                                <RowDefinition Height="36" />
+                                <RowDefinition Height="36" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Content Rating" Style="{StaticResource ProductLabel}" />
+                            <ComboBox Grid.Row="0" Grid.Column="1" Height="28"
+                                      Style="{StaticResource PwrFieldCombo}"
+                                      ItemsSource="{Binding ContentRating.Options}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Code"
+                                      SelectedValue="{Binding ContentRating.SelectedCode}" />
+
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="T&amp;A Levels" Style="{StaticResource ProductLabel}" />
+                            <ComboBox Grid.Row="0" Grid.Column="4" Height="28"
+                                      Style="{StaticResource PwrFieldCombo}"
+                                      ItemsSource="{Binding TALevels.Options}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Code"
+                                      SelectedValue="{Binding TALevels.SelectedCode}" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Face / Heel Roles" Style="{StaticResource ProductLabel}" />
+                            <ComboBox Grid.Row="1" Grid.Column="1" Height="28"
+                                      Style="{StaticResource PwrFieldCombo}"
+                                      ItemsSource="{Binding FaceHeelRoles.Options}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Code"
+                                      SelectedValue="{Binding FaceHeelRoles.SelectedCode}" />
+
+                            <TextBlock Grid.Row="1" Grid.Column="3" Text="Face / Heel Rules" Style="{StaticResource ProductLabel}" />
+                            <ComboBox Grid.Row="1" Grid.Column="4" Height="28"
+                                      Style="{StaticResource PwrFieldCombo}"
+                                      ItemsSource="{Binding FaceHeelRules.Options}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Code"
+                                      SelectedValue="{Binding FaceHeelRules.SelectedCode}" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Junior Division Name" Style="{StaticResource ProductLabel}" />
+                            <ComboBox Grid.Row="2" Grid.Column="1" Height="28"
+                                      Style="{StaticResource PwrFieldCombo}"
+                                      ItemsSource="{Binding JuniorDivisionName.Options}"
+                                      DisplayMemberPath="Label"
+                                      SelectedValuePath="Code"
+                                      SelectedValue="{Binding JuniorDivisionName.SelectedCode}" />
+
+                            <TextBlock Grid.Row="2" Grid.Column="3" Text="Junior Weight (lbs)" Style="{StaticResource ProductLabel}" />
+                            <TextBox Grid.Row="2" Grid.Column="4" Height="28"
+                                     Style="{StaticResource PwrTextField}"
+                                     Text="{Binding JuniorWeightLimit.Text, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ==================== BOTTOM-RIGHT: ANALYSIS ==================== -->
+            <Grid Canvas.Left="962" Canvas.Top="512" Width="662" Height="304">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="28" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="THESE SETTINGS GIVE THE FOLLOWING CONSEQUENCES"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="15"
+                           Foreground="#FFF0F0F0"
+                           VerticalAlignment="Center" />
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                    <ItemsControl ItemsSource="{Binding Consequences}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#FFEAEAEA"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,8,5" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ==================== BOTTOM BAR ==================== -->
+            <Button x:Name="CompanySectionsButton"
+                    Canvas.Left="38"
+                    Canvas.Top="862"
+                    Width="190"
+                    Height="36"
+                    Content="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
+                    FontSize="13"
+                    Style="{StaticResource PwrBoxButton}"
+                    Click="CompanySections_Click" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+            <Popup x:Name="CompanySectionsPopup"
+                   PlacementTarget="{Binding ElementName=CompanySectionsButton}"
+                   DataContext="{Binding DataContext, ElementName=CompanySectionsButton}"
+                   Placement="Top"
+                   StaysOpen="False"
+                   AllowsTransparency="True">
+                <Border Width="241" Background="#17181D" BorderBrush="#47494F" BorderThickness="1" Padding="10,8">
+                    <StackPanel>
+                        <TextBlock Text="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
+                                   FontFamily="{StaticResource HeaderFont}"
+                                   FontSize="19"
+                                   TextAlignment="Center"
+                                   Foreground="White"
+                                   Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding Navigation}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Label}"
+                                            Command="{Binding Command}"
+                                            Style="{StaticResource PwrBoxButton}"
+                                            Width="211"
+                                            Height="34"
+                                            FontSize="14"
+                                            Margin="0,0,0,4" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Popup>
+
+            <TextBlock Canvas.Left="256"
+                       Canvas.Top="846"
+                       Width="648"
+                       Text="{Binding Status}"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="13"
+                       Foreground="#FFDADADA"
+                       TextTrimming="CharacterEllipsis" />
+
+            <StackPanel Canvas.Left="1286" Canvas.Top="836" Orientation="Horizontal">
+                <Button Content="Back"
+                        Width="160"
+                        Height="36"
+                        Margin="0,0,18,0"
+                        Style="{StaticResource PwrBoxButton}"
+                        Command="{Binding BackCommand}" HorizontalAlignment="Left" />
+                <Button Content="Save"
+                        Width="160"
+                        Height="36"
+                        Style="{StaticResource PwrBoxButton}"
+                        Command="{Binding SaveCommand}" />
+            </StackPanel>
         </Canvas>
-    </Grid>
+    </Viewbox>
 </UserControl>

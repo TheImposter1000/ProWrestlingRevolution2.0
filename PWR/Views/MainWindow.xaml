@@ -136,6 +136,47 @@
                 </ContentControl.Style>
             </ContentControl>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyTitleBeltsViewModel}">
+            <ContentControl Content="{Binding}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="ContentTemplate">
+                            <Setter.Value>
+                                <DataTemplate>
+                                    <views:CompanyTitleBeltsSelectionView />
+                                </DataTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                <Setter Property="ContentTemplate">
+                                    <Setter.Value>
+                                        <DataTemplate>
+                                            <views:CompanyTitleBeltsEditorView />
+                                        </DataTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyBrandsViewModel}">
+            <views:CompanyBrandsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyDivisionsViewModel}">
+            <views:CompanyDivisionsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyScheduleViewModel}">
+            <views:CompanyScheduleView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyHiringRulesViewModel}">
+            <views:CompanyHiringRulesView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyProductionViewModel}">
+            <views:CompanyProductionView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
             <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ContentControl.Style>

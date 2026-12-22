@@ -236,6 +236,135 @@ public static class CompanyRecordLookups
         "Associate",
         "Financier");
 
+
+    // ---------------- TITLE BELTS (tblTitleBelt) ----------------
+    public static IReadOnlyList<WorkerOption> TitleStatus { get; } = Seq(1,
+        "Active", "Retired");
+
+    public static IReadOnlyList<WorkerOption> TitleType { get; } = Seq(1,
+        "Singles", "Tag Team", "Trios");
+
+    public static IReadOnlyList<WorkerOption> TitleGenderLimit { get; } = Seq(0,
+        "No Limit", "Male Holders Only", "Female Holders Only");
+
+    public static IReadOnlyList<WorkerOption> TitleDivisionLimit { get; } = Seq(0,
+        "No Limit", "Men's Division Only", "Women's Division Only");
+
+    public static IReadOnlyList<WorkerOption> TitleLevel { get; } = Seq(1,
+        "Primary", "Secondary", "Tertiary", "Floating");
+
+    public static IReadOnlyList<WorkerOption> TitleFunction { get; } = Seq(1,
+        "Normal",
+        "Pure Wrestling",
+        "High Flying",
+        "Hardcore",
+        "Youngsters",
+        "Veterans",
+        "Television",
+        "Open Challenge",
+        "Strong Style",
+        "Shoot Style",
+        "Developmental",
+        "Comedy");
+
+    public static IReadOnlyList<WorkerOption> TitleFrequency { get; } = Seq(1,
+        "Never", "Not Often", "Normal", "Often", "Where Possible");
+
+    public static IReadOnlyList<WorkerOption> TitleCompetitionFormat { get; } = Seq(1,
+        "Tournament",
+        "1 vs. 1",
+        "2 vs. 2",
+        "3 vs. 3",
+        "Three Way Singles",
+        "Four Way Singles",
+        "Five Way Singles",
+        "Six Way Singles",
+        "Three Way Tag Team",
+        "Four Way Tag Team",
+        "3 vs. 3 vs. 3",
+        "Battle Royal (10 Competitors)",
+        "Battle Royal (15 Competitors)",
+        "Battle Royal (20 Competitors)",
+        "Battle Royal (25 Competitors)",
+        "Battle Royal (30 Competitors)",
+        "Battle Royal (Any Size)");
+
+    public static IReadOnlyList<WorkerOption> TitleSinglesMatches { get; } = Seq(0,
+        "Any",
+        "Always 1 vs. 1",
+        "Always Three Way Singles",
+        "Always Four Way Singles",
+        "Always Five Way Singles",
+        "Always Six Way Singles");
+
+    public static IReadOnlyList<WorkerOption> TitleTagMatches { get; } = Seq(0,
+        "Any", "Always 2 vs. 2");
+
+    public static IReadOnlyList<WorkerOption> TitleTriosMatches { get; } = Seq(0,
+        "Any", "Always 3 vs. 3");
+
+    public static IReadOnlyList<WorkerOption> GetTitleMatchLimitOptions(int titleType) => titleType switch
+    {
+        2 => TitleTagMatches,
+        3 => TitleTriosMatches,
+        _ => TitleSinglesMatches
+    };
+
+
+    // ---------------- BRANDS (tblCompanyBrand) ----------------
+    public static IReadOnlyList<WorkerOption> BrandLevel { get; } = Seq(1,
+        "Major Brand", "Minor Brand");
+
+    public static IReadOnlyList<WorkerOption> BrandFocus { get; } = Seq(0,
+        "Regular",
+        "Men's Division",
+        "Women's Division",
+        "Junior / Cruiserweight",
+        "Tag Team",
+        "Developmental",
+        "Hardcore",
+        "Lucha Libre",
+        "Touring");
+
+
+    // ---------------- HIRING RULES (tblHiringRules) ----------------
+    public static IReadOnlyList<WorkerOption> HiringGenderApplicability { get; } = Seq(0,
+        "Both", "Men Only", "Women Only");
+
+    public static IReadOnlyList<WorkerOption> HiringRuleType { get; } = Seq(1,
+        "Minimum Age",
+        "Maximum Age",
+        "Minimum Weight",
+        "Maximum Weight",
+        "Minimum Brawling",
+        "Minimum Puroresu",
+        "Minimum Hardcore",
+        "Minimum Technical",
+        "Minimum Aerial",
+        "Minimum Flashiness",
+        "Minimum Charisma",
+        "Minimum Microphone",
+        "Minimum Acting",
+        "Minimum Star Quality",
+        "Minimum Sex Appeal",
+        "Minimum Menace",
+        "Minimum Toughness",
+        "Minimum Stamina",
+        "Minimum Athleticism",
+        "Minimum Psychology",
+        "Minimum Safety",
+        "Minimum Consistency",
+        "Minimum Selling",
+        "Minimum Basics",
+        "No Drug / Alcohol Issues",
+        "No Scandalous History",
+        "Must Be Masked",
+        "Cannot Be Masked");
+
+    // ---------------- PRODUCTION (tblCompanyDeptProduction) ----------------
+    public static IReadOnlyList<WorkerOption> ProductionLevels { get; } = Seq(0,
+        "None", "Very Low", "Low", "Medium", "High", "Very High");
+
     public static string LabelFor(IReadOnlyList<WorkerOption> list, int code) =>
         list.FirstOrDefault(o => o.Code == code)?.Label ?? code.ToString();
 }

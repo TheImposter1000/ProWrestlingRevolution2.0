@@ -1,26 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
-namespace PWR.Views
+namespace PWR.Views;
+
+public partial class CompanyProductView : UserControl
 {
-    /// <summary>
-    /// Interaction logic for CompanyProductView.xaml
-    /// </summary>
-    public partial class CompanyProductView : UserControl
+    public CompanyProductView()
     {
-        public CompanyProductView()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
+    }
+
+    private void CompanySections_Click(object sender, RoutedEventArgs e)
+    {
+        CompanySectionsPopup.IsOpen = !CompanySectionsPopup.IsOpen;
     }
 }
