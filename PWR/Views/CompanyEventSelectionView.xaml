@@ -1,0 +1,99 @@
+﻿<UserControl x:Class="PWR.Views.CompanyEventSelectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             Width="1672" Height="941"
+             Background="#0B0C10" Foreground="White"
+             FontFamily="{StaticResource BodyFont}">
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <Image Source="{x:Static services:SkinAssets.SelectionScreen}"
+               Canvas.Left="0" Canvas.Top="4" Width="1672" Height="941"
+               Stretch="Fill" IsHitTestVisible="False"/>
+
+        <!-- Header Title -->
+        <TextBlock Canvas.Left="160" Canvas.Top="21" Width="1350"
+                   Text="EVENTS" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="36" FontWeight="SemiBold"
+                   Foreground="#F2F3F5"/>
+
+        <!-- Search Box -->
+        <TextBox Canvas.Left="1240" Canvas.Top="86" Width="400" Height="32"
+                 Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Style="{StaticResource PwrTextField}" FontSize="14"
+                 ToolTip="Search events by name, type, or month"/>
+
+        <!-- 5 Column Headers -->
+        <TextBlock Canvas.Left="32" Canvas.Top="151" Width="320" Text="NAME"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="22" Foreground="#E6E8EC"/>
+        <TextBlock Canvas.Left="354" Canvas.Top="149" Width="320" Text="TYPE"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="22" Foreground="#E6E8EC"/>
+        <TextBlock Canvas.Left="676" Canvas.Top="149" Width="320" Text="SCHEDULE"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="22" Foreground="#E6E8EC"/>
+        <TextBlock Canvas.Left="998" Canvas.Top="149" Width="320" Text="MONTH"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="22" Foreground="#E6E8EC"/>
+        <TextBlock Canvas.Left="1320" Canvas.Top="149" Width="320" Text="STATUS"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="22" Foreground="#E6E8EC"/>
+
+        <!-- Events List -->
+        <ListBox x:Name="EventList"
+                 Canvas.Left="32" Canvas.Top="190" Width="1608" Height="640"
+                 Background="Transparent" BorderThickness="0"
+                 ItemsSource="{Binding FilteredItems}"
+                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 MouseDoubleClick="EventList_MouseDoubleClick">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0,1"/>
+                    <Setter Property="Foreground" Value="#F0F1F4"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Style.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="#3A1D22"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#252830"/>
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Height="38">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="322"/>
+                            <ColumnDefinition Width="322"/>
+                            <ColumnDefinition Width="322"/>
+                            <ColumnDefinition Width="322"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center" Margin="6,0" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="1" Text="{Binding EventType}" VerticalAlignment="Center" Margin="6,0" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Schedule}" VerticalAlignment="Center" Margin="6,0" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="3" Text="{Binding BaseMonth}" VerticalAlignment="Center" Margin="6,0" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="4" Text="{Binding Status}" VerticalAlignment="Center" Margin="6,0" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Bottom Bar -->
+        <Button Canvas.Left="32" Canvas.Top="852" Width="170" Height="38"
+                Content="BACK" Command="{Binding BackCommand}"/>
+
+        <TextBlock Canvas.Left="220" Canvas.Top="858" Width="860" Height="28"
+                   Text="{Binding Status}" Foreground="#C8CCD4" FontSize="14"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+
+        <Button Canvas.Left="1100" Canvas.Top="852" Width="170" Height="38"
+                Content="DELETE SELECTED" Command="{Binding DeleteCommand}"
+                IsEnabled="{Binding HasSelection}"/>
+        <Button Canvas.Left="1282" Canvas.Top="852" Width="170" Height="38"
+                Content="EDIT SELECTED" Command="{Binding EditCommand}"
+                IsEnabled="{Binding HasSelection}"/>
+        <Button Canvas.Left="1464" Canvas.Top="852" Width="176" Height="38"
+                Content="NEW EVENT" Command="{Binding NewCommand}"/>
+    </Canvas>
+</UserControl>

@@ -18,8 +18,16 @@ public sealed class MainViewModel : ViewModelBase
             if (Set(ref _currentPage, value))
             {
                 IsEditorFrameworkVisible = value is EditorViewModel;
-                IsWorkerPage = value is WorkerGeneralViewModel or WorkerSectionViewModel or CompanyGeneralViewModel;
-                IsFullScreenPage = value is EditorViewModel or WorkerGeneralViewModel or WorkerSectionViewModel or CompanyGeneralViewModel;
+                IsWorkerPage = value is WorkerGeneralViewModel or WorkerSectionViewModel
+                    or CompanyGeneralViewModel or CompanyPowerViewModel
+                    or CompanyProductViewModel or CompanyEventsViewModel
+                    or CompanyTVShowsViewModel or CompanyTagTeamsViewModel
+                    or CompanyStablesViewModel;
+                IsFullScreenPage = value is EditorViewModel or WorkerGeneralViewModel or WorkerSectionViewModel
+                    or CompanyGeneralViewModel or CompanyPowerViewModel
+                    or CompanyProductViewModel or CompanyEventsViewModel
+                    or CompanyTVShowsViewModel or CompanyTagTeamsViewModel
+                    or CompanyStablesViewModel;
             }
         }
     }
@@ -122,20 +130,60 @@ public sealed class MainViewModel : ViewModelBase
                 void OpenCompanySection(string sectionKey)
                 {
                     if (general.CompanyUid is not object companyKey) return;
-                    if (!string.Equals(sectionKey, "contracts", StringComparison.OrdinalIgnoreCase))
-                    {
-                        MessageBox.Show($"The Company {CompanySectionCatalog.Find(sectionKey).Label} screen is next on the build list.",
-                            "Company Editor", MessageBoxButton.OK, MessageBoxImage.Information);
-                        return;
-                    }
                     try
                     {
-                        var section = new WorkerSectionViewModel(
-                            databasePath, companyKey, sectionKey,
-                            () => CurrentPage = general,
-                            companyMode: true);
-                        section.NavigateSection = OpenCompanySection;
-                        CurrentPage = section;
+                        switch (sectionKey.ToLowerInvariant())
+                        {
+                            case "power":
+                                var power = new CompanyPowerViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                power.NavigateSection = OpenCompanySection;
+                                CurrentPage = power;
+                                return;
+
+                            case "product":
+                                var product = new CompanyProductViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                product.NavigateSection = OpenCompanySection;
+                                CurrentPage = product;
+                                return;
+
+                            case "events":
+                                var events = new CompanyEventsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                events.NavigateSection = OpenCompanySection;
+                                CurrentPage = events;
+                                return;
+
+                            case "tvshows":
+                                var tvShows = new CompanyTVShowsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                tvShows.NavigateSection = OpenCompanySection;
+                                CurrentPage = tvShows;
+                                return;
+
+                            case "tagteams":
+                                var tagTeams = new CompanyTagTeamsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                tagTeams.NavigateSection = OpenCompanySection;
+                                CurrentPage = tagTeams;
+                                return;
+
+                            case "stables":
+                                var stables = new CompanyStablesViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                stables.NavigateSection = OpenCompanySection;
+                                CurrentPage = stables;
+                                return;
+
+                            case "contracts":
+                                var contracts = new WorkerSectionViewModel(
+                                    databasePath, companyKey, sectionKey,
+                                    () => CurrentPage = general,
+                                    companyMode: true);
+                                contracts.NavigateSection = OpenCompanySection;
+                                CurrentPage = contracts;
+                                return;
+
+                            default:
+                                MessageBox.Show($"The Company {CompanySectionCatalog.Find(sectionKey).Label} screen is next on the build list.",
+                                    "Company Editor", MessageBoxButton.OK, MessageBoxImage.Information);
+                                return;
+                        }
                     }
                     catch (Exception ex)
                     {
