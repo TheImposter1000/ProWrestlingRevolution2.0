@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PWR.Views"
              xmlns:services="clr-namespace:PWR.Services"
-             xmlns:skin="clr-namespace:PWR.Resources"
              Width="1672" Height="941"
              Background="#0B0C10" Foreground="White"
              FontFamily="{StaticResource BodyFont}">
@@ -14,54 +13,6 @@
         </Style>
         <Style x:Key="StableCombo" TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}">
             <Setter Property="Height" Value="32"/>
-        </Style>
-        <Style x:Key="StableDatePicker" TargetType="{x:Type DatePicker}">
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Background" Value="#111216"/>
-            <Setter Property="Foreground" Value="#F1F2F3"/>
-            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type DatePicker}">
-                        <Grid>
-                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.TextFieldNormal}" RightSlice="4" IsHitTestVisible="False"/>
-                            <Grid Margin="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="29"/>
-                                </Grid.ColumnDefinitions>
-                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="5,0,0,0"
-                                                   Background="Transparent" Foreground="#F1F2F3"
-                                                   BorderThickness="0" Padding="2,0" FontSize="14"
-                                                   VerticalContentAlignment="Center">
-                                    <DatePickerTextBox.Template>
-                                        <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
-                                            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
-                                                          VerticalAlignment="Center"/>
-                                        </ControlTemplate>
-                                    </DatePickerTextBox.Template>
-                                </DatePickerTextBox>
-                                <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="#47494F" Background="Transparent" IsHitTestVisible="False">
-                                    <Grid Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <Border BorderBrush="#E8E9EC" BorderThickness="1" CornerRadius="1" Margin="1,3,1,1"/>
-                                        <Rectangle Fill="#E8E9EC" Height="3" VerticalAlignment="Top" Margin="2,5,2,0"/>
-                                    </Grid>
-                                </Border>
-                            </Grid>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.TextFieldFocused}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.TextFieldDisabled}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <!-- Bottom-Left Rules & Timeline template -->
@@ -84,7 +35,7 @@
                     </local:WorkerNumberField>
                     <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
                         <DatePicker.Style>
-                            <Style TargetType="DatePicker" BasedOn="{StaticResource StableDatePicker}">
+                            <Style TargetType="DatePicker" BasedOn="{StaticResource PwrDatePicker}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsDate}" Value="True">
@@ -142,7 +93,7 @@
 
             <!-- Logo Box (left square frame in PNG: x=48..202, y=87..240) -->
             <Button Canvas.Left="50" Canvas.Top="89" Width="150" Height="149"
-                    Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
+                    Style="{StaticResource PwrImagePickerButton}"
                     Command="{Binding BrowseLogoCommand}" ToolTip="Click to choose Stable logo">
                 <Image Source="{Binding LogoImage}" Stretch="Uniform"/>
             </Button>
@@ -151,7 +102,7 @@
 
             <!-- Backdrop Box (second square frame in PNG: x=218..372, y=87..240) -->
             <Button Canvas.Left="220" Canvas.Top="89" Width="150" Height="149"
-                    Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
+                    Style="{StaticResource PwrImagePickerButton}"
                     Command="{Binding BrowseBackdropCommand}" ToolTip="Click to choose Stable backdrop">
                 <Image Source="{Binding BackdropImage}" Stretch="Uniform"/>
             </Button>
@@ -211,7 +162,7 @@
 
             <!-- ==================== BOTTOM-RIGHT: STABLE MEMBERS (1-18) ==================== -->
             <TextBlock Canvas.Left="600" Canvas.Top="300" Width="1024" Height="28"
-                       Text="STABLE MEMBERS (1–18)"
+                       Text="STABLE MEMBERS (1-18)"
                        FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
                        Foreground="#F2F3F5" VerticalAlignment="Center"/>
 

@@ -211,6 +211,13 @@ public sealed class MainViewModel : ViewModelBase
                                 CurrentPage = production;
                                 return;
 
+                            case "titlelineage":
+                            case "lineage":
+                                var lineage = new CompanyTitleLineageViewModel(databasePath, companyKey, null, () => CurrentPage = general);
+                                lineage.NavigateSection = OpenCompanySection;
+                                CurrentPage = lineage;
+                                return;
+
                             case "contracts":
                             case "popularity":
                                 var contracts = new WorkerSectionViewModel(

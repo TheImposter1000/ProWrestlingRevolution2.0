@@ -177,6 +177,9 @@
         <DataTemplate DataType="{x:Type vm:CompanyProductionViewModel}">
             <views:CompanyProductionView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyTitleLineageViewModel}">
+            <views:CompanyTitleLineageView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
             <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ContentControl.Style>

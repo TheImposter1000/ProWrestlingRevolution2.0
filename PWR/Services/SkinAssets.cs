@@ -110,6 +110,7 @@ public static class SkinAssets
     public static BitmapSource? GenericScreen3Background => Load("Backgrounds", "Generic_Screen #3.png");
     public static BitmapSource? GenericScreen4Background => Load("Backgrounds", "Generic_Screen #4.png");
     public static BitmapSource? GeneralScreenBackground => Load("Backgrounds", "GeneralScreen.png");
+    public static BitmapSource? TitleLineageEditorBackground => Load("Backgrounds", "TitleLineage_Editor.png");
 
     private static BitmapSource? Load(string folder, string name)
     {

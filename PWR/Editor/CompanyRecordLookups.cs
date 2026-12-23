@@ -153,9 +153,6 @@ public static class CompanyRecordLookups
 
     public static IReadOnlyList<WorkerOption> EventLength { get; } =
     [
-        new(30, "30 Mins"),
-        new(60, "1 Hr"),
-        new(90, "1 Hr 30 Mins"),
         new(120, "2 Hrs"),
         new(150, "2 Hrs 30 Mins"),
         new(180, "3 Hrs"),
@@ -186,7 +183,6 @@ public static class CompanyRecordLookups
 
     public static IReadOnlyList<WorkerOption> TVLength { get; } =
     [
-        new(30, "30 Mins"),
         new(60, "1 Hr"),
         new(90, "1 Hr 30 Mins"),
         new(120, "2 Hrs"),
