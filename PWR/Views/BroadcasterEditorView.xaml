@@ -247,7 +247,7 @@
         <ComboBox Canvas.Left="1056" Canvas.Top="590" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding ProductionTierOptions}" SelectedValue="{Binding MinProductionValues, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
 
         <TextBlock Canvas.Left="868" Canvas.Top="644" Width="180" Height="22" Text="Min Broadcast Quality" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
-        <ComboBox Canvas.Left="1056" Canvas.Top="638" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding ProductionTierOptions}" SelectedValue="{Binding MinBroadcastQuality, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+        <ComboBox Canvas.Left="1056" Canvas.Top="638" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding BroadcastQualityTierOptions}" SelectedValue="{Binding MinBroadcastQuality, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
 
         <TextBlock Canvas.Left="868" Canvas.Top="692" Width="180" Height="22" Text="Min Music" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
         <ComboBox Canvas.Left="1056" Canvas.Top="686" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding MusicTierOptions}" SelectedValue="{Binding MinMusic, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />

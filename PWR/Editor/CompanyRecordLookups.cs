@@ -106,15 +106,13 @@ public static class CompanyRecordLookups
     public static IReadOnlyList<WorkerOption> EventStatus { get; } = Seq(1,
         "Active", "Dormant");
 
-    public static IReadOnlyList<WorkerOption> EventSchedule { get; } = Seq(1,
-        "Annual", "Monthly", "Weekly", "Special");
+    public static IReadOnlyList<WorkerOption> EventSchedule => DatabaseClassificationCatalog.EventSchedule;
 
     public static IReadOnlyList<WorkerOption> BaseMonth { get; } = Seq(1,
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December");
 
-    public static IReadOnlyList<WorkerOption> EventIntent { get; } = Seq(1,
-        "Normal", "Lesser", "Throwaway");
+    public static IReadOnlyList<WorkerOption> EventIntent => DatabaseClassificationCatalog.EventIntent;
 
     public static IReadOnlyList<WorkerOption> NamePostfix { get; } = Seq(0,
         "None", "Whole Year (e.g. 2024)", "Short Year (e.g. '24)", "Numbered", "Numerals");
@@ -153,6 +151,8 @@ public static class CompanyRecordLookups
 
     public static IReadOnlyList<WorkerOption> EventLength { get; } =
     [
+        new(60, "1 Hr"),
+        new(90, "1 Hr 30 Mins"),
         new(120, "2 Hrs"),
         new(150, "2 Hrs 30 Mins"),
         new(180, "3 Hrs"),
@@ -358,8 +358,15 @@ public static class CompanyRecordLookups
         "Cannot Be Masked");
 
     // ---------------- PRODUCTION (tblCompanyDeptProduction) ----------------
-    public static IReadOnlyList<WorkerOption> ProductionLevels { get; } = Seq(0,
-        "None", "Very Low", "Low", "Medium", "High", "Very High");
+    public static IReadOnlyList<WorkerOption> ProductionOptionsFor(string column) => column switch
+    {
+        "Merchandising" => DatabaseClassificationCatalog.Merchandising,
+        "ProductionValues" => DatabaseClassificationCatalog.ProductionValues,
+        "LiveEventExperience" => DatabaseClassificationCatalog.LiveEventExperience,
+        "BroadcastQuality" => DatabaseClassificationCatalog.BroadcastQuality,
+        "Music" => DatabaseClassificationCatalog.Music,
+        _ => throw new ArgumentOutOfRangeException(nameof(column))
+    };
 
     public static string LabelFor(IReadOnlyList<WorkerOption> list, int code) =>
         list.FirstOrDefault(o => o.Code == code)?.Label ?? code.ToString();

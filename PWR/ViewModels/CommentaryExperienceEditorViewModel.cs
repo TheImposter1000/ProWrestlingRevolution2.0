@@ -13,7 +13,7 @@ namespace PWR.ViewModels;
 
 /// <summary>
 /// Solo Database Editor ViewModel for Commentary Experience (tblCommentaryExperience).
-/// Columns: [Record Name] (PK), [Commentator 1], [Commentator 2], [Experience] (BYTE 0..100).
+/// Columns: [Record Name] (PK), [Commentator 1], [Commentator 2], [Experience] (BYTE classification 1..4).
 /// </summary>
 public sealed class CommentaryExperienceEditorViewModel : ViewModelBase
 {
@@ -24,12 +24,13 @@ public sealed class CommentaryExperienceEditorViewModel : ViewModelBase
     private string _recordName = "";
     private int _commentator1Uid;
     private int _commentator2Uid;
-    private int _experience = 25;
+    private int _experience = 1;
     private bool _isDirty;
     private bool _isLoading;
     private string _status = "";
 
     public IReadOnlyList<WorkerOption> Workers { get; }
+    public IReadOnlyList<WorkerOption> ExperienceOptions => DatabaseClassificationCatalog.CommentaryExperience;
 
     public bool IsExistingRecord => !string.IsNullOrWhiteSpace(_originalRecordName);
     public string ScreenSubtitle => IsExistingRecord ? "EDITING COMMENTARY EXPERIENCE" : "NEW COMMENTARY EXPERIENCE";
@@ -71,11 +72,8 @@ public sealed class CommentaryExperienceEditorViewModel : ViewModelBase
         get => _experience;
         set
         {
-            var clamped = Math.Clamp(value, 0, 100);
-            if (Set(ref _experience, clamped))
+            if (Set(ref _experience, value))
             {
-                OnPropertyChanged(nameof(ExperienceInput));
-                OnPropertyChanged(nameof(ExperienceText));
                 OnPropertyChanged(nameof(ExperienceTier));
                 OnPropertyChanged(nameof(PairSummary));
                 MarkDirty();
@@ -83,27 +81,7 @@ public sealed class CommentaryExperienceEditorViewModel : ViewModelBase
         }
     }
 
-    public string ExperienceInput
-    {
-        get => _experience.ToString(CultureInfo.InvariantCulture);
-        set
-        {
-            if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed))
-                Experience = parsed;
-        }
-    }
-
-    public string ExperienceText => $"{_experience}%";
-
-    public string ExperienceTier => _experience switch
-    {
-        <= 0 => "None (Unfamiliar)",
-        < 25 => "Novice",
-        < 50 => "Developing",
-        < 75 => "Experienced",
-        < 90 => "Veteran",
-        _ => "Legendary Booth"
-    };
+    public string ExperienceTier => DatabaseClassificationCatalog.Label(ExperienceOptions, _experience);
 
     public string PairSummary
     {
@@ -111,7 +89,7 @@ public sealed class CommentaryExperienceEditorViewModel : ViewModelBase
         {
             var c1 = Workers.FirstOrDefault(w => w.Code == _commentator1Uid)?.Label ?? "(Commentator 1)";
             var c2 = Workers.FirstOrDefault(w => w.Code == _commentator2Uid)?.Label ?? "(Commentator 2)";
-            return $"{c1} & {c2}  •  {_experience}% ({ExperienceTier})";
+            return $"{c1} & {c2}  •  {ExperienceTier}";
         }
     }
 
@@ -175,7 +153,7 @@ public sealed class CommentaryExperienceEditorViewModel : ViewModelBase
                 _recordName = _originalRecordName;
                 _commentator1Uid = r.IsDBNull(1) ? 0 : Convert.ToInt32(r.GetValue(1), CultureInfo.InvariantCulture);
                 _commentator2Uid = r.IsDBNull(2) ? 0 : Convert.ToInt32(r.GetValue(2), CultureInfo.InvariantCulture);
-                _experience = r.IsDBNull(3) ? 0 : Math.Clamp(Convert.ToInt32(r.GetValue(3), CultureInfo.InvariantCulture), 0, 100);
+                _experience = r.IsDBNull(3) ? 0 : Convert.ToInt32(r.GetValue(3), CultureInfo.InvariantCulture);
                 NotifyAll();
                 _isDirty = false;
                 Status = $"Loaded '{_recordName}'.";
@@ -198,6 +176,14 @@ public sealed class CommentaryExperienceEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Experience", DatabaseClassificationCatalog.CommentaryExperience, _experience));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (_commentator1Uid <= 0 || _commentator2Uid <= 0)
         {
             PwrMessageBox.ShowWarning("Select both Commentator 1 and Commentator 2 before saving.", "Commentary Experience");
@@ -247,7 +233,7 @@ WHERE [Record Name] = ?";
                 cmd.Parameters.AddWithValue("@p1", trimmedName);
                 cmd.Parameters.AddWithValue("@p2", _commentator1Uid);
                 cmd.Parameters.AddWithValue("@p3", _commentator2Uid);
-                cmd.Parameters.AddWithValue("@p4", (byte)Math.Clamp(_experience, 0, 100));
+                cmd.Parameters.AddWithValue("@p4", (byte)_experience);
                 cmd.Parameters.AddWithValue("@p5", _originalRecordName!);
                 cmd.ExecuteNonQuery();
             }
@@ -259,7 +245,7 @@ VALUES (?, ?, ?, ?)";
                 cmd.Parameters.AddWithValue("@p1", trimmedName);
                 cmd.Parameters.AddWithValue("@p2", _commentator1Uid);
                 cmd.Parameters.AddWithValue("@p3", _commentator2Uid);
-                cmd.Parameters.AddWithValue("@p4", (byte)Math.Clamp(_experience, 0, 100));
+                cmd.Parameters.AddWithValue("@p4", (byte)_experience);
                 cmd.ExecuteNonQuery();
             }
 
@@ -321,7 +307,7 @@ VALUES (?, ?, ?, ?)";
         _recordName = "";
         _commentator1Uid = 0;
         _commentator2Uid = 0;
-        _experience = 25;
+        _experience = 1;
         _isDirty = false;
         NotifyAll();
         _isLoading = false;
@@ -335,8 +321,6 @@ VALUES (?, ?, ?, ?)";
         OnPropertyChanged(nameof(Commentator1Uid));
         OnPropertyChanged(nameof(Commentator2Uid));
         OnPropertyChanged(nameof(Experience));
-        OnPropertyChanged(nameof(ExperienceInput));
-        OnPropertyChanged(nameof(ExperienceText));
         OnPropertyChanged(nameof(ExperienceTier));
         OnPropertyChanged(nameof(PairSummary));
     }

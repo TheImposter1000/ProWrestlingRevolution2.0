@@ -17,21 +17,14 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class CommercialBrandEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultSignificanceOptions =
-    [
-        new(1, "Local"),
-        new(2, "Regional"),
-        new(3, "National"),
-        new(4, "International"),
-        new(5, "Global")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultSignificanceOptions = DatabaseClassificationCatalog.CommercialSignificance;
 
     private readonly string _databasePath;
     private readonly Action _back;
 
     private int? _uid;
     private string _name = "";
-    private int _significance = 3;
+    private int _significance = 2;
     private IReadOnlyList<WorkerOption> _significanceOptions = DefaultSignificanceOptions;
     private bool _isDirty;
     private bool _isLoading;
@@ -198,7 +191,7 @@ public sealed class CommercialBrandEditorViewModel : ViewModelBase
         {
             _uid = null;
             _name = "";
-            _significance = 3;
+            _significance = 2;
             SignificanceOptions = DefaultSignificanceOptions;
 
             NotifyAllFields();
@@ -223,6 +216,14 @@ public sealed class CommercialBrandEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Significance", DatabaseClassificationCatalog.CommercialSignificance, _significance));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         var trimmedName = _name.Trim();
         if (string.IsNullOrWhiteSpace(trimmedName))
         {

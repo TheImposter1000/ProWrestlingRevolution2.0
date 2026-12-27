@@ -18,43 +18,13 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class WorkerRelationshipEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultFamilyOptions =
-    [
-        new(0, "None"),
-        new(1, "Blood Relative / Sibling"),
-        new(2, "Parent / Child"),
-        new(3, "Cousin / Extended Family"),
-        new(4, "In-Law")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultFamilyOptions = DatabaseClassificationCatalog.FamilyRelationship;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultPersonalOptions =
-    [
-        new(0, "None"),
-        new(1, "Best Friends"),
-        new(2, "Strong Friendship"),
-        new(3, "Friendly"),
-        new(4, "Simmering Tension"),
-        new(5, "Strong Dislike"),
-        new(6, "Hatred")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultPersonalOptions = DatabaseClassificationCatalog.PersonalRelationship;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultProfessionalOptions =
-    [
-        new(0, "None"),
-        new(1, "Loyal"),
-        new(2, "Respect"),
-        new(3, "Rivalry"),
-        new(4, "Bitter Enemies")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultProfessionalOptions = DatabaseClassificationCatalog.ProfessionalRelationship;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultRomanticOptions =
-    [
-        new(0, "None"),
-        new(1, "Dating"),
-        new(2, "Engaged"),
-        new(3, "Married"),
-        new(4, "Separated / Exes")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultRomanticOptions = DatabaseClassificationCatalog.RomanticRelationship;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -193,6 +163,17 @@ FROM [tblWorkerRelationship] WHERE [Record Name] = ?";
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Family Relationship", DatabaseClassificationCatalog.FamilyRelationship, _familyRelationship),
+            ("Personal Relationship", DatabaseClassificationCatalog.PersonalRelationship, _personalRelationship),
+            ("Professional Relationship", DatabaseClassificationCatalog.ProfessionalRelationship, _professionalRelationship),
+            ("Romantic Relationship", DatabaseClassificationCatalog.RomanticRelationship, _romanticRelationship));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (_worker1Uid <= 0 || _worker2Uid <= 0)
         {
             PwrMessageBox.ShowWarning("Select both Worker 1 and Worker 2 before saving.", "Worker Relationship");

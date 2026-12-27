@@ -18,22 +18,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class CompanySponsorshipEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultSignificanceOptions =
-    [
-        new(0, "Minor"),
-        new(1, "Standard"),
-        new(2, "Major"),
-        new(3, "Title / Flagship")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultSignificanceOptions = DatabaseClassificationCatalog.CommercialSignificance;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultSponsorshipTypeOptions =
-    [
-        new(0, "Company Sponsor"),
-        new(1, "Event / PPV Sponsor"),
-        new(2, "TV Broadcast Sponsor"),
-        new(3, "Ring / Apparel Sponsor"),
-        new(4, "Venue Naming Rights")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultSponsorshipTypeOptions = DatabaseClassificationCatalog.SponsorshipType;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -42,7 +29,7 @@ public sealed class CompanySponsorshipEditorViewModel : ViewModelBase
     private int _companyUid;
     private int _brandUid;
     private int _significance = 1;
-    private int _sponsorshipType;
+    private int _sponsorshipType = 0;
     private string _annualValue = "100000";
     private DateTime? _startDate = DateTime.Today;
     private DateTime? _expiryDate = DateTime.Today.AddYears(2);
@@ -182,6 +169,15 @@ FROM [tblCompanySponsorship] WHERE [UID] = ?";
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Significance", DatabaseClassificationCatalog.CommercialSignificance, _significance),
+            ("Sponsorship Type", DatabaseClassificationCatalog.SponsorshipType, _sponsorshipType));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (_companyUid <= 0)
         {
             PwrMessageBox.ShowWarning("Select a Company before saving.", "Sponsorship Editor");

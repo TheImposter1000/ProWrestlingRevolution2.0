@@ -19,19 +19,7 @@ public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
 {
     public static readonly IReadOnlyList<WorkerOption> DefaultRegionOptions = BuildRegionOptions();
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultVenueTypeOptions =
-    [
-        new(0, "Arena"),
-        new(1, "Stadium"),
-        new(2, "Convention Center"),
-        new(3, "Ballroom / Hall"),
-        new(4, "Auditorium / Theater"),
-        new(5, "Civic Center / Gymnasium"),
-        new(6, "Nightclub / Bar"),
-        new(7, "Outdoor / Fairground"),
-        new(8, "Studio / Soundstage"),
-        new(9, "Pavilion / Amphitheater")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultVenueTypeOptions = DatabaseClassificationCatalog.VenueType;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultImportanceOptions =
     [
@@ -42,22 +30,9 @@ public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
         new(4, "Iconic / Legendary Venue")
     ];
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultClosureTypeOptions =
-    [
-        new(0, "Never Closes"),
-        new(1, "Closes On Set Date"),
-        new(2, "Demolished / Renovated"),
-        new(3, "Closes If Owner Closes")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultClosureTypeOptions = DatabaseClassificationCatalog.ClosureType;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultManagementTypeOptions =
-    [
-        new(0, "Public / Independent"),
-        new(1, "Private Ownership"),
-        new(2, "Corporate / Sports Group"),
-        new(3, "Company-Owned Exclusive"),
-        new(4, "Municipal / Civic")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultManagementTypeOptions = DatabaseClassificationCatalog.VenueManagement;
 
     private static IReadOnlyList<WorkerOption> BuildRegionOptions()
     {
@@ -79,7 +54,7 @@ public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
     private string _inGameName = "";
     private string _description = "";
     private int _region = 1;
-    private int _venueType;
+    private int _venueType = 1;
     private string _capacity = "5000";
     private int _importance;
     private int _ownedBy;
@@ -87,8 +62,8 @@ public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
     private bool _oneCompanyPerNight = true;
     private DateTime? _setToOpen = new DateTime(1990, 1, 1);
     private DateTime? _setToClose;
-    private int _closureType;
-    private int _managementType;
+    private int _closureType = 1;
+    private int _managementType = 2;
     private string _hireCost = "10000";
 
     private bool _isDirty;
@@ -218,7 +193,7 @@ public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
             var title = !string.IsNullOrWhiteSpace(_inGameName)
                 ? _inGameName.Trim()
                 : !string.IsNullOrWhiteSpace(_recordName) ? _recordName.Trim() : "(Unnamed Venue)";
-            var typeLabel = VenueTypeOptions.FirstOrDefault(x => x.Code == _venueType)?.Label ?? "Arena";
+            var typeLabel = VenueTypeOptions.FirstOrDefault(x => x.Code == _venueType)?.Label ?? $"Unknown ({_venueType})";
             var regionLabel = RegionOptions.FirstOrDefault(x => x.Code == _region)?.Label ?? "Unspecified";
             var cap = Math.Max(0, ParseInt(_capacity, 0));
             return $"{title}  •  {typeLabel}  •  {regionLabel}  •  Cap: {cap:N0}";
@@ -341,6 +316,16 @@ public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Venue Type", DatabaseClassificationCatalog.VenueType, _venueType),
+            ("Closure Type", DatabaseClassificationCatalog.ClosureType, _closureType),
+            ("Management", DatabaseClassificationCatalog.VenueManagement, _managementType));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         var inGame = _inGameName.Trim();
         var recName = string.IsNullOrWhiteSpace(_recordName) ? inGame : _recordName.Trim();
         if (string.IsNullOrWhiteSpace(inGame) && string.IsNullOrWhiteSpace(recName))
@@ -474,7 +459,7 @@ public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
         _inGameName = "";
         _description = "";
         _region = 1;
-        _venueType = 0;
+        _venueType = 1;
         _capacity = "5000";
         _importance = 0;
         _ownedBy = 0;
@@ -482,8 +467,8 @@ public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
         _oneCompanyPerNight = true;
         _setToOpen = new DateTime(1990, 1, 1);
         _setToClose = null;
-        _closureType = 0;
-        _managementType = 0;
+        _closureType = 1;
+        _managementType = 2;
         _hireCost = "10000";
         _isDirty = false;
         NotifyAll();

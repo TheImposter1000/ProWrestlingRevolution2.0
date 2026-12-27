@@ -113,36 +113,21 @@
                   Canvas.Left="586"
                   Canvas.Top="384" />
 
-        <!-- Experience (0 - 100) -->
+        <!-- Starting experience classification (1 - 4) -->
         <TextBlock Text="Experience"
                    Style="{StaticResource CommFieldLabel}"
                    Width="164"
                    Canvas.Left="416"
                    Canvas.Top="458" />
-        <Slider Style="{StaticResource PwrSlider}"
-                Minimum="0"
-                Maximum="100"
-                TickFrequency="1"
-                IsSnapToTickEnabled="True"
-                Value="{Binding Experience, Mode=TwoWay}"
-                Width="360"
-                Canvas.Left="586"
-                Canvas.Top="456" />
-        <local:WorkerNumberField Text="{Binding ExperienceInput, UpdateSourceTrigger=PropertyChanged}"
-                                 Minimum="0"
-                                 Maximum="100"
-                                 Width="110"
-                                 Height="34"
-                                 Canvas.Left="962"
-                                 Canvas.Top="450" />
-        <TextBlock Text="{Binding ExperienceTier}"
-                   FontFamily="{StaticResource HeaderFont}"
-                   FontSize="13"
-                   FontWeight="Bold"
-                   Foreground="#E0383E"
-                   Width="174"
-                   Canvas.Left="1086"
-                   Canvas.Top="458" />
+        <ComboBox Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ExperienceOptions}"
+                  SelectedValue="{Binding Experience, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  Width="674"
+                  Height="34"
+                  Canvas.Left="586"
+                  Canvas.Top="450" />
 
         <!-- Live Pair Summary -->
         <Border Background="#141519"

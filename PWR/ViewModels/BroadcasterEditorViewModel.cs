@@ -37,73 +37,19 @@ public sealed class BroadcasterEditorViewModel : ViewModelBase
         new(8, "Enormous")
     ];
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultBroadcasterSizeOptions =
-    [
-        new(0, "Tiny"),
-        new(1, "Very Small"),
-        new(2, "Small"),
-        new(3, "Medium"),
-        new(4, "Big"),
-        new(5, "Very Big"),
-        new(6, "Huge"),
-        new(7, "Enormous")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultBroadcasterSizeOptions = DatabaseClassificationCatalog.BroadcasterSize;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultBroadcasterTypeOptions =
-    [
-        new(0, "Commercial"),
-        new(1, "Subscription"),
-        new(2, "Pay-Per-View"),
-        new(3, "Free-To-Air"),
-        new(4, "Internet / Streaming"),
-        new(5, "Terrestrial")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultBroadcasterTypeOptions = DatabaseClassificationCatalog.BroadcasterType;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultBroadcastStyleOptions =
-    [
-        new(0, "Cable Television"),
-        new(1, "Network Television"),
-        new(2, "Satellite"),
-        new(3, "Streaming Platform"),
-        new(4, "Pay-Per-View Carrier"),
-        new(5, "On-Demand / Digital")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultBroadcastStyleOptions = DatabaseClassificationCatalog.BroadcastStyle;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultWrestlingStanceOptions =
-    [
-        new(0, "Pro-Wrestling Friendly"),
-        new(1, "Neutral"),
-        new(2, "Reluctant"),
-        new(3, "Anti-Wrestling"),
-        new(4, "Sports-Entertainment Only")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultWrestlingStanceOptions = DatabaseClassificationCatalog.WrestlingStance;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultRiskLevelOptions =
-    [
-        new(0, "Very Low Risk"),
-        new(1, "Low Risk"),
-        new(2, "Medium Risk"),
-        new(3, "High Risk"),
-        new(4, "Very High Risk")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultRiskLevelOptions = DatabaseClassificationCatalog.BroadcastRisk;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultClosureTypeOptions =
-    [
-        new(0, "Never Closes"),
-        new(1, "Scheduled Closure"),
-        new(2, "Dynamic / Financial")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultClosureTypeOptions = DatabaseClassificationCatalog.ClosureType;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultCompanySizeOptions =
-    [
-        new(0, "Insignificant"),
-        new(1, "Tiny"),
-        new(2, "Small"),
-        new(3, "Medium"),
-        new(4, "Big"),
-        new(5, "Large"),
-        new(6, "Titanic")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultCompanySizeOptions = DatabaseClassificationCatalog.CompanySize;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultGameAreaOptions =
     [
@@ -121,22 +67,9 @@ public sealed class BroadcasterEditorViewModel : ViewModelBase
         new(11, "Continental Asia")
     ];
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultProductionTierOptions =
-    [
-        new(0, "None / Amateur"),
-        new(1, "Semi-Professional"),
-        new(2, "Professional"),
-        new(3, "High"),
-        new(4, "Industry Leader")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultProductionTierOptions = DatabaseClassificationCatalog.ProductionValues;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultMusicTierOptions =
-    [
-        new(0, "None / In-House"),
-        new(1, "Generic"),
-        new(2, "Licensed Generic"),
-        new(3, "Major Licensed")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMusicTierOptions = DatabaseClassificationCatalog.Music;
 
     public static readonly IReadOnlyList<CoverageRegionDef> AllCoverageRegions =
     [
@@ -247,23 +180,23 @@ public sealed class BroadcasterEditorViewModel : ViewModelBase
     private int _mediaGroup;
     private int _ownerCompanyUid;
 
-    private int _size = 3;
-    private int _broadcasterType;
-    private int _broadcastStyle;
-    private int _wrestlingStance;
-    private int _riskLevels = 2;
+    private int _size = 4;
+    private int _broadcasterType = 1;
+    private int _broadcastStyle = 1;
+    private int _wrestlingStance = 3;
+    private int _riskLevels = 3;
     private DateTime? _setToOpen;
     private DateTime? _setToClose;
-    private int _closureType;
+    private int _closureType = 1;
 
-    private int _minCompanySize;
+    private int _minCompanySize = 1;
     private int _companyBase;
     private string _minPopularity = "0";
     private string _minRegions = "1";
     private int _onlyWithin;
-    private int _minProductionValues;
-    private int _minBroadcastQuality;
-    private int _minMusic;
+    private int _minProductionValues = 1;
+    private int _minBroadcastQuality = 1;
+    private int _minMusic = 1;
     private string _maxCompanies = "3";
     private string _maxBroadcastSlots = "5";
 
@@ -284,6 +217,7 @@ public sealed class BroadcasterEditorViewModel : ViewModelBase
     public IReadOnlyList<WorkerOption> MinCompanySizeOptions => DefaultCompanySizeOptions;
     public IReadOnlyList<WorkerOption> GameAreaOptions => DefaultGameAreaOptions;
     public IReadOnlyList<WorkerOption> ProductionTierOptions => DefaultProductionTierOptions;
+    public IReadOnlyList<WorkerOption> BroadcastQualityTierOptions => DatabaseClassificationCatalog.BroadcastQuality;
     public IReadOnlyList<WorkerOption> MusicTierOptions => DefaultMusicTierOptions;
 
     public bool IsExistingRecord => _uid.HasValue;
@@ -561,23 +495,23 @@ public sealed class BroadcasterEditorViewModel : ViewModelBase
             _mediaGroup = 0;
             _ownerCompanyUid = 0;
 
-            _size = 3;
-            _broadcasterType = 0;
-            _broadcastStyle = 0;
-            _wrestlingStance = 0;
-            _riskLevels = 2;
+            _size = 4;
+            _broadcasterType = 1;
+            _broadcastStyle = 1;
+            _wrestlingStance = 3;
+            _riskLevels = 3;
             _setToOpen = null;
             _setToClose = null;
-            _closureType = 0;
+            _closureType = 1;
 
-            _minCompanySize = 0;
+            _minCompanySize = 1;
             _companyBase = 0;
             _minPopularity = "0";
             _minRegions = "1";
             _onlyWithin = 0;
-            _minProductionValues = 0;
-            _minBroadcastQuality = 0;
-            _minMusic = 0;
+            _minProductionValues = 1;
+            _minBroadcastQuality = 1;
+            _minMusic = 1;
             _maxCompanies = "3";
             _maxBroadcastSlots = "5";
 
@@ -674,6 +608,23 @@ public sealed class BroadcasterEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Size", DatabaseClassificationCatalog.BroadcasterSize, _size),
+            ("Type", DatabaseClassificationCatalog.BroadcasterType, _broadcasterType),
+            ("Broadcast Style", DatabaseClassificationCatalog.BroadcastStyle, _broadcastStyle),
+            ("Wrestling Stance", DatabaseClassificationCatalog.WrestlingStance, _wrestlingStance),
+            ("Risk", DatabaseClassificationCatalog.BroadcastRisk, _riskLevels),
+            ("Closure", DatabaseClassificationCatalog.ClosureType, _closureType),
+            ("Minimum Company Size", DatabaseClassificationCatalog.CompanySize, _minCompanySize),
+            ("Minimum Production Values", DatabaseClassificationCatalog.ProductionValues, _minProductionValues),
+            ("Minimum Broadcast Quality", DatabaseClassificationCatalog.BroadcastQuality, _minBroadcastQuality),
+            ("Minimum Music", DatabaseClassificationCatalog.Music, _minMusic));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         var trimmedName = (_name ?? "").Trim();
         if (string.IsNullOrWhiteSpace(trimmedName))
         {

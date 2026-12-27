@@ -17,74 +17,17 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class MatchTypeEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultMatchFormatOptions =
-    [
-        new(0, "1 vs 1 Singles"),
-        new(1, "2 vs 2 Tag Team"),
-        new(2, "3 vs 3 Six-Man Tag"),
-        new(3, "4 vs 4 Eight-Man Tag"),
-        new(4, "5 vs 5 Ten-Man Tag"),
-        new(5, "Triple Threat (1 vs 1 vs 1)"),
-        new(6, "Fatal 4-Way"),
-        new(7, "5-Way Match"),
-        new(8, "6-Way / Scramble"),
-        new(9, "3-Way Tag Team"),
-        new(10, "4-Way Tag Team"),
-        new(11, "Handicap Match"),
-        new(12, "Battle Royal"),
-        new(13, "Royal Rumble / Timed Entry")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMatchFormatOptions = DatabaseClassificationCatalog.MatchFormat;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultMatchPrestigeOptions =
-    [
-        new(0, "Standard"),
-        new(1, "Notable"),
-        new(2, "Featured"),
-        new(3, "Special Attraction"),
-        new(4, "Main Event / Blowoff"),
-        new(5, "Iconic / Legendary")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMatchPrestigeOptions = DatabaseClassificationCatalog.MatchPrestige;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultMatchHeldOptions =
-    [
-        new(0, "Standard Ring"),
-        new(1, "Enclosed Structure"),
-        new(2, "Elevated / Scaffold"),
-        new(3, "Backstage / Arena Brawl"),
-        new(4, "Cinematic / Off-Site"),
-        new(5, "Special Ring Setup")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMatchHeldOptions = DatabaseClassificationCatalog.MatchHeld;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultMatchEntrancesOptions =
-    [
-        new(0, "Standard Entrances"),
-        new(1, "Staggered / Timed Entry"),
-        new(2, "All Competitors In Ring"),
-        new(3, "Gauntlet / Sequential"),
-        new(4, "Chamber / Pod Release")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMatchEntrancesOptions = DatabaseClassificationCatalog.MatchEntrances;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultMatchRulesOptions =
-    [
-        new(0, "Standard Rules"),
-        new(1, "No DQ / No Count-Out"),
-        new(2, "Elimination Rules"),
-        new(3, "Two Out Of Three Falls"),
-        new(4, "Iron Man / Most Falls"),
-        new(5, "Hardcore / Falls Count Anywhere"),
-        new(6, "Pure / Technical Rules"),
-        new(7, "Submission / Knockout Only")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMatchRulesOptions = DatabaseClassificationCatalog.MatchRules;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultRiskOptions =
-    [
-        new(0, "Very Low"),
-        new(1, "Low"),
-        new(2, "Medium"),
-        new(3, "High"),
-        new(4, "Very High"),
-        new(5, "Extreme")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultRiskOptions = DatabaseClassificationCatalog.MatchRisk;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -93,12 +36,12 @@ public sealed class MatchTypeEditorViewModel : ViewModelBase
     private string _recordName = "";
     private string _matchName = "";
     private string _description = "";
-    private int _matchType;
-    private int _matchPrestige;
-    private int _minCompanySize;
-    private int _matchHeld;
-    private int _matchEntrances;
-    private int _matchRules;
+    private int _matchType = 1;
+    private int _matchPrestige = 1;
+    private int _minCompanySize = 1;
+    private int _matchHeld = 1;
+    private int _matchEntrances = 1;
+    private int _matchRules = 1;
     private int _injuryRisk = 1;
     private int _contentRisk = 1;
     private bool _hasNameValue;
@@ -479,6 +422,21 @@ public sealed class MatchTypeEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Format", DatabaseClassificationCatalog.MatchFormat, _matchType),
+            ("Prestige", DatabaseClassificationCatalog.MatchPrestige, _matchPrestige),
+            ("Minimum Company Size", DatabaseClassificationCatalog.CompanySize, _minCompanySize),
+            ("Held", DatabaseClassificationCatalog.MatchHeld, _matchHeld),
+            ("Entrances", DatabaseClassificationCatalog.MatchEntrances, _matchEntrances),
+            ("Rules", DatabaseClassificationCatalog.MatchRules, _matchRules),
+            ("Injury Risk", DatabaseClassificationCatalog.MatchRisk, _injuryRisk),
+            ("Content Risk", DatabaseClassificationCatalog.MatchRisk, _contentRisk));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         var mn = _matchName.Trim();
         var rn = string.IsNullOrWhiteSpace(_recordName) ? mn : _recordName.Trim();
         if (string.IsNullOrWhiteSpace(mn) && string.IsNullOrWhiteSpace(rn))
@@ -666,12 +624,12 @@ public sealed class MatchTypeEditorViewModel : ViewModelBase
         _recordName = "";
         _matchName = "";
         _description = "";
-        _matchType = 0;
-        _matchPrestige = 0;
-        _minCompanySize = 0;
-        _matchHeld = 0;
-        _matchEntrances = 0;
-        _matchRules = 0;
+        _matchType = 1;
+        _matchPrestige = 1;
+        _minCompanySize = 1;
+        _matchHeld = 1;
+        _matchEntrances = 1;
+        _matchRules = 1;
         _injuryRisk = 1;
         _contentRisk = 1;
         _hasNameValue = false;

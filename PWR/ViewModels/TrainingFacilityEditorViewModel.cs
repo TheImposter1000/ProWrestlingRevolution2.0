@@ -20,64 +20,19 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class TrainingFacilityEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultFacilityTypeOptions =
-    [
-        new(0, "Independent Wrestling School"),
-        new(1, "Company Dojo / Performance Center"),
-        new(2, "Developmental System"),
-        new(3, "Bootcamp / Finishing School")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultFacilityTypeOptions = DatabaseClassificationCatalog.FacilityType;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultRatingTierOptions =
-    [
-        new(0, "Basic (0)"),
-        new(1, "Below Average (1)"),
-        new(2, "Average (2)"),
-        new(3, "Good (3)"),
-        new(4, "Great (4)"),
-        new(5, "World-Class (5)")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultRatingTierOptions = DatabaseClassificationCatalog.Rating;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultGraduatesRateOptions =
-    [
-        new(0, "Very Slow"),
-        new(1, "Slow"),
-        new(2, "Normal"),
-        new(3, "Fast"),
-        new(4, "Very Fast")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultGraduatesRateOptions = DatabaseClassificationCatalog.GraduateGender;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultAiHiringOptions =
-    [
-        new(0, "Never Auto-Hire"),
-        new(1, "Top Prospects Only"),
-        new(2, "Balanced Hiring"),
-        new(3, "Hire Most Graduates")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultAiHiringOptions = DatabaseClassificationCatalog.AiGraduateHiring;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultGraduationTypeOptions =
-    [
-        new(0, "Annual Class"),
-        new(1, "Bi-Annual Class"),
-        new(2, "Rolling Graduations"),
-        new(3, "Random Schedule")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultGraduationTypeOptions = DatabaseClassificationCatalog.GraduationMonth;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultTryoutDurationOptions =
-    [
-        new(0, "None / Open"),
-        new(1, "3 Months"),
-        new(2, "6 Months"),
-        new(3, "1 Year"),
-        new(4, "2 Years")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultTryoutDurationOptions = DatabaseClassificationCatalog.TryoutDuration;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultClosureTypeOptions =
-    [
-        new(0, "Never Closes"),
-        new(1, "Closes On Set Date"),
-        new(2, "Closes If Owner Closes")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultClosureTypeOptions = DatabaseClassificationCatalog.ClosureType;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -87,20 +42,20 @@ public sealed class TrainingFacilityEditorViewModel : ViewModelBase
     private string _logo = "";
     private BitmapSource? _logoPreview;
     private string _profile = "";
-    private int _facilityType;
+    private int _facilityType = 1;
     private int _ownerCompanyUid;
     private int _managingCompanyUid;
     private int _location = 1;
-    private int _training = 3;
-    private int _facilities = 3;
-    private int _graduates = 2;
+    private int _training = 20;
+    private int _facilities = 20;
+    private int _graduates = 3;
     private int _aiGraduateHiring = 1;
-    private int _graduation = 1;
+    private int _graduation = 0;
     private int _tryoutDuration = 2;
     private bool _allowGraduations = true;
     private DateTime? _setToOpen = new DateTime(2000, 1, 1);
     private DateTime? _setToClose;
-    private int _closureType;
+    private int _closureType = 1;
     private string _minGraduateWeight = "155";
     private string _maxGraduateWeight = "285";
 
@@ -379,6 +334,21 @@ FROM [tblTrainingFacility] WHERE [UID] = ?";
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Facility Type", DatabaseClassificationCatalog.FacilityType, _facilityType),
+            ("Training Rating", DatabaseClassificationCatalog.Rating, _training),
+            ("Facilities Rating", DatabaseClassificationCatalog.Rating, _facilities),
+            ("Graduate Gender", DatabaseClassificationCatalog.GraduateGender, _graduates),
+            ("AI Graduate Hiring", DatabaseClassificationCatalog.AiGraduateHiring, _aiGraduateHiring),
+            ("Graduation Month", DatabaseClassificationCatalog.GraduationMonth, _graduation),
+            ("Tryout Duration", DatabaseClassificationCatalog.TryoutDuration, _tryoutDuration),
+            ("Closure Type", DatabaseClassificationCatalog.ClosureType, _closureType));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         var trimmed = _name.Trim();
         if (string.IsNullOrWhiteSpace(trimmed))
         {
@@ -521,20 +491,20 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 
         _logo = "";
         LogoPreview = null;
         _profile = "";
-        _facilityType = 0;
+        _facilityType = 1;
         _ownerCompanyUid = 0;
         _managingCompanyUid = 0;
         _location = 1;
-        _training = 3;
-        _facilities = 3;
-        _graduates = 2;
+        _training = 20;
+        _facilities = 20;
+        _graduates = 3;
         _aiGraduateHiring = 1;
-        _graduation = 1;
+        _graduation = 0;
         _tryoutDuration = 2;
         _allowGraduations = true;
         _setToOpen = new DateTime(2000, 1, 1);
         _setToClose = null;
-        _closureType = 0;
+        _closureType = 1;
         _minGraduateWeight = "155";
         _maxGraduateWeight = "285";
         SetAllStyles(false);

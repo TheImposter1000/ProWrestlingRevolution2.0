@@ -412,7 +412,7 @@
             <TextBlock Canvas.Left="1084"
                        Canvas.Top="535"
                        Width="96"
-                       Text="Success Level"
+                       Text="Fan Success"
                        FontFamily="{StaticResource BodyFont}"
                        FontSize="12"
                        Foreground="#C8C8D2"

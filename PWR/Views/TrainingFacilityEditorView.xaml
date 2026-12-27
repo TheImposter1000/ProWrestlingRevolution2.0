@@ -228,7 +228,7 @@
                   Canvas.Left="200"
                   Canvas.Top="472" />
 
-        <TextBlock Text="Graduates Rate"
+        <TextBlock Text="Graduate Gender"
                    Style="{StaticResource TfFieldLabel}"
                    Width="148"
                    Canvas.Left="48"
@@ -258,7 +258,7 @@
                   Canvas.Left="200"
                   Canvas.Top="592" />
 
-        <TextBlock Text="Graduation Type"
+        <TextBlock Text="Graduation Month"
                    Style="{StaticResource TfFieldLabel}"
                    Width="148"
                    Canvas.Left="48"
