@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using PWR.Editor;
 using System.Windows.Input;
 
 namespace PWR.Views;
@@ -186,11 +188,14 @@ public sealed class CompanyHiringRulesDesignData : CompanyDedicatedDesignData
 
 public sealed class CompanyProductionDesignData : CompanyDedicatedDesignData
 {
-    public DesignComboField Merchandising { get; } = ComboField("High End", "Basic", "Standard");
-    public DesignComboField ProductionValues { get; } = ComboField("High End", "Semi-Pro", "Professional");
-    public DesignComboField LiveEventExperience { get; } = ComboField("High End", "Basic", "Arena");
-    public DesignComboField BroadcastQuality { get; } = ComboField("High End", "Standard", "HD");
-    public DesignComboField Music { get; } = ComboField("Major Licensed", "In-House", "Licensed");
+    private static DesignComboField Field(string column, int selectedCode) =>
+        new(CompanyRecordLookups.ProductionOptionsFor(column).Select(o => new DesignOption(o.Code, o.Label)).ToArray(), selectedCode);
+
+    public DesignComboField Merchandising { get; } = Field("Merchandising", 5);
+    public DesignComboField ProductionValues { get; } = Field("ProductionValues", 5);
+    public DesignComboField LiveEventExperience { get; } = Field("LiveEventExperience", 4);
+    public DesignComboField BroadcastQuality { get; } = Field("BroadcastQuality", 4);
+    public DesignComboField Music { get; } = Field("Music", 5);
 }
 
 public sealed class CompanyScheduleDesignData : CompanyDedicatedDesignData

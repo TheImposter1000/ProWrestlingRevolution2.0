@@ -300,31 +300,31 @@ public sealed class StartStorylineDesignData
     public IReadOnlyList<WorkerOption> Companies { get; } = [new(1, "Dynamic National Alliance")];
     public int SelectedCompanyUid { get; set; } = 1;
     public string Description { get; set; } = "Sample starting storyline description for Visual Studio Design View.";
-    public IReadOnlyList<WorkerOption> StorylineTypes { get; } = [new(3, "Tag Team Feud")];
-    public int StorylineType { get; set; } = 3;
+    public IReadOnlyList<WorkerOption> StorylineTypes { get; } = StartStorylineEditorViewModel.StorylineTypeOptions;
+    public int StorylineType { get; set; } = 4;
     public DateTime? StartDate { get; set; } = DateTime.Today;
     public int Heat { get; set; } = 80;
     public string HeatText => "80%";
-    public IReadOnlyList<WorkerOption> ProgressionStages { get; } = [new(2, "Building")];
+    public IReadOnlyList<WorkerOption> ProgressionStages { get; } = StartStorylineEditorViewModel.ProgressionStageOptions;
     public int ProgressionStage { get; set; } = 2;
     public IReadOnlyList<WorkerOption> Statuses { get; } = [new(1, "Active")];
     public int StorylineStatus { get; set; } = 1;
     public IReadOnlyList<WorkerOption> Importances { get; } = [new(3, "Major")];
     public int Importance { get; set; } = 3;
     public IReadOnlyList<WorkerOption> Workers { get; } = [new(1, "Bounce Buchanan"), new(2, "Deshawn Kruse")];
-    public IReadOnlyList<WorkerOption> Roles { get; } = [new(1, "Major"), new(2, "Supporting")];
-    public IReadOnlyList<WorkerOption> SuccessLevels { get; } = [new(3, "-2"), new(5, "0 (Neutral)")];
+    public IReadOnlyList<WorkerOption> Roles { get; } = StartStorylineEditorViewModel.ParticipantRoleOptions;
+    public IReadOnlyList<WorkerOption> SuccessLevels { get; } = StartStorylineEditorViewModel.FanSuccessOptions;
     public IReadOnlyList<StartStorylineParticipantItem> Participants { get; } =
     [
-        new(1, "Bounce Buchanan", 1, "Major", DateTime.Today, 3, "-2"),
-        new(2, "Deshawn Kruse", 1, "Major", DateTime.Today, 7, "+2")
+        new(1, "Bounce Buchanan", 1, "Central", DateTime.Today, 30, "30 (Poor)"),
+        new(2, "Deshawn Kruse", 1, "Central", DateTime.Today, 70, "70 (Good)")
     ];
     public StartStorylineParticipantItem? SelectedParticipant { get; set; }
     public bool HasSelectedParticipant => true;
     public int ParticipantWorkerUid { get; set; } = 1;
     public int ParticipantRole { get; set; } = 1;
     public DateTime? ParticipantJoinDate { get; set; } = DateTime.Today;
-    public int ParticipantFanSuccess { get; set; } = 3;
+    public int ParticipantFanSuccess { get; set; } = 30;
     public string Status => "Designer preview — Starting Storylines.";
     public ICommand SaveCommand { get; } = new RelayCommand(() => { });
     public ICommand SaveAndCloseCommand { get; } = new RelayCommand(() => { });
@@ -788,18 +788,19 @@ public sealed class BroadcasterDesignData
     public IReadOnlyList<WorkerOption> MinCompanySizeOptions { get; } = BroadcasterEditorViewModel.DefaultCompanySizeOptions;
     public IReadOnlyList<WorkerOption> GameAreaOptions { get; } = BroadcasterEditorViewModel.DefaultGameAreaOptions;
     public IReadOnlyList<WorkerOption> ProductionTierOptions { get; } = BroadcasterEditorViewModel.DefaultProductionTierOptions;
+    public IReadOnlyList<WorkerOption> BroadcastQualityTierOptions => DatabaseClassificationCatalog.BroadcastQuality;
     public IReadOnlyList<WorkerOption> MusicTierOptions { get; } = BroadcasterEditorViewModel.DefaultMusicTierOptions;
 
     public int MediaGroup { get; set; } = 1;
     public int OwnerCompanyUid { get; set; }
     public int Size { get; set; } = 6;
-    public int BroadcasterType { get; set; }
-    public int BroadcastStyle { get; set; }
-    public int WrestlingStance { get; set; }
-    public int RiskLevels { get; set; } = 2;
+    public int BroadcasterType { get; set; } = 2;
+    public int BroadcastStyle { get; set; } = 1;
+    public int WrestlingStance { get; set; } = 3;
+    public int RiskLevels { get; set; } = 3;
     public DateTime? SetToOpen { get; set; } = new DateTime(1994, 1, 1);
     public DateTime? SetToClose { get; set; }
-    public int ClosureType { get; set; }
+    public int ClosureType { get; set; } = 1;
 
     public int MinCompanySize { get; set; } = 3;
     public int CompanyBase { get; set; } = 1;
@@ -891,8 +892,8 @@ public sealed class BroadcastingAgreementDesignData
     public int SelectedCompanyUid { get; set; } = 1;
     public int SelectedBroadcasterUid { get; set; } = 1;
     public int SelectedTVShowUid { get; set; } = 1;
-    public int Purpose { get; set; }
-    public int TimeSlot { get; set; } = 4;
+    public int Purpose { get; set; } = 1;
+    public int TimeSlot { get; set; } = 7;
     public string Expires { get; set; } = "24";
     public string ShowsLeft { get; set; } = "96";
     public string CompanyPays { get; set; } = "0";
@@ -1045,8 +1046,8 @@ public sealed class ChemistryDesignData
     public string RecordName { get; set; } = "Tommy Cornell & Wolf Hawkins (Opponents)";
     public int Worker1Uid { get; set; } = 1;
     public int Worker2Uid { get; set; } = 2;
-    public int ChemistryType { get; set; } = 1;
-    public int ChemistryLevel { get; set; } = 5;
+    public int ChemistryType { get; set; } = 2;
+    public int ChemistryLevel { get; set; } = 1;
 
     public IReadOnlyList<WorkerOption> Workers { get; } =
     [
@@ -1075,10 +1076,9 @@ public sealed class CommentaryExperienceDesignData
     public string RecordName { get; set; } = "Duane Fry & Jerry Eisen";
     public int Commentator1Uid { get; set; } = 1;
     public int Commentator2Uid { get; set; } = 2;
-    public int Experience { get; set; } = 82;
-    public string ExperienceInput { get; set; } = "82";
-    public string ExperienceText => "82%";
-    public string ExperienceTier => "Veteran";
+    public int Experience { get; set; } = 4;
+    public IReadOnlyList<WorkerOption> ExperienceOptions => DatabaseClassificationCatalog.CommentaryExperience;
+    public string ExperienceTier => DatabaseClassificationCatalog.Label(ExperienceOptions, Experience);
 
     public IReadOnlyList<WorkerOption> Workers { get; } =
     [
@@ -1088,7 +1088,7 @@ public sealed class CommentaryExperienceDesignData
         new(3, "Emma Chase")
     ];
 
-    public string PairSummary => "Duane Fry & Jerry Eisen  •  82% (Veteran)";
+    public string PairSummary => "Duane Fry & Jerry Eisen  •  Excellent";
     public string Status => "Designer preview — Commentary Experience.";
 
     public ICommand AutoNameCommand { get; } = new RelayCommand(() => { });
@@ -1255,7 +1255,7 @@ public sealed class CompanySponsorshipDesignData
     public int CompanyUid { get; set; } = 1;
     public int BrandUid { get; set; } = 1;
     public int Significance { get; set; } = 3;
-    public int SponsorshipType { get; set; } = 4;
+    public int SponsorshipType { get; set; } = 1;
     public string AnnualValue { get; set; } = "250000";
     public DateTime? StartDate { get; set; } = new DateTime(2026, 1, 1);
     public DateTime? ExpiryDate { get; set; } = new DateTime(2028, 12, 31);
@@ -1319,16 +1319,16 @@ public sealed class TrainingFacilityDesignData
     public int OwnerCompanyUid { get; set; } = 1;
     public int ManagingCompanyUid { get; set; } = 1;
     public int Location { get; set; } = 1;
-    public int Training { get; set; } = 4;
-    public int Facilities { get; set; } = 5;
-    public int Graduates { get; set; } = 2;
+    public int Training { get; set; } = 60;
+    public int Facilities { get; set; } = 80;
+    public int Graduates { get; set; } = 3;
     public int AiGraduateHiring { get; set; } = 2;
     public int Graduation { get; set; } = 1;
     public int TryoutDuration { get; set; } = 2;
     public bool AllowGraduations { get; set; } = true;
     public DateTime? SetToOpen { get; set; } = new DateTime(2004, 1, 1);
     public DateTime? SetToClose { get; set; }
-    public int ClosureType { get; set; }
+    public int ClosureType { get; set; } = 1;
     public string MinGraduateWeight { get; set; } = "165";
     public string MaxGraduateWeight { get; set; } = "290";
 
@@ -1380,7 +1380,7 @@ public sealed class VenuesAndLocationsDesignData
     public string InGameName { get; set; } = "The Garden";
     public string Description { get; set; } = "Historic metropolitan arena renowned for packed sellout crowds, raucous atmosphere, and landmark championship bouts spanning five decades.";
     public int Region { get; set; } = 9;
-    public int VenueType { get; set; }
+    public int VenueType { get; set; } = 1;
     public string Capacity { get; set; } = "20000";
     public int Importance { get; set; } = 4;
     public int OwnedBy { get; set; }
@@ -1388,7 +1388,7 @@ public sealed class VenuesAndLocationsDesignData
     public bool OneCompanyPerNight { get; set; } = true;
     public DateTime? SetToOpen { get; set; } = new DateTime(1968, 2, 11);
     public DateTime? SetToClose { get; set; }
-    public int ClosureType { get; set; }
+    public int ClosureType { get; set; } = 1;
     public int ManagementType { get; set; } = 2;
     public string HireCost { get; set; } = "45000";
 
@@ -1419,11 +1419,11 @@ public sealed class MatchTypeDesignData
     public string RecordName { get; set; } = "1 vs 1: Hell Inside The Cell";
     public string MatchName { get; set; } = "Hell Inside The Cell";
     public string Description { get; set; } = "Brutal enclosed steel structure match with no disqualifications, no count-outs, and high injury risk reserved for major rivalry blowoffs.";
-    public int MatchType { get; set; }
+    public int MatchType { get; set; } = 1;
     public int MatchPrestige { get; set; } = 4;
     public int MinCompanySize { get; set; } = 3;
     public int MatchHeld { get; set; } = 1;
-    public int MatchEntrances { get; set; }
+    public int MatchEntrances { get; set; } = 1;
     public int MatchRules { get; set; } = 1;
     public int InjuryRisk { get; set; } = 4;
     public int ContentRisk { get; set; } = 3;
@@ -1562,7 +1562,7 @@ public sealed class ShowHistoryDesignData
     public string RecordName { get; set; } = "SWF Supreme Challenge 45 (2025)";
     public string ShowName { get; set; } = "SWF Supreme Challenge 45";
     public int FedUid { get; set; } = 1;
-    public int ShowType { get; set; }
+    public int ShowType { get; set; } = 1;
     public int ShowUid { get; set; } = 1;
     public int Brand { get; set; }
     public DateTime? ShowDate { get; set; } = new DateTime(2025, 7, 13);
@@ -1640,11 +1640,11 @@ public sealed class ShowHistoryDesignData
     public string MatchPopupTitle => "ADD / EDIT MATCH HISTORY";
     public string MRecordName { get; set; } = "SWF World Title: Tommy Cornell def. Wolf Hawkins";
     public string MOrder { get; set; } = "6";
-    public int MPlacement { get; set; } = 5;
+    public int MPlacement { get; set; } = 2;
     public int MMatchTypeUid { get; set; } = 1;
     public string MDuration { get; set; } = "28";
     public string MRating { get; set; } = "95";
-    public int MResult { get; set; }
+    public int MResult { get; set; } = 1;
     public int MWinningSide { get; set; } = 1;
     public int MVictorUid { get; set; } = 1;
     public int MDefeatedUid { get; set; } = 2;
@@ -1662,7 +1662,7 @@ public sealed class ShowHistoryDesignData
     public string AnglePopupTitle => "ADD / EDIT ANGLE HISTORY";
     public string ARecordName { get; set; } = "Opening Promo — Tommy Cornell & Wolf Hawkins";
     public string AOrder { get; set; } = "2";
-    public int APlacement { get; set; } = 1;
+    public int APlacement { get; set; } = 2;
     public string ADuration { get; set; } = "9";
     public string ARating { get; set; } = "89";
     public string AOutput { get; set; } = "Heated war of words before the main event.";

@@ -76,7 +76,7 @@ public sealed class CompanyProductionViewModel : ViewModelBase
         CompanyEditableField Make(string col, string label)
         {
             values.TryGetValue(col, out var raw);
-            var item = new CompanyEditableField(col, label, CompanyFieldKind.CodedSelection, raw, CompanyRecordLookups.ProductionLevels, 1);
+            var item = new CompanyEditableField(col, label, CompanyFieldKind.CodedSelection, raw, CompanyRecordLookups.ProductionOptionsFor(col), 1);
             fields.Add(item);
             return item;
         }
@@ -97,7 +97,11 @@ public sealed class CompanyProductionViewModel : ViewModelBase
         {
             var payload = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
             foreach (var item in _allFields)
+            {
+                if (!DatabaseClassificationCatalog.Contains(CompanyRecordLookups.ProductionOptionsFor(item.Column), item.SelectedCode))
+                    throw new InvalidOperationException($"Choose a valid {item.Label} classification (stored code {item.SelectedCode}) before saving.");
                 payload[item.Column] = item.ToDatabaseValue();
+            }
 
             _database.Save(_tableName, multipleRecords: false, _companyUid, _companyUid, payload);
             foreach (var item in _allFields)

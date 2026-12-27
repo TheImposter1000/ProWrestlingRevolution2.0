@@ -1,0 +1,136 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PWR.Editor;
+using PWR.Gameplay.Events;
+using PWR.Gameplay.Ratings;
+using PWR.Gameplay.CompanySizes;
+using PWR.ViewModels;
+using Catalog = PWR.Editor.DatabaseClassificationCatalog;
+
+namespace PWR.Tests;
+
+[TestClass]
+public sealed class DatabaseClassificationTests
+{
+    private static string Normalize(string label) =>
+        new string(label.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
+
+    private static void CheckEnum<T>(IReadOnlyList<WorkerOption> options) where T : struct, Enum
+    {
+        var values = Enum.GetValues<T>();
+        Assert.AreEqual(values.Length, options.Count, typeof(T).Name);
+        foreach (var value in values)
+        {
+            var code = Convert.ToInt32(value);
+            var option = options.SingleOrDefault(o => o.Code == code);
+            Assert.IsNotNull(option, $"{typeof(T).Name} is missing code {code}");
+            Assert.AreEqual(Normalize(value.ToString()), Normalize(option!.Label), $"{typeof(T).Name} code {code}");
+        }
+    }
+
+    [TestMethod]
+    public void ExplicitGameplayStorageCodesMatchEditorLabels()
+    {
+        CheckEnum<PWR.Gameplay.Ratings.MatchChemistryType>(Catalog.ChemistryType);
+        CheckEnum<PWR.Gameplay.Commentary.CommentaryExperienceLevel>(Catalog.CommentaryExperience);
+        CheckEnum<PWR.Gameplay.Relationships.FamilyRelationship>(Catalog.FamilyRelationship);
+        CheckEnum<PWR.Gameplay.Relationships.PersonalRelationship>(Catalog.PersonalRelationship);
+        CheckEnum<PWR.Gameplay.Relationships.ProfessionalRelationship>(Catalog.ProfessionalRelationship);
+        CheckEnum<PWR.Gameplay.Relationships.RomanticRelationship>(Catalog.RomanticRelationship);
+        CheckEnum<PWR.Gameplay.CompanyRelationships.CompanyOpinionClass>(Catalog.CompanyOpinion);
+        CheckEnum<PWR.Gameplay.Broadcasting.BroadcasterSize>(Catalog.BroadcasterSize);
+        CheckEnum<PWR.Gameplay.Broadcasting.BroadcastType>(Catalog.BroadcasterType);
+        CheckEnum<PWR.Gameplay.Broadcasting.BroadcastStyle>(Catalog.BroadcastStyle);
+        CheckEnum<PWR.Gameplay.Broadcasting.WrestlingStance>(Catalog.WrestlingStance);
+        CheckEnum<PWR.Gameplay.Broadcasting.BroadcastRisk>(Catalog.BroadcastRisk);
+        CheckEnum<PWR.Gameplay.Broadcasting.BroadcastClosureType>(Catalog.ClosureType);
+        CheckEnum<PWR.Gameplay.Broadcasting.BroadcastPurpose>(Catalog.BroadcastPurpose);
+        CheckEnum<PWR.Gameplay.Broadcasting.BroadcastTimeSlot>(Catalog.BroadcastTimeSlot);
+        CheckEnum<PWR.Gameplay.CompanyPopularity.EventClassification>(Catalog.EventIntent);
+        CheckEnum<PWR.Gameplay.Events.EventSchedule>(Catalog.EventSchedule);
+        CheckEnum<PWR.Gameplay.Ratings.MatchRule>(Catalog.MatchRules);
+        CheckEnum<PWR.Gameplay.Ratings.EntranceType>(Catalog.MatchEntrances);
+        CheckEnum<PWR.Gameplay.Podcasts.PodcastType>(Catalog.PodcastType);
+        CheckEnum<PWR.Gameplay.Podcasts.PodcastFormat>(Catalog.PodcastFormat);
+        CheckEnum<PWR.Gameplay.CommercialPartnerships.EndorsementSignificance>(Catalog.CommercialSignificance);
+        CheckEnum<PWR.Gameplay.CommercialPartnerships.SponsorshipType>(Catalog.SponsorshipType);
+        CheckEnum<PWR.Gameplay.TrainingFacilities.TrainingFacilityType>(Catalog.FacilityType);
+        CheckEnum<PWR.Gameplay.TrainingFacilities.GraduateGender>(Catalog.GraduateGender);
+        CheckEnum<PWR.Gameplay.TrainingFacilities.AiGraduateHiring>(Catalog.AiGraduateHiring);
+        CheckEnum<PWR.Booking.VenueManagementType>(Catalog.VenueManagement);
+        CheckEnum<PWR.Gameplay.Storylines.StorylineType>(Catalog.StorylineType);
+        CheckEnum<PWR.Gameplay.Storylines.StorylineStage>(Catalog.StorylineStage);
+        CheckEnum<PWR.Gameplay.Storylines.ParticipantRole>(Catalog.StorylineRole);
+        CheckEnum<PWR.Gameplay.TrainingFacilities.FacilityClosureType>(Catalog.ClosureType);
+        CheckEnum<EventType>(CompanyRecordLookups.EventType);
+        CheckEnum<MatchChemistryLevel>(Catalog.ChemistryLevel.Where(o => o.Code != 3).ToArray());
+        Assert.AreEqual("Neutral", Catalog.Label(Catalog.ChemistryLevel, 3)); // legacy no-effect record
+    }
+
+    [TestMethod]
+    public void MatchStructuresAndCompanySizeUseExistingCodeContracts()
+    {
+        CollectionAssert.AreEqual(Enumerable.Range(1, 67).ToArray(), Catalog.MatchFormat.Select(o => o.Code).ToArray());
+        foreach (var option in Catalog.MatchFormat)
+        {
+            var sizes = MatchBookingRules.TeamSizes(option.Code);
+            if (option.Code <= 6)
+                Assert.AreEqual($"{sizes[0]} vs {sizes[1]}", option.Label);
+            else if (option.Code <= 14)
+                Assert.AreEqual($"{sizes.Count} Way Singles", option.Label);
+            else if (option.Code <= 18)
+                Assert.AreEqual($"{sizes.Count} Way Tag Team", option.Label);
+            else if (option.Code <= 20)
+                Assert.AreEqual($"{sizes.Count} Way Trios", option.Label);
+            else if (option.Code <= 26)
+                Assert.AreEqual($"{sizes[0]} vs {sizes[1]}", option.Label);
+            else
+                Assert.AreEqual($"Battle Royal ({sizes.Count} Competitors)", option.Label);
+        }
+        foreach (var option in Catalog.CompanySize)
+            Assert.AreEqual(option.Label, CompanySizeRules.FromCode(option.Code).ToString());
+        Assert.AreSame(Catalog.CompanySize, BroadcasterEditorViewModel.DefaultCompanySizeOptions);
+        Assert.AreSame(Catalog.MatchFormat, MatchTypeEditorViewModel.DefaultMatchFormatOptions);
+    }
+
+    [TestMethod]
+    public void ProductionAndSignificanceShareTheCorrectCatalogues()
+    {
+        Assert.AreSame(Catalog.Merchandising, CompanyRecordLookups.ProductionOptionsFor("Merchandising"));
+        Assert.AreSame(Catalog.ProductionValues, CompanyRecordLookups.ProductionOptionsFor("ProductionValues"));
+        Assert.AreSame(Catalog.LiveEventExperience, CompanyRecordLookups.ProductionOptionsFor("LiveEventExperience"));
+        Assert.AreSame(Catalog.BroadcastQuality, CompanyRecordLookups.ProductionOptionsFor("BroadcastQuality"));
+        Assert.AreSame(Catalog.Music, CompanyRecordLookups.ProductionOptionsFor("Music"));
+        Assert.AreSame(Catalog.ProductionValues, BroadcasterEditorViewModel.DefaultProductionTierOptions);
+        Assert.AreSame(Catalog.Music, BroadcasterEditorViewModel.DefaultMusicTierOptions);
+        Assert.AreSame(CommercialBrandEditorViewModel.DefaultSignificanceOptions, CompanySponsorshipEditorViewModel.DefaultSignificanceOptions);
+        CollectionAssert.AreEqual(new[] {10,8,7,7,7},
+            new[]{Catalog.Merchandising.Count,Catalog.ProductionValues.Count,Catalog.LiveEventExperience.Count,Catalog.BroadcastQuality.Count,Catalog.Music.Count});
+        Assert.AreEqual("Premium Licensing", Catalog.Label(Catalog.Music, 7));
+    }
+
+    [TestMethod]
+    public void ActualScoresSchedulesAndNewEventTypeRemainValid()
+    {
+        CollectionAssert.AreEqual(Enumerable.Range(0, 101).ToArray(), Catalog.Rating.Select(o => o.Code).ToArray());
+        CollectionAssert.AreEqual(Enumerable.Range(0, 101).ToArray(), Catalog.FanSuccess.Select(o => o.Code).ToArray());
+        Assert.AreSame(Catalog.Rating, TrainingFacilityEditorViewModel.DefaultRatingTierOptions);
+        Assert.AreSame(Catalog.FanSuccess, StartStorylineEditorViewModel.FanSuccessOptions);
+        CollectionAssert.AreEqual(Enumerable.Range(2, 15).Select(i => i * 30).ToArray(), CompanyRecordLookups.EventLength.Select(o => o.Code).ToArray());
+        Assert.AreEqual("Average", Catalog.FanSuccessLabel(50));
+        Assert.AreEqual("Exceptional", Catalog.FanSuccessLabel(90));
+        var e = EventDefinitionRules.Create(1, "Joint event", 1);
+        var joint = EventDefinitionRules.ChangeType(e, EventType.JointPromotion, 1);
+        Assert.AreEqual(3, (int)joint.EventType);
+        Assert.IsNull(joint.AssociatedTVShow);
+    }
+
+    [TestMethod]
+    public void InvalidStoredCodesAreNotClampedToAValidClassification()
+    {
+        Assert.IsNotNull(Catalog.InvalidSelection(("Chemistry", Catalog.ChemistryType, 0)));
+        Assert.IsNotNull(Catalog.InvalidSelection(("Commentary", Catalog.CommentaryExperience, 25)));
+        Assert.IsNotNull(Catalog.InvalidSelection(("Fan success", Catalog.FanSuccess, 101)));
+        Assert.IsNull(Catalog.InvalidSelection(("Company opinion", Catalog.CompanyOpinion, 6)));
+        Assert.AreEqual("Unknown code (25)", Catalog.Label(Catalog.CommentaryExperience, 25));
+    }
+}

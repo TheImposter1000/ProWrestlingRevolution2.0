@@ -111,38 +111,11 @@ public sealed record AngleParticipantDraft(
 /// </summary>
 public sealed class ShowHistoryEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultShowTypeOptions =
-    [
-        new(0, "Event / Pay-Per-View"),
-        new(1, "Weekly TV Show"),
-        new(2, "Tour / House Show"),
-        new(3, "Special / Network Event"),
-        new(4, "Lesser / B-Show")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultShowTypeOptions = DatabaseClassificationCatalog.ShowHistoryType;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultPlacementOptions =
-    [
-        new(0, "Pre-Show"),
-        new(1, "Opener"),
-        new(2, "Undercard"),
-        new(3, "Midcard"),
-        new(4, "Co-Main Event"),
-        new(5, "Main Event"),
-        new(6, "Post-Show")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultPlacementOptions = DatabaseClassificationCatalog.ShowPlacement;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultMatchResultOptions =
-    [
-        new(0, "Pinfall"),
-        new(1, "Submission"),
-        new(2, "Count-Out"),
-        new(3, "Disqualification"),
-        new(4, "Time Limit Draw"),
-        new(5, "Double Count-Out"),
-        new(6, "No Contest"),
-        new(7, "Referee Stoppage / KO"),
-        new(8, "Stipulation Victory")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMatchResultOptions = DatabaseClassificationCatalog.ShowHistoryResult;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultWinningSideOptions =
     [
@@ -168,7 +141,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     private string _recordName = "";
     private string _showName = "";
     private int _fedUid;
-    private int _showType;
+    private int _showType = 1;
     private int _showUid;
     private int _brand;
     private DateTime? _showDate = new DateTime(2025, 1, 1);
@@ -211,11 +184,11 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     private int? _editingMatchUid;
     private string _mRecordName = "";
     private string _mOrder = "1";
-    private int _mPlacement = 3;
+    private int _mPlacement = 2;
     private int _mMatchTypeUid;
     private string _mDuration = "12";
     private string _mRating = "75";
-    private int _mResult;
+    private int _mResult = 0;
     private int _mWinningSide = 1;
     private int _mVictorUid;
     private int _mDefeatedUid;
@@ -235,7 +208,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     private int? _editingAngleUid;
     private string _aRecordName = "";
     private string _aOrder = "1";
-    private int _aPlacement = 1;
+    private int _aPlacement = 2;
     private string _aDuration = "6";
     private string _aRating = "75";
     private string _aOutput = "";
@@ -544,9 +517,10 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         CardSegments.Clear();
         static string ShortSlot(int p) => p switch
         {
-            0 => "Pre",
-            6 => "Post",
-            _ => "Main"
+            1 => "Pre",
+            2 => "Main",
+            3 => "Post",
+            _ => $"Unknown ({p})"
         };
 
         var combined = new List<ShowCardSegmentRow>();
@@ -697,7 +671,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
             _editingMatchUid = null;
             MRecordName = "";
             MOrder = (CardSegments.Count + 1).ToString(CultureInfo.InvariantCulture);
-            MPlacement = 3;
+            MPlacement = 2;
             MMatchTypeUid = MatchTypes.Count > 1 ? (MatchTypes[1].Code ?? 0) : 0;
             MDuration = "12";
             MRating = "75";
@@ -827,6 +801,15 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
 
     private void SaveMatchPopup()
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Match Placement", DatabaseClassificationCatalog.ShowPlacement, _mPlacement),
+            ("Result", DatabaseClassificationCatalog.ShowHistoryResult, _mResult));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (!_uid.HasValue) return;
         var recName = string.IsNullOrWhiteSpace(_mRecordName)
             ? (MatchTypes.FirstOrDefault(x => x.Code == _mMatchTypeUid)?.Label ?? "Match")
@@ -973,7 +956,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
             _editingAngleUid = null;
             ARecordName = "";
             AOrder = (CardSegments.Count + 1).ToString(CultureInfo.InvariantCulture);
-            APlacement = 1;
+            APlacement = 2;
             ADuration = "6";
             ARating = "75";
             AOutput = "";
@@ -1086,6 +1069,14 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
 
     private void SaveAnglePopup()
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Angle Placement", DatabaseClassificationCatalog.ShowPlacement, _aPlacement));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (!_uid.HasValue) return;
         var recName = string.IsNullOrWhiteSpace(_aRecordName) ? "Angle Segment" : _aRecordName.Trim();
         var order = (short)Math.Clamp(ParseInt(_aOrder, 1), 1, 99);
@@ -1352,6 +1343,14 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
 
     private bool SaveHeaderOnly()
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Show Type", DatabaseClassificationCatalog.ShowHistoryType, _showType));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return false;
+        }
+
         var show = _showName.Trim();
         var rec = string.IsNullOrWhiteSpace(_recordName) ? show : _recordName.Trim();
         if (string.IsNullOrWhiteSpace(show) && string.IsNullOrWhiteSpace(rec))
@@ -1494,7 +1493,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         _recordName = "";
         _showName = "";
         _fedUid = 0;
-        _showType = 0;
+        _showType = 1;
         _showUid = 0;
         _brand = 0;
         _showDate = new DateTime(2025, 1, 1);

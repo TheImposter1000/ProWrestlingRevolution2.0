@@ -322,7 +322,18 @@ public sealed class CompanyEventsViewModel : ViewModelBase
         {
             var payload = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
             foreach (var item in _allFields)
+            {
+                var approved = item.Column switch
+                {
+                    "Schedule" => CompanyRecordLookups.EventSchedule,
+                    "Intent" => CompanyRecordLookups.EventIntent,
+                    "Length" => CompanyRecordLookups.EventLength,
+                    _ => null
+                };
+                if (approved is not null && !DatabaseClassificationCatalog.Contains(approved, item.SelectedCode))
+                    throw new InvalidOperationException($"Choose a valid {item.Label} classification before saving (stored code {item.SelectedCode}).");
                 payload[item.Column] = item.ToDatabaseValue();
+            }
 
             if (_soloMode)
                 payload["FedUID"] = _companyUid;

@@ -17,26 +17,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class BroadcastingAgreementEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultPurposeOptions =
-    [
-        new(0, "Weekly TV Broadcast"),
-        new(1, "Pay-Per-View / Events"),
-        new(2, "Event & TV Package"),
-        new(3, "Tour Highlights"),
-        new(4, "Streaming / On-Demand")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultPurposeOptions = DatabaseClassificationCatalog.BroadcastPurpose;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultTimeSlotOptions =
-    [
-        new(0, "Early Morning"),
-        new(1, "Morning"),
-        new(2, "Afternoon"),
-        new(3, "Early Evening"),
-        new(4, "Prime Time"),
-        new(5, "Late Evening"),
-        new(6, "Graveyard"),
-        new(7, "Any / On-Demand")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultTimeSlotOptions = DatabaseClassificationCatalog.BroadcastTimeSlot;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -47,8 +30,8 @@ public sealed class BroadcastingAgreementEditorViewModel : ViewModelBase
     private int _selectedBroadcasterUid;
     private int _selectedTVShowUid;
 
-    private int _purpose;
-    private int _timeSlot = 4;
+    private int _purpose = 1;
+    private int _timeSlot = 7;
     private string _expires = "24";
     private string _showsLeft = "0";
     private string _companyPays = "0";
@@ -284,8 +267,8 @@ public sealed class BroadcastingAgreementEditorViewModel : ViewModelBase
             _selectedBroadcasterUid = 0;
             _selectedTVShowUid = 0;
 
-            _purpose = 0;
-            _timeSlot = 4;
+            _purpose = 1;
+            _timeSlot = 7;
             _expires = "24";
             _showsLeft = "0";
             _companyPays = "0";
@@ -402,6 +385,15 @@ public sealed class BroadcastingAgreementEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Purpose", DatabaseClassificationCatalog.BroadcastPurpose, _purpose),
+            ("Time Slot", DatabaseClassificationCatalog.BroadcastTimeSlot, _timeSlot));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (_selectedCompanyUid <= 0)
         {
             PwrMessageBox.ShowWarning("Select a Company before saving.", "Broadcasting Agreement");

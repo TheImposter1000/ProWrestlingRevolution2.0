@@ -20,22 +20,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class PodcastEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultPodcastTypeOptions =
-    [
-        new(0, "News, Rumors & Analysis"),
-        new(1, "Interviews & Shoot Stories"),
-        new(2, "Company Official / Companion"),
-        new(3, "Historical & Retro Reviews"),
-        new(4, "Comedy & Entertainment"),
-        new(5, "In-Character / Kayfabe")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultPodcastTypeOptions = DatabaseClassificationCatalog.PodcastType;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultProductionFormatOptions =
-    [
-        new(0, "Audio Only"),
-        new(1, "Video & Audio"),
-        new(2, "Live Stream & VOD")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultProductionFormatOptions = DatabaseClassificationCatalog.PodcastFormat;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultReleaseFrequencyOptions =
     [
@@ -403,6 +390,15 @@ public sealed class PodcastEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Podcast Type", DatabaseClassificationCatalog.PodcastType, _podcastType),
+            ("Production Format", DatabaseClassificationCatalog.PodcastFormat, _productionFormat));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         var trimmedName = (_name ?? "").Trim();
         if (string.IsNullOrWhiteSpace(trimmedName))
         {

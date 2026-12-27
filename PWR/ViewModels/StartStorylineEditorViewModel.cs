@@ -29,27 +29,9 @@ public sealed record StartStorylineParticipantItem(
 /// </summary>
 public sealed class StartStorylineEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> StorylineTypeOptions =
-    [
-        new(1, "Feud / Rivalry"),
-        new(2, "Championship Chase"),
-        new(3, "Tag Team Feud"),
-        new(4, "Stable War"),
-        new(5, "Betrayal / Turn"),
-        new(6, "Authority vs. Rebel"),
-        new(7, "Mystery / Intrigue"),
-        new(8, "Personal / Romance"),
-        new(9, "Tournament / Gauntlet"),
-        new(10, "Open / Custom")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> StorylineTypeOptions = DatabaseClassificationCatalog.StorylineType;
 
-    public static readonly IReadOnlyList<WorkerOption> ProgressionStageOptions =
-    [
-        new(1, "Beginning / Setup"),
-        new(2, "Building"),
-        new(3, "Climax / Blow-Off"),
-        new(4, "Aftermath / Fallout")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> ProgressionStageOptions = DatabaseClassificationCatalog.StorylineStage;
 
     public static readonly IReadOnlyList<WorkerOption> StorylineStatusOptions =
     [
@@ -66,28 +48,10 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
         new(4, "Main Event")
     ];
 
-    public static readonly IReadOnlyList<WorkerOption> ParticipantRoleOptions =
-    [
-        new(1, "Major"),
-        new(2, "Supporting"),
-        new(3, "Minor")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> ParticipantRoleOptions = DatabaseClassificationCatalog.StorylineRole;
 
-    // Stored in tblStartStorylineParticipants.FanSuccess (BYTE) as 0..10 representing -5..+5.
-    public static readonly IReadOnlyList<WorkerOption> FanSuccessOptions =
-    [
-        new(0, "-5 (Humiliated)"),
-        new(1, "-4"),
-        new(2, "-3"),
-        new(3, "-2"),
-        new(4, "-1"),
-        new(5, "0 (Neutral)"),
-        new(6, "+1"),
-        new(7, "+2"),
-        new(8, "+3"),
-        new(9, "+4"),
-        new(10, "+5 (Dominant)")
-    ];
+    // Stored in tblStartStorylineParticipants.FanSuccess as an actual 0..100 score.
+    public static readonly IReadOnlyList<WorkerOption> FanSuccessOptions = DatabaseClassificationCatalog.FanSuccess;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -112,7 +76,7 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
     private int _participantWorkerUid;
     private int _participantRole = 1;
     private DateTime? _participantJoinDate = DateTime.Today;
-    private int _participantFanSuccess = 5;
+    private int _participantFanSuccess = 50;
 
     public IReadOnlyList<WorkerOption> Companies { get; }
     public IReadOnlyList<WorkerOption> Workers { get; }
@@ -251,7 +215,7 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
     public int ParticipantFanSuccess
     {
         get => _participantFanSuccess;
-        set => Set(ref _participantFanSuccess, Math.Clamp(value, 0, 10));
+        set => Set(ref _participantFanSuccess, value);
     }
 
     public string Status
@@ -402,12 +366,11 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
             var workerUid = Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
             var roleCode = reader.IsDBNull(1) ? 1 : Convert.ToInt32(reader.GetValue(1), CultureInfo.InvariantCulture);
             var joinDate = reader.IsDBNull(2) ? (DateTime?)null : Convert.ToDateTime(reader.GetValue(2), CultureInfo.InvariantCulture);
-            var fanSuccess = reader.IsDBNull(3) ? 5 : Math.Clamp(Convert.ToInt32(reader.GetValue(3), CultureInfo.InvariantCulture), 0, 10);
+            var fanSuccess = reader.IsDBNull(3) ? 50 : Convert.ToInt32(reader.GetValue(3), CultureInfo.InvariantCulture);
 
             var workerName = workerLookup.TryGetValue(workerUid, out var label) ? label : $"Worker #{workerUid}";
-            var roleLabel = Roles.FirstOrDefault(r => r.Code == roleCode)?.Label ?? "Major";
-            var signedScore = fanSuccess - 5;
-            var successLabel = signedScore > 0 ? $"+{signedScore}" : signedScore.ToString(CultureInfo.InvariantCulture);
+            var roleLabel = DatabaseClassificationCatalog.Label(Roles, roleCode);
+            var successLabel = $"{fanSuccess} ({DatabaseClassificationCatalog.FanSuccessLabel(fanSuccess)})";
 
             items.Add(new StartStorylineParticipantItem(
                 workerUid, workerName, roleCode, roleLabel, joinDate, fanSuccess, successLabel));
@@ -434,7 +397,7 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
         _participantWorkerUid = 0;
         _participantRole = 1;
         _participantJoinDate = _startDate;
-        _participantFanSuccess = 5;
+        _participantFanSuccess = 50;
 
         _isDirty = false;
         NotifyAllFieldProperties();
@@ -467,6 +430,15 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
 
     private void SaveStoryline(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Storyline Type", DatabaseClassificationCatalog.StorylineType, _storylineType),
+            ("Stage", DatabaseClassificationCatalog.StorylineStage, _progressionStage));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         var trimmedName = _storylineName.Trim();
         if (string.IsNullOrWhiteSpace(trimmedName))
         {
@@ -561,6 +533,15 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
 
     private void AddOrUpdateParticipant()
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Participant Role", DatabaseClassificationCatalog.StorylineRole, _participantRole),
+            ("Fan Success", DatabaseClassificationCatalog.FanSuccess, _participantFanSuccess));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (!IsExistingRecord)
         {
             PwrMessageBox.ShowMessage("Save this storyline first before adding workers.", "Starting Storylines");
@@ -596,7 +577,7 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
                     """;
                 cmd.Parameters.Add(new OleDbParameter("@pRole", OleDbType.UnsignedTinyInt) { Value = (byte)Math.Clamp(_participantRole, 0, 255) });
                 cmd.Parameters.Add(new OleDbParameter("@pJoin", OleDbType.Date) { Value = _participantJoinDate.HasValue ? _participantJoinDate.Value.Date : DBNull.Value });
-                cmd.Parameters.Add(new OleDbParameter("@pSuccess", OleDbType.UnsignedTinyInt) { Value = (byte)Math.Clamp(_participantFanSuccess, 0, 10) });
+                cmd.Parameters.Add(new OleDbParameter("@pSuccess", OleDbType.UnsignedTinyInt) { Value = (byte)_participantFanSuccess });
                 cmd.Parameters.Add(new OleDbParameter("@pSid", OleDbType.Integer) { Value = _uid!.Value });
                 cmd.Parameters.Add(new OleDbParameter("@pWid", OleDbType.Integer) { Value = _participantWorkerUid });
                 cmd.ExecuteNonQuery();
@@ -613,7 +594,7 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
                 cmd.Parameters.Add(new OleDbParameter("@pWid", OleDbType.Integer) { Value = _participantWorkerUid });
                 cmd.Parameters.Add(new OleDbParameter("@pRole", OleDbType.UnsignedTinyInt) { Value = (byte)Math.Clamp(_participantRole, 0, 255) });
                 cmd.Parameters.Add(new OleDbParameter("@pJoin", OleDbType.Date) { Value = _participantJoinDate.HasValue ? _participantJoinDate.Value.Date : DBNull.Value });
-                cmd.Parameters.Add(new OleDbParameter("@pSuccess", OleDbType.UnsignedTinyInt) { Value = (byte)Math.Clamp(_participantFanSuccess, 0, 10) });
+                cmd.Parameters.Add(new OleDbParameter("@pSuccess", OleDbType.UnsignedTinyInt) { Value = (byte)_participantFanSuccess });
                 cmd.ExecuteNonQuery();
             }
 

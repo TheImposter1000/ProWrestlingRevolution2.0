@@ -4,7 +4,7 @@ using PWR.Gameplay.CompanySizes;
 namespace PWR.Gameplay.Events;
 
 // Native tblEvent lookup codes, not independent storage fields.
-public enum EventType : byte { StandaloneEvent=1,TelevisionSpecial=2 }
+public enum EventType : byte { StandaloneEvent=1,TelevisionSpecial=2,JointPromotion=3 }
 public enum EventStatus : byte { Active=1,Dormant=2 }
 public enum EventSchedule : byte { Annual=1,Monthly=2,Weekly=3,OneTime=4,Biweekly=5,Bimonthly=6,Quarterly=7,Semiannual=8 }
 public enum EventHolidayCalendar : byte { None=0,American=1,Canadian=2,Mexican=3,British=4,European=5,Japanese=6,Australian=7,All=8 }
@@ -47,7 +47,7 @@ public static class EventDefinitionRules
             !Enum.IsDefined(e.AvoidHolidays)||!Enum.IsDefined(e.Intent)||!Enum.IsDefined(e.NamePostfix)||!Enum.IsDefined(e.AIInstructions)||
             e.PositioningShift is <-31 or >31||e.BaseMonth is <1 or >12||e.Length is <60 or >480||e.Length%30!=0||
             e.SeasonFinale&&e.Intent!=EventClassification.Flagship||
-            e.EventType==EventType.StandaloneEvent&&e.AssociatedTVShow.HasValue||
+            e.EventType!=EventType.TelevisionSpecial&&e.AssociatedTVShow.HasValue||
             (e.NamePostfix is EventNamePostfix.Numbered or EventNamePostfix.RomanNumerals)&&e.NextPostfixNumber is not >0||
             e.Importance is <0m or >100m||e.ImportanceGrowthThisYear is <0m or >4m||
             e.ImportanceGrowthYear is <1 or >9999||!e.ImportanceGrowthYear.HasValue&&e.ImportanceGrowthThisYear!=0m)
@@ -60,7 +60,7 @@ public static class EventDefinitionRules
     public static EventDefinition Create(int uid,string name,int company,DateOnly? firstDate=null)=>
         Preserve(new(uid,name,company,NextScheduled:firstDate));
     public static EventDefinition ChangeType(EventDefinition e,EventType type,int? associatedTVShow)=>
-        Preserve(e with {EventType=type,AssociatedTVShow=type==EventType.StandaloneEvent?null:associatedTVShow});
+        Preserve(e with {EventType=type,AssociatedTVShow=type==EventType.TelevisionSpecial?associatedTVShow:null});
     public static EventDefinition ValidateReferences(EventDefinition e,EventReferences refs)
     {
         Preserve(e);

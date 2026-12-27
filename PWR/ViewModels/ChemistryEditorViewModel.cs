@@ -17,24 +17,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class ChemistryEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultChemistryTypeOptions =
-    [
-        new(0, "Tag Team Partners"),
-        new(1, "Opponents (In-Ring)"),
-        new(2, "Manager & Client"),
-        new(3, "Announce Desk"),
-        new(4, "Storyline / Promo")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultChemistryTypeOptions = DatabaseClassificationCatalog.ChemistryType;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultChemistryLevelOptions =
-    [
-        new(0, "Awful"),
-        new(1, "Poor"),
-        new(2, "Neutral"),
-        new(3, "Good"),
-        new(4, "Great"),
-        new(5, "Excellent")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultChemistryLevelOptions = DatabaseClassificationCatalog.ChemistryLevel;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -43,8 +28,8 @@ public sealed class ChemistryEditorViewModel : ViewModelBase
     private string _recordName = "";
     private int _worker1Uid;
     private int _worker2Uid;
-    private int _chemistryType;
-    private int _chemistryLevel = 3;
+    private int _chemistryType = 1;
+    private int _chemistryLevel = 2;
     private bool _isDirty;
     private bool _isLoading;
     private string _status = "";
@@ -121,7 +106,7 @@ public sealed class ChemistryEditorViewModel : ViewModelBase
             var w1 = Workers.FirstOrDefault(w => w.Code == _worker1Uid)?.Label ?? "(Worker 1)";
             var w2 = Workers.FirstOrDefault(w => w.Code == _worker2Uid)?.Label ?? "(Worker 2)";
             var type = ChemistryTypeOptions.FirstOrDefault(t => t.Code == _chemistryType)?.Label ?? "Chemistry";
-            var lvl = ChemistryLevelOptions.FirstOrDefault(l => l.Code == _chemistryLevel)?.Label ?? "Neutral";
+            var lvl = ChemistryLevelOptions.FirstOrDefault(l => l.Code == _chemistryLevel)?.Label ?? $"Unknown ({_chemistryLevel})";
             return $"{w1} & {w2}  •  {type}: {lvl}";
         }
     }
@@ -211,6 +196,15 @@ public sealed class ChemistryEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Chemistry Type", DatabaseClassificationCatalog.ChemistryType, _chemistryType),
+            ("Chemistry Level", DatabaseClassificationCatalog.ChemistryLevel, _chemistryLevel));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (_worker1Uid <= 0 || _worker2Uid <= 0)
         {
             PwrMessageBox.ShowWarning("Select both Worker 1 and Worker 2 before saving.", "Chemistry Editor");
@@ -336,8 +330,8 @@ VALUES (?, ?, ?, ?, ?)";
         _recordName = "";
         _worker1Uid = 0;
         _worker2Uid = 0;
-        _chemistryType = 0;
-        _chemistryLevel = 3;
+        _chemistryType = 1;
+        _chemistryLevel = 2;
         _isDirty = false;
         NotifyAll();
         _isLoading = false;

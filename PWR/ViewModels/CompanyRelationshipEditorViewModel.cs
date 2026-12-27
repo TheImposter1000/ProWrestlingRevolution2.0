@@ -17,17 +17,7 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class CompanyRelationshipEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultOpinionOptions =
-    [
-        new(0, "Neutral"),
-        new(1, "Bitter / Hatred"),
-        new(2, "Hostile / Resentful"),
-        new(3, "Cold / Wary"),
-        new(4, "Professional / Cordial"),
-        new(5, "Warm / Supportive"),
-        new(6, "Loyal / Respectful"),
-        new(7, "Allied / Devoted")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultOpinionOptions = DatabaseClassificationCatalog.CompanyOpinion;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -36,8 +26,8 @@ public sealed class CompanyRelationshipEditorViewModel : ViewModelBase
     private string _recordName = "";
     private int _company1Uid;
     private int _company2Uid;
-    private int _company1Opinion;
-    private int _company2Opinion;
+    private int _company1Opinion = 6;
+    private int _company2Opinion = 6;
 
     // Company 1 Stance
     private bool _company1OwnsCompany2;
@@ -286,8 +276,8 @@ public sealed class CompanyRelationshipEditorViewModel : ViewModelBase
             _recordName = "";
             _company1Uid = 0;
             _company2Uid = 0;
-            _company1Opinion = 0;
-            _company2Opinion = 0;
+            _company1Opinion = 6;
+            _company2Opinion = 6;
             OpinionOptions = DefaultOpinionOptions;
 
             _company1OwnsCompany2 = false;
@@ -346,6 +336,15 @@ public sealed class CompanyRelationshipEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Company 1 Opinion", DatabaseClassificationCatalog.CompanyOpinion, _company1Opinion),
+            ("Company 2 Opinion", DatabaseClassificationCatalog.CompanyOpinion, _company2Opinion));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (_company1Uid <= 0 || _company2Uid <= 0)
         {
             PwrMessageBox.ShowWarning("Please select both Company #1 and Company #2 before saving.", "Missing Company");
