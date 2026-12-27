@@ -1,0 +1,157 @@
+﻿<UserControl x:Class="PWR.Views.MediaGroupEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:svc="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:MediaGroupDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="{x:Null}">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="MgPanelTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#F2F4F8" />
+        </Style>
+
+        <Style x:Key="MgFieldLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#C9CDD6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="MgPrimaryButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Background" Value="#B41F24" />
+            <Setter Property="BorderBrush" Value="#E0383E" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+
+        <Style x:Key="MgDangerButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Background" Value="#3A1719" />
+            <Setter Property="BorderBrush" Value="#7A2428" />
+            <Setter Property="Foreground" Value="#F6C8CA" />
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background (Generic_Screen #2) -->
+        <Image Source="{Binding Source={x:Static svc:SkinAssets.GenericScreen2Background}}"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- Header -->
+        <TextBlock Text="MEDIA GROUP"
+                   Style="{StaticResource MgPanelTitle}"
+                   Canvas.Left="400"
+                   Canvas.Top="200" />
+
+        <TextBlock Text="{Binding ScreenSubtitle}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#8C93A1"
+                   TextAlignment="Right"
+                   Width="304"
+                   Canvas.Left="960"
+                   Canvas.Top="203" />
+
+        <!-- Media Group Name -->
+        <TextBlock Text="Media Group Name"
+                   Style="{StaticResource MgFieldLabel}"
+                   Width="164"
+                   Canvas.Left="416"
+                   Canvas.Top="294" />
+        <TextBox Style="{StaticResource PwrTextField}"
+                 Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Width="674"
+                 Height="36"
+                 Canvas.Left="586"
+                 Canvas.Top="286" />
+
+        <!-- Assigned Broadcasters Readout -->
+        <TextBlock Text="ASSIGNED BROADCASTERS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="12"
+                   FontWeight="SemiBold"
+                   Foreground="#D8292E"
+                   Canvas.Left="416"
+                   Canvas.Top="362" />
+
+        <Border Background="#141519"
+                BorderBrush="#2D313A"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="16,14"
+                Width="844"
+                Height="200"
+                Canvas.Left="416"
+                Canvas.Top="388">
+            <TextBlock Text="{Binding MembersSummary}"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="13"
+                       Foreground="#D7DBE3"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Top" />
+        </Border>
+
+        <!-- Status -->
+        <TextBlock Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#B4BCC9"
+                   Width="844"
+                   Height="20"
+                   Canvas.Left="416"
+                   Canvas.Top="622" />
+
+        <!-- Action Bar -->
+        <Button Style="{StaticResource MgDangerButton}"
+                Content="DELETE"
+                Command="{Binding DeleteCommand}"
+                Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}"
+                Width="126"
+                Height="36"
+                Canvas.Left="416"
+                Canvas.Top="674" />
+
+        <Button Style="{StaticResource PwrBoxButton}"
+                Content="CANCEL"
+                Command="{Binding BackCommand}"
+                Width="126"
+                Height="36"
+                Canvas.Left="822"
+                Canvas.Top="674" />
+
+        <Button Style="{StaticResource PwrBoxButton}"
+                Content="SAVE &amp; NEW"
+                Command="{Binding SaveAndContinueCommand}"
+                Width="150"
+                Height="36"
+                Canvas.Left="960"
+                Canvas.Top="674" />
+
+        <Button Style="{StaticResource MgPrimaryButton}"
+                Content="SAVE"
+                Command="{Binding SaveCommand}"
+                Width="138"
+                Height="36"
+                Canvas.Left="1122"
+                Canvas.Top="674" />
+    </Canvas>
+</UserControl>

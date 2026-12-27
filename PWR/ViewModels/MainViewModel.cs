@@ -1,7 +1,11 @@
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
+using PWR.Views;
 using System;
+using System.Collections.Generic;
+using System.Data.OleDb;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 
@@ -19,15 +23,33 @@ public sealed class MainViewModel : ViewModelBase
             {
                 IsEditorFrameworkVisible = value is EditorViewModel;
                 IsWorkerPage = value is WorkerGeneralViewModel or WorkerSectionViewModel
+                    or WorkerNameEditorViewModel or ShowNameEditorViewModel
+                    or StableNameEditorViewModel or TagTeamNameEditorViewModel
+                    or TitleNameEditorViewModel or StartAwayEditorViewModel
+                    or StartInjuryEditorViewModel or StartingMoraleEditorViewModel
+                    or StartStorylineEditorViewModel or TagTeamExperienceEditorViewModel
+                    or AllianceEditorViewModel or AllianceMembershipEditorViewModel
+                    or CommercialBrandEditorViewModel or CompanyRelationshipEditorViewModel
+                    or HallOfFameEditorViewModel or HallOfImmortalsEditorViewModel
+                    or EndOfYearAwardsEditorViewModel or EndOfYearCompanyAwardsEditorViewModel
+                    or BroadcasterEditorViewModel or RegionalCoverageEditorViewModel
+                    or BroadcastingAgreementEditorViewModel or PodcastEditorViewModel
+                    or NarrativeEditorViewModel
+                    or ChemistryEditorViewModel or CommentaryExperienceEditorViewModel
+                    or ExcursionEditorViewModel or GraduateEditorViewModel
+                    or ScandalEditorViewModel or PodcastAgreementEditorViewModel
+                    or InjuryHistoryEditorViewModel or MediaGroupEditorViewModel
+                    or CompanySponsorshipEditorViewModel or WorkerRelationshipEditorViewModel
+                    or TrainingFacilityEditorViewModel or VenuesAndLocationsEditorViewModel or MatchTypeEditorViewModel or FreePictureEditorViewModel or ShowHistoryEditorViewModel or Power500EditorViewModel or OnThisDayEditorViewModel or TributeShowEditorViewModel or WrestlingMoveEditorViewModel or MoveSetEditorViewModel or InjuryEditorViewModel or MaskHairHistoryEditorViewModel or GimmickIdeaEditorViewModel
                     or CompanyGeneralViewModel or CompanyPowerViewModel
                     or CompanyProductViewModel or CompanyEventsViewModel
                     or CompanyTVShowsViewModel or CompanyTagTeamsViewModel
-                    or CompanyStablesViewModel;
-                IsFullScreenPage = value is EditorViewModel or WorkerGeneralViewModel or WorkerSectionViewModel
-                    or CompanyGeneralViewModel or CompanyPowerViewModel
-                    or CompanyProductViewModel or CompanyEventsViewModel
-                    or CompanyTVShowsViewModel or CompanyTagTeamsViewModel
-                    or CompanyStablesViewModel;
+                    or CompanyStablesViewModel or CompanyTitleBeltsViewModel
+                    or CompanyTitleLineageViewModel or CompanyBrandsViewModel
+                    or CompanyDivisionsViewModel or CompanyScheduleViewModel
+                    or CompanyHiringRulesViewModel or CompanyProductionViewModel
+                    or CompanyEstimatedRosterViewModel;
+                IsFullScreenPage = value is EditorViewModel || IsWorkerPage;
             }
         }
     }
@@ -62,8 +84,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             if (editor.SelectedDatabase is null)
             {
-                MessageBox.Show("Select an editor database before adding a worker.",
-                    "Worker Editor", MessageBoxButton.OK, MessageBoxImage.Information);
+                PwrMessageBox.ShowMessage("Select an editor database before adding a worker.", "Worker Editor");
                 return;
             }
             try
@@ -92,8 +113,7 @@ public sealed class MainViewModel : ViewModelBase
                     {
                         log.Write("Unable to open worker section " + sectionKey, ex);
                         editor.SetWorkerError(ex.Message);
-                        MessageBox.Show(ex.Message, "Worker Editor", MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+                        PwrMessageBox.ShowError(ex.Message, "Worker Editor");
                     }
                 }
                 general.NavigateSection = OpenWorkerSection;
@@ -103,8 +123,7 @@ public sealed class MainViewModel : ViewModelBase
             {
                 log.Write("Unable to open worker editor", ex);
                 editor.SetWorkerError(ex.Message);
-                MessageBox.Show("The Worker General screen could not open.\n\n" + ex.Message,
-                    "Worker Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+                PwrMessageBox.ShowError("The Worker General screen could not open.\n\n" + ex.Message, "Worker Editor");
             }
         };
 
@@ -112,8 +131,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             if (editor.SelectedDatabase is null)
             {
-                MessageBox.Show("Select an editor database before adding a company.",
-                    "Company Editor", MessageBoxButton.OK, MessageBoxImage.Information);
+                PwrMessageBox.ShowMessage("Select an editor database before adding a company.", "Company Editor");
                 return;
             }
             try
@@ -175,6 +193,8 @@ public sealed class MainViewModel : ViewModelBase
                             case "belts":
                                 var titleBelts = new CompanyTitleBeltsViewModel(databasePath, companyKey, () => CurrentPage = general);
                                 titleBelts.NavigateSection = OpenCompanySection;
+                                titleBelts.OpenLineage = beltUid =>
+                                    CurrentPage = new CompanyTitleLineageViewModel(databasePath, companyKey, beltUid, () => CurrentPage = titleBelts);
                                 CurrentPage = titleBelts;
                                 return;
 
@@ -211,11 +231,15 @@ public sealed class MainViewModel : ViewModelBase
                                 CurrentPage = production;
                                 return;
 
+                            case "estimatedroster":
+                            case "estimated_roster":
+                            case "roster":
+                                CurrentPage = new CompanyEstimatedRosterViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                return;
+
                             case "titlelineage":
                             case "lineage":
-                                var lineage = new CompanyTitleLineageViewModel(databasePath, companyKey, null, () => CurrentPage = general);
-                                lineage.NavigateSection = OpenCompanySection;
-                                CurrentPage = lineage;
+                                CurrentPage = new CompanyTitleLineageViewModel(databasePath, companyKey, null, () => CurrentPage = general);
                                 return;
 
                             case "contracts":
@@ -229,8 +253,7 @@ public sealed class MainViewModel : ViewModelBase
                                 return;
 
                             default:
-                                MessageBox.Show($"The Company {CompanySectionCatalog.Find(sectionKey).Label} screen is next on the build list.",
-                                    "Company Editor", MessageBoxButton.OK, MessageBoxImage.Information);
+                                PwrMessageBox.ShowMessage($"The Company {CompanySectionCatalog.Find(sectionKey).Label} screen is next on the build list.", "Company Editor");
                                 return;
                         }
                     }
@@ -238,8 +261,7 @@ public sealed class MainViewModel : ViewModelBase
                     {
                         log.Write("Unable to open company section " + sectionKey, ex);
                         editor.SetWorkerError(ex.Message);
-                        MessageBox.Show(ex.Message, "Company Editor", MessageBoxButton.OK,
-                            MessageBoxImage.Error);
+                        PwrMessageBox.ShowError(ex.Message, "Company Editor");
                     }
                 }
                 general.NavigateSection = OpenCompanySection;
@@ -249,8 +271,430 @@ public sealed class MainViewModel : ViewModelBase
             {
                 log.Write("Unable to open company editor", ex);
                 editor.SetWorkerError(ex.Message);
-                MessageBox.Show("The Company General screen could not open.\n\n" + ex.Message,
-                    "Company Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+                PwrMessageBox.ShowError("The Company General screen could not open.\n\n" + ex.Message, "Company Editor");
+            }
+        };
+
+        editor.OpenSectionRecord = (tableName, recordKey) =>
+        {
+            if (editor.SelectedDatabase is null)
+            {
+                PwrMessageBox.ShowMessage("Select an editor database first.", "Database Editor");
+                return;
+            }
+
+            var databasePath = editor.SelectedDatabase.DefaultDatabasePath;
+            void ReturnToEditor()
+            {
+                editor.RefreshCurrentSectionRecords();
+                CurrentPage = editor;
+            }
+
+            try
+            {
+                switch (tableName.ToLowerInvariant())
+                {
+                    case "tblgeneratename":
+                        {
+                            CurrentPage = new WorkerNameEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblgenerateshow":
+                        {
+                            CurrentPage = new ShowNameEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblgeneratestable":
+                        {
+                            CurrentPage = new StableNameEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblgenerateteam":
+                        {
+                            CurrentPage = new TagTeamNameEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblgeneratetitle":
+                        {
+                            CurrentPage = new TitleNameEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblstartaway":
+                        {
+                            CurrentPage = new StartAwayEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblstartinjury":
+                        {
+                            CurrentPage = new StartInjuryEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblstartingmorale":
+                        {
+                            CurrentPage = new StartingMoraleEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblstartstoryline":
+                        {
+                            CurrentPage = new StartStorylineEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tbltagteamexperience":
+                        {
+                            CurrentPage = new TagTeamExperienceEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblalliance":
+                        {
+                            CurrentPage = new AllianceEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblalliancemembership":
+                        {
+                            CurrentPage = new AllianceMembershipEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblcommercialbrand":
+                        {
+                            CurrentPage = new CommercialBrandEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblcompanyrelationship":
+                        {
+                            CurrentPage = new CompanyRelationshipEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblhalloffame":
+                        {
+                            CurrentPage = new HallOfFameEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblhallofimmortals":
+                        {
+                            CurrentPage = new HallOfImmortalsEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblendofyearawards":
+                        {
+                            CurrentPage = new EndOfYearAwardsEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblendofyearcompanyawards":
+                        {
+                            CurrentPage = new EndOfYearCompanyAwardsEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblbroadcaster":
+                        {
+                            var broadcasterVm = new BroadcasterEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            broadcasterVm.OpenRegionalCoverage = owner =>
+                            {
+                                CurrentPage = new RegionalCoverageEditorViewModel(
+                                    owner.Name,
+                                    owner.GetCoverageSnapshot(),
+                                    updated =>
+                                    {
+                                        owner.ApplyCoverageSnapshot(updated);
+                                        CurrentPage = owner;
+                                    },
+                                    () => CurrentPage = owner);
+                            };
+                            CurrentPage = broadcasterVm;
+                            return;
+                        }
+
+                    case "tblbroadcastingagreement":
+                        {
+                            CurrentPage = new BroadcastingAgreementEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblpodcast":
+                        {
+                            CurrentPage = new PodcastEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblnarrative":
+                        {
+                            CurrentPage = new NarrativeEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblchemistry":
+                        {
+                            CurrentPage = new ChemistryEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblcommentaryexperience":
+                        {
+                            CurrentPage = new CommentaryExperienceEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblexcursion":
+                        {
+                            CurrentPage = new ExcursionEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblgraduate":
+                        {
+                            CurrentPage = new GraduateEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblscandal":
+                        {
+                            CurrentPage = new ScandalEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblpodcastagreement":
+                        {
+                            CurrentPage = new PodcastAgreementEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblinjuryhistory":
+                        {
+                            CurrentPage = new InjuryHistoryEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblmediagroup":
+                        {
+                            CurrentPage = new MediaGroupEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblcompanysponsorship":
+                        {
+                            CurrentPage = new CompanySponsorshipEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblworkerrelationship":
+                        {
+                            CurrentPage = new WorkerRelationshipEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tbltrainingfacility":
+                        {
+                            CurrentPage = new TrainingFacilityEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblvenuesandlocations":
+                        {
+                            CurrentPage = new VenuesAndLocationsEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblmatchtype":
+                        {
+                            CurrentPage = new MatchTypeEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblfreepics":
+                        {
+                            CurrentPage = new FreePictureEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblshowhistory":
+                        {
+                            CurrentPage = new ShowHistoryEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblpower500":
+                        {
+                            CurrentPage = new Power500EditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblonthisday":
+                        {
+                            CurrentPage = new OnThisDayEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tbltribute":
+                        {
+                            CurrentPage = new TributeShowEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblwrestlingmove":
+                        {
+                            CurrentPage = new WrestlingMoveEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblmoveset":
+                        {
+                            CurrentPage = new MoveSetEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblinjury":
+                        {
+                            CurrentPage = new InjuryEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblmaskhairhistory":
+                        {
+                            CurrentPage = new MaskHairHistoryEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tblgimmick":
+                        {
+                            CurrentPage = new GimmickIdeaEditorViewModel(databasePath, recordKey, ReturnToEditor);
+                            return;
+                        }
+
+                    case "tbltitlelineage":
+                        {
+                            int? beltUid = null;
+                            string? recordName = null;
+                            if (recordKey is string composite)
+                            {
+                                var sep = composite.IndexOf('|');
+                                if (sep > 0)
+                                {
+                                    if (int.TryParse(composite[..sep], NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) && parsed > 0)
+                                        beltUid = parsed;
+                                    recordName = composite[(sep + 1)..];
+                                }
+                            }
+
+                            var lineage = new CompanyTitleLineageViewModel(databasePath, companyUid: null, beltUid, ReturnToEditor);
+                            if (!string.IsNullOrWhiteSpace(recordName))
+                                lineage.SelectRecordName(recordName);
+                            CurrentPage = lineage;
+                            return;
+                        }
+
+                    case "tblevent":
+                        {
+                            var companyUid = ResolveOwnerCompanyUid(databasePath, "tblEvent", "FedUID", recordKey, allowZero: false);
+                            if (companyUid is null)
+                            {
+                                PwrMessageBox.ShowMessage("Create at least one Company before adding an Event.", "Events");
+                                return;
+                            }
+                            var vm = new CompanyEventsViewModel(databasePath, companyUid, ReturnToEditor);
+                            vm.OpenSolo(recordKey);
+                            CurrentPage = vm;
+                            return;
+                        }
+
+                    case "tbltvshow":
+                        {
+                            var companyUid = ResolveOwnerCompanyUid(databasePath, "tblTVShow", "FedUID", recordKey, allowZero: false);
+                            if (companyUid is null)
+                            {
+                                PwrMessageBox.ShowMessage("Create at least one Company before adding a TV Show.", "TV Shows");
+                                return;
+                            }
+                            var vm = new CompanyTVShowsViewModel(databasePath, companyUid, ReturnToEditor);
+                            vm.OpenSolo(recordKey);
+                            CurrentPage = vm;
+                            return;
+                        }
+
+                    case "tbltagteam":
+                        {
+                            var companyUid = ResolveOwnerCompanyUid(databasePath, "tblTagTeam", "FedUID", recordKey, allowZero: true) ?? 0;
+                            var vm = new CompanyTagTeamsViewModel(databasePath, companyUid, ReturnToEditor);
+                            vm.OpenSolo(recordKey);
+                            CurrentPage = vm;
+                            return;
+                        }
+
+                    case "tblstable":
+                        {
+                            var companyUid = ResolveOwnerCompanyUid(databasePath, "tblStable", "FedUID", recordKey, allowZero: true) ?? 0;
+                            var vm = new CompanyStablesViewModel(databasePath, companyUid, ReturnToEditor);
+                            vm.OpenSolo(recordKey);
+                            CurrentPage = vm;
+                            return;
+                        }
+
+                    case "tbltitlebelt":
+                        {
+                            var companyUid = ResolveOwnerCompanyUid(databasePath, "tblTitleBelt", "FedUID", recordKey, allowZero: false);
+                            if (companyUid is null)
+                            {
+                                PwrMessageBox.ShowMessage("Create at least one Company before adding a Title Belt.", "Title Belts");
+                                return;
+                            }
+                            var vm = new CompanyTitleBeltsViewModel(databasePath, companyUid, ReturnToEditor);
+                            vm.OpenLineage = beltUid =>
+                                CurrentPage = new CompanyTitleLineageViewModel(databasePath, companyUid, beltUid, () => CurrentPage = vm);
+                            vm.OpenSolo(recordKey);
+                            CurrentPage = vm;
+                            return;
+                        }
+
+                    case "tblalternative":
+                        {
+                            var workerUid = ResolveAlterEgoOwnerWorkerUid(databasePath, recordKey);
+                            if (workerUid is null)
+                            {
+                                PwrMessageBox.ShowMessage("Create at least one Worker before adding an Alter Ego.", "Alter Egos");
+                                return;
+                            }
+                            var vm = new WorkerSectionViewModel(databasePath, workerUid, "alteregos", ReturnToEditor);
+                            vm.OpenSoloAlterEgo(recordKey);
+                            CurrentPage = vm;
+                            return;
+                        }
+
+                    case "tblcontract":
+                        {
+                            var companyUid = ResolveOwnerCompanyUid(databasePath, "tblContract", "Employer", recordKey, allowZero: false);
+                            if (companyUid is null)
+                            {
+                                PwrMessageBox.ShowMessage("Create at least one Company before adding a Contract.", "Contracts");
+                                return;
+                            }
+                            var vm = new WorkerSectionViewModel(databasePath, companyUid, "contracts", ReturnToEditor, companyMode: true);
+                            vm.OpenSoloContract(recordKey);
+                            CurrentPage = vm;
+                            return;
+                        }
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Write("Unable to open solo table " + tableName, ex);
+                editor.SetWorkerError(ex.Message);
+                PwrMessageBox.ShowError("Unable to open editor.\n\n" + ex.Message, "Database Editor");
             }
         };
 
@@ -281,6 +725,96 @@ public sealed class MainViewModel : ViewModelBase
             NewGameCommand, LoadGameCommand, EditorCommand, OptionsCommand,
             new RelayCommand(exit));
         _currentPage = _home;
+    }
+
+    private static object? ResolveOwnerCompanyUid(
+        string databasePath,
+        string tableName,
+        string ownerColumn,
+        object? recordKey,
+        bool allowZero)
+    {
+        var builder = new OleDbConnectionStringBuilder
+        {
+            Provider = "Microsoft.ACE.OLEDB.12.0",
+            DataSource = AccessDatabaseService.ValidateMdbPath(databasePath)
+        };
+        builder["Mode"] = "Read";
+
+        using var connection = new OleDbConnection(builder.ConnectionString);
+        connection.Open();
+
+        if (recordKey is not null)
+        {
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = $"SELECT [{ownerColumn}] FROM [{tableName}] WHERE [UID] = ?";
+            cmd.Parameters.AddWithValue("@p1", Convert.ToInt32(recordKey, CultureInfo.InvariantCulture));
+            var scalar = cmd.ExecuteScalar();
+            if (scalar is not null && scalar != DBNull.Value)
+            {
+                var ownerId = Convert.ToInt32(scalar, CultureInfo.InvariantCulture);
+                if (ownerId > 0 || allowZero)
+                    return ownerId;
+            }
+        }
+
+        using var firstCmd = connection.CreateCommand();
+        firstCmd.CommandText = "SELECT TOP 1 [FedUID] FROM [tblCompany] ORDER BY [Name]";
+        var first = firstCmd.ExecuteScalar();
+        if (first is not null && first != DBNull.Value)
+            return Convert.ToInt32(first, CultureInfo.InvariantCulture);
+
+        return allowZero ? 0 : null;
+    }
+
+    private static object? ResolveAlterEgoOwnerWorkerUid(string databasePath, object? recordKey)
+    {
+        var builder = new OleDbConnectionStringBuilder
+        {
+            Provider = "Microsoft.ACE.OLEDB.12.0",
+            DataSource = AccessDatabaseService.ValidateMdbPath(databasePath)
+        };
+        builder["Mode"] = "Read";
+
+        using var connection = new OleDbConnection(builder.ConnectionString);
+        connection.Open();
+
+        if (recordKey is not null)
+        {
+            var colNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var schemaCmd = connection.CreateCommand())
+            {
+                schemaCmd.CommandText = "SELECT TOP 1 * FROM [tblAlternative]";
+                using var sr = schemaCmd.ExecuteReader(System.Data.CommandBehavior.SchemaOnly);
+                for (int i = 0; i < sr.FieldCount; i++)
+                    colNames.Add(sr.GetName(i));
+            }
+
+            var keyCol = colNames.Contains("UID") ? "UID" : "WorkerUID";
+            var workerCol = colNames.Contains("UID") ? "WorkerUID" : "Worker";
+
+            if (colNames.Contains(workerCol))
+            {
+                using var cmd = connection.CreateCommand();
+                cmd.CommandText = $"SELECT [{workerCol}] FROM [tblAlternative] WHERE [{keyCol}] = ?";
+                cmd.Parameters.AddWithValue("@p1", Convert.ToInt32(recordKey, CultureInfo.InvariantCulture));
+                var scalar = cmd.ExecuteScalar();
+                if (scalar is not null && scalar != DBNull.Value)
+                {
+                    var ownerId = Convert.ToInt32(scalar, CultureInfo.InvariantCulture);
+                    if (ownerId > 0)
+                        return ownerId;
+                }
+            }
+        }
+
+        using var firstCmd = connection.CreateCommand();
+        firstCmd.CommandText = "SELECT TOP 1 [WorkerUID] FROM [tblWorker] ORDER BY [Name]";
+        var first = firstCmd.ExecuteScalar();
+        if (first is not null && first != DBNull.Value)
+            return Convert.ToInt32(first, CultureInfo.InvariantCulture);
+
+        return null;
     }
 
     private readonly HomeViewModel _home;

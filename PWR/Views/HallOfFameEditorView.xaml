@@ -1,0 +1,465 @@
+﻿<UserControl x:Class="PWR.Views.HallOfFameEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:HallOfFameDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: HallOfFame_Editor.png -->
+        <Image Source="{x:Static services:SkinAssets.HallOfFameEditorBackground}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- =============================================================== -->
+        <!-- TOP PANEL: HALL OF FAME — INDUCTEE RECORD                       -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="40"
+                   Width="640"
+                   Height="24"
+                   Text="HALL OF FAME — INDUCTEE RECORD"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="16"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="1180"
+                   Canvas.Top="42"
+                   Width="440"
+                   Height="20"
+                   Text="{Binding ScreenSubtitle}"
+                   TextAlignment="Right"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6" />
+
+        <!-- Row 1: Record Name + Auto Name | Worker -->
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="96"
+                   Width="120"
+                   Height="22"
+                   Text="Record Name"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <TextBox Canvas.Left="184"
+                 Canvas.Top="88"
+                 Width="456"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding RecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Button Canvas.Left="654"
+                Canvas.Top="88"
+                Width="120"
+                Height="34"
+                Content="AUTO NAME"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding AutoNameCommand}" />
+
+        <TextBlock Canvas.Left="856"
+                   Canvas.Top="96"
+                   Width="116"
+                   Height="22"
+                   Text="Worker"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="984"
+                  Canvas.Top="88"
+                  Width="620"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Workers}"
+                  SelectedValue="{Binding SelectedWorkerUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- Row 2: Company | Tag Team -->
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="148"
+                   Width="120"
+                   Height="22"
+                   Text="Company"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="184"
+                  Canvas.Top="140"
+                  Width="590"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValue="{Binding SelectedCompanyUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="856"
+                   Canvas.Top="148"
+                   Width="116"
+                   Height="22"
+                   Text="Tag Team"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="984"
+                  Canvas.Top="140"
+                  Width="620"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding TagTeams}"
+                  SelectedValue="{Binding SelectedTagTeamUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- Row 3: Inductee Type + Status | Inducted Date -->
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="200"
+                   Width="120"
+                   Height="22"
+                   Text="Inductee Type"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="184"
+                  Canvas.Top="192"
+                  Width="238"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding InducteeTypes}"
+                  SelectedValue="{Binding InducteeType, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="444"
+                   Canvas.Top="200"
+                   Width="64"
+                   Height="22"
+                   Text="Status"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="514"
+                  Canvas.Top="192"
+                  Width="260"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding StatusOptions}"
+                  SelectedValue="{Binding InducteeStatus, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="856"
+                   Canvas.Top="200"
+                   Width="116"
+                   Height="22"
+                   Text="Inducted Date"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <DatePicker Canvas.Left="984"
+                    Canvas.Top="192"
+                    Width="260"
+                    Height="34"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding InductedDate, Mode=TwoWay}" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-LEFT PANEL: IN-RING & SHOWCASE MILESTONES                -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="283"
+                   Width="520"
+                   Height="24"
+                   Text="IN-RING &amp; SHOWCASE MILESTONES"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="344"
+                   Width="220"
+                   Height="22"
+                   Text="Major Champion"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="300"
+                                 Canvas.Top="338"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding MajorChampion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="412"
+                   Width="220"
+                   Height="22"
+                   Text="Minor Champion"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="300"
+                                 Canvas.Top="406"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding MinorChampion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="480"
+                   Width="220"
+                   Height="22"
+                   Text="Epic Champion"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="300"
+                                 Canvas.Top="474"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding EpicChampion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="548"
+                   Width="220"
+                   Height="22"
+                   Text="Headliner"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="300"
+                                 Canvas.Top="542"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding Headliner, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="616"
+                   Width="220"
+                   Height="22"
+                   Text="Show Stealer"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="300"
+                                 Canvas.Top="610"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding ShowStealer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="684"
+                   Width="220"
+                   Height="22"
+                   Text="Segment Stealer"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="300"
+                                 Canvas.Top="678"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding SegmentStealer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="752"
+                   Width="220"
+                   Height="22"
+                   Text="Figurehead"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="300"
+                                 Canvas.Top="746"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding Figurehead, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="820"
+                   Width="220"
+                   Height="22"
+                   Text="Year of Glory"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="300"
+                                 Canvas.Top="814"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding YearOfGlory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-RIGHT PANEL: STAFF, LEADERSHIP & LEGACY MILESTONES       -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="864"
+                   Canvas.Top="283"
+                   Width="560"
+                   Height="24"
+                   Text="STAFF, LEADERSHIP &amp; LEGACY MILESTONES"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="870"
+                   Canvas.Top="344"
+                   Width="220"
+                   Height="22"
+                   Text="Company Longevity"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1116"
+                                 Canvas.Top="338"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding CompanyLongevity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="870"
+                   Canvas.Top="412"
+                   Width="220"
+                   Height="22"
+                   Text="Key Manager"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1116"
+                                 Canvas.Top="406"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding KeyManager, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="870"
+                   Canvas.Top="480"
+                   Width="220"
+                   Height="22"
+                   Text="Key Broadcaster"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1116"
+                                 Canvas.Top="474"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding KeyBroadcaster, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="870"
+                   Canvas.Top="548"
+                   Width="220"
+                   Height="22"
+                   Text="Key Referee"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1116"
+                                 Canvas.Top="542"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding KeyReferee, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="870"
+                   Canvas.Top="616"
+                   Width="220"
+                   Height="22"
+                   Text="Key Producer"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1116"
+                                 Canvas.Top="610"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding KeyProducer, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="870"
+                   Canvas.Top="684"
+                   Width="220"
+                   Height="22"
+                   Text="Key Owner"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1116"
+                                 Canvas.Top="678"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding KeyOwner, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="870"
+                   Canvas.Top="752"
+                   Width="220"
+                   Height="22"
+                   Text="Key Booker"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1116"
+                                 Canvas.Top="746"
+                                 Width="160"
+                                 Height="34"
+                                 Text="{Binding KeyBooker, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Status Line -->
+        <TextBlock Canvas.Left="870"
+                   Canvas.Top="804"
+                   Width="740"
+                   Height="22"
+                   Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6"
+                   TextTrimming="CharacterEllipsis" />
+
+        <!-- Action Bar -->
+        <Button Canvas.Left="870"
+                Canvas.Top="848"
+                Width="128"
+                Height="36"
+                Content="DELETE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}"
+                Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+        <Button Canvas.Left="1152"
+                Canvas.Top="848"
+                Width="130"
+                Height="36"
+                Content="CANCEL"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}" />
+
+        <Button Canvas.Left="1294"
+                Canvas.Top="848"
+                Width="148"
+                Height="36"
+                Content="SAVE &amp; NEW"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1454"
+                Canvas.Top="848"
+                Width="156"
+                Height="36"
+                Content="SAVE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

@@ -7,6 +7,7 @@
              Background="#0B0C10" Foreground="White"
              FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style x:Key="StableInput" TargetType="TextBox" BasedOn="{StaticResource PwrTextField}">
             <Setter Property="Height" Value="32"/>
             <Setter Property="FontSize" Value="14"/>
@@ -109,11 +110,22 @@
             <TextBlock Canvas.Left="218" Canvas.Top="244" Width="154" Text="Click for backdrop"
                        TextAlignment="Center" Foreground="#9EA2AE" FontSize="12"/>
 
-            <!-- Banner Identity Fields (Name, Status, StableType, Disposition, GenderLimit) -->
+            <!-- Banner Identity Fields (Name + Suggest, StableType, GenderLimit) -->
             <StackPanel Canvas.Left="396" Canvas.Top="88" Width="354">
                 <TextBlock Text="{Binding Panels[0].Fields[0].Label}" Foreground="#D8D9DC" FontSize="13" Height="20"/>
-                <TextBox Text="{Binding Panels[0].Fields[0].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource StableInput}"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="96"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Margin="0,0,6,0"
+                             Text="{Binding Panels[0].Fields[0].Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource StableInput}"/>
+                    <Button Grid.Column="1" Height="32"
+                            Style="{StaticResource PwrBoxButton}" FontSize="12"
+                            Content="SUGGEST" Command="{Binding SuggestNameCommand}"
+                            ToolTip="Suggest a random stable name from Stable Names"/>
+                </Grid>
 
                 <TextBlock Text="{Binding Panels[0].Fields[2].Label}" Foreground="#D8D9DC" FontSize="13" Height="20" Margin="0,12,0,0"/>
                 <ComboBox Style="{StaticResource StableCombo}"
@@ -128,6 +140,7 @@
                           SelectedValue="{Binding Panels[0].Fields[4].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
 
+            <!-- Second Identity Column (Status, Disposition, and Solo-only Company) -->
             <StackPanel Canvas.Left="768" Canvas.Top="88" Width="354">
                 <TextBlock Text="{Binding Panels[0].Fields[1].Label}" Foreground="#D8D9DC" FontSize="13" Height="20"/>
                 <ComboBox Style="{StaticResource StableCombo}"
@@ -140,6 +153,14 @@
                           ItemsSource="{Binding Panels[0].Fields[3].Options}" DisplayMemberPath="Label"
                           SelectedValuePath="Code"
                           SelectedValue="{Binding Panels[0].Fields[3].SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <StackPanel Visibility="{Binding IsSoloMode, Converter={StaticResource BoolToVis}}" Margin="0,12,0,0">
+                    <TextBlock Text="Company" Foreground="#F2C94C" FontSize="13" Height="20"/>
+                    <ComboBox Style="{StaticResource StableCombo}"
+                              ItemsSource="{Binding CompanyOptions}" DisplayMemberPath="Label"
+                              SelectedValuePath="Code"
+                              SelectedValue="{Binding SelectedCompanyUid, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
             </StackPanel>
 
             <!-- Banner Description (Multiline) -->

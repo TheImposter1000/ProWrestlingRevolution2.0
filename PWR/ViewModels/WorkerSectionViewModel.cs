@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Data.OleDb;
 using System.Globalization;
 using System.ComponentModel;
 using System.IO;
 using System.Windows.Media.Imaging;
 using PWR.Services;
+using PWR.Views;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
@@ -36,6 +38,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private bool _available;
     private bool _reloading;
     private bool _contractEditorOpen;
+    private bool _soloContractMode;
     private bool _historyEditorOpen;
     public bool HistoryEditorOpen
     {
@@ -46,6 +49,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public ICommand HistoryNewCommand { get; }
     public ICommand HistorySelectionCommand { get; }
     private bool _alterEgoEditorOpen;
+    private bool _soloAlterEgoMode;
     public bool AlterEgoEditorOpen
     {
         get => _alterEgoEditorOpen;
@@ -73,8 +77,12 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private int? _selectedEmployeeUid;
     private int? _initialEmployeeUid;
     public bool IsCompanyMode => _companyMode;
+    public bool ShowCompanySizeActions =>
+        _companyMode && Section.Key.Equals("popularity", StringComparison.OrdinalIgnoreCase);
+    public ICommand ViewSizeCriteriaCommand { get; }
+    public ICommand CalculateSizeCommand { get; }
     public bool CanChangeEmployee => _companyMode && SelectedRecord is null;
-    public bool CanChangeEmployer => !_companyMode && SelectedRecord is null;
+    public bool CanChangeEmployer => (!_companyMode || _soloContractMode) && SelectedRecord is null;
     public string ContractSelectionColumnHeader => _companyMode ? "WORKER" : "COMPANY";
     public string NavigationButtonLabel => _companyMode ? "COMPANY SECTIONS" : "WORKER SECTIONS";
     public IReadOnlyList<WorkerOption> EmployeeOptions
@@ -806,6 +814,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             "This section has not been loaded.");
         SelectPortraitCommand = new RelayCommand(ChooseAlterEgoPortrait);
         SaveCommand = new RelayCommand(Save);
+        ViewSizeCriteriaCommand = new RelayCommand(ViewSizeCriteria);
+        CalculateSizeCommand = new RelayCommand(CalculateCompanySize);
         ContractOpenCommand = new RelayCommand(OpenSelectedContract);
         ContractNewCommand = new RelayCommand(BeginContract);
         ContractSelectionCommand = new RelayCommand(ReturnToContractSelection);
@@ -820,7 +830,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             if (Section.Key == "alteregos" && AddRecord())
                 AlterEgoEditorOpen = true;
         });
-        AlterEgoSelectionCommand = new RelayCommand(() => { if (AllowDiscard()) { var key = SelectedRecord?.Key; AlterEgoEditorOpen = false; Reload(key); } });
+        AlterEgoSelectionCommand = new RelayCommand(() => { if (!AllowDiscard()) return; if (_soloAlterEgoMode) { _back(); return; } var key = SelectedRecord?.Key; AlterEgoEditorOpen = false; Reload(key); });
         AttributePerformanceCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Performance));
         AttributePersonalityCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Personality));
         AttributeAddictionsCommand = new RelayCommand(() => SelectAttributeCategory(AttributeCategory.Addictions));
@@ -1229,11 +1239,64 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         ContractEditorOpen = true;
     }
 
+    public void OpenSoloAlterEgo(object? recordKey)
+    {
+        _soloAlterEgoMode = true;
+        if (recordKey is null)
+        {
+            if (AddRecord())
+                AlterEgoEditorOpen = true;
+            return;
+        }
+        var target = Convert.ToString(recordKey, CultureInfo.InvariantCulture);
+        var match = Records.FirstOrDefault(r =>
+            Equals(r.Key, recordKey) ||
+            string.Equals(Convert.ToString(r.Key, CultureInfo.InvariantCulture), target, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            SelectedRecord = match;
+            AlterEgoEditorOpen = true;
+        }
+        else if (AddRecord())
+        {
+            AlterEgoEditorOpen = true;
+        }
+    }
+
+    public void OpenSoloContract(object? recordKey)
+    {
+        _soloContractMode = true;
+        OnPropertyChanged(nameof(CanChangeEmployer));
+        if (recordKey is null)
+        {
+            BeginContract();
+            return;
+        }
+        var target = Convert.ToString(recordKey, CultureInfo.InvariantCulture);
+        var match = Records.FirstOrDefault(r =>
+            Equals(r.Key, recordKey) ||
+            string.Equals(Convert.ToString(r.Key, CultureInfo.InvariantCulture), target, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            SelectedRecord = match;
+            ContractEditorOpen = true;
+        }
+        else
+        {
+            BeginContract();
+        }
+    }
+
     private void ReturnToContractSelection()
     {
         if (!Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
             || !AllowDiscard())
             return;
+        if (_soloContractMode)
+        {
+            _back();
+            return;
+        }
         var key = SelectedRecord?.Key;
         ContractEditorOpen = false;
         Reload(key);
@@ -1354,7 +1417,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 && entry.Text.Length > 5000)
                 throw new ArgumentException("Contract biography must not exceed 5,000 characters.");
         }
-        if (SelectedRecord is null && !_companyMode
+        if (SelectedRecord is null && (!_companyMode || _soloContractMode)
             && Fields.FirstOrDefault(entry =>
                 entry.Column.Equals("Employer", StringComparison.OrdinalIgnoreCase))
                 is { Text: var employer }
@@ -1414,7 +1477,14 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 {
                     var employeeUid = SelectedEmployeeUid
                         ?? throw new ArgumentException("Select a worker before saving a contract.");
-                    key = _database.Save(_schema, employeeUid, key, edits, companyUid: _workerUid);
+                    object targetCompanyUid = _workerUid;
+                    if (_soloContractMode && _employerField is not null
+                        && int.TryParse(_employerField.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var pickedCompany)
+                        && pickedCompany > 0)
+                    {
+                        targetCompanyUid = pickedCompany;
+                    }
+                    key = _database.Save(_schema, employeeUid, key, edits, companyUid: targetCompanyUid);
                 }
                 else
                 {
@@ -1483,5 +1553,84 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         {
             Status = "Delete failed: " + ex.Message;
         }
+    }
+
+    private Dictionary<string, int> ReadLivePopularityRatings()
+    {
+        var ratings = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in Fields)
+        {
+            if (!item.Column.StartsWith("Over", StringComparison.OrdinalIgnoreCase)) continue;
+            if (!int.TryParse(item.Column[4..], NumberStyles.Integer, CultureInfo.InvariantCulture, out var num)) continue;
+            if (num is < 1 or > 72) continue;
+
+            var val = int.TryParse(item.Text?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
+                ? Math.Clamp(parsed, 0, 100)
+                : 0;
+
+            var regionLabel = WorkerEditorLookups.BasedIn.FirstOrDefault(o => o.Code == 8 + num)?.Label;
+            if (string.IsNullOrWhiteSpace(regionLabel)) continue;
+
+            var resolved = CompanySizeEngine.Resolve(regionLabel);
+            if (resolved is not null)
+                ratings[$"{resolved.Value.MarketKey}/{resolved.Value.Region}"] = val;
+        }
+        return ratings;
+    }
+
+    private void ViewSizeCriteria()
+    {
+        if (!ShowCompanySizeActions) return;
+        try
+        {
+            var (companyName, homeLocation, limitSize) = ReadCompanySizeMeta();
+            var ratings = ReadLivePopularityRatings();
+            CompanySizeWindow.ShowFor(companyName, homeLocation, ratings, limitSize);
+        }
+        catch (Exception ex)
+        {
+            Status = "Unable to load size criteria: " + ex.Message;
+            PwrMessageBox.ShowError(Status, "Company Size Criteria");
+        }
+    }
+
+    private void CalculateCompanySize()
+    {
+        if (!ShowCompanySizeActions) return;
+        try
+        {
+            var (companyName, homeLocation, limitSize) = ReadCompanySizeMeta();
+            var ratings = ReadLivePopularityRatings();
+            var size = CompanySizeEngine.Calculate(homeLocation, ratings, limitSize);
+
+            var message = !string.IsNullOrWhiteSpace(homeLocation)
+                ? $"Based in {homeLocation} and with these popularity values, this company would be {size} sized."
+                : $"With no home region set and these popularity values, this company would be {size} sized.";
+
+            Status = $"Estimated Size for {companyName}: {size}";
+            PwrMessageBox.ShowMessage(message, "Estimated Size");
+        }
+        catch (Exception ex)
+        {
+            Status = "Unable to calculate company size: " + ex.Message;
+            PwrMessageBox.ShowError(Status, "Estimated Size");
+        }
+    }
+
+    private (string Name, string? HomeLocation, int LimitSize) ReadCompanySizeMeta()
+    {
+        var builder = new OleDbConnectionStringBuilder
+        {
+            Provider = "Microsoft.ACE.OLEDB.12.0",
+            DataSource = AccessDatabaseService.ValidateMdbPath(_databasePath)
+        };
+        builder["Mode"] = "Read";
+        using var connection = new OleDbConnection(builder.ConnectionString);
+        connection.Open();
+
+        var companyId = Convert.ToInt32(_workerUid, CultureInfo.InvariantCulture);
+        var (name, basedInCode, limitSize) = CompanySizeEngine.ReadCompanyMeta(connection, companyId);
+        var homeLocation = WorkerEditorLookups.BasedIn.FirstOrDefault(o => o.Code == basedInCode)?.Label;
+        return (name, homeLocation, limitSize);
     }
 }

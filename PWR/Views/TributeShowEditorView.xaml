@@ -1,0 +1,299 @@
+﻿<UserControl x:Class="PWR.Views.TributeShowEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:svc="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             Width="1672"
+             Height="941"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=local:TributeShowDesignData, IsDesignTimeCreatable=True}">
+
+    <UserControl.Resources>
+        <Style x:Key="PanelHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#F3F5F8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="SubHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#C82834"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#E2E6ED"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="CrimsonActionButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Background" Value="#A81E2B"/>
+            <Setter Property="BorderBrush" Value="#E03142"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style x:Key="LogoFrameButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="FrameBg" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="FrameBg" Property="Background" Value="#18FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+
+        <!-- Custom Background Skin -->
+        <Image Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False"
+               Source="{Binding Source={x:Static svc:SkinAssets.TributeShowsEditorBackground}}"/>
+
+        <!-- =============================================================== -->
+        <!-- TOP PANEL: TRIBUTE SHOW — IDENTITY & HONOREES                   -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="40"
+                   Style="{StaticResource PanelHeader}"
+                   Text="TRIBUTE SHOW — IDENTITY &amp; HONOREES"/>
+
+        <!-- 156x156 Clickable Show Logo inside Built-in Skin Frame -->
+        <Button Canvas.Left="54"
+                Canvas.Top="96"
+                Width="156"
+                Height="156"
+                Style="{StaticResource LogoFrameButton}"
+                ToolTip="Click to select a 156 x 156 Tribute Show logo"
+                Command="{Binding PickLogoCommand}">
+            <Grid>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="156 x 156"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="13"
+                               Foreground="#6E7685"
+                               TextAlignment="Center"/>
+                    <TextBlock Text="Show Logo"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="12"
+                               Foreground="#58606E"
+                               TextAlignment="Center"/>
+                </StackPanel>
+                <Image Stretch="UniformToFill"
+                       Source="{Binding LogoPreview}"/>
+            </Grid>
+        </Button>
+
+        <!-- Mid-Left Identity Fields -->
+        <TextBlock Canvas.Left="238" Canvas.Top="106" Style="{StaticResource FieldLabel}" Text="Tribute Name"/>
+        <TextBox Canvas.Left="392"
+                 Canvas.Top="100"
+                 Width="454"
+                 Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Canvas.Left="238" Canvas.Top="160" Style="{StaticResource FieldLabel}" Text="Tribute To Worker"/>
+        <ComboBox Canvas.Left="392"
+                  Canvas.Top="154"
+                  Width="454"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Workers}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding TributeToWorkerUid, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="238" Canvas.Top="214" Style="{StaticResource FieldLabel}" Text="Tribute To Company"/>
+        <ComboBox Canvas.Left="392"
+                  Canvas.Top="208"
+                  Width="454"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding TributeToFedUid, Mode=TwoWay}"/>
+
+        <!-- Right Identity Fields -->
+        <TextBlock Canvas.Left="882" Canvas.Top="106" Style="{StaticResource FieldLabel}" Text="Show Size"/>
+        <ComboBox Canvas.Left="1036"
+                  Canvas.Top="100"
+                  Width="578"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ShowSizeOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding Size, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="882" Canvas.Top="160" Style="{StaticResource FieldLabel}" Text="Tribute Division"/>
+        <ComboBox Canvas.Left="1036"
+                  Canvas.Top="154"
+                  Width="578"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding TributeDivisionOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding TributeDivision, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="882" Canvas.Top="214" Style="{StaticResource FieldLabel}" Text="Postfix / Edition"/>
+        <local:WorkerNumberField Canvas.Left="1036"
+                                 Canvas.Top="208"
+                                 Width="140"
+                                 Height="32"
+                                 Minimum="0"
+                                 Maximum="999"
+                                 Text="{Binding Postfix, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <CheckBox Canvas.Left="1208"
+                  Canvas.Top="211"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="{Binding NumeralsLabel}"
+                  IsChecked="{Binding Numerals, Mode=TwoWay}"/>
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-LEFT PANEL: SCHEDULE & HOSTING                           -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="300"
+                   Style="{StaticResource PanelHeader}"
+                   Text="SCHEDULE &amp; HOSTING"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="380" Style="{StaticResource FieldLabel}" Text="Held"/>
+        <ComboBox Canvas.Left="236"
+                  Canvas.Top="374"
+                  Width="558"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding HeldOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding Held, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="466" Style="{StaticResource FieldLabel}" Text="Schedule Position"/>
+        <ComboBox Canvas.Left="236"
+                  Canvas.Top="460"
+                  Width="558"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding SchedulePositionOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding SchedulePosition, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="552" Style="{StaticResource FieldLabel}" Text="Event Shift"/>
+        <ComboBox Canvas.Left="236"
+                  Canvas.Top="546"
+                  Width="558"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding EventShiftOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding EventShift, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="638" Style="{StaticResource FieldLabel}" Text="Event Lock Month"/>
+        <ComboBox Canvas.Left="236"
+                  Canvas.Top="632"
+                  Width="558"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding MonthOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding EventLockMonth, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="724" Style="{StaticResource FieldLabel}" Text="Next Tribute Date"/>
+        <DatePicker Canvas.Left="236"
+                    Canvas.Top="718"
+                    Width="558"
+                    Height="32"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding NextTributeDate, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="810" Style="{StaticResource FieldLabel}" Text="Primary Host Area"/>
+        <ComboBox Canvas.Left="236"
+                  Canvas.Top="804"
+                  Width="558"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding GameAreaOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding AreaUid, Mode=TwoWay}"/>
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-RIGHT PANEL: PARTICIPATING GAME AREAS (11)               -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="864"
+                   Canvas.Top="300"
+                   Style="{StaticResource PanelHeader}"
+                   Text="PARTICIPATING GAME AREAS (11)"/>
+
+        <TextBlock Canvas.Left="868"
+                   Canvas.Top="354"
+                   Style="{StaticResource SubHeader}"
+                   Text="ELIGIBLE PARTICIPATING AREAS"/>
+
+        <!-- Left Column (6 Areas) -->
+        <CheckBox Canvas.Left="868" Canvas.Top="394" Style="{StaticResource PwrCheckBox}" Content="USA" IsChecked="{Binding Usa, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="868" Canvas.Top="466" Style="{StaticResource PwrCheckBox}" Content="Canada" IsChecked="{Binding Canada, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="868" Canvas.Top="538" Style="{StaticResource PwrCheckBox}" Content="Mexico" IsChecked="{Binding Mexico, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="868" Canvas.Top="610" Style="{StaticResource PwrCheckBox}" Content="British Isles" IsChecked="{Binding BritishIsles, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="868" Canvas.Top="682" Style="{StaticResource PwrCheckBox}" Content="Europe" IsChecked="{Binding Europe, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="868" Canvas.Top="754" Style="{StaticResource PwrCheckBox}" Content="Japan" IsChecked="{Binding Japan, Mode=TwoWay}"/>
+
+        <!-- Right Column (5 Areas) -->
+        <CheckBox Canvas.Left="1256" Canvas.Top="394" Style="{StaticResource PwrCheckBox}" Content="India" IsChecked="{Binding India, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="1256" Canvas.Top="466" Style="{StaticResource PwrCheckBox}" Content="Oceania" IsChecked="{Binding Oceania, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="1256" Canvas.Top="538" Style="{StaticResource PwrCheckBox}" Content="South America" IsChecked="{Binding SouthAmerica, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="1256" Canvas.Top="610" Style="{StaticResource PwrCheckBox}" Content="Africa" IsChecked="{Binding Africa, Mode=TwoWay}"/>
+        <CheckBox Canvas.Left="1256" Canvas.Top="682" Style="{StaticResource PwrCheckBox}" Content="Continental Asia" IsChecked="{Binding ContinentalAsia, Mode=TwoWay}"/>
+
+        <!-- Footer Buttons -->
+        <Button Canvas.Left="1286"
+                Canvas.Top="852"
+                Width="160"
+                Height="40"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Cancel"
+                Command="{Binding BackCommand}"/>
+
+        <Button Canvas.Left="1460"
+                Canvas.Top="852"
+                Width="160"
+                Height="40"
+                Style="{StaticResource CrimsonActionButton}"
+                Content="Save"
+                Command="{Binding SaveCommand}"/>
+
+    </Canvas>
+</UserControl>

@@ -1,0 +1,354 @@
+﻿<UserControl x:Class="PWR.Views.Power500EditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:svc="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             Width="1672"
+             Height="941"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=local:Power500DesignData, IsDesignTimeCreatable=True}">
+
+    <UserControl.Resources>
+        <Style x:Key="PanelHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#F3F5F8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#E2E6ED"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="TableHeaderText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#9BA3B0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="CrimsonRowItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="#20242C"/>
+            <Setter Property="Foreground" Value="#E4E8EE"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="RowBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="#232833"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="#7A1922"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CrimsonActionButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Background" Value="#A81E2B"/>
+            <Setter Property="BorderBrush" Value="#E03142"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+
+        <!-- Generic_Screen #4 Background -->
+        <Image Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False"
+               Source="{Binding Source={x:Static svc:SkinAssets.GenericScreen4Background}}"/>
+
+        <!-- =============================================================== -->
+        <!-- LEFT PANEL (x=216..735): RANKING ENTRY & YEAR CONTROLS          -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="240"
+                   Canvas.Top="190"
+                   Style="{StaticResource PanelHeader}"
+                   Text="POWER 500 — RANKING ENTRY"/>
+
+        <!-- Ranking Year + Load Year -->
+        <TextBlock Canvas.Left="242" Canvas.Top="250" Style="{StaticResource FieldLabel}" Text="Ranking Year"/>
+        <local:WorkerNumberField Canvas.Left="364"
+                                 Canvas.Top="244"
+                                 Width="136"
+                                 Height="32"
+                                 Minimum="1900"
+                                 Maximum="2150"
+                                 Text="{Binding RankingYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <Button Canvas.Left="514"
+                Canvas.Top="244"
+                Width="190"
+                Height="32"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Load Year"
+                Command="{Binding LoadYearCommand}"/>
+
+        <!-- Rank Position -->
+        <TextBlock Canvas.Left="242" Canvas.Top="302" Style="{StaticResource FieldLabel}" Text="Rank Position"/>
+        <local:WorkerNumberField Canvas.Left="364"
+                                 Canvas.Top="296"
+                                 Width="136"
+                                 Height="32"
+                                 Minimum="1"
+                                 Maximum="500"
+                                 Text="{Binding EntryPosition, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Canvas.Left="514"
+                   Canvas.Top="303"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#98A0AE"
+                   Text="Valid Range: #1 to #500"/>
+
+        <!-- Quick Filter Workers -->
+        <TextBlock Canvas.Left="242" Canvas.Top="354" Style="{StaticResource FieldLabel}" Text="Find Worker"/>
+        <TextBox Canvas.Left="364"
+                 Canvas.Top="348"
+                 Width="340"
+                 Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding WorkerFilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <!-- Worker Dropdown -->
+        <TextBlock Canvas.Left="242" Canvas.Top="406" Style="{StaticResource FieldLabel}" Text="Worker"/>
+        <ComboBox Canvas.Left="364"
+                  Canvas.Top="400"
+                  Width="340"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding FilteredWorkers}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding EntryWorkerUid, Mode=TwoWay}"/>
+
+        <!-- Add / Update Rank -->
+        <Button Canvas.Left="242"
+                Canvas.Top="454"
+                Width="462"
+                Height="36"
+                Style="{StaticResource CrimsonActionButton}"
+                Content="Add / Update Rank"
+                Command="{Binding AddOrUpdateRankCommand}"/>
+
+        <!-- Move Up / Move Down / Remove -->
+        <Button Canvas.Left="242"
+                Canvas.Top="504"
+                Width="146"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Move Up"
+                Command="{Binding MoveRankUpCommand}"/>
+        <Button Canvas.Left="400"
+                Canvas.Top="504"
+                Width="146"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Move Down"
+                Command="{Binding MoveRankDownCommand}"/>
+        <Button Canvas.Left="558"
+                Canvas.Top="504"
+                Width="146"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Remove"
+                Command="{Binding RemoveRankCommand}"/>
+
+        <!-- Year Summary & Status Box -->
+        <Border Canvas.Left="242"
+                Canvas.Top="556"
+                Width="462"
+                Height="122"
+                Background="#101319"
+                BorderBrush="#2E333E"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="14,12">
+            <StackPanel>
+                <TextBlock FontFamily="{StaticResource HeaderFont}"
+                           FontSize="12"
+                           FontWeight="Bold"
+                           Foreground="#C82834"
+                           Text="{Binding ScreenSubtitle}"/>
+                <TextBlock Margin="0,8,0,0"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Foreground="#EDF0F5"
+                           TextWrapping="Wrap"
+                           Text="{Binding SummaryText}"/>
+                <TextBlock Margin="0,10,0,0"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="12"
+                           Foreground="#9AA2B0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Status}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Left Panel Footer: Clear / Delete Year -->
+        <Button Canvas.Left="242"
+                Canvas.Top="696"
+                Width="146"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Clear Year"
+                Command="{Binding ClearYearCommand}"/>
+        <Button Canvas.Left="400"
+                Canvas.Top="696"
+                Width="146"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Delete Year"
+                IsEnabled="{Binding IsExistingYear}"
+                Command="{Binding DeleteCommand}"/>
+
+        <!-- =============================================================== -->
+        <!-- RIGHT PANEL (x=750..1455): RANKED LIST TABLE                    -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="774"
+                   Canvas.Top="190"
+                   Style="{StaticResource PanelHeader}"
+                   Text="POWER 500 RANKINGS LIST"/>
+
+        <!-- Filter Rankings List -->
+        <TextBlock Canvas.Left="774" Canvas.Top="246" Style="{StaticResource FieldLabel}" Text="Filter List"/>
+        <TextBox Canvas.Left="862"
+                 Canvas.Top="240"
+                 Width="566"
+                 Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding ListFilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <!-- Rankings Table -->
+        <Border Canvas.Left="774"
+                Canvas.Top="286"
+                Width="654"
+                Height="392"
+                Background="#0D0F13"
+                BorderBrush="#313640"
+                BorderThickness="1"
+                CornerRadius="3">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="34"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#161920" BorderBrush="#2C313A" BorderThickness="0,0,0,1" Padding="12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="74"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="104"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource TableHeaderText}" Text="Rank"/>
+                        <TextBlock Grid.Column="1" Style="{StaticResource TableHeaderText}" Text="Worker"/>
+                        <TextBlock Grid.Column="2" Style="{StaticResource TableHeaderText}" Text="Tier" HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+
+                <ListBox Grid.Row="1"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ItemContainerStyle="{StaticResource CrimsonRowItemStyle}"
+                         ItemsSource="{Binding FilteredRankings}"
+                         SelectedItem="{Binding SelectedEntry, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="74"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="104"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding PositionText}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#D4D9E2"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsTopTen}" Value="True">
+                                                    <Setter Property="Foreground" Value="#E03142"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <TextBlock Grid.Column="1"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#F2F4F8"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding WorkerName}"/>
+
+                                <TextBlock Grid.Column="2"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="12"
+                                           Foreground="#A5AEBC"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding TierLabel}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <!-- Right Panel Footer: Cancel & Save Year -->
+        <Button Canvas.Left="1102"
+                Canvas.Top="696"
+                Width="156"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Cancel"
+                Command="{Binding BackCommand}"/>
+        <Button Canvas.Left="1272"
+                Canvas.Top="696"
+                Width="156"
+                Height="38"
+                Style="{StaticResource CrimsonActionButton}"
+                Content="Save Year"
+                Command="{Binding SaveCommand}"/>
+
+    </Canvas>
+</UserControl>

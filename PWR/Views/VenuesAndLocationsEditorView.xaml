@@ -1,0 +1,468 @@
+﻿<UserControl x:Class="PWR.Views.VenuesAndLocationsEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:svc="clr-namespace:PWR.Services"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             xmlns:local="clr-namespace:PWR.Views"
+             mc:Ignorable="d"
+             Width="1672"
+             Height="941"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=vm:VenuesAndLocationsDesignData, IsDesignTimeCreatable=True}"
+             FontFamily="{StaticResource BodyFont}"
+             Foreground="#F2F4F8">
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+
+        <!-- Custom Skin Background -->
+        <Image Source="{Binding Source={x:Static svc:SkinAssets.VenuesAndLocationsEditorBackground}}"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- ========================================================= -->
+        <!-- TOP FULL-WIDTH PANEL (x=28..1643, y=31..275)              -->
+        <!-- ========================================================= -->
+        <TextBlock Canvas.Left="50"
+                   Canvas.Top="38"
+                   Text="VENUES &amp; LOCATIONS EDITOR"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="17"
+                   FontWeight="Bold"
+                   Foreground="#F5F7FA" />
+
+        <TextBlock Canvas.Left="330"
+                   Canvas.Top="41"
+                   Text="{Binding ScreenSubtitle}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#C9CDD6" />
+
+        <!-- Top Action Buttons -->
+        <Button Canvas.Left="1044"
+                Canvas.Top="34"
+                Width="150"
+                Height="28"
+                Content="Save &amp; Close"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveCommand}" />
+
+        <Button Canvas.Left="1202"
+                Canvas.Top="34"
+                Width="160"
+                Height="28"
+                Content="Save &amp; New"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1370"
+                Canvas.Top="34"
+                Width="124"
+                Height="28"
+                Content="Delete"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}" />
+
+        <Button Canvas.Left="1502"
+                Canvas.Top="34"
+                Width="124"
+                Height="28"
+                Content="Back"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}" />
+
+        <!-- Top Left: Record Name & In-Game Name -->
+        <TextBlock Canvas.Left="50"
+                   Canvas.Top="82"
+                   Text="RECORD NAME (DATABASE LIST)"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <TextBox Canvas.Left="50"
+                 Canvas.Top="102"
+                 Width="646"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding RecordName, UpdateSourceTrigger=PropertyChanged}" />
+
+        <Button Canvas.Left="706"
+                Canvas.Top="102"
+                Width="112"
+                Height="34"
+                Content="Auto-Fill"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding AutoNameCommand}" />
+
+        <TextBlock Canvas.Left="50"
+                   Canvas.Top="148"
+                   Text="IN-GAME VENUE NAME"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <TextBox Canvas.Left="50"
+                 Canvas.Top="168"
+                 Width="768"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding InGameName, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Live Venue Summary Strip -->
+        <Border Canvas.Left="50"
+                Canvas.Top="216"
+                Width="768"
+                Height="42"
+                Background="#181B22"
+                BorderBrush="#343A46"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="12,0">
+            <TextBlock VerticalAlignment="Center"
+                       Text="{Binding VenueSummary}"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="#E6EAF2"
+                       TextTrimming="CharacterEllipsis" />
+        </Border>
+
+        <!-- Top Right: Description -->
+        <TextBlock Canvas.Left="848"
+                   Canvas.Top="82"
+                   Text="VENUE DESCRIPTION / HISTORY"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <TextBox Canvas.Left="848"
+                 Canvas.Top="102"
+                 Width="774"
+                 Height="156"
+                 Style="{StaticResource PwrMultilineField}"
+                 Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM-LEFT PANEL (x=28..828, y=293..912)                 -->
+        <!-- ========================================================= -->
+        <TextBlock Canvas.Left="50"
+                   Canvas.Top="299"
+                   Text="LOCATION, CLASSIFICATION &amp; CAPACITY"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   FontWeight="Bold"
+                   Foreground="#F5F7FA" />
+
+        <TextBlock Canvas.Left="50"
+                   Canvas.Top="346"
+                   Text="REGION"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <ComboBox Canvas.Left="50"
+                  Canvas.Top="366"
+                  Width="756"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding RegionOptions}"
+                  DisplayMemberPath="Label"
+                  SelectedValuePath="Code"
+                  SelectedValue="{Binding Region}" />
+
+        <TextBlock Canvas.Left="50"
+                   Canvas.Top="420"
+                   Text="VENUE TYPE"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <ComboBox Canvas.Left="50"
+                  Canvas.Top="440"
+                  Width="368"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding VenueTypeOptions}"
+                  DisplayMemberPath="Label"
+                  SelectedValuePath="Code"
+                  SelectedValue="{Binding VenueType}" />
+
+        <TextBlock Canvas.Left="438"
+                   Canvas.Top="420"
+                   Text="IMPORTANCE / PRESTIGE"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <ComboBox Canvas.Left="438"
+                  Canvas.Top="440"
+                  Width="368"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ImportanceOptions}"
+                  DisplayMemberPath="Label"
+                  SelectedValuePath="Code"
+                  SelectedValue="{Binding Importance}" />
+
+        <TextBlock Canvas.Left="50"
+                   Canvas.Top="496"
+                   Text="SEATING CAPACITY"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <local:WorkerNumberField Canvas.Left="50"
+                                 Canvas.Top="516"
+                                 Width="368"
+                                 Height="36"
+                                 Minimum="0"
+                                 Maximum="250000"
+                                 Text="{Binding Capacity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="438"
+                   Canvas.Top="496"
+                   Text="HIRE COST ($)"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <local:WorkerNumberField Canvas.Left="438"
+                                 Canvas.Top="516"
+                                 Width="368"
+                                 Height="36"
+                                 Minimum="0"
+                                 Maximum="10000000"
+                                 Text="{Binding HireCost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Venue Flags Box -->
+        <Border Canvas.Left="50"
+                Canvas.Top="578"
+                Width="756"
+                Height="176"
+                Background="#171A21"
+                BorderBrush="#323844"
+                BorderThickness="1"
+                CornerRadius="4" />
+
+        <TextBlock Canvas.Left="70"
+                   Canvas.Top="594"
+                   Text="VENUE TRAITS &amp; BOOKING RULES"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="13"
+                   FontWeight="Bold"
+                   Foreground="#D9DEE8" />
+
+        <CheckBox Canvas.Left="70"
+                  Canvas.Top="628"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Wrestling Hotbed"
+                  FontSize="14"
+                  FontWeight="SemiBold"
+                  IsChecked="{Binding WrestlingHotbed}" />
+
+        <TextBlock Canvas.Left="98"
+                   Canvas.Top="656"
+                   Width="680"
+                   Text="Boosts crowd energy, turnout appeal, and wrestling atmosphere when shows are hosted here."
+                   FontSize="12"
+                   Foreground="#9AA2B2"
+                   TextWrapping="Wrap" />
+
+        <CheckBox Canvas.Left="70"
+                  Canvas.Top="690"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="One Company Per Night"
+                  FontSize="14"
+                  FontWeight="SemiBold"
+                  IsChecked="{Binding OneCompanyPerNight}" />
+
+        <TextBlock Canvas.Left="98"
+                   Canvas.Top="718"
+                   Width="680"
+                   Text="Prevents multiple promotions from double-booking this venue on the same calendar date."
+                   FontSize="12"
+                   Foreground="#9AA2B2"
+                   TextWrapping="Wrap" />
+
+        <!-- Live Economics Summary Card -->
+        <Border Canvas.Left="50"
+                Canvas.Top="778"
+                Width="756"
+                Height="104"
+                Background="#181B22"
+                BorderBrush="#343A46"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="16,12">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="VENUE ECONOMICS &amp; MARKET SNAPSHOT"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="12"
+                           FontWeight="Bold"
+                           Foreground="#B8C0CE"
+                           Margin="0,0,0,8" />
+                <TextBlock Text="{Binding EconomicsSummary}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="#F2F4F8"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM-RIGHT PANEL (x=843..1643, y=293..912)              -->
+        <!-- ========================================================= -->
+        <TextBlock Canvas.Left="865"
+                   Canvas.Top="299"
+                   Text="OWNERSHIP, MANAGEMENT &amp; LIFECYCLE"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   FontWeight="Bold"
+                   Foreground="#F5F7FA" />
+
+        <TextBlock Canvas.Left="865"
+                   Canvas.Top="346"
+                   Text="OWNED BY (COMPANY)"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <ComboBox Canvas.Left="865"
+                  Canvas.Top="366"
+                  Width="756"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  DisplayMemberPath="Label"
+                  SelectedValuePath="Code"
+                  SelectedValue="{Binding OwnedBy}" />
+
+        <TextBlock Canvas.Left="865"
+                   Canvas.Top="420"
+                   Text="MANAGEMENT TYPE"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <ComboBox Canvas.Left="865"
+                  Canvas.Top="440"
+                  Width="756"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ManagementTypeOptions}"
+                  DisplayMemberPath="Label"
+                  SelectedValuePath="Code"
+                  SelectedValue="{Binding ManagementType}" />
+
+        <TextBlock Canvas.Left="865"
+                   Canvas.Top="496"
+                   Text="SET TO OPEN"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <DatePicker Canvas.Left="865"
+                    Canvas.Top="516"
+                    Width="368"
+                    Height="36"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding SetToOpen}" />
+
+        <TextBlock Canvas.Left="1253"
+                   Canvas.Top="496"
+                   Text="SET TO CLOSE"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <DatePicker Canvas.Left="1253"
+                    Canvas.Top="516"
+                    Width="368"
+                    Height="36"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding SetToClose}" />
+
+        <Button Canvas.Left="865"
+                Canvas.Top="562"
+                Width="176"
+                Height="30"
+                Content="Clear Open Date"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding ClearOpenDateCommand}" />
+
+        <Button Canvas.Left="1253"
+                Canvas.Top="562"
+                Width="176"
+                Height="30"
+                Content="Clear Close Date"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding ClearCloseDateCommand}" />
+
+        <TextBlock Canvas.Left="865"
+                   Canvas.Top="614"
+                   Text="CLOSURE TYPE"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <ComboBox Canvas.Left="865"
+                  Canvas.Top="634"
+                  Width="756"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ClosureTypeOptions}"
+                  DisplayMemberPath="Label"
+                  SelectedValuePath="Code"
+                  SelectedValue="{Binding ClosureType}" />
+
+        <!-- Lifecycle Notes Box -->
+        <Border Canvas.Left="865"
+                Canvas.Top="694"
+                Width="756"
+                Height="120"
+                Background="#171A21"
+                BorderBrush="#323844"
+                BorderThickness="1"
+                CornerRadius="4"
+                Padding="16,12">
+            <StackPanel>
+                <TextBlock Text="LIFECYCLE &amp; OWNERSHIP NOTES"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="12"
+                           FontWeight="Bold"
+                           Foreground="#D9DEE8"
+                           Margin="0,0,0,8" />
+                <TextBlock Text="Leave Set To Open blank for venues already active at database start, and leave Set To Close blank for venues that remain open indefinitely. Assigning an Owner Company with Company-Owned Exclusive management reserves the building for that promotion."
+                           FontSize="12.5"
+                           Foreground="#A6AEBE"
+                           TextWrapping="Wrap"
+                           LineHeight="19" />
+            </StackPanel>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border Canvas.Left="865"
+                Canvas.Top="836"
+                Width="756"
+                Height="46"
+                Background="#14171D"
+                BorderBrush="#2E3440"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="14,0">
+            <TextBlock VerticalAlignment="Center"
+                       Text="{Binding Status}"
+                       FontSize="12.5"
+                       Foreground="#C5CBD6"
+                       TextTrimming="CharacterEllipsis" />
+        </Border>
+
+    </Canvas>
+</UserControl>

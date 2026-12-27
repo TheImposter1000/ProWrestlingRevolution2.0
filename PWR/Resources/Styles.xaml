@@ -365,7 +365,7 @@
         <Setter Property="CaretBrush" Value="#F1F2F3"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
         <Setter Property="FontSize" Value="14"/>
-        <Setter Property="Padding" Value="7,4"/>
+        <Setter Property="Padding" Value="3,5"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">

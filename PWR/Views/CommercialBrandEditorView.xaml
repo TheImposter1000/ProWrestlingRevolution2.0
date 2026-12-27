@@ -1,0 +1,144 @@
+﻿<UserControl x:Class="PWR.Views.CommercialBrandEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:CommercialBrandDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: Generic_Screen #2.png -->
+        <Image Source="{x:Static services:SkinAssets.GenericScreen2Background}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- Header Bar (x=376..1295, y=190..236) -->
+        <TextBlock Canvas.Left="408"
+                   Canvas.Top="201"
+                   Width="460"
+                   Height="26"
+                   Text="COMMERCIAL BRAND"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="17"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="884"
+                   Canvas.Top="204"
+                   Width="380"
+                   Height="22"
+                   Text="{Binding ScreenSubtitle}"
+                   TextAlignment="Right"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6" />
+
+        <!-- Brand Name -->
+        <TextBlock Canvas.Left="420"
+                   Canvas.Top="296"
+                   Width="160"
+                   Height="22"
+                   Text="Brand Name"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <TextBox Canvas.Left="592"
+                 Canvas.Top="288"
+                 Width="660"
+                 Height="36"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Significance -->
+        <TextBlock Canvas.Left="420"
+                   Canvas.Top="366"
+                   Width="160"
+                   Height="22"
+                   Text="Significance"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <ComboBox Canvas.Left="592"
+                  Canvas.Top="358"
+                  Width="420"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding SignificanceOptions}"
+                  SelectedValue="{Binding Significance, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- Summary Box -->
+        <Border Canvas.Left="420"
+                Canvas.Top="434"
+                Width="832"
+                Height="108"
+                Background="#14161D"
+                BorderBrush="#2A2D38"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="18,14">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding SummaryHeadline}"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="15"
+                           Foreground="#FFFFFF"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Margin="0,8,0,0"
+                           Text="{Binding SignificanceDescription}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="12.5"
+                           Foreground="#B8B8C6"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+
+        <!-- Status Line -->
+
+        <!-- Action Buttons -->
+
+        <Button Canvas.Left="766"
+                Canvas.Top="668"
+                Width="140"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="CANCEL"
+                Command="{Binding BackCommand}" />
+
+        <Button Canvas.Left="922"
+                Canvas.Top="668"
+                Width="164"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="SAVE &amp; NEW"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1102"
+                Canvas.Top="668"
+                Width="156"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="SAVE"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

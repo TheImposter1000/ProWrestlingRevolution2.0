@@ -1,0 +1,1273 @@
+﻿<UserControl x:Class="PWR.Views.ShowHistoryEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:svc="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             Width="1672"
+             Height="941"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=local:ShowHistoryDesignData, IsDesignTimeCreatable=True}">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#F3F5F8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="PopupSubHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#C82834"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#E2E6ED"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="TableHeaderText" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#9BA3B0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="CrimsonRowItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="#20242C"/>
+            <Setter Property="Foreground" Value="#E4E8EE"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="RowBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="#232833"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="#7A1922"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PopupListRowStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#E4E8EE"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="RowBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="2"
+                                Margin="2,2,2,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="#232833"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBorder" Property="Background" Value="#7A1922"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CrimsonActionButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Background" Value="#A81E2B"/>
+            <Setter Property="BorderBrush" Value="#E03142"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <Style x:Key="PopupCloseHitButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="HitBg" Background="Transparent" CornerRadius="6"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HitBg" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="HitBg" Property="Background" Value="#44FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+
+        <!-- Custom Background Skin -->
+        <Image Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False"
+               Source="{Binding Source={x:Static svc:SkinAssets.ShowHistoryEditorBackground}}"/>
+
+        <!-- =============================================================== -->
+        <!-- TOP PANEL: SHOW HISTORY — IDENTITY & DESCRIPTION                -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="52"
+                   Canvas.Top="40"
+                   Style="{StaticResource SectionTitle}"
+                   Text="SHOW HISTORY — IDENTITY &amp; DESCRIPTION"/>
+
+        <!-- Left Identity Fields -->
+        <TextBlock Canvas.Left="56" Canvas.Top="92" Style="{StaticResource FieldLabel}" Text="Record Name"/>
+        <TextBox Canvas.Left="176"
+                 Canvas.Top="86"
+                 Width="582"
+                 Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding RecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="138" Style="{StaticResource FieldLabel}" Text="Show Name"/>
+        <TextBox Canvas.Left="176"
+                 Canvas.Top="132"
+                 Width="582"
+                 Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding ShowName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="186" Style="{StaticResource FieldLabel}" Text="Company"/>
+        <ComboBox Canvas.Left="176"
+                  Canvas.Top="180"
+                  Width="320"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding FedUid, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="512" Canvas.Top="186" Style="{StaticResource FieldLabel}" Text="Brand"/>
+        <ComboBox Canvas.Left="564"
+                  Canvas.Top="180"
+                  Width="194"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Brands}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding Brand, Mode=TwoWay}"/>
+
+        <!-- Right Description -->
+        <TextBlock Canvas.Left="806" Canvas.Top="92" Style="{StaticResource FieldLabel}" Text="Description"/>
+        <TextBox Canvas.Left="896"
+                 Canvas.Top="86"
+                 Width="716"
+                 Height="126"
+                 Style="{StaticResource PwrMultilineField}"
+                 Text="{Binding ShowDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-LEFT PANEL: SHOW DETAILS & METRICS                       -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="52"
+                   Canvas.Top="272"
+                   Style="{StaticResource SectionTitle}"
+                   Text="SHOW DETAILS &amp; METRICS"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="332" Style="{StaticResource FieldLabel}" Text="Show Type"/>
+        <ComboBox Canvas.Left="196"
+                  Canvas.Top="326"
+                  Width="346"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ShowTypeOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding ShowType, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="388" Style="{StaticResource FieldLabel}" Text="Linked Show"/>
+        <ComboBox Canvas.Left="196"
+                  Canvas.Top="382"
+                  Width="346"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding LinkedShows}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding ShowUid, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="444" Style="{StaticResource FieldLabel}" Text="Show Date"/>
+        <DatePicker Canvas.Left="196"
+                    Canvas.Top="438"
+                    Width="346"
+                    Height="32"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding ShowDate, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="500" Style="{StaticResource FieldLabel}" Text="Broadcast Date"/>
+        <DatePicker Canvas.Left="196"
+                    Canvas.Top="494"
+                    Width="346"
+                    Height="32"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding BroadcastDate, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="556" Style="{StaticResource FieldLabel}" Text="Region"/>
+        <ComboBox Canvas.Left="196"
+                  Canvas.Top="550"
+                  Width="346"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding RegionOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding Region, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="612" Style="{StaticResource FieldLabel}" Text="Venue"/>
+        <ComboBox Canvas.Left="196"
+                  Canvas.Top="606"
+                  Width="346"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Venues}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding Venue, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="668" Style="{StaticResource FieldLabel}" Text="Attendance"/>
+        <local:WorkerNumberField Canvas.Left="196"
+                                 Canvas.Top="662"
+                                 Width="188"
+                                 Height="32"
+                                 Minimum="0"
+                                 Maximum="250000"
+                                 Text="{Binding Attendance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="724" Style="{StaticResource FieldLabel}" Text="Overall Rating"/>
+        <local:WorkerNumberField Canvas.Left="196"
+                                 Canvas.Top="718"
+                                 Width="188"
+                                 Height="32"
+                                 Minimum="0"
+                                 Maximum="100"
+                                 Text="{Binding OverallRating, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="780" Style="{StaticResource FieldLabel}" Text="Show Duration"/>
+        <local:WorkerNumberField Canvas.Left="196"
+                                 Canvas.Top="774"
+                                 Width="188"
+                                 Height="32"
+                                 Minimum="15"
+                                 Maximum="480"
+                                 Text="{Binding ShowDuration, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <TextBlock Canvas.Left="56" Canvas.Top="844" Style="{StaticResource FieldLabel}" Text="Sell Out"/>
+        <CheckBox Canvas.Left="196"
+                  Canvas.Top="840"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Venue reached 100% capacity"
+                  IsChecked="{Binding SellOut, Mode=TwoWay}"/>
+
+        <!-- =============================================================== -->
+        <!-- MIDDLE-RIGHT PANEL: SHOW CARD — MATCHES & ANGLES                -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="598"
+                   Canvas.Top="272"
+                   Style="{StaticResource SectionTitle}"
+                   Text="SHOW CARD — MATCHES &amp; ANGLES"/>
+
+        <!-- Table Container -->
+        <Border Canvas.Left="606"
+                Canvas.Top="316"
+                Width="1006"
+                Height="290"
+                Background="#0D0F13"
+                BorderBrush="#313640"
+                BorderThickness="1"
+                CornerRadius="3">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="34"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Column Header Row -->
+                <Border Grid.Row="0" Background="#161920" BorderBrush="#2C313A" BorderThickness="0,0,0,1" Padding="10,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="42"/>
+                            <ColumnDefinition Width="68"/>
+                            <ColumnDefinition Width="82"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="74"/>
+                            <ColumnDefinition Width="76"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource TableHeaderText}" Text="#"/>
+                        <TextBlock Grid.Column="1" Style="{StaticResource TableHeaderText}" Text="Slot"/>
+                        <TextBlock Grid.Column="2" Style="{StaticResource TableHeaderText}" Text="Type"/>
+                        <TextBlock Grid.Column="3" Style="{StaticResource TableHeaderText}" Text="Segment / Match Summary"/>
+                        <TextBlock Grid.Column="4" Style="{StaticResource TableHeaderText}" Text="Time" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+                        <TextBlock Grid.Column="5" Style="{StaticResource TableHeaderText}" Text="Rating" HorizontalAlignment="Right" Margin="0,0,8,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- Unified Card Segments List -->
+                <ListBox Grid.Row="1"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ItemContainerStyle="{StaticResource CrimsonRowItemStyle}"
+                         ItemsSource="{Binding CardSegments}"
+                         SelectedItem="{Binding SelectedCardSegment, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="42"/>
+                                    <ColumnDefinition Width="68"/>
+                                    <ColumnDefinition Width="82"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="74"/>
+                                    <ColumnDefinition Width="76"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#D4D9E2"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding Order}"/>
+
+                                <TextBlock Grid.Column="1"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#B4BCC8"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding SlotLabel}"/>
+
+                                <TextBlock Grid.Column="2"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding TypeLabel}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#F2F4F8"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMatch}" Value="True">
+                                                    <Setter Property="Foreground" Value="#E03142"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <TextBlock Grid.Column="3"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#EDF0F5"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding Summary}"/>
+
+                                <TextBlock Grid.Column="4"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#D0D5DE"
+                                           HorizontalAlignment="Right"
+                                           Margin="0,0,12,0"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding TimeText}"/>
+
+                                <TextBlock Grid.Column="5"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"
+                                           HorizontalAlignment="Right"
+                                           Margin="0,0,8,0"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding Rating}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <!-- Show Card Action Bar -->
+        <Button Canvas.Left="606"
+                Canvas.Top="618"
+                Width="124"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Add Match"
+                Command="{Binding AddMatchCommand}"/>
+        <Button Canvas.Left="742"
+                Canvas.Top="618"
+                Width="124"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Add Angle"
+                Command="{Binding AddAngleCommand}"/>
+        <Button Canvas.Left="878"
+                Canvas.Top="618"
+                Width="112"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Edit"
+                Command="{Binding EditSelectedSegmentCommand}"/>
+        <Button Canvas.Left="1002"
+                Canvas.Top="618"
+                Width="112"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Remove"
+                Command="{Binding RemoveSelectedSegmentCommand}"/>
+
+        <Button Canvas.Left="1410"
+                Canvas.Top="618"
+                Width="96"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Move Up"
+                Command="{Binding MoveSegmentUpCommand}"/>
+        <Button Canvas.Left="1516"
+                Canvas.Top="618"
+                Width="96"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Move Dn"
+                Command="{Binding MoveSegmentDownCommand}"/>
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-RIGHT PANEL: BROADCAST HISTORY                           -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="598"
+                   Canvas.Top="698"
+                   Style="{StaticResource SectionTitle}"
+                   Text="BROADCAST HISTORY"/>
+
+        <!-- Broadcast Table Container -->
+        <Border Canvas.Left="606"
+                Canvas.Top="742"
+                Width="648"
+                Height="152"
+                Background="#0D0F13"
+                BorderBrush="#313640"
+                BorderThickness="1"
+                CornerRadius="3">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="32"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="#161920" BorderBrush="#2C313A" BorderThickness="0,0,0,1" Padding="10,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="118"/>
+                            <ColumnDefinition Width="118"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Style="{StaticResource TableHeaderText}" Text="Broadcaster"/>
+                        <TextBlock Grid.Column="1" Style="{StaticResource TableHeaderText}" Text="Air Date"/>
+                        <TextBlock Grid.Column="2" Style="{StaticResource TableHeaderText}" Text="Viewers"/>
+                        <TextBlock Grid.Column="3" Style="{StaticResource TableHeaderText}" Text="PPV Buys"/>
+                    </Grid>
+                </Border>
+
+                <ListBox Grid.Row="1"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ItemContainerStyle="{StaticResource CrimsonRowItemStyle}"
+                         ItemsSource="{Binding BroadcastHistoryItems}"
+                         SelectedItem="{Binding SelectedBroadcast, Mode=TwoWay}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="120"/>
+                                    <ColumnDefinition Width="118"/>
+                                    <ColumnDefinition Width="118"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#EDF0F5"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding BroadcasterName}"/>
+                                <TextBlock Grid.Column="1"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#D4D9E2"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding AirDateText}"/>
+                                <TextBlock Grid.Column="2"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#D4D9E2"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding ViewersText}"/>
+                                <TextBlock Grid.Column="3"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="13"
+                                           Foreground="#EDF0F5"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding PpvBuysText}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <!-- Broadcast Row Buttons (Top Right of Broadcast Panel) -->
+        <Button Canvas.Left="1272"
+                Canvas.Top="744"
+                Width="106"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Add"
+                Command="{Binding AddBroadcastCommand}"/>
+        <Button Canvas.Left="1390"
+                Canvas.Top="744"
+                Width="106"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Edit"
+                Command="{Binding EditBroadcastCommand}"/>
+        <Button Canvas.Left="1508"
+                Canvas.Top="744"
+                Width="106"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Remove"
+                Command="{Binding DeleteBroadcastCommand}"/>
+
+        <!-- Main Footer Buttons (Bottom Right of Broadcast Panel) -->
+        <Button Canvas.Left="1286"
+                Canvas.Top="852"
+                Width="156"
+                Height="40"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Cancel"
+                Command="{Binding BackCommand}"/>
+        <Button Canvas.Left="1456"
+                Canvas.Top="852"
+                Width="158"
+                Height="40"
+                Style="{StaticResource CrimsonActionButton}"
+                Content="Save"
+                Command="{Binding SaveCommand}"/>
+
+        <!-- =============================================================== -->
+        <!-- POPUP 1: ADD / EDIT BROADCAST HISTORY (760x520)                 -->
+        <!-- =============================================================== -->
+        <Canvas Width="1672"
+                Height="941"
+                Background="#B8000000"
+                Panel.ZIndex="100"
+                Visibility="{Binding IsBroadcastPopupOpen, Converter={StaticResource BoolToVis}}">
+            <Canvas Canvas.Left="456" Canvas.Top="210" Width="760" Height="520">
+                <Image Width="760"
+                       Height="520"
+                       Stretch="Fill"
+                       IsHitTestVisible="False"
+                       Source="{Binding Source={x:Static svc:SkinAssets.GenericPopup1Background}}"/>
+
+                <!-- Top-Right Skin Close X Hit Target -->
+                <Button Canvas.Left="682"
+                        Canvas.Top="26"
+                        Width="52"
+                        Height="52"
+                        Style="{StaticResource PopupCloseHitButton}"
+                        Command="{Binding ClosePopupCommand}"/>
+
+                <!-- Popup Header -->
+                <TextBlock Canvas.Left="46"
+                           Canvas.Top="124"
+                           Style="{StaticResource SectionTitle}"
+                           FontSize="16"
+                           Text="{Binding BroadcastPopupTitle}"/>
+
+                <!-- Row 1: Broadcaster -->
+                <TextBlock Canvas.Left="54" Canvas.Top="192" Style="{StaticResource FieldLabel}" Text="Broadcaster"/>
+                <ComboBox Canvas.Left="204"
+                          Canvas.Top="186"
+                          Width="500"
+                          Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding Broadcasters}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding BcBroadcasterUid, Mode=TwoWay}"/>
+
+                <!-- Row 2: Broadcast Date -->
+                <TextBlock Canvas.Left="54" Canvas.Top="250" Style="{StaticResource FieldLabel}" Text="Broadcast Date"/>
+                <DatePicker Canvas.Left="204"
+                            Canvas.Top="244"
+                            Width="500"
+                            Height="32"
+                            Style="{StaticResource PwrDatePicker}"
+                            SelectedDate="{Binding BcBroadcastDate, Mode=TwoWay}"/>
+
+                <!-- Row 3: Viewers -->
+                <TextBlock Canvas.Left="54" Canvas.Top="308" Style="{StaticResource FieldLabel}" Text="Viewers"/>
+                <local:WorkerNumberField Canvas.Left="204"
+                                         Canvas.Top="302"
+                                         Width="240"
+                                         Height="32"
+                                         Minimum="0"
+                                         Maximum="100000000"
+                                         Text="{Binding BcViewers, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- Row 4: PPV Buys -->
+                <TextBlock Canvas.Left="54" Canvas.Top="366" Style="{StaticResource FieldLabel}" Text="PPV Buys"/>
+                <local:WorkerNumberField Canvas.Left="204"
+                                         Canvas.Top="360"
+                                         Width="240"
+                                         Height="32"
+                                         Minimum="0"
+                                         Maximum="20000000"
+                                         Text="{Binding BcPpvBuys, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- Footer Buttons -->
+                <Button Canvas.Left="396"
+                        Canvas.Top="456"
+                        Width="158"
+                        Height="38"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Cancel"
+                        Command="{Binding ClosePopupCommand}"/>
+                <Button Canvas.Left="568"
+                        Canvas.Top="456"
+                        Width="160"
+                        Height="38"
+                        Style="{StaticResource CrimsonActionButton}"
+                        Content="Save Broadcast"
+                        Command="{Binding SaveBroadcastPopupCommand}"/>
+            </Canvas>
+        </Canvas>
+
+        <!-- =============================================================== -->
+        <!-- POPUP 2: ADD / EDIT MATCH HISTORY (900x680)                     -->
+        <!-- =============================================================== -->
+        <Canvas Width="1672"
+                Height="941"
+                Background="#B8000000"
+                Panel.ZIndex="100"
+                Visibility="{Binding IsMatchPopupOpen, Converter={StaticResource BoolToVis}}">
+            <Canvas Canvas.Left="386" Canvas.Top="130" Width="900" Height="680">
+                <Image Width="900"
+                       Height="680"
+                       Stretch="Fill"
+                       IsHitTestVisible="False"
+                       Source="{Binding Source={x:Static svc:SkinAssets.GenericPopup2Background}}"/>
+
+                <!-- Top-Right Skin Close X Hit Target -->
+                <Button Canvas.Left="822"
+                        Canvas.Top="26"
+                        Width="54"
+                        Height="54"
+                        Style="{StaticResource PopupCloseHitButton}"
+                        Command="{Binding ClosePopupCommand}"/>
+
+                <!-- Popup Header -->
+                <TextBlock Canvas.Left="46"
+                           Canvas.Top="124"
+                           Style="{StaticResource SectionTitle}"
+                           FontSize="16"
+                           Text="{Binding MatchPopupTitle}"/>
+
+                <!-- Row 1: Record Name | Order | Slot -->
+                <TextBlock Canvas.Left="48" Canvas.Top="178" Style="{StaticResource FieldLabel}" Text="Record Name"/>
+                <TextBox Canvas.Left="156"
+                         Canvas.Top="172"
+                         Width="344"
+                         Height="32"
+                         Style="{StaticResource PwrTextField}"
+                         VerticalScrollBarVisibility="Disabled"
+                         HorizontalScrollBarVisibility="Disabled"
+                         Text="{Binding MRecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Canvas.Left="518" Canvas.Top="178" Style="{StaticResource FieldLabel}" Text="Order"/>
+                <local:WorkerNumberField Canvas.Left="568"
+                                         Canvas.Top="172"
+                                         Width="72"
+                                         Height="32"
+                                         Minimum="1"
+                                         Maximum="99"
+                                         Text="{Binding MOrder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Canvas.Left="654" Canvas.Top="178" Style="{StaticResource FieldLabel}" Text="Slot"/>
+                <ComboBox Canvas.Left="694"
+                          Canvas.Top="172"
+                          Width="156"
+                          Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding PlacementOptions}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MPlacement, Mode=TwoWay}"/>
+
+                <!-- Row 2: Match Type | Time | Rating -->
+                <TextBlock Canvas.Left="48" Canvas.Top="222" Style="{StaticResource FieldLabel}" Text="Match Type"/>
+                <ComboBox Canvas.Left="156"
+                          Canvas.Top="216"
+                          Width="344"
+                          Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding MatchTypes}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MMatchTypeUid, Mode=TwoWay}"/>
+
+                <TextBlock Canvas.Left="518" Canvas.Top="222" Style="{StaticResource FieldLabel}" Text="Time"/>
+                <local:WorkerNumberField Canvas.Left="568"
+                                         Canvas.Top="216"
+                                         Width="92"
+                                         Height="32"
+                                         Minimum="0"
+                                         Maximum="240"
+                                         Text="{Binding MDuration, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Canvas.Left="676" Canvas.Top="222" Style="{StaticResource FieldLabel}" Text="Rating"/>
+                <local:WorkerNumberField Canvas.Left="732"
+                                         Canvas.Top="216"
+                                         Width="118"
+                                         Height="32"
+                                         Minimum="0"
+                                         Maximum="100"
+                                         Text="{Binding MRating, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- Row 3: Match Result | Winning Side -->
+                <TextBlock Canvas.Left="48" Canvas.Top="266" Style="{StaticResource FieldLabel}" Text="Match Result"/>
+                <ComboBox Canvas.Left="156"
+                          Canvas.Top="260"
+                          Width="344"
+                          Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding MatchResultOptions}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MResult, Mode=TwoWay}"/>
+
+                <TextBlock Canvas.Left="518" Canvas.Top="266" Style="{StaticResource FieldLabel}" Text="Winning Side"/>
+                <ComboBox Canvas.Left="626"
+                          Canvas.Top="260"
+                          Width="224"
+                          Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding WinningSideOptions}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MWinningSide, Mode=TwoWay}"/>
+
+                <!-- Row 4: Victor | Defeated -->
+                <TextBlock Canvas.Left="48" Canvas.Top="310" Style="{StaticResource FieldLabel}" Text="Victor"/>
+                <ComboBox Canvas.Left="156"
+                          Canvas.Top="304"
+                          Width="290"
+                          Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding Workers}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MVictorUid, Mode=TwoWay}"/>
+
+                <TextBlock Canvas.Left="464" Canvas.Top="310" Style="{StaticResource FieldLabel}" Text="Defeated"/>
+                <ComboBox Canvas.Left="548"
+                          Canvas.Top="304"
+                          Width="302"
+                          Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding Workers}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MDefeatedUid, Mode=TwoWay}"/>
+
+                <!-- Bottom Left: TITLES ON THE LINE -->
+                <TextBlock Canvas.Left="48" Canvas.Top="354" Style="{StaticResource PopupSubHeader}" Text="TITLES ON THE LINE"/>
+
+                <TextBlock Canvas.Left="48" Canvas.Top="383" Style="{StaticResource FieldLabel}" Text="Title #1"/>
+                <ComboBox Canvas.Left="112"
+                          Canvas.Top="378"
+                          Width="226"
+                          Height="30"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding Titles}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MTitle1Uid, Mode=TwoWay}"/>
+                <CheckBox Canvas.Left="350"
+                          Canvas.Top="381"
+                          Style="{StaticResource PwrCheckBox}"
+                          Content="Title Chg"
+                          IsChecked="{Binding MTitle1Changed, Mode=TwoWay}"/>
+
+                <TextBlock Canvas.Left="48" Canvas.Top="419" Style="{StaticResource FieldLabel}" Text="Title #2"/>
+                <ComboBox Canvas.Left="112"
+                          Canvas.Top="414"
+                          Width="226"
+                          Height="30"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding Titles}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MTitle2Uid, Mode=TwoWay}"/>
+                <CheckBox Canvas.Left="350"
+                          Canvas.Top="417"
+                          Style="{StaticResource PwrCheckBox}"
+                          Content="Title Chg"
+                          IsChecked="{Binding MTitle2Changed, Mode=TwoWay}"/>
+
+                <TextBlock Canvas.Left="48" Canvas.Top="455" Style="{StaticResource FieldLabel}" Text="Title #3"/>
+                <ComboBox Canvas.Left="112"
+                          Canvas.Top="450"
+                          Width="226"
+                          Height="30"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding Titles}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding MTitle3Uid, Mode=TwoWay}"/>
+                <CheckBox Canvas.Left="350"
+                          Canvas.Top="453"
+                          Style="{StaticResource PwrCheckBox}"
+                          Content="Title Chg"
+                          IsChecked="{Binding MTitle3Changed, Mode=TwoWay}"/>
+
+                <!-- Bottom Left: MATCH NOTES -->
+                <TextBlock Canvas.Left="48" Canvas.Top="492" Style="{StaticResource PopupSubHeader}" Text="MATCH NOTES"/>
+                <TextBox Canvas.Left="48"
+                         Canvas.Top="514"
+                         Width="404"
+                         Height="56"
+                         Style="{StaticResource PwrMultilineField}"
+                         Text="{Binding MNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- Bottom Right: COMPETITORS (WORKERS, SIDE & RATING) -->
+                <TextBlock Canvas.Left="474" Canvas.Top="354" Style="{StaticResource PopupSubHeader}" Text="COMPETITORS (WORKERS, SIDE &amp; RATING)"/>
+
+                <Border Canvas.Left="474"
+                        Canvas.Top="378"
+                        Width="376"
+                        Height="144"
+                        Background="#0D0F13"
+                        BorderBrush="#3D414A"
+                        BorderThickness="1"
+                        CornerRadius="3">
+                    <ListBox Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ItemContainerStyle="{StaticResource PopupListRowStyle}"
+                             ItemsSource="{Binding MatchCompetitors}"
+                             SelectedItem="{Binding SelectedMatchCompetitor, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="96"/>
+                                        <ColumnDefinition Width="46"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="13"
+                                               Foreground="#F2F4F8"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding NumberedName}"/>
+                                    <TextBlock Grid.Column="1"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="13"
+                                               Foreground="#D8DCE4"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding SideLabel}"/>
+                                    <TextBlock Grid.Column="2"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="#FFFFFF"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding RatingText}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <!-- Competitor Action Buttons -->
+                <Button Canvas.Left="474"
+                        Canvas.Top="534"
+                        Width="118"
+                        Height="34"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Add Worker"
+                        Command="{Binding OpenAddCompetitorCommand}"/>
+                <Button Canvas.Left="603"
+                        Canvas.Top="534"
+                        Width="118"
+                        Height="34"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Edit"
+                        Command="{Binding OpenEditCompetitorCommand}"/>
+                <Button Canvas.Left="732"
+                        Canvas.Top="534"
+                        Width="118"
+                        Height="34"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Remove"
+                        Command="{Binding RemoveMatchCompetitorCommand}"/>
+
+                <!-- Inline Add / Edit Competitor Sub-Panel -->
+                <Border Canvas.Left="468"
+                        Canvas.Top="370"
+                        Width="388"
+                        Height="202"
+                        Background="#15181F"
+                        BorderBrush="#A81E2B"
+                        BorderThickness="1.5"
+                        CornerRadius="4"
+                        Padding="14"
+                        Visibility="{Binding IsCompetitorEditorOpen, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="26"/>
+                            <RowDefinition Height="38"/>
+                            <RowDefinition Height="38"/>
+                            <RowDefinition Height="38"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="86"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{StaticResource PopupSubHeader}" Text="{Binding CompetitorEditorTitle}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Worker"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" Height="30" Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding Workers}" SelectedValuePath="Code" DisplayMemberPath="Label"
+                                  SelectedValue="{Binding MCompWorkerUid, Mode=TwoWay}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Team / Side"/>
+                        <ComboBox Grid.Row="2" Grid.Column="1" Height="30" Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding SideOptions}" SelectedValuePath="Code" DisplayMemberPath="Label"
+                                  SelectedValue="{Binding MCompSide, Mode=TwoWay}"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Rating"/>
+                        <local:WorkerNumberField Grid.Row="3" Grid.Column="1" Width="110" Height="30" HorizontalAlignment="Left"
+                                                 Minimum="0" Maximum="100"
+                                                 Text="{Binding MCompRating, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                            <Button Width="94" Height="30" Margin="0,0,8,0" Style="{StaticResource PwrBoxButton}" Content="Cancel" Command="{Binding CancelCompetitorEditorCommand}"/>
+                            <Button Width="94" Height="30" Style="{StaticResource CrimsonActionButton}" Content="Apply" Command="{Binding SaveCompetitorEditorCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Footer Buttons -->
+                <Button Canvas.Left="536"
+                        Canvas.Top="616"
+                        Width="160"
+                        Height="38"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Cancel"
+                        Command="{Binding ClosePopupCommand}"/>
+                <Button Canvas.Left="708"
+                        Canvas.Top="616"
+                        Width="160"
+                        Height="38"
+                        Style="{StaticResource CrimsonActionButton}"
+                        Content="Save Match"
+                        Command="{Binding SaveMatchPopupCommand}"/>
+            </Canvas>
+        </Canvas>
+
+        <!-- =============================================================== -->
+        <!-- POPUP 3: ADD / EDIT ANGLE HISTORY (900x680)                     -->
+        <!-- =============================================================== -->
+        <Canvas Width="1672"
+                Height="941"
+                Background="#B8000000"
+                Panel.ZIndex="100"
+                Visibility="{Binding IsAnglePopupOpen, Converter={StaticResource BoolToVis}}">
+            <Canvas Canvas.Left="386" Canvas.Top="130" Width="900" Height="680">
+                <Image Width="900"
+                       Height="680"
+                       Stretch="Fill"
+                       IsHitTestVisible="False"
+                       Source="{Binding Source={x:Static svc:SkinAssets.GenericPopup2Background}}"/>
+
+                <!-- Top-Right Skin Close X Hit Target -->
+                <Button Canvas.Left="822"
+                        Canvas.Top="26"
+                        Width="54"
+                        Height="54"
+                        Style="{StaticResource PopupCloseHitButton}"
+                        Command="{Binding ClosePopupCommand}"/>
+
+                <!-- Popup Header -->
+                <TextBlock Canvas.Left="46"
+                           Canvas.Top="124"
+                           Style="{StaticResource SectionTitle}"
+                           FontSize="16"
+                           Text="{Binding AnglePopupTitle}"/>
+
+                <!-- Row 1: Record Name | Order -->
+                <TextBlock Canvas.Left="48" Canvas.Top="182" Style="{StaticResource FieldLabel}" Text="Record Name"/>
+                <TextBox Canvas.Left="164"
+                         Canvas.Top="176"
+                         Width="496"
+                         Height="32"
+                         Style="{StaticResource PwrTextField}"
+                         VerticalScrollBarVisibility="Disabled"
+                         HorizontalScrollBarVisibility="Disabled"
+                         Text="{Binding ARecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Canvas.Left="682" Canvas.Top="182" Style="{StaticResource FieldLabel}" Text="Order"/>
+                <local:WorkerNumberField Canvas.Left="742"
+                                         Canvas.Top="176"
+                                         Width="108"
+                                         Height="32"
+                                         Minimum="1"
+                                         Maximum="99"
+                                         Text="{Binding AOrder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- Row 2: Placement | Duration | Rating -->
+                <TextBlock Canvas.Left="48" Canvas.Top="232" Style="{StaticResource FieldLabel}" Text="Placement"/>
+                <ComboBox Canvas.Left="164"
+                          Canvas.Top="226"
+                          Width="238"
+                          Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding PlacementOptions}"
+                          SelectedValuePath="Code"
+                          DisplayMemberPath="Label"
+                          SelectedValue="{Binding APlacement, Mode=TwoWay}"/>
+
+                <TextBlock Canvas.Left="426" Canvas.Top="232" Style="{StaticResource FieldLabel}" Text="Duration"/>
+                <local:WorkerNumberField Canvas.Left="506"
+                                         Canvas.Top="226"
+                                         Width="118"
+                                         Height="32"
+                                         Minimum="1"
+                                         Maximum="120"
+                                         Text="{Binding ADuration, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Canvas.Left="654" Canvas.Top="232" Style="{StaticResource FieldLabel}" Text="Rating"/>
+                <local:WorkerNumberField Canvas.Left="742"
+                                         Canvas.Top="226"
+                                         Width="108"
+                                         Height="32"
+                                         Minimum="0"
+                                         Maximum="100"
+                                         Text="{Binding ARating, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- Middle: ANGLE OUTPUT / DESCRIPTION -->
+                <TextBlock Canvas.Left="48" Canvas.Top="280" Style="{StaticResource PopupSubHeader}" Text="ANGLE OUTPUT / DESCRIPTION"/>
+                <TextBox Canvas.Left="48"
+                         Canvas.Top="304"
+                         Width="802"
+                         Height="86"
+                         Style="{StaticResource PwrMultilineField}"
+                         Text="{Binding AOutput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- Bottom: ANGLE PARTICIPANTS (WORKERS, ORDER & INDIVIDUAL RATING) -->
+                <TextBlock Canvas.Left="48" Canvas.Top="414" Style="{StaticResource PopupSubHeader}" Text="ANGLE PARTICIPANTS (WORKERS, ORDER &amp; INDIVIDUAL RATING)"/>
+
+                <Border Canvas.Left="48"
+                        Canvas.Top="438"
+                        Width="666"
+                        Height="128"
+                        Background="#0D0F13"
+                        BorderBrush="#3D414A"
+                        BorderThickness="1"
+                        CornerRadius="3">
+                    <ListBox Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             ItemContainerStyle="{StaticResource PopupListRowStyle}"
+                             ItemsSource="{Binding AngleParticipants}"
+                             SelectedItem="{Binding SelectedAngleParticipant, Mode=TwoWay}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="140"/>
+                                        <ColumnDefinition Width="120"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="13"
+                                               Foreground="#F2F4F8"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding NumberedName}"/>
+                                    <TextBlock Grid.Column="1"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="13"
+                                               Foreground="#D8DCE4"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding OrderLabel}"/>
+                                    <TextBlock Grid.Column="2"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               Foreground="#FFFFFF"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"
+                                               Text="{Binding RatingLabel}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <!-- Vertically Stacked Participant Buttons (Right of List) -->
+                <Button Canvas.Left="732"
+                        Canvas.Top="438"
+                        Width="118"
+                        Height="34"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Add Worker"
+                        Command="{Binding OpenAddParticipantCommand}"/>
+                <Button Canvas.Left="732"
+                        Canvas.Top="485"
+                        Width="118"
+                        Height="34"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Edit"
+                        Command="{Binding OpenEditParticipantCommand}"/>
+                <Button Canvas.Left="732"
+                        Canvas.Top="532"
+                        Width="118"
+                        Height="34"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Remove"
+                        Command="{Binding RemoveAngleParticipantCommand}"/>
+
+                <!-- Inline Add / Edit Participant Sub-Panel -->
+                <Border Canvas.Left="160"
+                        Canvas.Top="418"
+                        Width="544"
+                        Height="152"
+                        Background="#15181F"
+                        BorderBrush="#A81E2B"
+                        BorderThickness="1.5"
+                        CornerRadius="4"
+                        Padding="14"
+                        Visibility="{Binding IsParticipantEditorOpen, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="26"/>
+                            <RowDefinition Height="40"/>
+                            <RowDefinition Height="40"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="82"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="72"/>
+                            <ColumnDefinition Width="120"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="4" Style="{StaticResource PopupSubHeader}" Text="{Binding ParticipantEditorTitle}"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Worker"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Height="30" Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding Workers}" SelectedValuePath="Code" DisplayMemberPath="Label"
+                                  SelectedValue="{Binding APartWorkerUid, Mode=TwoWay}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource FieldLabel}" Text="Order"/>
+                        <local:WorkerNumberField Grid.Row="2" Grid.Column="1" Width="110" Height="30" HorizontalAlignment="Left"
+                                                 Minimum="1" Maximum="99"
+                                                 Text="{Binding APartOrder, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="2" Style="{StaticResource FieldLabel}" Text="Rating"/>
+                        <local:WorkerNumberField Grid.Row="2" Grid.Column="3" Width="110" Height="30" HorizontalAlignment="Left"
+                                                 Minimum="0" Maximum="100"
+                                                 Text="{Binding APartRating, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <StackPanel Grid.Row="3" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                            <Button Width="94" Height="30" Margin="0,0,8,0" Style="{StaticResource PwrBoxButton}" Content="Cancel" Command="{Binding CancelParticipantEditorCommand}"/>
+                            <Button Width="94" Height="30" Style="{StaticResource CrimsonActionButton}" Content="Apply" Command="{Binding SaveParticipantEditorCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Footer Buttons -->
+                <Button Canvas.Left="536"
+                        Canvas.Top="616"
+                        Width="160"
+                        Height="38"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="Cancel"
+                        Command="{Binding ClosePopupCommand}"/>
+                <Button Canvas.Left="708"
+                        Canvas.Top="616"
+                        Width="160"
+                        Height="38"
+                        Style="{StaticResource CrimsonActionButton}"
+                        Content="Save Angle"
+                        Command="{Binding SaveAnglePopupCommand}"/>
+            </Canvas>
+        </Canvas>
+
+    </Canvas>
+</UserControl>

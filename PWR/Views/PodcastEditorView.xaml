@@ -1,0 +1,282 @@
+﻿<UserControl x:Class="PWR.Views.PodcastEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:PodcastDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: Podcast_Editor.png -->
+        <Image Source="{x:Static services:SkinAssets.PodcastEditorBackground}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- =============================================================== -->
+        <!-- TOP PANEL: PODCAST IDENTITY & DESCRIPTION                       -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="40"
+                   Width="640"
+                   Height="24"
+                   Text="PODCAST IDENTITY &amp; DESCRIPTION"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="16"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="1180"
+                   Canvas.Top="42"
+                   Width="440"
+                   Height="20"
+                   Text="{Binding ScreenSubtitle}"
+                   TextAlignment="Right"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6" />
+
+        <!-- Podcast Artwork Box (156 x 156) -->
+        <Button Canvas.Left="52"
+                Canvas.Top="94"
+                Width="156"
+                Height="156"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                Cursor="Hand"
+                ToolTip="Click to select podcast artwork"
+                Command="{Binding PickLogoCommand}">
+            <Grid Width="156" Height="156">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="156 x 156"
+                               HorizontalAlignment="Center"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="13"
+                               Foreground="#7A7A8A" />
+                    <TextBlock Text="Podcast"
+                               Margin="0,3,0,0"
+                               HorizontalAlignment="Center"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="11.5"
+                               Foreground="#646474" />
+                </StackPanel>
+                <Image Source="{Binding LogoPreview}"
+                       Stretch="UniformToFill" />
+            </Grid>
+        </Button>
+
+        <!-- Identity Fields -->
+        <TextBlock Canvas.Left="232"
+                   Canvas.Top="104"
+                   Width="138"
+                   Height="22"
+                   Text="Podcast Name"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <TextBox Canvas.Left="376"
+                 Canvas.Top="96"
+                 Width="408"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="232"
+                   Canvas.Top="160"
+                   Width="138"
+                   Height="22"
+                   Text="Podcast Type"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="376"
+                  Canvas.Top="152"
+                  Width="408"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding PodcastTypeOptions}"
+                  SelectedValue="{Binding PodcastType, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="232"
+                   Canvas.Top="216"
+                   Width="138"
+                   Height="22"
+                   Text="Production Format"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="376"
+                  Canvas.Top="208"
+                  Width="254"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ProductionFormatOptions}"
+                  SelectedValue="{Binding ProductionFormat, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <CheckBox Canvas.Left="652"
+                  Canvas.Top="211"
+                  Width="130"
+                  Height="28"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Active"
+                  IsChecked="{Binding IsActive, Mode=TwoWay}" />
+
+        <!-- Description Multiline -->
+        <TextBlock Canvas.Left="810"
+                   Canvas.Top="104"
+                   Width="86"
+                   Height="22"
+                   Text="Description"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <TextBox Canvas.Left="902"
+                 Canvas.Top="96"
+                 Width="714"
+                 Height="154"
+                 Style="{StaticResource PwrMultilineField}"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
+                 Text="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-LEFT PANEL: OWNERSHIP & SCHEDULE                         -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="306"
+                   Width="520"
+                   Height="24"
+                   Text="OWNERSHIP &amp; SCHEDULE"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="380" Width="166" Height="22" Text="Owner Company" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="374" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Companies}" SelectedValue="{Binding OwnerCompanyUid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="466" Width="166" Height="22" Text="Owner Worker" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="460" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding OwnerWorkerUid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="552" Width="166" Height="22" Text="Established" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <DatePicker Canvas.Left="228" Canvas.Top="546" Width="574" Height="34" Style="{StaticResource PwrDatePicker}" SelectedDate="{Binding EstablishmentDate, Mode=TwoWay}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="638" Width="166" Height="22" Text="Closure Date" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <DatePicker Canvas.Left="228" Canvas.Top="632" Width="574" Height="34" Style="{StaticResource PwrDatePicker}" SelectedDate="{Binding ClosureDate, Mode=TwoWay}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="724" Width="166" Height="22" Text="Release Frequency" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="718" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding ReleaseFrequencyOptions}" SelectedValue="{Binding ReleaseFrequency, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="810" Width="166" Height="22" Text="Next Release" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <DatePicker Canvas.Left="228" Canvas.Top="804" Width="574" Height="34" Style="{StaticResource PwrDatePicker}" SelectedDate="{Binding NextReleaseDate, Mode=TwoWay}" />
+
+        <!-- =============================================================== -->
+        <!-- MIDDLE-RIGHT PANEL: ASSOCIATED SHOWS                            -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="863"
+                   Canvas.Top="306"
+                   Width="520"
+                   Height="24"
+                   Text="ASSOCIATED SHOWS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="374" Width="164" Height="22" Text="Associated Event" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1040" Canvas.Top="368" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Events}" SelectedValue="{Binding AssociatedEventUid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="444" Width="164" Height="22" Text="Associated TV Show" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1040" Canvas.Top="438" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TVShows}" SelectedValue="{Binding AssociatedTVShowUid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-RIGHT PANEL: PODCAST HOSTS                               -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="863"
+                   Canvas.Top="532"
+                   Width="520"
+                   Height="24"
+                   Text="PODCAST HOSTS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="590" Width="164" Height="22" Text="Host #1" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1040" Canvas.Top="584" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding Host1Uid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="648" Width="164" Height="22" Text="Host #2" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1040" Canvas.Top="642" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding Host2Uid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="706" Width="164" Height="22" Text="Host #3" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1040" Canvas.Top="700" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding Host3Uid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="764" Width="164" Height="22" Text="Host #4" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1040" Canvas.Top="758" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding Host4Uid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <!-- Status Line -->
+        <TextBlock Canvas.Left="868"
+                   Canvas.Top="810"
+                   Width="746"
+                   Height="20"
+                   Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6"
+                   TextTrimming="CharacterEllipsis" />
+
+        <!-- Action Bar -->
+        <Button Canvas.Left="868"
+                Canvas.Top="848"
+                Width="120"
+                Height="36"
+                Content="DELETE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}"
+                Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+        <Button Canvas.Left="1158"
+                Canvas.Top="848"
+                Width="130"
+                Height="36"
+                Content="CANCEL"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}" />
+
+        <Button Canvas.Left="1300"
+                Canvas.Top="848"
+                Width="148"
+                Height="36"
+                Content="SAVE &amp; NEW"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1460"
+                Canvas.Top="848"
+                Width="154"
+                Height="36"
+                Content="SAVE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

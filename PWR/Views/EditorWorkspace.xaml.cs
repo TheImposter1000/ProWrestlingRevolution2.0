@@ -13,7 +13,7 @@ public partial class EditorWorkspace : UserControl
 
     private void AddNewItem_Click(object sender, RoutedEventArgs e) => OpenRecord(null);
 
-    // Left-click opens a worker or company. Right-click toggles highlighting for later bulk actions.
+    // Left-click opens the selected record directly in its editor. Right-click toggles highlighting for later bulk actions.
     private void RecordList_LeftClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
         if (DataContext is not EditorViewModel model || !model.IsEditableSection) return;
@@ -40,6 +40,8 @@ public partial class EditorWorkspace : UserControl
             model.OpenWorker?.Invoke(uid);
         else if (model.IsCompanySection)
             model.OpenCompany?.Invoke(uid);
+        else if (model.IsEditableSection && model.SelectedTable is not null)
+            model.OpenSectionRecord?.Invoke(model.SelectedTable, uid);
     }
 
     private void SelectAll_Click(object sender, RoutedEventArgs e) => RecordList.SelectAll();

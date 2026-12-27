@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using PWR.Database;
 using PWR.Editor;
+using PWR.Services;
+using PWR.Views;
 
 namespace PWR.ViewModels;
 
@@ -17,11 +20,13 @@ public sealed record CompanyTagTeamListItem(
 
 /// <summary>
 /// Dedicated ViewModel for Company Tag Teams (tblTagTeam) — Selection screen + Editor screen.
+/// Supports both Company Editor mode and Solo Database Editor mode (including Independent teams).
 /// </summary>
 public sealed class CompanyTagTeamsViewModel : ViewModelBase
 {
+    private readonly string _databasePath;
     private readonly CompanyRecordsDatabaseService _database;
-    private readonly object _companyUid;
+    private object _companyUid;
     private readonly Action _back;
     private CompanyRecordData _data;
     private IReadOnlyList<CompanyTagTeamListItem> _allItems = [];
@@ -29,23 +34,48 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
     private CompanyTagTeamListItem? _selectedItem;
     private string _searchText = "";
     private bool _editorOpen;
+    private bool _soloMode;
+    private int _selectedCompanyUid;
+    private bool _companyChanged;
     private bool _available;
     private string _status = "";
     private IReadOnlyList<CompanyEditableField> _allFields = [];
     private IReadOnlyList<CompanyRecordPanel> _panels = [];
 
-    public string CompanyDisplayName => _data.CompanyDisplayName;
+    public string CompanyDisplayName => _selectedCompanyUid <= 0 ? "Independent" : _data.CompanyDisplayName;
     public string NavigationButtonLabel => "COMPANY SECTIONS";
     public Action<string>? NavigateSection { get; set; }
     public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
 
     public bool EditorOpen { get => _editorOpen; private set => Set(ref _editorOpen, value); }
+    public bool IsSoloMode => _soloMode;
+
+    public IReadOnlyList<WorkerOption> CompanyOptions =>
+        new[] { new WorkerOption(0, "None (Independent)") }
+            .Concat((_data.Companies ?? []).Where(c => c.Code > 0))
+            .ToArray();
+
+    public int SelectedCompanyUid
+    {
+        get => _selectedCompanyUid;
+        set
+        {
+            if (!Set(ref _selectedCompanyUid, value) || value < 0) return;
+            if (!_soloMode) return;
+            _companyUid = value;
+            _companyChanged = true;
+            OnPropertyChanged(nameof(CompanyDisplayName));
+            var label = CompanyOptions.FirstOrDefault(c => c.Code == value)?.Label ?? "Independent";
+            Status = $"Assigned to {label}. Click Save Tag Team to commit.";
+        }
+    }
+
     public bool Available { get => _available; private set => Set(ref _available, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
     public IReadOnlyList<CompanyTagTeamListItem> FilteredItems { get => _filteredItems; private set => Set(ref _filteredItems, value); }
     public IReadOnlyList<CompanyRecordPanel> Panels { get => _panels; private set => Set(ref _panels, value); }
     public bool HasSelection => _selectedItem is not null;
-    public bool IsDirty => _allFields.Any(item => item.IsDirty);
+    public bool IsDirty => _companyChanged || _allFields.Any(item => item.IsDirty);
 
     public string SearchText
     {
@@ -65,11 +95,14 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
     public ICommand SelectionCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand BackCommand { get; }
+    public ICommand SuggestNameCommand { get; }
 
     public CompanyTagTeamsViewModel(string databasePath, object companyUid, Action back)
     {
+        _databasePath = databasePath;
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
+        _selectedCompanyUid = Convert.ToInt32(companyUid, CultureInfo.InvariantCulture);
         _back = back;
 
         Navigation = CompanySectionCatalog.Sections
@@ -82,6 +115,7 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
         SelectionCommand = new RelayCommand(ReturnToSelection);
         SaveCommand = new RelayCommand(Save);
         BackCommand = new RelayCommand(GoBack);
+        SuggestNameCommand = new RelayCommand(SuggestName);
 
         _data = _database.Read("tblTagTeam", multipleRecords: true, _companyUid);
         Reload(null);
@@ -92,6 +126,8 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
         _data = _database.Read("tblTagTeam", multipleRecords: true, _companyUid);
         Available = _data.Available;
         Status = _data.Error ?? "";
+        OnPropertyChanged(nameof(CompanyDisplayName));
+        OnPropertyChanged(nameof(CompanyOptions));
 
         _allItems = _data.Rows.Select(row =>
         {
@@ -129,14 +165,16 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
     {
         if (!Available) return;
         SelectedItem = null;
+        _companyChanged = false;
         LoadEditor(null);
         EditorOpen = true;
-        Status = $"Creating new Tag Team for {CompanyDisplayName}.";
+        Status = $"Creating new Tag Team ({CompanyDisplayName}).";
     }
 
     private void OpenSelected()
     {
         if (!Available || SelectedItem is null) return;
+        _companyChanged = false;
         LoadEditor(SelectedItem.Record);
         EditorOpen = true;
         Status = "";
@@ -188,6 +226,39 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
         Panels = [topLeft, topRight, bottomLeft, bottomRight];
     }
 
+    private void SuggestName()
+    {
+        if (!Available || _allFields.Count == 0) return;
+        try
+        {
+            var teamNameField = _allFields.FirstOrDefault(f => f.Column.Equals("TeamName", StringComparison.OrdinalIgnoreCase));
+            var recordNameField = _allFields.FirstOrDefault(f => f.Column.Equals("RecordName", StringComparison.OrdinalIgnoreCase));
+            if (teamNameField is null) return;
+
+            var suggested = NameSuggestionService.SuggestTagTeamName(
+                _databasePath,
+                genderLimitCode: null,
+                currentName: teamNameField.Text);
+
+            if (string.IsNullOrWhiteSpace(suggested))
+            {
+                PwrMessageBox.ShowMessage("No matching tag team names were found in tblGenerateTeam.", "Suggest Name");
+                return;
+            }
+
+            teamNameField.Text = suggested;
+            if (recordNameField is not null && string.IsNullOrWhiteSpace(recordNameField.Text))
+                recordNameField.Text = suggested;
+
+            Status = $"Suggested tag team name: {suggested}";
+        }
+        catch (Exception ex)
+        {
+            Status = "Suggest failed: " + ex.Message;
+            PwrMessageBox.ShowError(Status, "Suggest Name");
+        }
+    }
+
     private void Save()
     {
         if (!Available) return;
@@ -197,23 +268,26 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
             foreach (var item in _allFields)
                 payload[item.Column] = item.ToDatabaseValue();
 
+            if (_soloMode)
+                payload["FedUID"] = _companyUid;
+
             var key = _database.Save("tblTagTeam", multipleRecords: true, _companyUid, SelectedItem?.Record.Key, payload);
             foreach (var item in _allFields) item.MarkClean();
+            _companyChanged = false;
             Reload(key);
-            Status = $"Saved Tag Team for {CompanyDisplayName}.";
+            Status = $"Saved Tag Team ({CompanyDisplayName}).";
         }
         catch (Exception ex)
         {
             Status = "Save failed: " + ex.Message;
-            MessageBox.Show(Status, "Company Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "Tag Teams");
         }
     }
 
     private void DeleteSelected()
     {
         if (!Available || SelectedItem?.Record.Key is null) return;
-        if (MessageBox.Show($"Delete tag team '{SelectedItem.TeamName}'?", "Company Editor",
-            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (!PwrMessageBox.Confirm($"Delete tag team '{SelectedItem.TeamName}'?", "Tag Teams")) return;
         try
         {
             _database.Delete("tblTagTeam", SelectedItem.Record.Key);
@@ -224,13 +298,41 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = "Delete failed: " + ex.Message;
-            MessageBox.Show(Status, "Company Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "Tag Teams");
+        }
+    }
+
+    public void OpenSolo(object? recordKey)
+    {
+        _soloMode = true;
+        OnPropertyChanged(nameof(IsSoloMode));
+        OnPropertyChanged(nameof(CompanyOptions));
+        OnPropertyChanged(nameof(SelectedCompanyUid));
+
+        if (recordKey is null)
+        {
+            StartNew();
+            return;
+        }
+        var target = Convert.ToString(recordKey, CultureInfo.InvariantCulture);
+        var match = _allItems.FirstOrDefault(i =>
+            Equals(i.Record.Key, recordKey) ||
+            string.Equals(Convert.ToString(i.Record.Key, CultureInfo.InvariantCulture), target, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            SelectedItem = match;
+            OpenSelected();
+        }
+        else
+        {
+            StartNew();
         }
     }
 
     private void ReturnToSelection()
     {
         if (!ConfirmDiscard()) return;
+        if (_soloMode) { _back(); return; }
         EditorOpen = false;
         Reload(SelectedItem?.Record.Key);
     }
@@ -249,6 +351,5 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
     }
 
     private bool ConfirmDiscard() =>
-        !IsDirty || MessageBox.Show("You have unsaved Tag Team changes. Leave without saving?",
-            "Company Editor", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        !IsDirty || PwrMessageBox.Confirm("You have unsaved Tag Team changes. Leave without saving?", "Tag Teams");
 }

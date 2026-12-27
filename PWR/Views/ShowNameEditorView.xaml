@@ -1,0 +1,129 @@
+﻿<UserControl x:Class="PWR.Views.ShowNameEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             Background="#0B0B0D">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1672" Height="941">
+            <Image Width="1672" Height="941" Stretch="Fill"
+             Source="{x:Static services:SkinAssets.GenericScreen4Background}"/>
+
+            <!-- Top Header -->
+            <TextBlock Canvas.Left="218" Canvas.Top="48"
+                 Text="SHOW NAMES"
+                 FontFamily="{StaticResource HeaderFont}" FontSize="34"
+                 Foreground="#F5F5F7"/>
+            <TextBlock Canvas.Left="218" Canvas.Top="92"
+                 Text="{Binding ScreenSubtitle}"
+                 FontFamily="{StaticResource HeaderFont}" FontSize="15"
+                 Foreground="#A9ADB8"/>
+
+            <!-- LEFT PANEL HEADER (x: 218..733, y: 182..219) -->
+            <TextBlock Canvas.Left="236" Canvas.Top="190"
+                 Text="SHOW NAME DETAILS"
+                 FontFamily="{StaticResource HeaderFont}" FontSize="18"
+                 Foreground="#F5F5F7"/>
+
+            <!-- LEFT PANEL BODY -->
+            <TextBlock Canvas.Left="238" Canvas.Top="242"
+                 Text="SHOW NAME"
+                 FontFamily="{StaticResource HeaderFont}" FontSize="13"
+                 Foreground="#C8CBD4"/>
+            <TextBox Canvas.Left="238" Canvas.Top="264" Width="475" Height="38"
+               Style="{StaticResource PwrTextField}"
+               Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <TextBlock Canvas.Left="238" Canvas.Top="332"
+                 Text="AVAILABLE FOR SHOW TYPES"
+                 FontFamily="{StaticResource HeaderFont}" FontSize="13"
+                 Foreground="#F2C94C"/>
+            <CheckBox Canvas.Left="238" Canvas.Top="362" Width="228"
+                Style="{StaticResource PwrCheckBox}"
+                Content="For Events"
+                IsChecked="{Binding ForEvent, Mode=TwoWay}"/>
+            <CheckBox Canvas.Left="478" Canvas.Top="362" Width="235"
+                Style="{StaticResource PwrCheckBox}"
+                Content="For TV Shows"
+                IsChecked="{Binding ForTV, Mode=TwoWay}"/>
+
+            <TextBlock Canvas.Left="238" Canvas.Top="426"
+                 Text="GENDER ELIGIBILITY"
+                 FontFamily="{StaticResource HeaderFont}" FontSize="13"
+                 Foreground="#F2C94C"/>
+            <CheckBox Canvas.Left="238" Canvas.Top="456" Width="475"
+                Style="{StaticResource PwrCheckBox}"
+                Content="Mixed"
+                IsChecked="{Binding EventNameMixed, Mode=TwoWay}"/>
+            <CheckBox Canvas.Left="238" Canvas.Top="494" Width="475"
+                Style="{StaticResource PwrCheckBox}"
+                Content="Male"
+                IsChecked="{Binding EventNameMale, Mode=TwoWay}"/>
+            <CheckBox Canvas.Left="238" Canvas.Top="532" Width="475"
+                Style="{StaticResource PwrCheckBox}"
+                Content="Female"
+                IsChecked="{Binding EventNameFemale, Mode=TwoWay}"/>
+
+            <!-- RIGHT PANEL HEADER (x: 752..1453, y: 182..219) -->
+            <TextBlock Canvas.Left="770" Canvas.Top="190"
+                 Text="AVAILABLE IN REGIONS"
+                 FontFamily="{StaticResource HeaderFont}" FontSize="18"
+                 Foreground="#F5F5F7"/>
+            <TextBlock Canvas.Left="1142" Canvas.Top="193" Width="154"
+                 Text="{Binding SelectedRegionSummary}"
+                 TextAlignment="Right"
+                 FontFamily="{StaticResource HeaderFont}" FontSize="13"
+                 Foreground="#A9ADB8"/>
+            <Button Canvas.Left="1308" Canvas.Top="188" Width="64" Height="26"
+              Style="{StaticResource PwrBoxButton}" FontSize="12"
+              Content="ALL" Command="{Binding SelectAllRegionsCommand}"/>
+            <Button Canvas.Left="1378" Canvas.Top="188" Width="64" Height="26"
+              Style="{StaticResource PwrBoxButton}" FontSize="12"
+              Content="NONE" Command="{Binding ClearAllRegionsCommand}"/>
+
+            <!-- RIGHT PANEL BODY: All 11 Regions -->
+            <ItemsControl Canvas.Left="774" Canvas.Top="244" Width="656" Height="490"
+                    ItemsSource="{Binding Regions}" Padding="0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <CheckBox Height="42" VerticalAlignment="Center"
+                      Style="{StaticResource PwrCheckBox}"
+                      Content="{Binding Label}"
+                      IsChecked="{Binding IsChecked, Mode=TwoWay}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- BOTTOM BAR -->
+            <TextBlock Canvas.Left="218" Canvas.Top="778" Width="1235"
+                 Text="{Binding Status}"
+                 FontFamily="{StaticResource BodyFont}" FontSize="14"
+                 Foreground="#D5D8E0"/>
+
+            <Button Canvas.Left="218" Canvas.Top="822" Width="180" Height="48"
+              Style="{StaticResource PwrBoxButton}"
+              Content="BACK" Command="{Binding BackCommand}"/>
+
+            <Button Canvas.Left="414" Canvas.Top="822" Width="180" Height="48"
+              Style="{StaticResource PwrBoxButton}"
+              Content="DELETE" Command="{Binding DeleteCommand}"
+              Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}"/>
+
+            <Button Canvas.Left="1018" Canvas.Top="822" Width="232" Height="48"
+              Style="{StaticResource PwrBoxButton}"
+              Content="SAVE &amp; CONTINUE" Command="{Binding SaveAndContinueCommand}"/>
+
+            <Button Canvas.Left="1266" Canvas.Top="822" Width="187" Height="48"
+              Style="{StaticResource PwrBoxButton}"
+              Content="SAVE" Command="{Binding SaveCommand}"/>
+        </Canvas>
+    </Viewbox>
+</UserControl>

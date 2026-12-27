@@ -106,11 +106,39 @@ public static class SkinAssets
     public static BitmapSource? CompanyStableBackground => Load("Backgrounds", "Stable_Editor.png");
     public static BitmapSource? TitleBeltEditorBackground => Load("Backgrounds", "TitleBelt_Editor.png");
     public static BitmapSource? CompanyBrandsEditorBackground => Load("Backgrounds", "CompanyBrands_Editor.png");
+    public static BitmapSource? AllianceEditorBackground => Load("Backgrounds", "Alliance_Editor.png");
+    public static BitmapSource? CompanyRelationshipEditorBackground => Load("Backgrounds", "CompanyRelationship_Editor.png");
+    public static BitmapSource? HallOfFameEditorBackground => Load("Backgrounds", "HallOfFame_Editor.png");
+    public static BitmapSource? HallOfImmortalsEditorBackground => Load("Backgrounds", "HallOfImmortals_Editor.png");
+    public static BitmapSource? EndOfYearAwardsEditorBackground => Load("Backgrounds", "EndOfYearAwards_Editor.png");
+    public static BitmapSource? BroadcasterEditorBackground => Load("Backgrounds", "Broadcaster_Editor.png");
+    public static BitmapSource? RegionalCoverageEditorBackground => Load("Backgrounds", "RegionalCoverage_Editor.png");
+    public static BitmapSource? BroadcastingAgreementEditorBackground => Load("Backgrounds", "BroadcastingAgreement_Editor.png");
+    public static BitmapSource? PodcastEditorBackground => Load("Backgrounds", "Podcast_Editor.png");
+    public static BitmapSource? NarrativeEditorBackground => Load("Backgrounds", "Narrative_Editor.png");
+    public static BitmapSource? TrainingFacilityEditorBackground => Load("Backgrounds", "TrainingFacility_Editor.png");
+    public static BitmapSource? VenuesAndLocationsEditorBackground => Load("Backgrounds", "VenuesAndLocations_Editor.png");
+    public static BitmapSource? MatchTypesEditorBackground => Load("Backgrounds", "MatchTypes_Editor.png");
+    public static BitmapSource? FreePicturesEditorBackground => Load("Backgrounds", "FreePictures_Editor.png");
+    public static BitmapSource? ShowHistoryEditorBackground => Load("Backgrounds", "ShowHistory_Editor.png");
+    public static BitmapSource? TributeShowsEditorBackground => Load("Backgrounds", "TributeShows_Editor.png") ?? Load("Backgrounds", "TributeShows_Editor.jpg");
     public static BitmapSource? GenericScreen2Background => Load("Backgrounds", "Generic_Screen #2.png");
     public static BitmapSource? GenericScreen3Background => Load("Backgrounds", "Generic_Screen #3.png");
     public static BitmapSource? GenericScreen4Background => Load("Backgrounds", "Generic_Screen #4.png");
     public static BitmapSource? GeneralScreenBackground => Load("Backgrounds", "GeneralScreen.png");
     public static BitmapSource? TitleLineageEditorBackground => Load("Backgrounds", "TitleLineage_Editor.png");
+    public static BitmapSource? GenericPopup1Background =>
+        Load("Backgrounds", "Generic_Popup#1.png")
+        ?? Load("Backgrounds", "Generic_Popup #1.png");
+    public static BitmapSource? GenericPopup2Background =>
+        Load("Backgrounds", "Generic_Popup#2.png")
+        ?? Load("Backgrounds", "Generic_Popup #2.png");
+    public static BitmapSource? GenericPopup760x520Background => GenericPopup1Background;
+    public static BitmapSource? GenericPopup900x680Background => GenericPopup2Background;
+    public static BitmapSource? CompanySizeBackground =>
+        Load("Popups", "CompanySize.png")
+        ?? Load("Backgrounds", "CompanySize.png")
+        ?? Load("Graphics", "CompanySize.png");
 
     private static BitmapSource? Load(string folder, string name)
     {

@@ -1,0 +1,306 @@
+﻿<UserControl x:Class="PWR.Views.BroadcasterEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:BroadcasterDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: Broadcaster_Editor.png -->
+        <Image Source="{x:Static services:SkinAssets.BroadcasterEditorBackground}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- =============================================================== -->
+        <!-- TOP PANEL: BROADCASTER IDENTITY & PROFILE                       -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="40"
+                   Width="640"
+                   Height="24"
+                   Text="BROADCASTER IDENTITY &amp; PROFILE"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="16"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="1180"
+                   Canvas.Top="42"
+                   Width="440"
+                   Height="20"
+                   Text="{Binding ScreenSubtitle}"
+                   TextAlignment="Right"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6" />
+
+        <!-- Network Logo Box (156 x 156) -->
+        <Button Canvas.Left="52"
+                Canvas.Top="94"
+                Width="156"
+                Height="156"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                Cursor="Hand"
+                ToolTip="Click to select a broadcaster logo"
+                Command="{Binding PickLogoCommand}">
+            <Grid Width="156" Height="156">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="156 x 156"
+                               HorizontalAlignment="Center"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="13"
+                               Foreground="#7A7A8A" />
+                    <TextBlock Text="Network"
+                               Margin="0,3,0,0"
+                               HorizontalAlignment="Center"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="11.5"
+                               Foreground="#646474" />
+                </StackPanel>
+                <Image Source="{Binding LogoPreview}"
+                       Stretch="UniformToFill" />
+            </Grid>
+        </Button>
+
+        <!-- Identity Fields -->
+        <TextBlock Canvas.Left="232"
+                   Canvas.Top="104"
+                   Width="138"
+                   Height="22"
+                   Text="Broadcaster Name"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <TextBox Canvas.Left="376"
+                 Canvas.Top="96"
+                 Width="408"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="232"
+                   Canvas.Top="160"
+                   Width="138"
+                   Height="22"
+                   Text="Media Group"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="376"
+                  Canvas.Top="152"
+                  Width="408"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding MediaGroups}"
+                  SelectedValue="{Binding MediaGroup, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="232"
+                   Canvas.Top="216"
+                   Width="138"
+                   Height="22"
+                   Text="Owner Company"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="376"
+                  Canvas.Top="208"
+                  Width="408"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValue="{Binding OwnerCompanyUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- Profile Multiline -->
+        <TextBlock Canvas.Left="814"
+                   Canvas.Top="104"
+                   Width="64"
+                   Height="22"
+                   Text="Profile"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <TextBox Canvas.Left="884"
+                 Canvas.Top="96"
+                 Width="732"
+                 Height="154"
+                 Style="{StaticResource PwrMultilineField}"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
+                 Text="{Binding Profile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-LEFT PANEL: BROADCAST SETTINGS & SCHEDULE                -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="302"
+                   Width="520"
+                   Height="24"
+                   Text="BROADCAST SETTINGS &amp; SCHEDULE"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="358" Width="166" Height="22" Text="Size" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="352" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding SizeOptions}" SelectedValue="{Binding Size, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="414" Width="166" Height="22" Text="Broadcaster Type" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="408" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding BroadcasterTypeOptions}" SelectedValue="{Binding BroadcasterType, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="470" Width="166" Height="22" Text="Broadcast Style" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="464" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding BroadcastStyleOptions}" SelectedValue="{Binding BroadcastStyle, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="526" Width="166" Height="22" Text="Wrestling Stance" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="520" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding WrestlingStanceOptions}" SelectedValue="{Binding WrestlingStance, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="582" Width="166" Height="22" Text="Risk Levels" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="576" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding RiskLevelOptions}" SelectedValue="{Binding RiskLevels, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="638" Width="166" Height="22" Text="Set To Open" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <DatePicker Canvas.Left="228" Canvas.Top="632" Width="574" Height="34" Style="{StaticResource PwrDatePicker}" SelectedDate="{Binding SetToOpen, Mode=TwoWay}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="694" Width="166" Height="22" Text="Set To Close" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <DatePicker Canvas.Left="228" Canvas.Top="688" Width="574" Height="34" Style="{StaticResource PwrDatePicker}" SelectedDate="{Binding SetToClose, Mode=TwoWay}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="750" Width="166" Height="22" Text="Closure Type" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="228" Canvas.Top="744" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding ClosureTypeOptions}" SelectedValue="{Binding ClosureType, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <!-- Regional Coverage Bar -->
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="836"
+                   Width="320"
+                   Height="20"
+                   Text="Regional Coverage"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E8E8F0" />
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="858"
+                   Width="320"
+                   Height="20"
+                   Text="{Binding ActiveRegionsSummary}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#9A9AA8" />
+        <Button Canvas.Left="518"
+                Canvas.Top="842"
+                Width="284"
+                Height="38"
+                Content="EDIT REGIONAL COVERAGE..."
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding EditRegionalCoverageCommand}" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-RIGHT PANEL: REQUIREMENTS & LIMITS                       -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="863"
+                   Canvas.Top="302"
+                   Width="520"
+                   Height="24"
+                   Text="REQUIREMENTS &amp; LIMITS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="356" Width="180" Height="22" Text="Min Company Size" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1056" Canvas.Top="350" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding MinCompanySizeOptions}" SelectedValue="{Binding MinCompanySize, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="404" Width="180" Height="22" Text="Company Base" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1056" Canvas.Top="398" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding GameAreaOptions}" SelectedValue="{Binding CompanyBase, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="452" Width="180" Height="22" Text="Min Popularity" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1056" Canvas.Top="446" Width="176" Height="32" Text="{Binding MinPopularity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="500" Width="180" Height="22" Text="Min Regions" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1056" Canvas.Top="494" Width="176" Height="32" Text="{Binding MinRegions, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="548" Width="180" Height="22" Text="Only Within" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1056" Canvas.Top="542" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding GameAreaOptions}" SelectedValue="{Binding OnlyWithin, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="596" Width="180" Height="22" Text="Min Production Values" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1056" Canvas.Top="590" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding ProductionTierOptions}" SelectedValue="{Binding MinProductionValues, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="644" Width="180" Height="22" Text="Min Broadcast Quality" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1056" Canvas.Top="638" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding ProductionTierOptions}" SelectedValue="{Binding MinBroadcastQuality, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="692" Width="180" Height="22" Text="Min Music" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1056" Canvas.Top="686" Width="558" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding MusicTierOptions}" SelectedValue="{Binding MinMusic, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="740" Width="180" Height="22" Text="Max Companies" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1056" Canvas.Top="734" Width="176" Height="32" Text="{Binding MaxCompanies, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="868" Canvas.Top="788" Width="180" Height="22" Text="Max Broadcast Slots" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="1056" Canvas.Top="782" Width="176" Height="32" Text="{Binding MaxBroadcastSlots, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Status Line -->
+        <TextBlock Canvas.Left="868"
+                   Canvas.Top="822"
+                   Width="746"
+                   Height="20"
+                   Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6"
+                   TextTrimming="CharacterEllipsis" />
+
+        <!-- Action Bar -->
+        <Button Canvas.Left="868"
+                Canvas.Top="848"
+                Width="120"
+                Height="36"
+                Content="DELETE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}"
+                Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+        <Button Canvas.Left="1158"
+                Canvas.Top="848"
+                Width="130"
+                Height="36"
+                Content="CANCEL"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}" />
+
+        <Button Canvas.Left="1300"
+                Canvas.Top="848"
+                Width="148"
+                Height="36"
+                Content="SAVE &amp; NEW"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1460"
+                Canvas.Top="848"
+                Width="154"
+                Height="36"
+                Content="SAVE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

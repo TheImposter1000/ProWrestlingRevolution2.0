@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -9,6 +10,7 @@ using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
+using PWR.Views;
 
 namespace PWR.ViewModels;
 
@@ -22,11 +24,13 @@ public sealed record CompanyTVShowListItem(
 
 /// <summary>
 /// Dedicated ViewModel for Company TV Shows (tblTVShow) — Selection screen + Editor screen.
+/// Supports both Company Editor mode and Solo Database Editor mode.
 /// </summary>
 public sealed class CompanyTVShowsViewModel : ViewModelBase
 {
+    private readonly string _databasePath;
     private readonly CompanyRecordsDatabaseService _database;
-    private readonly object _companyUid;
+    private object _companyUid;
     private readonly Action _back;
     private CompanyRecordData _data;
     private IReadOnlyList<CompanyTVShowListItem> _allItems = [];
@@ -34,6 +38,9 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     private CompanyTVShowListItem? _selectedItem;
     private string _searchText = "";
     private bool _editorOpen;
+    private bool _soloMode;
+    private int _selectedCompanyUid;
+    private bool _companyChanged;
     private bool _available;
     private string _status = "";
     private IReadOnlyList<CompanyEditableField> _allFields = [];
@@ -47,13 +54,30 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
 
     public bool EditorOpen { get => _editorOpen; private set => Set(ref _editorOpen, value); }
+    public bool IsSoloMode => _soloMode;
+    public IReadOnlyList<WorkerOption> CompanyOptions =>
+        (_data.Companies ?? []).Where(c => c.Code > 0).ToArray();
+
+    public int SelectedCompanyUid
+    {
+        get => _selectedCompanyUid;
+        set
+        {
+            if (!Set(ref _selectedCompanyUid, value) || value <= 0) return;
+            if (!_soloMode) return;
+            _companyUid = value;
+            _companyChanged = true;
+            RefreshCompanyScopedLookups();
+        }
+    }
+
     public bool Available { get => _available; private set => Set(ref _available, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
     public IReadOnlyList<CompanyTVShowListItem> FilteredItems { get => _filteredItems; private set => Set(ref _filteredItems, value); }
     public IReadOnlyList<CompanyRecordPanel> Panels { get => _panels; private set => Set(ref _panels, value); }
     public BitmapSource? LogoImage { get => _logoImage; private set => Set(ref _logoImage, value); }
     public bool HasSelection => _selectedItem is not null;
-    public bool IsDirty => _allFields.Any(item => item.IsDirty);
+    public bool IsDirty => _companyChanged || _allFields.Any(item => item.IsDirty);
 
     public string SearchText
     {
@@ -74,11 +98,14 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     public ICommand SaveCommand { get; }
     public ICommand BackCommand { get; }
     public ICommand BrowseLogoCommand { get; }
+    public ICommand SuggestNameCommand { get; }
 
     public CompanyTVShowsViewModel(string databasePath, object companyUid, Action back)
     {
+        _databasePath = databasePath;
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
+        _selectedCompanyUid = Convert.ToInt32(companyUid, CultureInfo.InvariantCulture);
         _back = back;
 
         Navigation = CompanySectionCatalog.Sections
@@ -92,6 +119,7 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
         SaveCommand = new RelayCommand(Save);
         BackCommand = new RelayCommand(GoBack);
         BrowseLogoCommand = new RelayCommand(BrowseLogo);
+        SuggestNameCommand = new RelayCommand(SuggestName);
 
         _data = _database.Read("tblTVShow", multipleRecords: true, _companyUid);
         Reload(null);
@@ -102,6 +130,8 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
         _data = _database.Read("tblTVShow", multipleRecords: true, _companyUid);
         Available = _data.Available;
         Status = _data.Error ?? "";
+        OnPropertyChanged(nameof(CompanyDisplayName));
+        OnPropertyChanged(nameof(CompanyOptions));
 
         _allItems = _data.Rows.Select(row =>
         {
@@ -127,6 +157,23 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
             SelectedItem = _filteredItems[0];
     }
 
+    private void RefreshCompanyScopedLookups()
+    {
+        if (!_editorOpen || _allFields.Count == 0) return;
+
+        var snapshot = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in _allFields)
+            snapshot[item.Column] = item.ToDatabaseValue();
+
+        _data = _database.Read("tblTVShow", multipleRecords: true, _companyUid);
+        OnPropertyChanged(nameof(CompanyDisplayName));
+        OnPropertyChanged(nameof(CompanyOptions));
+
+        var syntheticRow = new CompanyRecordRow(SelectedItem?.Record.Key, snapshot, "", "");
+        LoadEditor(syntheticRow);
+        Status = $"Assigned to {CompanyDisplayName}. Click Save TV Show to commit.";
+    }
+
     private void ApplyFilter()
     {
         if (string.IsNullOrWhiteSpace(_searchText)) { FilteredItems = _allItems; return; }
@@ -141,6 +188,7 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     {
         if (!Available) return;
         SelectedItem = null;
+        _companyChanged = false;
         LoadEditor(null);
         EditorOpen = true;
         Status = $"Creating new TV Show for {CompanyDisplayName}.";
@@ -149,6 +197,7 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     private void OpenSelected()
     {
         if (!Available || SelectedItem is null) return;
+        _companyChanged = false;
         LoadEditor(SelectedItem.Record);
         EditorOpen = true;
         Status = "";
@@ -209,6 +258,36 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
         LogoImage = CompanyEditableField.TryLoadPicture(_logoField.Text, "TV", "Events", "Logos");
     }
 
+    private void SuggestName()
+    {
+        if (!Available || _allFields.Count == 0) return;
+        try
+        {
+            var nameField = _allFields.FirstOrDefault(f => f.Column.Equals("Name", StringComparison.OrdinalIgnoreCase));
+            if (nameField is null) return;
+
+            var suggested = NameSuggestionService.SuggestShowName(
+                _databasePath,
+                forEvent: false,
+                forTV: true,
+                currentName: nameField.Text);
+
+            if (string.IsNullOrWhiteSpace(suggested))
+            {
+                PwrMessageBox.ShowMessage("No matching TV show names were found in tblGenerateShow.", "Suggest Name");
+                return;
+            }
+
+            nameField.Text = suggested;
+            Status = $"Suggested TV show name: {suggested}";
+        }
+        catch (Exception ex)
+        {
+            Status = "Suggest failed: " + ex.Message;
+            PwrMessageBox.ShowError(Status, "Suggest Name");
+        }
+    }
+
     private void BrowseLogo()
     {
         if (_logoField is null) return;
@@ -236,23 +315,26 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
             foreach (var item in _allFields)
                 payload[item.Column] = item.ToDatabaseValue();
 
+            if (_soloMode)
+                payload["FedUID"] = _companyUid;
+
             var key = _database.Save("tblTVShow", multipleRecords: true, _companyUid, SelectedItem?.Record.Key, payload);
             foreach (var item in _allFields) item.MarkClean();
+            _companyChanged = false;
             Reload(key);
             Status = $"Saved TV Show for {CompanyDisplayName}.";
         }
         catch (Exception ex)
         {
             Status = "Save failed: " + ex.Message;
-            MessageBox.Show(Status, "Company Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "TV Shows");
         }
     }
 
     private void DeleteSelected()
     {
         if (!Available || SelectedItem?.Record.Key is null) return;
-        if (MessageBox.Show($"Delete TV show '{SelectedItem.Name}'?", "Company Editor",
-            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (!PwrMessageBox.Confirm($"Delete TV show '{SelectedItem.Name}'?", "TV Shows")) return;
         try
         {
             _database.Delete("tblTVShow", SelectedItem.Record.Key);
@@ -263,13 +345,41 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = "Delete failed: " + ex.Message;
-            MessageBox.Show(Status, "Company Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "TV Shows");
+        }
+    }
+
+    public void OpenSolo(object? recordKey)
+    {
+        _soloMode = true;
+        OnPropertyChanged(nameof(IsSoloMode));
+        OnPropertyChanged(nameof(CompanyOptions));
+        OnPropertyChanged(nameof(SelectedCompanyUid));
+
+        if (recordKey is null)
+        {
+            StartNew();
+            return;
+        }
+        var target = Convert.ToString(recordKey, CultureInfo.InvariantCulture);
+        var match = _allItems.FirstOrDefault(i =>
+            Equals(i.Record.Key, recordKey) ||
+            string.Equals(Convert.ToString(i.Record.Key, CultureInfo.InvariantCulture), target, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            SelectedItem = match;
+            OpenSelected();
+        }
+        else
+        {
+            StartNew();
         }
     }
 
     private void ReturnToSelection()
     {
         if (!ConfirmDiscard()) return;
+        if (_soloMode) { _back(); return; }
         EditorOpen = false;
         Reload(SelectedItem?.Record.Key);
     }
@@ -288,6 +398,5 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     }
 
     private bool ConfirmDiscard() =>
-        !IsDirty || MessageBox.Show("You have unsaved TV Show changes. Leave without saving?",
-            "Company Editor", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        !IsDirty || PwrMessageBox.Confirm("You have unsaved TV Show changes. Leave without saving?", "TV Shows");
 }

@@ -1,0 +1,295 @@
+﻿<UserControl x:Class="PWR.Views.StartingMoraleEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1672" Height="941">
+            <!-- Skin Background: Generic_Screen #4 -->
+            <Image Source="{x:Static services:SkinAssets.GenericScreen4Background}"
+                   Width="1672"
+                   Height="941"
+                   Stretch="Fill" />
+
+            <!-- ==================== LEFT PANEL: STARTING MORALE DETAILS (x=216..735) ==================== -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="191"
+                       Text="STARTING MORALE DETAILS"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="16"
+                       Foreground="#FFFFFF" />
+
+            <!-- Record Name -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="251"
+                       Width="136"
+                       Text="Record Name"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <TextBox Canvas.Left="382"
+                     Canvas.Top="244"
+                     Width="330"
+                     Height="34"
+                     Style="{StaticResource PwrTextField}"
+                     Text="{Binding RecordName, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!-- Worker -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="305"
+                       Width="136"
+                       Text="Worker"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="298"
+                      Width="330"
+                      Height="34"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding Workers}"
+                      SelectedValue="{Binding SelectedWorkerUid}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Company -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="359"
+                       Width="136"
+                       Text="Company"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="352"
+                      Width="330"
+                      Height="34"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding Companies}"
+                      SelectedValue="{Binding SelectedCompanyUid}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Morale Source (MoraleType) -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="413"
+                       Width="136"
+                       Text="Morale Source"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="406"
+                      Width="330"
+                      Height="34"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding MoraleTypes}"
+                      SelectedValue="{Binding MoraleType}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Circumstance (Level 3, filtered by MoraleType) -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="467"
+                       Width="136"
+                       Text="Circumstance"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="460"
+                      Width="330"
+                      Height="34"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding CircumstanceOptions}"
+                      SelectedValue="{Binding Level3}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Morale Date -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="521"
+                       Width="136"
+                       Text="Morale Date"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <DatePicker Canvas.Left="382"
+                        Canvas.Top="514"
+                        Width="330"
+                        Height="34"
+                        Style="{StaticResource PwrDatePicker}"
+                        SelectedDate="{Binding MoraleDate}" />
+
+            <!-- Show Name -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="575"
+                       Width="136"
+                       Text="Show Name"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <TextBox Canvas.Left="382"
+                     Canvas.Top="568"
+                     Width="330"
+                     Height="34"
+                     Style="{StaticResource PwrTextField}"
+                     Text="{Binding ShowName, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!-- ==================== RIGHT PANEL: LEVELS & GAMEPLAY IMPACT (x=750..1456) ==================== -->
+            <TextBlock Canvas.Left="774"
+                       Canvas.Top="191"
+                       Text="MORALE LEVELS &amp; GAMEPLAY IMPACT"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="16"
+                       Foreground="#FFFFFF" />
+            <TextBlock Canvas.Left="1140"
+                       Canvas.Top="194"
+                       Width="292"
+                       Text="{Binding ScreenSubtitle}"
+                       TextAlignment="Right"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="11.5"
+                       Foreground="#A8A8B6" />
+
+            <!-- Level 1: Starting Morale Class -->
+            <TextBlock Canvas.Left="774"
+                       Canvas.Top="251"
+                       Width="170"
+                       Text="Starting Morale (L1)"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="952"
+                      Canvas.Top="244"
+                      Width="480"
+                      Height="34"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding MoraleClasses}"
+                      SelectedValue="{Binding Level1}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Level 2: Incident Significance -->
+            <TextBlock Canvas.Left="774"
+                       Canvas.Top="305"
+                       Width="170"
+                       Text="Significance (L2)"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="952"
+                      Canvas.Top="298"
+                      Width="480"
+                      Height="34"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding Significances}"
+                      SelectedValue="{Binding Level2}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Level 4: Serious Action / Grievance State -->
+            <TextBlock Canvas.Left="774"
+                       Canvas.Top="359"
+                       Width="170"
+                       Text="Serious Action (L4)"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="952"
+                      Canvas.Top="352"
+                      Width="480"
+                      Height="34"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding SeriousActions}"
+                      SelectedValue="{Binding Level4}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Gameplay Impact Preview Card -->
+            <Border Canvas.Left="774"
+                    Canvas.Top="414"
+                    Width="658"
+                    Height="218"
+                    Background="#141418"
+                    BorderBrush="#2C2C34"
+                    BorderThickness="1"
+                    Padding="16,14">
+                <StackPanel>
+                    <TextBlock Text="GAMEPLAY MORALE RULES PREVIEW"
+                               FontFamily="{StaticResource HeaderFont}"
+                               FontSize="12.5"
+                               Foreground="#E6E6EE" />
+                    <TextBlock Margin="0,10,0,0"
+                               Text="{Binding GameplaySummary}"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="12.5"
+                               Foreground="#D8D8E2"
+                               TextWrapping="Wrap"
+                               LineHeight="20" />
+                    <TextBlock Margin="0,14,0,0"
+                               Text="MANAGEMENT CONSEQUENCES"
+                               FontFamily="{StaticResource HeaderFont}"
+                               FontSize="11.5"
+                               Foreground="#B8B8C6" />
+                    <TextBlock Margin="0,6,0,0"
+                               Text="{Binding ConsequenceSummary}"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="12"
+                               Foreground="#A8A8B6"
+                               TextWrapping="Wrap"
+                               LineHeight="19" />
+                </StackPanel>
+            </Border>
+
+            <!-- Status Line -->
+            <TextBlock Canvas.Left="774"
+                       Canvas.Top="668"
+                       Width="658"
+                       Height="22"
+                       Text="{Binding Status}"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="11.5"
+                       Foreground="#B8B8C2"
+                       TextTrimming="CharacterEllipsis" />
+
+            <!-- Action Bar -->
+            <Button Canvas.Left="774"
+                    Canvas.Top="700"
+                    Width="120"
+                    Height="36"
+                    Content="DELETE"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding DeleteCommand}"
+                    Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <Button Canvas.Left="1010"
+                    Canvas.Top="700"
+                    Width="116"
+                    Height="36"
+                    Content="BACK"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding BackCommand}" />
+
+            <Button Canvas.Left="1138"
+                    Canvas.Top="700"
+                    Width="140"
+                    Height="36"
+                    Content="SAVE &amp; NEW"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding SaveAndContinueCommand}" />
+
+            <Button Canvas.Left="1290"
+                    Canvas.Top="700"
+                    Width="142"
+                    Height="36"
+                    Content="SAVE &amp; CLOSE"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding SaveCommand}" />
+        </Canvas>
+    </Viewbox>
+</UserControl>

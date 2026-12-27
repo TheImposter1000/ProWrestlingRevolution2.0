@@ -3,206 +3,203 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PWR.Views"
              xmlns:services="clr-namespace:PWR.Services"
-             Width="1672" Height="941"
-             Background="#0B0C10" Foreground="White"
-             FontFamily="{StaticResource BodyFont}">
+             Background="#0B0F17"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
     <UserControl.Resources>
-        <Style x:Key="TVInput" TargetType="TextBox" BasedOn="{StaticResource PwrTextField}">
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="FontSize" Value="14"/>
-        </Style>
-        <Style x:Key="TVCombo" TargetType="ComboBox" BasedOn="{StaticResource PwrFieldCombo}">
-            <Setter Property="Height" Value="32"/>
-        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
-        <!-- Banner 3-column field template -->
-        <DataTemplate x:Key="TVBannerFieldTemplate">
-            <StackPanel Width="444" Margin="0,0,18,16" ToolTip="{Binding Column}">
-                <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13" Height="20" TextTrimming="CharacterEllipsis"/>
-                <Grid Height="32">
-                    <TextBox Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                        <TextBox.Style>
-                            <Style TargetType="TextBox" BasedOn="{StaticResource TVInput}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsText}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBox.Style>
-                    </TextBox>
+        <DataTemplate x:Key="BannerFieldTemplate">
+            <Grid Margin="0,0,14,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="18" />
+                    <RowDefinition Height="32" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0"
+                           Text="{Binding Label}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="12"
+                           Foreground="#B8C4D8"
+                           VerticalAlignment="Center" />
+                <Grid Grid.Row="1">
+                    <TextBox Style="{StaticResource PwrTextField}"
+                             Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding IsText, Converter={StaticResource BoolToVis}}" />
                     <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             Minimum="0" Maximum="100">
-                        <local:WorkerNumberField.Style>
-                            <Style TargetType="{x:Type local:WorkerNumberField}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </local:WorkerNumberField.Style>
-                    </local:WorkerNumberField>
-                    <ComboBox ItemsSource="{Binding Options}" DisplayMemberPath="Label"
+                                             Visibility="{Binding IsNumber, Converter={StaticResource BoolToVis}}" />
+                    <ComboBox Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding Options}"
+                              DisplayMemberPath="Label"
                               SelectedValuePath="Code"
                               SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="False">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource TVCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
-                    <CheckBox Content="Yes" IsChecked="{Binding Checked, Mode=TwoWay}">
-                        <CheckBox.Style>
-                            <Style TargetType="CheckBox" BasedOn="{StaticResource PwrCheckBox}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Setter Property="Foreground" Value="White"/>
-                                <Setter Property="FontSize" Value="14"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsBoolean}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </CheckBox.Style>
-                    </CheckBox>
+                              Visibility="{Binding IsCodedSelection, Converter={StaticResource BoolToVis}}" />
+                    <CheckBox Style="{StaticResource PwrCheckBox}"
+                              IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center"
+                              Visibility="{Binding IsBoolean, Converter={StaticResource BoolToVis}}" />
                 </Grid>
-            </StackPanel>
+            </Grid>
         </DataTemplate>
 
-        <!-- Bottom-Left 2-column field template -->
-        <DataTemplate x:Key="TVScheduleFieldTemplate">
-            <StackPanel Width="364" Margin="0,0,18,18" ToolTip="{Binding Column}">
-                <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13" Height="20" TextTrimming="CharacterEllipsis"/>
-                <Grid Height="32">
+        <DataTemplate x:Key="ColumnFieldTemplate">
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="190" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{Binding Label}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="13"
+                           Foreground="#C8D3E6"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0" />
+                <Grid Grid.Column="1" Height="32">
+                    <TextBox Style="{StaticResource PwrTextField}"
+                             Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding IsText, Converter={StaticResource BoolToVis}}" />
                     <local:WorkerNumberField Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             Minimum="0" Maximum="100000">
-                        <local:WorkerNumberField.Style>
-                            <Style TargetType="{x:Type local:WorkerNumberField}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsNumber}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </local:WorkerNumberField.Style>
-                    </local:WorkerNumberField>
-                    <ComboBox ItemsSource="{Binding Options}" DisplayMemberPath="Label"
+                                             Visibility="{Binding IsNumber, Converter={StaticResource BoolToVis}}" />
+                    <ComboBox Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding Options}"
+                              DisplayMemberPath="Label"
                               SelectedValuePath="Code"
                               SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEditable="False">
-                        <ComboBox.Style>
-                            <Style TargetType="ComboBox" BasedOn="{StaticResource TVCombo}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsCodedSelection}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ComboBox.Style>
-                    </ComboBox>
+                              Visibility="{Binding IsCodedSelection, Converter={StaticResource BoolToVis}}" />
+                    <DatePicker Style="{StaticResource PwrDatePicker}"
+                                SelectedDate="{Binding DateValue, Mode=TwoWay}"
+                                Visibility="{Binding IsDate, Converter={StaticResource BoolToVis}}" />
+                    <CheckBox Style="{StaticResource PwrCheckBox}"
+                              IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center"
+                              Visibility="{Binding IsBoolean, Converter={StaticResource BoolToVis}}" />
                 </Grid>
-            </StackPanel>
+            </Grid>
         </DataTemplate>
-
-        <!-- Right-side full-width dropdown field template -->
-        <DataTemplate x:Key="TVRightFieldTemplate">
-            <StackPanel Width="756" Margin="0,0,0,10" ToolTip="{Binding Column}">
-                <TextBlock Text="{Binding Label}" Foreground="#D8D9DC" FontSize="13" Height="20" TextTrimming="CharacterEllipsis"/>
-                <ComboBox Style="{StaticResource TVCombo}"
-                          ItemsSource="{Binding Options}" DisplayMemberPath="Label"
-                          SelectedValuePath="Code"
-                          SelectedValue="{Binding SelectedCode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                          IsEditable="False"/>
-            </StackPanel>
-        </DataTemplate>
-
-        <ItemsPanelTemplate x:Key="WrapItemsPanel">
-            <WrapPanel/>
-        </ItemsPanelTemplate>
     </UserControl.Resources>
 
-    <Grid Width="1672" Height="941" Background="#0B0C10">
-        <!-- Your TV_Editor.png background template -->
-        <Image Source="{x:Static services:SkinAssets.CompanyTVShowBackground}"
-               Width="1672" Height="941" Stretch="Fill" IsHitTestVisible="False"/>
-
+    <Viewbox Stretch="Uniform">
         <Canvas Width="1672" Height="941">
-            <!-- ==================== TOP BANNER: TV SHOW OVERVIEW ==================== -->
-            <TextBlock Canvas.Left="46" Canvas.Top="36" Width="1560" Height="28"
-                       Text="{Binding Panels[0].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="#F2F3F5" VerticalAlignment="Center"/>
+            <Image Width="1672" Height="941"
+                   Source="{x:Static services:SkinAssets.CompanyTVShowBackground}"
+                   Stretch="Fill"
+                   IsHitTestVisible="False" />
 
-            <!-- Logo Box (aligned inside PNG frame at x=49..202, y=87..240) -->
-            <Button Canvas.Left="51" Canvas.Top="89" Width="149" Height="149"
-                    Background="Transparent" BorderThickness="0" Padding="0" Cursor="Hand"
-                    Command="{Binding BrowseLogoCommand}" ToolTip="Click to choose TV Show logo">
-                <Grid>
-                    <Image Source="{Binding LogoImage}" Stretch="Uniform"/>
-                </Grid>
+            <!-- Top Banner Header -->
+            <TextBlock Canvas.Left="46" Canvas.Top="36"
+                       Text="TV SHOW OVERVIEW"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="22"
+                       Foreground="#E8EEF8" />
+
+            <!-- Solo-only Company Picker -->
+            <StackPanel Canvas.Left="1140" Canvas.Top="30"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Visibility="{Binding IsSoloMode, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="COMPANY"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="14"
+                           Foreground="#B8C4D8"
+                           VerticalAlignment="Center"
+                           Margin="0,0,10,0" />
+                <ComboBox Width="380" Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
+                          ItemsSource="{Binding CompanyOptions}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Code"
+                          SelectedValue="{Binding SelectedCompanyUid, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+
+            <!-- Logo + Suggest Name Button -->
+            <Button Canvas.Left="51" Canvas.Top="89"
+                    Width="149" Height="149"
+                    Style="{StaticResource PwrImagePickerButton}"
+                    Command="{Binding BrowseLogoCommand}"
+                    ToolTip="Click to select TV show logo">
+                <Image Source="{Binding LogoImage}" Stretch="Uniform" />
             </Button>
-            <TextBlock Canvas.Left="49" Canvas.Top="244" Width="153" Text="Click to set logo"
-                       TextAlignment="Center" Foreground="#9EA2AE" FontSize="12"/>
 
-            <!-- Banner Fields (3x2 grid to the right of logo) -->
-            <ItemsControl Canvas.Left="230" Canvas.Top="92" Width="1392" Height="170"
+            <Button Canvas.Left="51" Canvas.Top="244"
+                    Width="149" Height="30"
+                    Style="{StaticResource PwrBoxButton}"
+                    Content="SUGGEST NAME"
+                    FontSize="12"
+                    Command="{Binding SuggestNameCommand}" />
+
+            <!-- Banner Fields -->
+            <ItemsControl Canvas.Left="230" Canvas.Top="92"
+                          Width="1392"
+                          Padding="0"
                           ItemsSource="{Binding Panels[0].Fields}"
-                          ItemTemplate="{StaticResource TVBannerFieldTemplate}"
-                          ItemsPanel="{StaticResource WrapItemsPanel}"/>
+                          ItemTemplate="{StaticResource BannerFieldTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
 
-            <!-- ==================== BOTTOM-LEFT: BROADCAST & EPISODE SCHEDULE ==================== -->
-            <TextBlock Canvas.Left="46" Canvas.Top="300" Width="764" Height="28"
+            <!-- Left Column: Broadcast & Episode Schedule -->
+            <TextBlock Canvas.Left="46" Canvas.Top="302"
                        Text="{Binding Panels[1].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="#F2F3F5" VerticalAlignment="Center"/>
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="18"
+                       Foreground="#E8EEF8" />
+            <ScrollViewer Canvas.Left="46" Canvas.Top="340"
+                          Width="764" Height="512"
+                          VerticalScrollBarVisibility="Auto">
+                <ItemsControl Padding="0"
+                              ItemsSource="{Binding Panels[1].Fields}"
+                              ItemTemplate="{StaticResource ColumnFieldTemplate}" />
+            </ScrollViewer>
 
-            <ItemsControl Canvas.Left="46" Canvas.Top="348" Width="766" Height="544"
-                          ItemsSource="{Binding Panels[1].Fields}"
-                          ItemTemplate="{StaticResource TVScheduleFieldTemplate}"
-                          ItemsPanel="{StaticResource WrapItemsPanel}"/>
-
-            <!-- ==================== MIDDLE-RIGHT: LOCATION & HOLIDAYS ==================== -->
-            <TextBlock Canvas.Left="860" Canvas.Top="300" Width="760" Height="28"
+            <!-- Right-Top: Location & Holidays -->
+            <TextBlock Canvas.Left="860" Canvas.Top="302"
                        Text="{Binding Panels[2].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="#F2F3F5" VerticalAlignment="Center"/>
-
-            <ItemsControl Canvas.Left="860" Canvas.Top="346" Width="756" Height="220"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="18"
+                       Foreground="#E8EEF8" />
+            <ItemsControl Canvas.Left="860" Canvas.Top="340"
+                          Width="764"
+                          Padding="0"
                           ItemsSource="{Binding Panels[2].Fields}"
-                          ItemTemplate="{StaticResource TVRightFieldTemplate}"/>
+                          ItemTemplate="{StaticResource ColumnFieldTemplate}" />
 
-            <!-- ==================== BOTTOM-RIGHT: COMMENTARY TEAM ==================== -->
-            <TextBlock Canvas.Left="860" Canvas.Top="604" Width="760" Height="28"
+            <!-- Right-Bottom: Commentary Team -->
+            <TextBlock Canvas.Left="860" Canvas.Top="576"
                        Text="{Binding Panels[3].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
-                       Foreground="#F2F3F5" VerticalAlignment="Center"/>
-
-            <ItemsControl Canvas.Left="860" Canvas.Top="648" Width="756" Height="194"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="18"
+                       Foreground="#E8EEF8" />
+            <ItemsControl Canvas.Left="860" Canvas.Top="614"
+                          Width="764"
+                          Padding="0"
                           ItemsSource="{Binding Panels[3].Fields}"
-                          ItemTemplate="{StaticResource TVRightFieldTemplate}"/>
+                          ItemTemplate="{StaticResource ColumnFieldTemplate}" />
 
-            <!-- Status & Action Buttons -->
-            <TextBlock Canvas.Left="860" Canvas.Top="856" Width="320" Height="28"
-                       Text="{Binding Status}" Foreground="#C8CCD4" FontSize="13"
-                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            <!-- Bottom Status & Action Bar -->
+            <TextBlock Canvas.Left="46" Canvas.Top="884"
+                       Width="960"
+                       Text="{Binding Status}"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="13"
+                       Foreground="#9EB0CC"
+                       TextTrimming="CharacterEllipsis" />
 
-            <Button Canvas.Left="1190" Canvas.Top="850" Width="210" Height="38"
-                    Style="{StaticResource PwrBoxButton}"
-                    Content="BACK TO LIST" Command="{Binding SelectionCommand}"/>
-            <Button Canvas.Left="1412" Canvas.Top="850" Width="210" Height="38"
-                    Style="{StaticResource PwrBoxButton}"
-                    Content="SAVE TV SHOW" Command="{Binding SaveCommand}"/>
+            <StackPanel Canvas.Left="1210" Canvas.Top="876"
+                        Orientation="Horizontal">
+                <Button Width="180" Height="42" Margin="0,0,12,0"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="BACK"
+                        Command="{Binding SelectionCommand}" />
+                <Button Width="220" Height="42"
+                        Style="{StaticResource PwrBoxButton}"
+                        Content="SAVE TV SHOW"
+                        Command="{Binding SaveCommand}" />
+            </StackPanel>
         </Canvas>
-    </Grid>
+    </Viewbox>
 </UserControl>

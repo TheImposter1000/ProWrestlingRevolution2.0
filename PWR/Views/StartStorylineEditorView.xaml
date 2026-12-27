@@ -1,0 +1,496 @@
+﻿<UserControl x:Class="PWR.Views.StartStorylineEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1672" Height="941">
+            <!-- Skin Background: Generic_Screen #4 -->
+            <Image Source="{x:Static services:SkinAssets.GenericScreen4Background}"
+                   Width="1672"
+                   Height="941"
+                   Stretch="Fill" />
+
+            <!-- ==================== LEFT PANEL: STORYLINE DETAILS ==================== -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="191"
+                       Text="STORYLINE DETAILS"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="16"
+                       Foreground="#FFFFFF" />
+
+            <!-- Storyline Name -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="245"
+                       Width="136"
+                       Text="Storyline Name"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <TextBox Canvas.Left="382"
+                     Canvas.Top="238"
+                     Width="330"
+                     Height="32"
+                     MaxLength="100"
+                     Style="{StaticResource PwrTextField}"
+                     Text="{Binding StorylineName, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!-- Company -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="289"
+                       Width="136"
+                       Text="Company"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="282"
+                      Width="330"
+                      Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding Companies}"
+                      SelectedValue="{Binding SelectedCompanyUid}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Description -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="332"
+                       Width="136"
+                       Text="Description"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <TextBox Canvas.Left="382"
+                     Canvas.Top="326"
+                     Width="330"
+                     Height="120"
+                     Style="{StaticResource PwrMultilineField}"
+                     Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+            <!-- Storyline Type -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="467"
+                       Width="136"
+                       Text="Storyline Type"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="460"
+                      Width="330"
+                      Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding StorylineTypes}"
+                      SelectedValue="{Binding StorylineType}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Started (Date) -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="511"
+                       Width="136"
+                       Text="Started (Date)"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <DatePicker Canvas.Left="382"
+                        Canvas.Top="504"
+                        Width="330"
+                        Height="32"
+                        Style="{StaticResource PwrDatePicker}"
+                        SelectedDate="{Binding StartDate}" />
+
+            <!-- Heat -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="553"
+                       Width="136"
+                       Text="Heat"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <Slider Canvas.Left="382"
+                    Canvas.Top="548"
+                    Width="278"
+                    Height="28"
+                    Style="{StaticResource PwrSlider}"
+                    Minimum="0"
+                    Maximum="100"
+                    TickFrequency="1"
+                    IsSnapToTickEnabled="True"
+                    Value="{Binding Heat}" />
+            <TextBlock Canvas.Left="666"
+                       Canvas.Top="552"
+                       Width="46"
+                       Text="{Binding HeatText}"
+                       TextAlignment="Right"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       FontWeight="SemiBold"
+                       Foreground="#FFFFFF" />
+
+            <!-- Progression Stage -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="595"
+                       Width="136"
+                       Text="Progression"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="588"
+                      Width="330"
+                      Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding ProgressionStages}"
+                      SelectedValue="{Binding ProgressionStage}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Status -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="639"
+                       Width="136"
+                       Text="Status"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="632"
+                      Width="330"
+                      Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding Statuses}"
+                      SelectedValue="{Binding StorylineStatus}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- Importance -->
+            <TextBlock Canvas.Left="240"
+                       Canvas.Top="683"
+                       Width="136"
+                       Text="Importance"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12.5"
+                       Foreground="#C8C8D2" />
+            <ComboBox Canvas.Left="382"
+                      Canvas.Top="676"
+                      Width="330"
+                      Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding Importances}"
+                      SelectedValue="{Binding Importance}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label" />
+
+            <!-- ==================== RIGHT PANEL: PARTICIPANTS & HEAT GUIDE ==================== -->
+            <TextBlock Canvas.Left="774"
+                       Canvas.Top="191"
+                       Text="PARTICIPANTS &amp; HEAT GUIDE"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="16"
+                       Foreground="#FFFFFF" />
+            <TextBlock Canvas.Left="1140"
+                       Canvas.Top="194"
+                       Width="292"
+                       Text="{Binding ScreenSubtitle}"
+                       TextAlignment="Right"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="11.5"
+                       Foreground="#A8A8B6" />
+
+            <!-- Min Heat Reference Table -->
+            <Border Canvas.Left="774"
+                    Canvas.Top="232"
+                    Width="658"
+                    Height="136"
+                    Background="#141418"
+                    BorderBrush="#2C2C34"
+                    BorderThickness="1"
+                    Padding="12,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="380" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Grid.ColumnSpan="2"
+                               Margin="0,0,0,6"
+                               Text="Minimum heat for a storyline to count as 'hot' at each company size, plus minimum active hot storylines:"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="11"
+                               Foreground="#C8C8D2" />
+
+                    <Grid Grid.Row="1" Grid.Column="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="110" />
+                            <ColumnDefinition Width="125" />
+                            <ColumnDefinition Width="125" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Insignificant" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#E4E4EC" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Min Heat: 15" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Min Active: 1" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Tiny" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#E4E4EC" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="Min Heat: 20" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+                        <TextBlock Grid.Row="1" Grid.Column="2" Text="Min Active: 1" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Small" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#E4E4EC" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Min Heat: 35" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="Min Active: 2" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Medium" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#E4E4EC" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="Min Heat: 50" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+                        <TextBlock Grid.Row="3" Grid.Column="2" Text="Min Active: 2" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Big" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#E4E4EC" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="Min Heat: 65" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+                        <TextBlock Grid.Row="4" Grid.Column="2" Text="Min Active: 3" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Huge" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#E4E4EC" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="Min Heat: 70" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+                        <TextBlock Grid.Row="5" Grid.Column="2" Text="Min Active: 3" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Titanic" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#E4E4EC" />
+                        <TextBlock Grid.Row="6" Grid.Column="1" Text="Min Heat: 70" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+                        <TextBlock Grid.Row="6" Grid.Column="2" Text="Min Active: 3" FontFamily="{StaticResource BodyFont}" FontSize="10.5" Foreground="#B8B8C6" />
+                    </Grid>
+
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="1"
+                               Margin="8,0,0,0"
+                               Text="(Certain products can raise the minimum active hot storylines by +1 or +2 depending on the size of the company.)"
+                               TextWrapping="Wrap"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="10.5"
+                               Foreground="#9A9AA8" />
+                </Grid>
+            </Border>
+
+            <!-- New-Record Notice (Shown Until Storyline Is Saved) -->
+            <Border Canvas.Left="774"
+                    Canvas.Top="384"
+                    Width="658"
+                    Height="96"
+                    Background="#141418"
+                    BorderBrush="#2C2C34"
+                    BorderThickness="1"
+                    Padding="18,16"
+                    Visibility="{Binding IsNewRecord, Converter={StaticResource BoolToVis}}">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="You cannot add workers to this storyline until it has been saved to the database."
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#F0F0F4"
+                               TextWrapping="Wrap" />
+                    <TextBlock Margin="0,6,0,0"
+                               Text="Click SAVE below to create this storyline and unlock the participant editor."
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="11.5"
+                               Foreground="#9A9AA8" />
+                </StackPanel>
+            </Border>
+
+            <!-- Participant Manager (Shown Once Storyline Exists) -->
+            <!-- Left Column: Currently Involved List -->
+            <TextBlock Canvas.Left="774"
+                       Canvas.Top="380"
+                       Text="CURRENTLY INVOLVED"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="12.5"
+                       Foreground="#D8D8E2"
+                       Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <ListBox Canvas.Left="774"
+                     Canvas.Top="402"
+                     Width="294"
+                     Height="216"
+                     Background="#111115"
+                     BorderBrush="#2C2C34"
+                     BorderThickness="1"
+                     Foreground="#F0F0F2"
+                     FontFamily="{StaticResource BodyFont}"
+                     FontSize="12"
+                     ItemsSource="{Binding Participants}"
+                     SelectedItem="{Binding SelectedParticipant}"
+                     DisplayMemberPath="DisplayText"
+                     Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <Button Canvas.Left="774"
+                    Canvas.Top="626"
+                    Width="294"
+                    Height="34"
+                    Content="REMOVE WORKER"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding RemoveParticipantCommand}"
+                    IsEnabled="{Binding HasSelectedParticipant}"
+                    Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <!-- Right Column: Add / Update Worker Form -->
+            <TextBlock Canvas.Left="1084"
+                       Canvas.Top="380"
+                       Text="ADD / EDIT PARTICIPANT"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="12.5"
+                       Foreground="#D8D8E2"
+                       Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <TextBlock Canvas.Left="1084"
+                       Canvas.Top="409"
+                       Width="96"
+                       Text="Worker"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12"
+                       Foreground="#C8C8D2"
+                       Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+            <ComboBox Canvas.Left="1184"
+                      Canvas.Top="402"
+                      Width="248"
+                      Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding Workers}"
+                      SelectedValue="{Binding ParticipantWorkerUid}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label"
+                      Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <TextBlock Canvas.Left="1084"
+                       Canvas.Top="451"
+                       Width="96"
+                       Text="Role Type"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12"
+                       Foreground="#C8C8D2"
+                       Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+            <ComboBox Canvas.Left="1184"
+                      Canvas.Top="444"
+                      Width="248"
+                      Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding Roles}"
+                      SelectedValue="{Binding ParticipantRole}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label"
+                      Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <TextBlock Canvas.Left="1084"
+                       Canvas.Top="493"
+                       Width="96"
+                       Text="Joined (Date)"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12"
+                       Foreground="#C8C8D2"
+                       Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+            <DatePicker Canvas.Left="1184"
+                        Canvas.Top="486"
+                        Width="248"
+                        Height="32"
+                        Style="{StaticResource PwrDatePicker}"
+                        SelectedDate="{Binding ParticipantJoinDate}"
+                        Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <TextBlock Canvas.Left="1084"
+                       Canvas.Top="535"
+                       Width="96"
+                       Text="Success Level"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12"
+                       Foreground="#C8C8D2"
+                       Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+            <ComboBox Canvas.Left="1184"
+                      Canvas.Top="528"
+                      Width="248"
+                      Height="32"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding SuccessLevels}"
+                      SelectedValue="{Binding ParticipantFanSuccess}"
+                      SelectedValuePath="Code"
+                      DisplayMemberPath="Label"
+                      Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <TextBlock Canvas.Left="1084"
+                       Canvas.Top="568"
+                       Width="348"
+                       Text="Kayfabe momentum (-5 humiliated to +5 dominant). Scores of ±4 or ±5 are reserved for extreme storylines."
+                       TextWrapping="Wrap"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="10.5"
+                       Foreground="#9A9AA8"
+                       Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <Button Canvas.Left="1084"
+                    Canvas.Top="626"
+                    Width="348"
+                    Height="34"
+                    Content="ADD / UPDATE WORKER"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding AddOrUpdateParticipantCommand}"
+                    Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <!-- Status Line -->
+            <TextBlock Canvas.Left="774"
+                       Canvas.Top="678"
+                       Width="658"
+                       Height="22"
+                       Text="{Binding Status}"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="11.5"
+                       Foreground="#B8B8C2"
+                       TextTrimming="CharacterEllipsis" />
+
+            <!-- Action Bar -->
+            <Button Canvas.Left="774"
+                    Canvas.Top="706"
+                    Width="120"
+                    Height="36"
+                    Content="DELETE"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding DeleteCommand}"
+                    Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+            <Button Canvas.Left="1034"
+                    Canvas.Top="706"
+                    Width="116"
+                    Height="36"
+                    Content="BACK"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding BackCommand}" />
+
+            <Button Canvas.Left="1162"
+                    Canvas.Top="706"
+                    Width="116"
+                    Height="36"
+                    Content="SAVE"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding SaveCommand}" />
+
+            <Button Canvas.Left="1290"
+                    Canvas.Top="706"
+                    Width="142"
+                    Height="36"
+                    Content="SAVE &amp; CLOSE"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding SaveAndCloseCommand}" />
+        </Canvas>
+    </Viewbox>
+</UserControl>

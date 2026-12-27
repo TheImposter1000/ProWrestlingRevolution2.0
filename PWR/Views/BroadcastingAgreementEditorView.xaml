@@ -1,0 +1,267 @@
+﻿<UserControl x:Class="PWR.Views.BroadcastingAgreementEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:BroadcastingAgreementDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: BroadcastingAgreement_Editor.png -->
+        <Image Source="{x:Static services:SkinAssets.BroadcastingAgreementEditorBackground}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- =============================================================== -->
+        <!-- TOP PANEL: BROADCASTING AGREEMENT — IDENTITY                    -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="40"
+                   Width="640"
+                   Height="24"
+                   Text="BROADCASTING AGREEMENT — IDENTITY"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="16"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="1180"
+                   Canvas.Top="42"
+                   Width="440"
+                   Height="20"
+                   Text="{Binding ScreenSubtitle}"
+                   TextAlignment="Right"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6" />
+
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="100"
+                   Width="106"
+                   Height="22"
+                   Text="Record Name"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <TextBox Canvas.Left="160"
+                 Canvas.Top="92"
+                 Width="380"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding RecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="566"
+                   Canvas.Top="100"
+                   Width="78"
+                   Height="22"
+                   Text="Company"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="650"
+                  Canvas.Top="92"
+                  Width="416"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValue="{Binding SelectedCompanyUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1092"
+                   Canvas.Top="100"
+                   Width="94"
+                   Height="22"
+                   Text="Broadcaster"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1192"
+                  Canvas.Top="92"
+                  Width="422"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Broadcasters}"
+                  SelectedValue="{Binding SelectedBroadcasterUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-LEFT PANEL: SCHEDULE, FINANCIALS & QUALITY               -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="179"
+                   Width="520"
+                   Height="24"
+                   Text="SCHEDULE, FINANCIALS &amp; QUALITY"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="238" Width="164" Height="22" Text="TV Show" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="226" Canvas.Top="232" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TVShows}" SelectedValue="{Binding SelectedTVShowUid, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="300" Width="164" Height="22" Text="Purpose" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="226" Canvas.Top="294" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding PurposeOptions}" SelectedValue="{Binding Purpose, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="362" Width="164" Height="22" Text="Time Slot" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="226" Canvas.Top="356" Width="574" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TimeSlotOptions}" SelectedValue="{Binding TimeSlot, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="424" Width="164" Height="22" Text="Expires (Months)" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="226" Canvas.Top="418" Width="210" Height="34" Text="{Binding Expires, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="486" Width="164" Height="22" Text="Shows Left" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="226" Canvas.Top="480" Width="210" Height="34" Text="{Binding ShowsLeft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="548" Width="164" Height="22" Text="Company Pays ($)" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="226" Canvas.Top="542" Width="210" Height="34" Text="{Binding CompanyPays, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="610" Width="164" Height="22" Text="Broadcaster Pays ($)" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="226" Canvas.Top="604" Width="210" Height="34" Text="{Binding BroadcasterPays, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="672" Width="164" Height="22" Text="Revenue Split %" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="226" Canvas.Top="666" Width="210" Height="34" Text="{Binding RevenueSplit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="734" Width="164" Height="22" Text="Minimum Quality" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="226" Canvas.Top="728" Width="210" Height="34" Text="{Binding MinimumQuality, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="54" Canvas.Top="796" Width="164" Height="22" Text="Tour Highlights" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <CheckBox Canvas.Left="226"
+                  Canvas.Top="792"
+                  Width="540"
+                  Height="28"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Broadcast functions as a tour highlights package"
+                  IsChecked="{Binding TourHighlights, Mode=TwoWay}" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-RIGHT PANEL: TERRITORIAL EXCLUSIVITY                     -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="863"
+                   Canvas.Top="179"
+                   Width="520"
+                   Height="24"
+                   Text="TERRITORIAL EXCLUSIVITY"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="868"
+                   Canvas.Top="236"
+                   Width="360"
+                   Height="20"
+                   Text="MASTER EXCLUSIVITY RULES"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="12"
+                   Foreground="#C62828" />
+
+        <CheckBox Canvas.Left="868"
+                  Canvas.Top="268"
+                  Width="680"
+                  Height="28"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Exclusive Across All Coverage"
+                  IsChecked="{Binding ExclusiveAllCoverage, Mode=TwoWay}" />
+
+        <CheckBox Canvas.Left="868"
+                  Canvas.Top="314"
+                  Width="680"
+                  Height="28"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Own Broadcaster Exception (Allow company-owned network)"
+                  IsChecked="{Binding OwnBroadcasterException, Mode=TwoWay}" />
+
+        <Border Canvas.Left="868"
+                Canvas.Top="362"
+                Width="746"
+                Height="1"
+                Background="#262832" />
+
+        <TextBlock Canvas.Left="868"
+                   Canvas.Top="384"
+                   Width="360"
+                   Height="20"
+                   Text="EXCLUSIVE GAME AREAS (11)"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="12"
+                   Foreground="#C62828" />
+
+        <!-- Left Game Areas Column (6) -->
+        <CheckBox Canvas.Left="868" Canvas.Top="418" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="United States" IsChecked="{Binding ExclusiveUnitedStates, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="868" Canvas.Top="480" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="Canada" IsChecked="{Binding ExclusiveCanada, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="868" Canvas.Top="542" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="Mexico" IsChecked="{Binding ExclusiveMexico, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="868" Canvas.Top="604" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="British Isles" IsChecked="{Binding ExclusiveBritishIsles, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="868" Canvas.Top="666" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="Europe" IsChecked="{Binding ExclusiveEurope, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="868" Canvas.Top="728" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="Japan" IsChecked="{Binding ExclusiveJapan, Mode=TwoWay}" />
+
+        <!-- Right Game Areas Column (5) -->
+        <CheckBox Canvas.Left="1254" Canvas.Top="418" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="India" IsChecked="{Binding ExclusiveIndia, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1254" Canvas.Top="480" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="Oceania" IsChecked="{Binding ExclusiveOceania, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1254" Canvas.Top="542" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="South America" IsChecked="{Binding ExclusiveSouthAmerica, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1254" Canvas.Top="604" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="Africa" IsChecked="{Binding ExclusiveAfrica, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1254" Canvas.Top="666" Width="340" Height="28" Style="{StaticResource PwrCheckBox}" Content="Continental Asia" IsChecked="{Binding ExclusiveContinentalAsia, Mode=TwoWay}" />
+
+        <!-- Status Line -->
+        <TextBlock Canvas.Left="868"
+                   Canvas.Top="804"
+                   Width="746"
+                   Height="20"
+                   Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6"
+                   TextTrimming="CharacterEllipsis" />
+
+        <!-- Action Bar -->
+        <Button Canvas.Left="868"
+                Canvas.Top="848"
+                Width="120"
+                Height="36"
+                Content="DELETE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}"
+                Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+        <Button Canvas.Left="1158"
+                Canvas.Top="848"
+                Width="130"
+                Height="36"
+                Content="CANCEL"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}" />
+
+        <Button Canvas.Left="1300"
+                Canvas.Top="848"
+                Width="148"
+                Height="36"
+                Content="SAVE &amp; NEW"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1460"
+                Canvas.Top="848"
+                Width="154"
+                Height="36"
+                Content="SAVE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

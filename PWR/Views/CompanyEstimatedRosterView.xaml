@@ -1,0 +1,103 @@
+﻿<UserControl x:Class="PWR.Views.CompanyEstimatedRosterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="#F1F2F3"
+             FontFamily="{StaticResource BodyFont}"
+             UseLayoutRounding="True">
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <Image Source="{x:Static services:SkinAssets.GenericScreen3Background}"
+               Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
+               Stretch="Fill" IsHitTestVisible="False"/>
+
+        <!-- Panel Header -->
+        <TextBlock Canvas.Left="174" Canvas.Top="120" Width="1440" Height="28"
+                   Text="ESTIMATED ROSTER"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="20" FontWeight="SemiBold" Foreground="#F2F3F5"/>
+
+        <!-- Top Intro Explanation -->
+        <TextBlock Canvas.Left="160" Canvas.Top="173" Width="1347" Height="74"
+                   Text="{Binding SummaryIntro}"
+                   FontSize="14" Foreground="#E4E6EC" TextWrapping="Wrap" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+        <!-- Company Size & Product Summary Strip -->
+
+        <!-- 5 Table Column Headers -->
+        <TextBlock Canvas.Left="224" Canvas.Top="270" Width="340" Height="26"
+                   Text="ROSTER POSITION"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="17" Foreground="#F2C96B"/>
+        <TextBlock Canvas.Left="564" Canvas.Top="270" Width="220" Height="26"
+                   Text="MINIMUM AMOUNT" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="17" Foreground="#F2C96B"/>
+        <TextBlock Canvas.Left="784" Canvas.Top="270" Width="220" Height="26"
+                   Text="MAXIMUM AMOUNT" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="17" Foreground="#F2C96B"/>
+        <TextBlock Canvas.Left="1004" Canvas.Top="270" Width="220" Height="26"
+                   Text="CURRENT AMOUNT" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="17" Foreground="#F2C96B"/>
+        <TextBlock Canvas.Left="1224" Canvas.Top="270" Width="200" Height="26"
+                   Text="BALANCE" TextAlignment="Center"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="17" Foreground="#F2C96B"/>
+
+        <!-- Roster Breakdown Rows -->
+        <ItemsControl Canvas.Left="224" Canvas.Top="306" Width="1200" Height="330"
+                      ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="#262832" BorderThickness="0,0,0,1" Height="38">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="340"/>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding Position}"
+                                       VerticalAlignment="Center" FontSize="15" Foreground="#F1F2F3"/>
+                            <TextBlock Grid.Column="1" Text="{Binding MinimumText}"
+                                       VerticalAlignment="Center" TextAlignment="Center" FontSize="15" Foreground="#E4E6EC"/>
+                            <TextBlock Grid.Column="2" Text="{Binding MaximumText}"
+                                       VerticalAlignment="Center" TextAlignment="Center" FontSize="15" Foreground="#E4E6EC"/>
+                            <TextBlock Grid.Column="3" Text="{Binding CurrentText}"
+                                       VerticalAlignment="Center" TextAlignment="Center" FontSize="15" Foreground="#E4E6EC"/>
+                            <TextBlock Grid.Column="4" Text="{Binding BalanceText}"
+                                       VerticalAlignment="Center" TextAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                                       Foreground="{Binding BalanceBrushHex}"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Bottom Explanatory Notes -->
+        <TextBlock Canvas.Left="160" Canvas.Top="680" Width="1347" Height="64"
+                   Text="Please be sure to note that the Maximum Amount does NOT mean that the company will release / fire workers if they go above this amount. The Maximum Amount only comes into play in specific circumstances - such as if the company is financially struggling or a new owner is explicitly giving the roster an overhaul - and then would result in releases. Under normal circumstances, a financially healthy company can go well in excess of the stated Maximum Amount without it causing any effects."
+                   FontSize="13" Foreground="#C8CCD4" TextWrapping="Wrap" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+        <TextBlock Canvas.Left="160" Canvas.Top="744" Width="1347" Height="24"
+                   Text="Only employees with the Wrestler position count towards the Current Amount total for wrestling positions; those who are only set as Occasional Wrestler are not counted."
+                   FontSize="13" Foreground="#C8CCD4" TextWrapping="Wrap" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+        <TextBlock Canvas.Left="160" Canvas.Top="778" Width="1328" Height="24"
+                   Text="Additionally, please be aware that celebrities do not count towards any of the Current Amount figures as they are not considered part of the roster for hiring or firing purposes."
+                   FontSize="13" Foreground="#C8CCD4" TextWrapping="Wrap" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+        <!-- Bottom Action Bar -->
+        <Button Canvas.Left="48" Canvas.Top="852" Width="170" Height="40"
+                Content="BACK" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}"/>
+
+        <TextBlock Canvas.Left="236" Canvas.Top="858" Width="1040" Height="28"
+                   Text="{Binding Status}" FontSize="13" Foreground="#C8CCD4"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+
+        <Button Canvas.Left="1318" Canvas.Top="852" Width="170" Height="40"
+                Content="REFRESH" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding RefreshCommand}"/>
+    </Canvas>
+</UserControl>

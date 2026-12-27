@@ -7,6 +7,7 @@ using PWR.Services;
 using PWR.Database;
 using PWR.Validation;
 using PWR.Editor;
+using PWR.Views;
 
 namespace PWR.ViewModels;
 
@@ -237,11 +238,13 @@ public static class WorkerGeneralLayout
 
 public sealed class WorkerGeneralViewModel : ViewModelBase
 {
+    private readonly string _databasePath;
     private readonly WorkerGeneralDatabaseService _database;
     private readonly Action _back;
     private readonly Action _saved;
     public ICommand BackCommand { get; }
     public ICommand SaveCommand { get; }
+    public ICommand SuggestNameCommand { get; }
     public Action<string>? NavigateSection { get; set; }
     public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
     private readonly Dictionary<string, WorkerGeneralField> _fields;
@@ -334,10 +337,12 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
 
     public WorkerGeneralViewModel(string databasePath, object? workerUid, Action back, Action saved)
     {
+        _databasePath = databasePath;
         _back = back;
         _saved = saved;
         BackCommand = new RelayCommand(() => _back());
         SaveCommand = new RelayCommand(() => { if (TrySave()) _saved(); });
+        SuggestNameCommand = new RelayCommand(SuggestName);
         Navigation = WorkerSectionCatalog.Sections
             .Select(section => new WorkerEditorNavigationItem(
                 section.Key, section.Label,
@@ -363,6 +368,42 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         _fields = new[] { Personal, Background, Physical, Health, Roles, Status, StatusStorage, Locations, Languages, Other }
             .SelectMany(group => group).ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
         Load();
+    }
+
+    private void SuggestName()
+    {
+        try
+        {
+            var isFemale = false;
+            if (_fields.TryGetValue("Gender", out var genderField))
+            {
+                var label = genderField.CodeOptions.FirstOrDefault(o => o.Code == genderField.SelectedCode)?.Label ?? genderField.Text;
+                isFemale = label.Contains("Female", StringComparison.OrdinalIgnoreCase)
+                    || genderField.SelectedCode == 2;
+            }
+
+            string? nationalityLabel = null;
+            if (_fields.TryGetValue("Nationality", out var natField))
+            {
+                nationalityLabel = natField.CodeOptions.FirstOrDefault(o => o.Code == natField.SelectedCode)?.Label ?? natField.Text;
+            }
+
+            var current = _fields.TryGetValue("Name", out var nameField) ? nameField.Text : null;
+            var suggested = NameSuggestionService.SuggestWorkerName(_databasePath, isFemale, nationalityLabel, current);
+            if (string.IsNullOrWhiteSpace(suggested))
+            {
+                PwrMessageBox.ShowMessage("No Worker Names are stored in this database yet. Add entries in the Worker Names section first.", "Suggest Name");
+                return;
+            }
+
+            if (nameField is not null) nameField.Text = suggested;
+            if (_fields.TryGetValue("Short Name", out var shortField) && string.IsNullOrWhiteSpace(shortField.Text))
+                shortField.Text = suggested;
+        }
+        catch (Exception ex)
+        {
+            PwrMessageBox.ShowError("Unable to suggest a worker name.\n\n" + ex.Message, "Suggest Name");
+        }
     }
 
     private void Load()

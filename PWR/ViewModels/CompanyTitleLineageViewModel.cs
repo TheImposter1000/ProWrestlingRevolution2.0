@@ -83,10 +83,6 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
     private bool _isDirty;
     private string _status = "";
 
-    public string NavigationButtonLabel => "COMPANY SECTIONS";
-    public Action<string>? NavigateSection { get; set; }
-    public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
-
     public IReadOnlyList<WorkerOption> BeltOptions { get => _beltOptions; private set => Set(ref _beltOptions, value); }
     public IReadOnlyList<WorkerOption> WorkerOptions { get => _workerOptions; private set => Set(ref _workerOptions, value); }
     public IReadOnlyList<int> OrderOptions { get => _orderOptions; private set => Set(ref _orderOptions, value); }
@@ -205,10 +201,6 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
         _databasePath = AccessDatabaseService.ValidateMdbPath(databasePath);
         _companyUid = companyUid;
         _back = back;
-
-        Navigation = CompanySectionCatalog.Sections
-            .Select(s => new WorkerEditorNavigationItem(s.Key, s.Label, new RelayCommand(() => NavigateTo(s.Key))))
-            .ToArray();
 
         AutoRecordNameCommand = new RelayCommand(AutoGenerateRecordName);
         AutoHolder1NameCommand = new RelayCommand(() => AutoFillHolderName(1));
@@ -409,10 +401,8 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
         Status = $"New lineage entry #{_orderNumber} for {GetBeltName(_selectedBeltUid)}.";
     }
 
-    private void AutoGenerateRecordName()
-    {
+    private void AutoGenerateRecordName() =>
         RecordName = BuildDefaultRecordName(SelectedBeltUid, OrderNumber);
-    }
 
     private string BuildDefaultRecordName(int beltUid, int order) =>
         $"{GetBeltName(beltUid)}{order:000}";
@@ -569,13 +559,13 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
         }
     }
 
-    private void NavigateTo(string key)
+    public void SelectRecordName(string? recordName)
     {
-        if (key.Equals("titlelineage", StringComparison.OrdinalIgnoreCase) ||
-            key.Equals("lineage", StringComparison.OrdinalIgnoreCase))
-            return;
-        if (_isDirty && !ConfirmDiscard()) return;
-        NavigateSection?.Invoke(key);
+        if (string.IsNullOrWhiteSpace(recordName)) return;
+        var match = History.FirstOrDefault(e =>
+            e.RecordName.Equals(recordName, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+            SelectedHistoryItem = match;
     }
 
     private void GoBack()

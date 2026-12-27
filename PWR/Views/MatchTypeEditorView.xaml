@@ -1,0 +1,373 @@
+﻿<UserControl x:Class="PWR.Views.MatchTypeEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:svc="clr-namespace:PWR.Services"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             xmlns:local="clr-namespace:PWR.Views"
+             mc:Ignorable="d"
+             Width="1672"
+             Height="941"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=vm:MatchTypeDesignData, IsDesignTimeCreatable=True}"
+             FontFamily="{StaticResource BodyFont}"
+             Foreground="#F2F4F8">
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+
+        <!-- Custom Skin Background -->
+        <Image Source="{Binding Source={x:Static svc:SkinAssets.MatchTypesEditorBackground}}"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- ========================================================= -->
+        <!-- TOP FULL-WIDTH PANEL (x=28..1643, y=31..211)              -->
+        <!-- ========================================================= -->
+        <TextBlock Canvas.Left="50"
+                   Canvas.Top="38"
+                   Text="MATCH TYPES EDITOR"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="17"
+                   FontWeight="Bold"
+                   Foreground="#F5F7FA" />
+
+        <TextBlock Canvas.Left="280"
+                   Canvas.Top="41"
+                   Text="{Binding ScreenSubtitle}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#C9CDD6" />
+
+        <!-- Top Action Buttons -->
+        <Button Canvas.Left="1044"
+                Canvas.Top="34"
+                Width="150"
+                Height="28"
+                Content="Save &amp; Close"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveCommand}" />
+
+        <Button Canvas.Left="1202"
+                Canvas.Top="34"
+                Width="160"
+                Height="28"
+                Content="Save &amp; New"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1370"
+                Canvas.Top="34"
+                Width="124"
+                Height="28"
+                Content="Delete"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}" />
+
+        <Button Canvas.Left="1502"
+                Canvas.Top="34"
+                Width="124"
+                Height="28"
+                Content="Back"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}" />
+
+        <!-- Top Left: Record Name & Match Name -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="78"
+                   Text="RECORD NAME (DATABASE LIST)"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <TextBox Canvas.Left="48"
+                 Canvas.Top="96"
+                 Width="582"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding RecordName, UpdateSourceTrigger=PropertyChanged}" />
+
+        <Button Canvas.Left="638"
+                Canvas.Top="96"
+                Width="112"
+                Height="34"
+                Content="Auto-Fill"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding AutoNameCommand}" />
+
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="138"
+                   Text="IN-GAME MATCH NAME"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <TextBox Canvas.Left="48"
+                 Canvas.Top="156"
+                 Width="702"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding MatchName, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Top Right: Description -->
+        <TextBlock Canvas.Left="778"
+                   Canvas.Top="78"
+                   Text="MATCH DESCRIPTION &amp; NOTES"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#A9B0BE" />
+
+        <TextBox Canvas.Left="778"
+                 Canvas.Top="96"
+                 Width="844"
+                 Height="94"
+                 Style="{StaticResource PwrMultilineField}"
+                 Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM-LEFT PANEL: CORE SETTINGS (x=28..507, y=229..912)  -->
+        <!-- ========================================================= -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="236"
+                   Text="CORE SETTINGS, TIMING &amp; FLAGS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="14"
+                   FontWeight="Bold"
+                   Foreground="#F5F7FA" />
+
+        <TextBlock Canvas.Left="46" Canvas.Top="278" Text="MATCH FORMAT" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <ComboBox Canvas.Left="46" Canvas.Top="296" Width="216" Height="34" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding MatchFormatOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding MatchType}" />
+
+        <TextBlock Canvas.Left="274" Canvas.Top="278" Text="MATCH PRESTIGE" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <ComboBox Canvas.Left="274" Canvas.Top="296" Width="216" Height="34" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding MatchPrestigeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding MatchPrestige}" />
+
+        <TextBlock Canvas.Left="46" Canvas.Top="342" Text="MIN COMPANY SIZE" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <ComboBox Canvas.Left="46" Canvas.Top="360" Width="216" Height="34" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding MinCompanySizeOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding MinCompanySize}" />
+
+        <TextBlock Canvas.Left="274" Canvas.Top="342" Text="MATCH HELD" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <ComboBox Canvas.Left="274" Canvas.Top="360" Width="216" Height="34" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding MatchHeldOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding MatchHeld}" />
+
+        <TextBlock Canvas.Left="46" Canvas.Top="406" Text="ENTRANCES" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <ComboBox Canvas.Left="46" Canvas.Top="424" Width="216" Height="34" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding MatchEntrancesOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding MatchEntrances}" />
+
+        <TextBlock Canvas.Left="274" Canvas.Top="406" Text="MATCH RULES" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <ComboBox Canvas.Left="274" Canvas.Top="424" Width="216" Height="34" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding MatchRulesOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding MatchRules}" />
+
+        <TextBlock Canvas.Left="46" Canvas.Top="470" Text="INJURY RISK" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <ComboBox Canvas.Left="46" Canvas.Top="488" Width="216" Height="34" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding RiskOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding InjuryRisk}" />
+
+        <TextBlock Canvas.Left="274" Canvas.Top="470" Text="CONTENT RISK" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <ComboBox Canvas.Left="274" Canvas.Top="488" Width="216" Height="34" Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding RiskOptions}" DisplayMemberPath="Label" SelectedValuePath="Code" SelectedValue="{Binding ContentRisk}" />
+
+        <!-- Timing Fields -->
+        <TextBlock Canvas.Left="46" Canvas.Top="538" Text="NON-WREST. (MIN)" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <local:WorkerNumberField Canvas.Left="46" Canvas.Top="556" Width="138" Height="34" Minimum="0" Maximum="60"
+                                 Text="{Binding NonWrestlingTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="199" Canvas.Top="538" Text="MIN TIME (MIN)" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <local:WorkerNumberField Canvas.Left="199" Canvas.Top="556" Width="138" Height="34" Minimum="1" Maximum="180"
+                                 Text="{Binding MinimumTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="352" Canvas.Top="538" Text="MAX TIME (MIN)" FontSize="11" FontWeight="SemiBold" Foreground="#A9B0BE" />
+        <local:WorkerNumberField Canvas.Left="352" Canvas.Top="556" Width="138" Height="34" Minimum="1" Maximum="180"
+                                 Text="{Binding MaximumTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Core Match Flags -->
+        <Border Canvas.Left="46"
+                Canvas.Top="612"
+                Width="444"
+                Height="214"
+                Background="#171A21"
+                BorderBrush="#323844"
+                BorderThickness="1"
+                CornerRadius="4" />
+
+        <TextBlock Canvas.Left="64"
+                   Canvas.Top="628"
+                   Text="MATCH CLASSIFICATION FLAGS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="12"
+                   FontWeight="Bold"
+                   Foreground="#D9DEE8" />
+
+        <CheckBox Canvas.Left="64" Canvas.Top="660" Style="{StaticResource PwrCheckBox}" Content="Has Name Value" FontSize="13.5" FontWeight="SemiBold" IsChecked="{Binding HasNameValue}" />
+        <TextBlock Canvas.Left="92" Canvas.Top="684" Width="380" Text="Draws extra buzz and marquee prestige from the match name itself." FontSize="11.5" Foreground="#9AA2B2" TextWrapping="Wrap" />
+
+        <CheckBox Canvas.Left="64" Canvas.Top="714" Style="{StaticResource PwrCheckBox}" Content="Default Match" FontSize="13.5" FontWeight="SemiBold" IsChecked="{Binding DefaultMatch}" />
+        <TextBlock Canvas.Left="92" Canvas.Top="738" Width="380" Text="Available by default to promotions without custom match unlocks." FontSize="11.5" Foreground="#9AA2B2" TextWrapping="Wrap" />
+
+        <CheckBox Canvas.Left="64" Canvas.Top="768" Style="{StaticResource PwrCheckBox}" Content="Basic Match" FontSize="13.5" FontWeight="SemiBold" IsChecked="{Binding BasicMatch}" />
+        <TextBlock Canvas.Left="92" Canvas.Top="792" Width="380" Text="Treated as a standard wrestling match with no specialty gimmick penalty." FontSize="11.5" Foreground="#9AA2B2" TextWrapping="Wrap" />
+
+        <!-- Status Bar -->
+        <Border Canvas.Left="46"
+                Canvas.Top="848"
+                Width="444"
+                Height="46"
+                Background="#14171D"
+                BorderBrush="#2E3440"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="12,0">
+            <TextBlock VerticalAlignment="Center"
+                       Text="{Binding Status}"
+                       FontSize="12"
+                       Foreground="#C5CBD6"
+                       TextTrimming="CharacterEllipsis" />
+        </Border>
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM-CENTER PANEL: 28 EQUIPMENT (x=522..1081, y=229..912) -->
+        <!-- ========================================================= -->
+        <TextBlock Canvas.Left="542"
+                   Canvas.Top="236"
+                   Text="EQUIPMENT &amp; STIPULATIONS (28)"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="14"
+                   FontWeight="Bold"
+                   Foreground="#F5F7FA" />
+
+        <Button Canvas.Left="968"
+                Canvas.Top="233"
+                Width="96"
+                Height="26"
+                Content="Clear All"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding ClearEquipmentCommand}" />
+
+        <!-- Column 1 (14 flags) -->
+        <CheckBox Canvas.Left="546" Canvas.Top="282" Style="{StaticResource PwrCheckBox}" Content="Steel Cage" FontSize="13" IsChecked="{Binding SteelCage}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="320" Style="{StaticResource PwrCheckBox}" Content="Steel Cell" FontSize="13" IsChecked="{Binding SteelCell}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="358" Style="{StaticResource PwrCheckBox}" Content="Steel Chamber" FontSize="13" IsChecked="{Binding SteelChamber}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="396" Style="{StaticResource PwrCheckBox}" Content="Tables" FontSize="13" IsChecked="{Binding Tables}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="434" Style="{StaticResource PwrCheckBox}" Content="Ladders" FontSize="13" IsChecked="{Binding Ladders}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="472" Style="{StaticResource PwrCheckBox}" Content="Overhead Wires" FontSize="13" IsChecked="{Binding OverheadWires}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="510" Style="{StaticResource PwrCheckBox}" Content="Pole" FontSize="13" IsChecked="{Binding Pole}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="548" Style="{StaticResource PwrCheckBox}" Content="Barbed Wire" FontSize="13" IsChecked="{Binding BarbedWire}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="586" Style="{StaticResource PwrCheckBox}" Content="Scaffold" FontSize="13" IsChecked="{Binding Scaffold}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="624" Style="{StaticResource PwrCheckBox}" Content="Fire" FontSize="13" IsChecked="{Binding Fire}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="662" Style="{StaticResource PwrCheckBox}" Content="Trapping Item" FontSize="13" IsChecked="{Binding TrappingItem}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="700" Style="{StaticResource PwrCheckBox}" Content="Light Tubes" FontSize="13" IsChecked="{Binding LightTubes}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="738" Style="{StaticResource PwrCheckBox}" Content="Bed Of Nails" FontSize="13" IsChecked="{Binding BedOfNails}" />
+        <CheckBox Canvas.Left="546" Canvas.Top="776" Style="{StaticResource PwrCheckBox}" Content="Thumbtacks" FontSize="13" IsChecked="{Binding Thumbtacks}" />
+
+        <!-- Column 2 (14 flags) -->
+        <CheckBox Canvas.Left="812" Canvas.Top="282" Style="{StaticResource PwrCheckBox}" Content="Barbed Wire Cage" FontSize="13" IsChecked="{Binding BarbedWireCage}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="320" Style="{StaticResource PwrCheckBox}" Content="Barbed Wire Boards" FontSize="13" IsChecked="{Binding BarbedWireBoards}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="358" Style="{StaticResource PwrCheckBox}" Content="Weapons" FontSize="13" IsChecked="{Binding Weapons}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="396" Style="{StaticResource PwrCheckBox}" Content="Glass" FontSize="13" IsChecked="{Binding Glass}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="434" Style="{StaticResource PwrCheckBox}" Content="Explosives" FontSize="13" IsChecked="{Binding Explosives}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="472" Style="{StaticResource PwrCheckBox}" Content="Strap / Chain" FontSize="13" IsChecked="{Binding StrapChain}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="510" Style="{StaticResource PwrCheckBox}" Content="Double Ring" FontSize="13" IsChecked="{Binding DoubleRing}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="548" Style="{StaticResource PwrCheckBox}" Content="Triple Ring" FontSize="13" IsChecked="{Binding TripleRing}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="586" Style="{StaticResource PwrCheckBox}" Content="Steel Chain" FontSize="13" IsChecked="{Binding SteelChain}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="624" Style="{StaticResource PwrCheckBox}" Content="Electrified Cage" FontSize="13" IsChecked="{Binding ElectrifiedCage}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="662" Style="{StaticResource PwrCheckBox}" Content="No Ropes" FontSize="13" IsChecked="{Binding NoRopes}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="700" Style="{StaticResource PwrCheckBox}" Content="Weapons Cage" FontSize="13" IsChecked="{Binding WeaponsCage}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="738" Style="{StaticResource PwrCheckBox}" Content="Shark Cage" FontSize="13" IsChecked="{Binding SharkCage}" />
+        <CheckBox Canvas.Left="812" Canvas.Top="776" Style="{StaticResource PwrCheckBox}" Content="Lumberjacks" FontSize="13" IsChecked="{Binding Lumberjacks}" />
+
+        <!-- Equipment Count Bar -->
+        <Border Canvas.Left="542"
+                Canvas.Top="848"
+                Width="522"
+                Height="46"
+                Background="#181B22"
+                BorderBrush="#343A46"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="14,0">
+            <TextBlock VerticalAlignment="Center"
+                       Text="{Binding EquipmentCountText}"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="#E6EAF2" />
+        </Border>
+
+        <!-- ========================================================= -->
+        <!-- BOTTOM-RIGHT PANEL: 22 VICTORY (x=1096..1643, y=229..912) -->
+        <!-- ========================================================= -->
+        <TextBlock Canvas.Left="1116"
+                   Canvas.Top="236"
+                   Text="VICTORY CONDITIONS (22)"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="14"
+                   FontWeight="Bold"
+                   Foreground="#F5F7FA" />
+
+        <Button Canvas.Left="1416"
+                Canvas.Top="233"
+                Width="104"
+                Height="26"
+                Content="Standard"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding StandardVictoryCommand}" />
+
+        <Button Canvas.Left="1528"
+                Canvas.Top="233"
+                Width="96"
+                Height="26"
+                Content="Clear All"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding ClearVictoryCommand}" />
+
+        <!-- Column 1 (11 flags) -->
+        <CheckBox Canvas.Left="1120" Canvas.Top="286" Style="{StaticResource PwrCheckBox}" Content="Pinfall" FontSize="13" IsChecked="{Binding Pinfall}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="332" Style="{StaticResource PwrCheckBox}" Content="Submission" FontSize="13" IsChecked="{Binding Submission}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="378" Style="{StaticResource PwrCheckBox}" Content="Count Out" FontSize="13" IsChecked="{Binding CountOut}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="424" Style="{StaticResource PwrCheckBox}" Content="Disqualification" FontSize="13" IsChecked="{Binding Disqualification}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="470" Style="{StaticResource PwrCheckBox}" Content="Time Limit" FontSize="13" IsChecked="{Binding TimeLimit}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="516" Style="{StaticResource PwrCheckBox}" Content="Referee Stoppage" FontSize="13" IsChecked="{Binding Stoppage}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="562" Style="{StaticResource PwrCheckBox}" Content="Table Break" FontSize="13" IsChecked="{Binding TableBreak}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="608" Style="{StaticResource PwrCheckBox}" Content="Item Retrieval" FontSize="13" IsChecked="{Binding ItemRetrieval}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="654" Style="{StaticResource PwrCheckBox}" Content="Cage Escape" FontSize="13" IsChecked="{Binding CageEscape}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="700" Style="{StaticResource PwrCheckBox}" Content="Throw From Ring" FontSize="13" IsChecked="{Binding ThrowFromRing}" />
+        <CheckBox Canvas.Left="1120" Canvas.Top="746" Style="{StaticResource PwrCheckBox}" Content="First Blood" FontSize="13" IsChecked="{Binding FirstBlood}" />
+
+        <!-- Column 2 (11 flags) -->
+        <CheckBox Canvas.Left="1376" Canvas.Top="286" Style="{StaticResource PwrCheckBox}" Content="Trap Within Item" FontSize="13" IsChecked="{Binding TrapWithinItem}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="332" Style="{StaticResource PwrCheckBox}" Content="Strip" FontSize="13" IsChecked="{Binding Strip}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="378" Style="{StaticResource PwrCheckBox}" Content="Ten Count" FontSize="13" IsChecked="{Binding TenCount}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="424" Style="{StaticResource PwrCheckBox}" Content="10-Count After Pinfall" FontSize="13" IsChecked="{Binding TenCountFollowingPinfall}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="470" Style="{StaticResource PwrCheckBox}" Content="Throw From Scaffold" FontSize="13" IsChecked="{Binding ThrowFromScaffold}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="516" Style="{StaticResource PwrCheckBox}" Content="Knock Out" FontSize="13" IsChecked="{Binding KnockOut}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="562" Style="{StaticResource PwrCheckBox}" Content="Set On Fire" FontSize="13" IsChecked="{Binding SetOnFire}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="608" Style="{StaticResource PwrCheckBox}" Content="Touch Each Corner" FontSize="13" IsChecked="{Binding TouchEachCorner}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="654" Style="{StaticResource PwrCheckBox}" Content="Surrender / I Quit" FontSize="13" IsChecked="{Binding Surrender}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="700" Style="{StaticResource PwrCheckBox}" Content="Judges Decision" FontSize="13" IsChecked="{Binding JudgesDecision}" />
+        <CheckBox Canvas.Left="1376" Canvas.Top="746" Style="{StaticResource PwrCheckBox}" Content="Cross Finish Line" FontSize="13" IsChecked="{Binding CrossFinishLine}" />
+
+        <!-- Victory Count Bar -->
+        <Border Canvas.Left="1116"
+                Canvas.Top="848"
+                Width="510"
+                Height="46"
+                Background="#181B22"
+                BorderBrush="#343A46"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="14,0">
+            <TextBlock VerticalAlignment="Center"
+                       Text="{Binding VictoryCountText}"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="#E6EAF2" />
+        </Border>
+
+    </Canvas>
+</UserControl>

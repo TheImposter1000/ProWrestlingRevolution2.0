@@ -1,0 +1,168 @@
+﻿<UserControl x:Class="PWR.Views.OnThisDayEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:svc="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             Width="1672"
+             Height="941"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=local:OnThisDayDesignData, IsDesignTimeCreatable=True}">
+
+    <UserControl.Resources>
+        <Style x:Key="PanelHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#F3F5F8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="SubHeader" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#C82834"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#E2E6ED"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="CrimsonActionButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Background" Value="#A81E2B"/>
+            <Setter Property="BorderBrush" Value="#E03142"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+
+        <!-- Generic_Screen #2 Background -->
+        <Image Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False"
+               Source="{Binding Source={x:Static svc:SkinAssets.GenericScreen2Background}}"/>
+
+        <!-- Panel Header (x=376..1295, y=190..229) -->
+        <TextBlock Canvas.Left="404"
+                   Canvas.Top="200"
+                   Style="{StaticResource PanelHeader}"
+                   Text="ON THIS DAY — HISTORICAL ENTRY"/>
+
+        <!-- Row 1: Record Name + Auto-Name -->
+        <TextBlock Canvas.Left="408" Canvas.Top="258" Style="{StaticResource FieldLabel}" Text="Record Name"/>
+        <TextBox Canvas.Left="548"
+                 Canvas.Top="252"
+                 Width="574"
+                 Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding RecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <Button Canvas.Left="1134"
+                Canvas.Top="252"
+                Width="132"
+                Height="32"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Auto-Name"
+                Command="{Binding AutoNameCommand}"/>
+
+        <!-- Row 2: Category | Historical Date -->
+        <TextBlock Canvas.Left="408" Canvas.Top="308" Style="{StaticResource FieldLabel}" Text="Category"/>
+        <ComboBox Canvas.Left="548"
+                  Canvas.Top="302"
+                  Width="318"
+                  Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding CategoryOptions}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  SelectedValue="{Binding Category, Mode=TwoWay}"/>
+
+        <TextBlock Canvas.Left="884" Canvas.Top="308" Style="{StaticResource FieldLabel}" Text="Historical Date"/>
+        <DatePicker Canvas.Left="1004"
+                    Canvas.Top="302"
+                    Width="262"
+                    Height="32"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding HistoricalDate, Mode=TwoWay}"/>
+
+        <!-- Historical Text (MEMO) -->
+        <TextBlock Canvas.Left="408"
+                   Canvas.Top="354"
+                   Style="{StaticResource SubHeader}"
+                   Text="HISTORICAL TEXT / ON THIS DAY ENTRY"/>
+        <TextBox Canvas.Left="408"
+                 Canvas.Top="378"
+                 Width="858"
+                 Height="218"
+                 Style="{StaticResource PwrMultilineField}"
+                 Text="{Binding HistoricalText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+        <!-- Anniversary Preview & Status -->
+        <Border Canvas.Left="408"
+                Canvas.Top="610"
+                Width="858"
+                Height="56"
+                Background="#101319"
+                BorderBrush="#2E333E"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="14,8">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock FontFamily="{StaticResource BodyFont}"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           Foreground="#E4E8EE"
+                           TextTrimming="CharacterEllipsis"
+                           Text="{Binding AnniversarySummary}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Footer Buttons -->
+        <Button Canvas.Left="408"
+                Canvas.Top="684"
+                Width="136"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Delete"
+                IsEnabled="{Binding IsExistingRecord}"
+                Command="{Binding DeleteCommand}"/>
+
+        <Button Canvas.Left="774"
+                Canvas.Top="684"
+                Width="146"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Cancel"
+                Command="{Binding BackCommand}"/>
+
+        <Button Canvas.Left="932"
+                Canvas.Top="684"
+                Width="164"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Save &amp; Add"
+                Command="{Binding SaveAndContinueCommand}"/>
+
+        <Button Canvas.Left="1108"
+                Canvas.Top="684"
+                Width="158"
+                Height="38"
+                Style="{StaticResource CrimsonActionButton}"
+                Content="Save"
+                Command="{Binding SaveCommand}"/>
+
+    </Canvas>
+</UserControl>

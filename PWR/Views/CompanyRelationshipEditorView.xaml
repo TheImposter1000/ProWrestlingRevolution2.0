@@ -1,0 +1,257 @@
+﻿<UserControl x:Class="PWR.Views.CompanyRelationshipEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:CompanyRelationshipDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: CompanyRelationship_Editor.png -->
+        <Image Source="{x:Static services:SkinAssets.CompanyRelationshipEditorBackground}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- ================================================================ -->
+        <!-- TOP PANEL: COMPANY RELATIONSHIP PAIRING (x=28..1643, y=28..197)  -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="40"
+                   Width="520"
+                   Height="24"
+                   Text="COMPANY RELATIONSHIP PAIRING"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="1190"
+                   Canvas.Top="42"
+                   Width="430"
+                   Height="20"
+                   Text="{Binding ScreenSubtitle}"
+                   TextAlignment="Right"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="11.5"
+                   Foreground="#A8A8B6" />
+
+        <!-- Record Name + Auto Name -->
+        <TextBlock Canvas.Left="52"
+                   Canvas.Top="94"
+                   Width="120"
+                   Height="22"
+                   Text="Record Name"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <TextBox Canvas.Left="184"
+                 Canvas.Top="86"
+                 Width="596"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding RecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Button Canvas.Left="796"
+                Canvas.Top="86"
+                Width="128"
+                Height="34"
+                Style="{StaticResource PwrBoxButton}"
+                Content="AUTO NAME"
+                Command="{Binding AutoNameCommand}" />
+
+        <!-- Company #1 -->
+        <TextBlock Canvas.Left="52"
+                   Canvas.Top="144"
+                   Width="120"
+                   Height="22"
+                   Text="Company #1"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <ComboBox Canvas.Left="184"
+                  Canvas.Top="136"
+                  Width="612"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValue="{Binding Company1Uid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- Company #2 -->
+        <TextBlock Canvas.Left="864"
+                   Canvas.Top="144"
+                   Width="120"
+                   Height="22"
+                   Text="Company #2"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <ComboBox Canvas.Left="996"
+                  Canvas.Top="136"
+                  Width="618"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValue="{Binding Company2Uid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- ================================================================ -->
+        <!-- MID-LEFT PANEL: COMPANY #1 STANCE (x=28..829, y=213..711)        -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="224"
+                   Width="560"
+                   Height="24"
+                   Text="COMPANY #1 STANCE (TOWARD COMPANY #2)"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="52"
+                   Canvas.Top="284"
+                   Width="120"
+                   Height="22"
+                   Text="Opinion"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <ComboBox Canvas.Left="184"
+                  Canvas.Top="276"
+                  Width="416"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding OpinionOptions}"
+                  SelectedValue="{Binding Company1Opinion, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <CheckBox Canvas.Left="54" Canvas.Top="342" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Company #1 Owns Company #2" IsChecked="{Binding Company1OwnsCompany2, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="54" Canvas.Top="396" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Friendly Relationship" IsChecked="{Binding Company1Friendly, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="54" Canvas.Top="450" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Hostile Relationship" IsChecked="{Binding Company1Hostile, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="54" Canvas.Top="504" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Declared War" IsChecked="{Binding Company1DeclaredWar, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="54" Canvas.Top="558" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Accepts Excursions from Company #2" IsChecked="{Binding Company1AcceptExcursions, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="54" Canvas.Top="612" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Accepts Developmentals from Company #2" IsChecked="{Binding Company1AcceptDevelopmentals, Mode=TwoWay}" />
+
+        <!-- ================================================================ -->
+        <!-- MID-RIGHT PANEL: COMPANY #2 STANCE (x=844..1643, y=213..711)     -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="864"
+                   Canvas.Top="224"
+                   Width="560"
+                   Height="24"
+                   Text="COMPANY #2 STANCE (TOWARD COMPANY #1)"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="868"
+                   Canvas.Top="284"
+                   Width="120"
+                   Height="22"
+                   Text="Opinion"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <ComboBox Canvas.Left="1000"
+                  Canvas.Top="276"
+                  Width="416"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding OpinionOptions}"
+                  SelectedValue="{Binding Company2Opinion, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <CheckBox Canvas.Left="870" Canvas.Top="342" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Company #2 Owns Company #1" IsChecked="{Binding Company2OwnsCompany1, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="870" Canvas.Top="396" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Friendly Relationship" IsChecked="{Binding Company2Friendly, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="870" Canvas.Top="450" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Hostile Relationship" IsChecked="{Binding Company2Hostile, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="870" Canvas.Top="504" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Declared War" IsChecked="{Binding Company2DeclaredWar, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="870" Canvas.Top="558" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Accepts Excursions from Company #1" IsChecked="{Binding Company2AcceptExcursions, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="870" Canvas.Top="612" Width="540" Height="26" Style="{StaticResource PwrCheckBox}" Content="Accepts Developmentals from Company #1" IsChecked="{Binding Company2AcceptDevelopmentals, Mode=TwoWay}" />
+
+        <!-- ================================================================ -->
+        <!-- BOTTOM PANEL: MUTUAL AGREEMENTS (x=28..1643, y=726..912)         -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="737"
+                   Width="420"
+                   Height="24"
+                   Text="MUTUAL AGREEMENTS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   Foreground="#FFFFFF" />
+
+        <CheckBox Canvas.Left="54" Canvas.Top="804" Width="230" Height="26" Style="{StaticResource PwrCheckBox}" Content="Sister Companies" IsChecked="{Binding SisterCompanies, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="320" Canvas.Top="804" Width="240" Height="26" Style="{StaticResource PwrCheckBox}" Content="Talent Trading Pact" IsChecked="{Binding TalentTrading, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="596" Canvas.Top="804" Width="240" Height="26" Style="{StaticResource PwrCheckBox}" Content="No-Stealing Pact" IsChecked="{Binding NoStealing, Mode=TwoWay}" />
+
+        <!-- Status / Hint Line -->
+        <TextBlock Canvas.Left="54"
+                   Canvas.Top="854"
+                   Width="920"
+                   Height="22"
+                   Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#8E8E9E"
+                   TextTrimming="CharacterEllipsis" />
+
+        <!-- Action Buttons -->
+        <Button Canvas.Left="1024"
+                Canvas.Top="842"
+                Width="136"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="DELETE"
+                Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}"
+                Command="{Binding DeleteCommand}" />
+
+        <Button Canvas.Left="1176"
+                Canvas.Top="842"
+                Width="136"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="CANCEL"
+                Command="{Binding BackCommand}" />
+
+        <Button Canvas.Left="1328"
+                Canvas.Top="842"
+                Width="144"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="SAVE &amp; NEW"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1488"
+                Canvas.Top="842"
+                Width="136"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="SAVE"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

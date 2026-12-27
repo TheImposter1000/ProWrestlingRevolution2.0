@@ -11,22 +11,35 @@ using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
+using PWR.Views;
 
 namespace PWR.ViewModels;
 
+public sealed record TitleBeltSelectionItem(
+    CompanyRecordRow Row,
+    string TitleName,
+    string TypeLabel,
+    string LevelLabel,
+    string PrestigeLabel,
+    string StatusLabel);
+
 public sealed class CompanyTitleBeltsViewModel : ViewModelBase
 {
+    private readonly string _databasePath;
     private readonly CompanyRecordsDatabaseService _database;
-    private readonly object _companyUid;
+    private object _companyUid;
+    private int _selectedCompanyUid;
+    private bool _companyChanged;
     private readonly Action _back;
     private CompanyRecordData _data;
-    private IReadOnlyList<CompanyRecordRow> _filteredRows = [];
-    private CompanyRecordRow? _selectedRow;
+    private IReadOnlyList<TitleBeltSelectionItem> _filteredItems = [];
+    private TitleBeltSelectionItem? _selectedItem;
     private IReadOnlyList<CompanyEditableField> _allFields = [];
     private IReadOnlyList<WorkerOption> _matchLimitOptions = CompanyRecordLookups.TitleSinglesMatches;
     private BitmapSource? _beltPicture;
     private bool _available;
     private bool _isEditing;
+    private bool _soloMode;
     private object? _editingKey;
     private string _searchText = "";
     private string _status = "";
@@ -70,24 +83,39 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
     // Middle-Bottom: Profile
     public CompanyEditableField Profile { get; private set; } = null!;
 
-    public string NavigationButtonLabel => "COMPANY SECTIONS";
     public Action<string>? NavigateSection { get; set; }
-    public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
+    public Action<int>? OpenLineage { get; set; }
 
     public string SelectionTitle => "TITLE BELTS";
     public bool Available { get => _available; private set => Set(ref _available, value); }
     public bool IsEditing { get => _isEditing; private set => Set(ref _isEditing, value); }
-    public string Status { get => _status; private set => Set(ref _status, value); }
-    public BitmapSource? BeltPicture { get => _beltPicture; private set => Set(ref _beltPicture, value); }
-    public IReadOnlyList<CompanyRecordRow> FilteredRows { get => _filteredRows; private set => Set(ref _filteredRows, value); }
-    public IReadOnlyList<WorkerOption> MatchLimitOptions { get => _matchLimitOptions; private set => Set(ref _matchLimitOptions, value); }
+    public bool IsSoloMode => _soloMode;
+    public IReadOnlyList<WorkerOption> CompanyOptions =>
+        (_data.Companies ?? []).Where(c => c.Code > 0).ToArray();
 
-    public CompanyRecordRow? SelectedRow
+    public int SelectedCompanyUid
     {
-        get => _selectedRow;
+        get => _selectedCompanyUid;
         set
         {
-            if (Set(ref _selectedRow, value))
+            if (!Set(ref _selectedCompanyUid, value) || value <= 0) return;
+            if (!_soloMode) return;
+            _companyUid = value;
+            _companyChanged = true;
+            RefreshCompanyScopedLookups();
+        }
+    }
+    public string Status { get => _status; private set => Set(ref _status, value); }
+    public BitmapSource? BeltPicture { get => _beltPicture; private set => Set(ref _beltPicture, value); }
+    public IReadOnlyList<TitleBeltSelectionItem> FilteredItems { get => _filteredItems; private set => Set(ref _filteredItems, value); }
+    public IReadOnlyList<WorkerOption> MatchLimitOptions { get => _matchLimitOptions; private set => Set(ref _matchLimitOptions, value); }
+
+    public TitleBeltSelectionItem? SelectedItem
+    {
+        get => _selectedItem;
+        set
+        {
+            if (Set(ref _selectedItem, value))
                 OnPropertyChanged(nameof(HasSelection));
         }
     }
@@ -121,37 +149,40 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
 
     public bool CanEditHolder2 => TitleType is not null && TitleType.SelectedCode >= 2;
     public bool CanEditHolder3 => TitleType is not null && TitleType.SelectedCode == 3;
-    public bool HasSelection => SelectedRow is not null;
+    public bool HasSelection => SelectedItem is not null;
     public bool CanDelete => _editingKey is not null;
-    public bool IsDirty => _allFields.Any(item => item.IsDirty);
+    public bool CanOpenLineage => _editingKey is not null;
+    public bool IsDirty => _companyChanged || _allFields.Any(item => item.IsDirty);
 
-    public ICommand AddCommand { get; }
-    public ICommand EditSelectedCommand { get; }
+    public ICommand NewCommand { get; }
+    public ICommand EditCommand { get; }
     public ICommand DeleteSelectedCommand { get; }
     public ICommand BackToSelectionCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand BackCommand { get; }
     public ICommand BrowsePictureCommand { get; }
+    public ICommand OpenLineageCommand { get; }
+    public ICommand SuggestNameCommand { get; }
 
     public CompanyTitleBeltsViewModel(string databasePath, object companyUid, Action back)
     {
+        _databasePath = databasePath;
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
+        _selectedCompanyUid = Convert.ToInt32(companyUid, CultureInfo.InvariantCulture);
         _back = back;
 
-        Navigation = CompanySectionCatalog.Sections
-            .Select(s => new WorkerEditorNavigationItem(s.Key, s.Label, new RelayCommand(() => NavigateTo(s.Key))))
-            .ToArray();
-
-        AddCommand = new RelayCommand(AddNew);
-        EditSelectedCommand = new RelayCommand(EditSelected);
+        NewCommand = new RelayCommand(AddNew);
+        EditCommand = new RelayCommand(EditSelected);
         DeleteSelectedCommand = new RelayCommand(DeleteSelected);
         BackToSelectionCommand = new RelayCommand(ReturnToSelection);
         SaveCommand = new RelayCommand(Save);
         DeleteCommand = new RelayCommand(DeleteCurrent);
         BackCommand = new RelayCommand(GoBack);
         BrowsePictureCommand = new RelayCommand(BrowsePicture);
+        OpenLineageCommand = new RelayCommand(LaunchLineage);
+        SuggestNameCommand = new RelayCommand(SuggestName);
 
         _data = _database.Read("tblTitleBelt", multipleRecords: true, _companyUid);
         ReloadSelection();
@@ -167,28 +198,58 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
     private void ApplyFilter(object? preferredKey = null)
     {
         var query = SearchText.Trim();
-        var list = string.IsNullOrEmpty(query)
-            ? _data.Rows
-            : _data.Rows.Where(r =>
-                r.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                r.Subtitle.Contains(query, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var items = _data.Rows
+            .Select(BuildSelectionItem)
+            .Where(item => string.IsNullOrEmpty(query) ||
+                item.TitleName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                item.TypeLabel.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                item.LevelLabel.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                item.StatusLabel.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
 
-        FilteredRows = list;
+        FilteredItems = items;
 
         if (preferredKey is not null)
         {
-            var match = list.FirstOrDefault(r => Equals(r.Key, preferredKey));
-            if (match is not null) { SelectedRow = match; return; }
+            var match = items.FirstOrDefault(i => Equals(i.Row.Key, preferredKey));
+            if (match is not null) { SelectedItem = match; return; }
         }
 
-        if (SelectedRow is null || !list.Contains(SelectedRow))
-            SelectedRow = list.FirstOrDefault();
+        if (SelectedItem is null || !items.Contains(SelectedItem))
+            SelectedItem = items.FirstOrDefault();
     }
+
+    private static TitleBeltSelectionItem BuildSelectionItem(CompanyRecordRow row)
+    {
+        var typeCode = CompanyEditableField.ParseInt(GetValue(row, "TitleType"), 1);
+        var levelCode = CompanyEditableField.ParseInt(GetValue(row, "TitleLevel"), 2);
+        var prestige = Math.Clamp(CompanyEditableField.ParseInt(GetValue(row, "Prestige"), 50), 0, 100);
+        var statusCode = CompanyEditableField.ParseInt(GetValue(row, "Status"), 1);
+
+        var typeLabel = LookupLabel(CompanyRecordLookups.TitleType, typeCode, "Singles");
+        var levelLabel = LookupLabel(CompanyRecordLookups.TitleLevel, levelCode, "Secondary");
+        var statusLabel = LookupLabel(CompanyRecordLookups.TitleStatus, statusCode, "Active");
+
+        return new TitleBeltSelectionItem(
+            Row: row,
+            TitleName: row.DisplayName,
+            TypeLabel: typeLabel,
+            LevelLabel: levelLabel,
+            PrestigeLabel: $"{prestige}%",
+            StatusLabel: statusLabel);
+    }
+
+    private static object? GetValue(CompanyRecordRow row, string column) =>
+        row.Values.TryGetValue(column, out var val) ? val : null;
+
+    private static string LookupLabel(IReadOnlyList<WorkerOption> options, int code, string fallback) =>
+        options.FirstOrDefault(o => o.Code == code)?.Label ?? fallback;
 
     private void AddNew()
     {
         if (!Available) return;
         _editingKey = null;
+        _companyChanged = false;
         BuildFields(new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase));
         IsEditing = true;
         Status = $"Adding new Title Belt for {_data.CompanyDisplayName}.";
@@ -196,23 +257,23 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
 
     private void EditSelected()
     {
-        if (SelectedRow is null) return;
-        _editingKey = SelectedRow.Key;
-        BuildFields(SelectedRow.Values);
+        if (SelectedItem is null) return;
+        _editingKey = SelectedItem.Row.Key;
+        _companyChanged = false;
+        BuildFields(SelectedItem.Row.Values);
         IsEditing = true;
-        Status = $"Editing {SelectedRow.DisplayName}.";
+        Status = $"Editing {SelectedItem.TitleName}.";
     }
 
     private void DeleteSelected()
     {
-        if (SelectedRow?.Key is null) return;
-        if (MessageBox.Show($"Delete '{SelectedRow.DisplayName}'?", "Title Belts",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        if (SelectedItem?.Row.Key is null) return;
+        if (!PwrMessageBox.Confirm($"Delete '{SelectedItem.TitleName}'?", "Title Belts"))
             return;
 
         try
         {
-            _database.Delete("tblTitleBelt", SelectedRow.Key);
+            _database.Delete("tblTitleBelt", SelectedItem.Row.Key);
             _data = _database.Read("tblTitleBelt", multipleRecords: true, _companyUid);
             ReloadSelection();
             Status = "Deleted title belt.";
@@ -220,8 +281,21 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = "Delete failed: " + ex.Message;
-            MessageBox.Show(Status, "Title Belts", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "Title Belts");
         }
+    }
+
+    private void RefreshCompanyScopedLookups()
+    {
+        if (!_isEditing || _allFields.Count == 0) return;
+        var snapshot = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in _allFields)
+            snapshot[item.Column] = item.ToDatabaseValue();
+
+        _data = _database.Read("tblTitleBelt", multipleRecords: true, _companyUid);
+        OnPropertyChanged(nameof(CompanyOptions));
+        BuildFields(snapshot);
+        Status = $"Assigned to {_data.CompanyDisplayName}. Click Save to commit.";
     }
 
     private void BuildFields(IReadOnlyDictionary<string, object?> values)
@@ -290,6 +364,34 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
         NotifyAllFieldProperties();
     }
 
+    private void SuggestName()
+    {
+        if (!Available || TitleName is null) return;
+        try
+        {
+            var suggested = NameSuggestionService.SuggestTitleName(
+                _databasePath,
+                titleTypeCode: TitleType?.SelectedCode,
+                titleLevelCode: TitleLevel?.SelectedCode,
+                companyInitials: null,
+                currentName: TitleName.Text);
+
+            if (string.IsNullOrWhiteSpace(suggested))
+            {
+                PwrMessageBox.ShowMessage("No matching title names were found in tblGenerateTitle.", "Suggest Name");
+                return;
+            }
+
+            TitleName.Text = suggested;
+            Status = $"Suggested title name: {suggested}";
+        }
+        catch (Exception ex)
+        {
+            Status = "Suggest failed: " + ex.Message;
+            PwrMessageBox.ShowError(Status, "Suggest Name");
+        }
+    }
+
     private static IReadOnlyList<WorkerOption> BuildHolderOptions(IReadOnlyList<WorkerOption> workers)
     {
         var list = new List<WorkerOption>(workers.Count + 1) { new(0, "Vacant") };
@@ -342,7 +444,7 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
         if (!Available) return;
         if (string.IsNullOrWhiteSpace(TitleName.Text))
         {
-            MessageBox.Show("Enter a Title Name before saving.", "Title Belts", MessageBoxButton.OK, MessageBoxImage.Warning);
+            PwrMessageBox.ShowWarning("Enter a Title Name before saving.", "Title Belts");
             return;
         }
 
@@ -352,27 +454,29 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
             foreach (var item in _allFields)
                 payload[item.Column] = item.ToDatabaseValue();
 
+            if (_soloMode) payload["FedUID"] = _companyUid;
             _editingKey = _database.Save("tblTitleBelt", multipleRecords: true, _companyUid, _editingKey, payload);
+            _companyChanged = false;
             foreach (var item in _allFields)
                 item.MarkClean();
 
             _data = _database.Read("tblTitleBelt", multipleRecords: true, _companyUid);
             ApplyFilter(_editingKey);
             OnPropertyChanged(nameof(CanDelete));
+            OnPropertyChanged(nameof(CanOpenLineage));
             Status = $"Saved '{TitleName.Text}'.";
         }
         catch (Exception ex)
         {
             Status = "Save failed: " + ex.Message;
-            MessageBox.Show(Status, "Title Belts", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "Title Belts");
         }
     }
 
     private void DeleteCurrent()
     {
         if (_editingKey is null) return;
-        if (MessageBox.Show($"Delete '{TitleName.Text}'?", "Title Belts",
-                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        if (!PwrMessageBox.Confirm($"Delete '{TitleName.Text}'?", "Title Belts"))
             return;
 
         try
@@ -387,25 +491,54 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = "Delete failed: " + ex.Message;
-            MessageBox.Show(Status, "Title Belts", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "Title Belts");
+        }
+    }
+
+    private void LaunchLineage()
+    {
+        if (_editingKey is null)
+        {
+            PwrMessageBox.ShowMessage("Save this Title Belt first before editing its Lineage.", "Title Belts");
+            return;
+        }
+        if (!ConfirmDiscard()) return;
+        var beltUid = Convert.ToInt32(_editingKey, CultureInfo.InvariantCulture);
+        OpenLineage?.Invoke(beltUid);
+    }
+
+    public void OpenSolo(object? recordKey)
+    {
+        _soloMode = true;
+        OnPropertyChanged(nameof(IsSoloMode));
+        OnPropertyChanged(nameof(CompanyOptions));
+        OnPropertyChanged(nameof(SelectedCompanyUid));
+        if (recordKey is null)
+        {
+            AddNew();
+            return;
+        }
+        var target = Convert.ToString(recordKey, CultureInfo.InvariantCulture);
+        var match = FilteredItems.FirstOrDefault(i =>
+            Equals(i.Row.Key, recordKey) ||
+            string.Equals(Convert.ToString(i.Row.Key, CultureInfo.InvariantCulture), target, StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            SelectedItem = match;
+            EditSelected();
+        }
+        else
+        {
+            AddNew();
         }
     }
 
     private void ReturnToSelection()
     {
         if (!ConfirmDiscard()) return;
+        if (_soloMode) { _back(); return; }
         IsEditing = false;
         ReloadSelection(_editingKey);
-    }
-
-    private void NavigateTo(string key)
-    {
-        if (key.Equals("titlebelts", StringComparison.OrdinalIgnoreCase) ||
-            key.Equals("titles", StringComparison.OrdinalIgnoreCase) ||
-            key.Equals("belts", StringComparison.OrdinalIgnoreCase))
-            return;
-        if (IsEditing && !ConfirmDiscard()) return;
-        NavigateSection?.Invoke(key);
     }
 
     private void GoBack()
@@ -415,8 +548,7 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
     }
 
     private bool ConfirmDiscard() =>
-        !IsDirty || MessageBox.Show("You have unsaved Title Belt changes. Leave without saving?",
-            "Title Belts", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        !IsDirty || PwrMessageBox.Confirm("You have unsaved Title Belt changes. Leave without saving?", "Title Belts");
 
     private void NotifyAllFieldProperties()
     {
@@ -430,7 +562,7 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
             nameof(Defences), nameof(IsAchievement), nameof(AnnualCompetition), nameof(RetainedAfterVictory),
             nameof(HeldAt), nameof(CompetitionFormat), nameof(Profile),
             nameof(PrestigeValue), nameof(PrestigeText), nameof(CanEditHolder2), nameof(CanEditHolder3),
-            nameof(CanDelete)
+            nameof(CanDelete), nameof(CanOpenLineage)
         ];
         foreach (var n in names) OnPropertyChanged(n);
     }

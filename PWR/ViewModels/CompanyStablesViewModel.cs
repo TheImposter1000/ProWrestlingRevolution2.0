@@ -1,14 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
+using PWR.Views;
 
 namespace PWR.ViewModels;
 
@@ -27,11 +28,13 @@ public sealed record CompanyStableMemberSlot(
 
 /// <summary>
 /// Dedicated ViewModel for Company Stables (tblStable) — Selection screen + Editor screen.
+/// Supports both Company Editor mode and Solo Database Editor mode, plus Suggest Name.
 /// </summary>
 public sealed class CompanyStablesViewModel : ViewModelBase
 {
+    private readonly string _databasePath;
     private readonly CompanyRecordsDatabaseService _database;
-    private readonly object _companyUid;
+    private object _companyUid;
     private readonly Action _back;
     private CompanyRecordData _data;
     private IReadOnlyList<CompanyStableListItem> _allItems = [];
@@ -39,6 +42,9 @@ public sealed class CompanyStablesViewModel : ViewModelBase
     private CompanyStableListItem? _selectedItem;
     private string _searchText = "";
     private bool _editorOpen;
+    private bool _soloMode;
+    private int _selectedCompanyUid;
+    private bool _companyChanged;
     private bool _available;
     private string _status = "";
     private IReadOnlyList<CompanyEditableField> _allFields = [];
@@ -49,12 +55,29 @@ public sealed class CompanyStablesViewModel : ViewModelBase
     private BitmapSource? _logoImage;
     private BitmapSource? _backdropImage;
 
-    public string CompanyDisplayName => _data.CompanyDisplayName;
+    public string CompanyDisplayName => _selectedCompanyUid == 0 ? "Independent" : _data.CompanyDisplayName;
     public string NavigationButtonLabel => "COMPANY SECTIONS";
     public Action<string>? NavigateSection { get; set; }
     public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
 
     public bool EditorOpen { get => _editorOpen; private set => Set(ref _editorOpen, value); }
+    public bool IsSoloMode => _soloMode;
+    public IReadOnlyList<WorkerOption> CompanyOptions =>
+        [new WorkerOption(0, "None (Independent)"), .. (_data.Companies ?? []).Where(c => c.Code > 0)];
+
+    public int SelectedCompanyUid
+    {
+        get => _selectedCompanyUid;
+        set
+        {
+            if (!Set(ref _selectedCompanyUid, value) || value < 0) return;
+            if (!_soloMode) return;
+            _companyUid = value;
+            _companyChanged = true;
+            OnPropertyChanged(nameof(CompanyDisplayName));
+        }
+    }
+
     public bool Available { get => _available; private set => Set(ref _available, value); }
     public string Status { get => _status; private set => Set(ref _status, value); }
     public IReadOnlyList<CompanyStableListItem> FilteredItems { get => _filteredItems; private set => Set(ref _filteredItems, value); }
@@ -63,7 +86,7 @@ public sealed class CompanyStablesViewModel : ViewModelBase
     public BitmapSource? LogoImage { get => _logoImage; private set => Set(ref _logoImage, value); }
     public BitmapSource? BackdropImage { get => _backdropImage; private set => Set(ref _backdropImage, value); }
     public bool HasSelection => _selectedItem is not null;
-    public bool IsDirty => _allFields.Any(item => item.IsDirty);
+    public bool IsDirty => _companyChanged || _allFields.Any(item => item.IsDirty);
 
     public string SearchText
     {
@@ -85,11 +108,14 @@ public sealed class CompanyStablesViewModel : ViewModelBase
     public ICommand BackCommand { get; }
     public ICommand BrowseLogoCommand { get; }
     public ICommand BrowseBackdropCommand { get; }
+    public ICommand SuggestNameCommand { get; }
 
     public CompanyStablesViewModel(string databasePath, object companyUid, Action back)
     {
+        _databasePath = databasePath;
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
+        _selectedCompanyUid = CompanyEditableField.ParseInt(companyUid, 0);
         _back = back;
 
         Navigation = CompanySectionCatalog.Sections
@@ -104,9 +130,73 @@ public sealed class CompanyStablesViewModel : ViewModelBase
         BackCommand = new RelayCommand(GoBack);
         BrowseLogoCommand = new RelayCommand(() => BrowseImage(isBackdrop: false));
         BrowseBackdropCommand = new RelayCommand(() => BrowseImage(isBackdrop: true));
+        SuggestNameCommand = new RelayCommand(SuggestName);
 
         _data = _database.Read("tblStable", multipleRecords: true, _companyUid);
         Reload(null);
+    }
+
+    /// <summary>
+    /// Opens directly in the Stable Editor from the main Database Editor (skipping the selection screen).
+    /// Pass null to add a new Stable, or a Stable UID to edit an existing one.
+    /// </summary>
+    public void OpenSolo(object? recordKey)
+    {
+        _soloMode = true;
+        _companyChanged = false;
+        OnPropertyChanged(nameof(IsSoloMode));
+        OnPropertyChanged(nameof(CompanyOptions));
+
+        if (recordKey is null)
+        {
+            StartNew();
+            return;
+        }
+
+        var match = _allItems.FirstOrDefault(i =>
+            Equals(i.Record.Key, recordKey)
+            || string.Equals(Convert.ToString(i.Record.Key, CultureInfo.InvariantCulture),
+                             Convert.ToString(recordKey, CultureInfo.InvariantCulture),
+                             StringComparison.OrdinalIgnoreCase));
+        if (match is not null)
+        {
+            SelectedItem = match;
+            LoadEditor(match.Record);
+            EditorOpen = true;
+            Status = "";
+        }
+        else
+        {
+            StartNew();
+        }
+    }
+
+    private void SuggestName()
+    {
+        try
+        {
+            var nameField = _allFields.FirstOrDefault(f => f.Column.Equals("Name", StringComparison.OrdinalIgnoreCase));
+            var dispField = _allFields.FirstOrDefault(f => f.Column.Equals("Disposition", StringComparison.OrdinalIgnoreCase));
+            var genderField = _allFields.FirstOrDefault(f => f.Column.Equals("GenderLimit", StringComparison.OrdinalIgnoreCase));
+
+            var suggested = NameSuggestionService.SuggestStableName(
+                _databasePath,
+                dispField?.SelectedCode,
+                genderField?.SelectedCode,
+                nameField?.Text);
+
+            if (string.IsNullOrWhiteSpace(suggested))
+            {
+                PwrMessageBox.ShowMessage("No Stable Names are stored in this database yet. Add entries in the Stable Names section first.", "Suggest Name");
+                return;
+            }
+
+            if (nameField is not null) nameField.Text = suggested;
+        }
+        catch (Exception ex)
+        {
+            PwrMessageBox.ShowError("Unable to suggest a stable name.\n\n" + ex.Message, "Suggest Name");
+        }
     }
 
     private void Reload(object? selectKey)
@@ -114,6 +204,8 @@ public sealed class CompanyStablesViewModel : ViewModelBase
         _data = _database.Read("tblStable", multipleRecords: true, _companyUid);
         Available = _data.Available;
         Status = _data.Error ?? "";
+        OnPropertyChanged(nameof(CompanyOptions));
+        OnPropertyChanged(nameof(CompanyDisplayName));
 
         _allItems = _data.Rows.Select(row =>
         {
@@ -171,6 +263,15 @@ public sealed class CompanyStablesViewModel : ViewModelBase
     {
         var values = row?.Values ?? new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
         var fields = new List<CompanyEditableField>();
+
+        if (_soloMode && values.TryGetValue("FedUID", out var fedVal))
+        {
+            _selectedCompanyUid = CompanyEditableField.ParseInt(fedVal, _selectedCompanyUid);
+            _companyUid = _selectedCompanyUid;
+            OnPropertyChanged(nameof(SelectedCompanyUid));
+            OnPropertyChanged(nameof(CompanyDisplayName));
+        }
+        _companyChanged = false;
 
         CompanyEditableField Make(string col, string label, CompanyFieldKind kind,
             IReadOnlyList<WorkerOption>? opts = null, int defaultCode = 0)
@@ -247,23 +348,29 @@ public sealed class CompanyStablesViewModel : ViewModelBase
             foreach (var item in _allFields)
                 payload[item.Column] = item.ToDatabaseValue();
 
+            if (_soloMode)
+                payload["FedUID"] = _selectedCompanyUid;
+
             var key = _database.Save("tblStable", multipleRecords: true, _companyUid, SelectedItem?.Record.Key, payload);
             foreach (var item in _allFields) item.MarkClean();
+            _companyChanged = false;
             Reload(key);
             Status = $"Saved Stable for {CompanyDisplayName}.";
+
+            if (_soloMode)
+                _back();
         }
         catch (Exception ex)
         {
             Status = "Save failed: " + ex.Message;
-            MessageBox.Show(Status, "Company Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "Company Editor");
         }
     }
 
     private void DeleteSelected()
     {
         if (!Available || SelectedItem?.Record.Key is null) return;
-        if (MessageBox.Show($"Delete stable '{SelectedItem.Name}'?", "Company Editor",
-            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (!PwrMessageBox.Confirm($"Delete stable '{SelectedItem.Name}'?", "Company Editor")) return;
         try
         {
             _database.Delete("tblStable", SelectedItem.Record.Key);
@@ -274,13 +381,14 @@ public sealed class CompanyStablesViewModel : ViewModelBase
         catch (Exception ex)
         {
             Status = "Delete failed: " + ex.Message;
-            MessageBox.Show(Status, "Company Editor", MessageBoxButton.OK, MessageBoxImage.Error);
+            PwrMessageBox.ShowError(Status, "Company Editor");
         }
     }
 
     private void ReturnToSelection()
     {
         if (!ConfirmDiscard()) return;
+        if (_soloMode) { _back(); return; }
         EditorOpen = false;
         Reload(SelectedItem?.Record.Key);
     }
@@ -294,11 +402,16 @@ public sealed class CompanyStablesViewModel : ViewModelBase
 
     private void GoBack()
     {
+        if (_soloMode)
+        {
+            if (!ConfirmDiscard()) return;
+            _back();
+            return;
+        }
         if (EditorOpen) { ReturnToSelection(); return; }
         _back();
     }
 
     private bool ConfirmDiscard() =>
-        !IsDirty || MessageBox.Show("You have unsaved Stable changes. Leave without saving?",
-            "Company Editor", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        !IsDirty || PwrMessageBox.Confirm("You have unsaved Stable changes. Leave without saving?", "Company Editor");
 }

@@ -1,0 +1,324 @@
+﻿<UserControl x:Class="PWR.Views.AllianceEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:AllianceDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: Alliance_Editor.png -->
+        <Image Source="{x:Static services:SkinAssets.AllianceEditorBackground}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- ================================================================ -->
+        <!-- TOP PANEL: ALLIANCE IDENTITY & PROFILE (x=28..1643, y=29..276)   -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="46"
+                   Canvas.Top="40"
+                   Width="460"
+                   Height="24"
+                   Text="ALLIANCE IDENTITY &amp; PROFILE"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <!-- Logo Picker (x=47..202, y=87..240) -->
+        <Button Canvas.Left="47"
+                Canvas.Top="87"
+                Width="155"
+                Height="153"
+                Padding="4"
+                Background="Transparent"
+                BorderThickness="0"
+                Cursor="Hand"
+                ToolTip="Click to select Alliance Logo"
+                Command="{Binding BrowseLogoCommand}">
+            <Image Source="{Binding LogoImage}"
+                   Stretch="Uniform"
+                   RenderOptions.BitmapScalingMode="HighQuality" />
+        </Button>
+        <TextBlock Canvas.Left="47"
+                   Canvas.Top="245"
+                   Width="155"
+                   Height="20"
+                   Text="Logo"
+                   TextAlignment="Center"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6" />
+
+        <!-- Backdrop Picker (x=219..372, y=87..240) -->
+        <Button Canvas.Left="219"
+                Canvas.Top="87"
+                Width="153"
+                Height="153"
+                Padding="4"
+                Background="Transparent"
+                BorderThickness="0"
+                Cursor="Hand"
+                ToolTip="Click to select Alliance Backdrop"
+                Command="{Binding BrowseBackdropCommand}">
+            <Image Source="{Binding BackdropImage}"
+                   Stretch="Uniform"
+                   RenderOptions.BitmapScalingMode="HighQuality" />
+        </Button>
+        <TextBlock Canvas.Left="219"
+                   Canvas.Top="245"
+                   Width="153"
+                   Height="20"
+                   Text="Backdrop"
+                   TextAlignment="Center"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6" />
+
+        <!-- Name -->
+        <TextBlock Canvas.Left="396"
+                   Canvas.Top="94"
+                   Width="100"
+                   Height="22"
+                   Text="Name"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <TextBox Canvas.Left="502"
+                 Canvas.Top="87"
+                 Width="352"
+                 Height="34"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Founded + Active -->
+        <TextBlock Canvas.Left="396"
+                   Canvas.Top="140"
+                   Width="100"
+                   Height="22"
+                   Text="Founded"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <DatePicker Canvas.Left="502"
+                    Canvas.Top="133"
+                    Width="186"
+                    Height="34"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding Founded, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="714"
+                  Canvas.Top="139"
+                  Width="120"
+                  Height="24"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Active"
+                  IsChecked="{Binding Active, Mode=TwoWay}" />
+
+        <!-- Closed -->
+        <TextBlock Canvas.Left="396"
+                   Canvas.Top="186"
+                   Width="100"
+                   Height="22"
+                   Text="Closed"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <DatePicker Canvas.Left="502"
+                    Canvas.Top="179"
+                    Width="186"
+                    Height="34"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding Closed, Mode=TwoWay}" />
+
+        <!-- Max Members -->
+        <TextBlock Canvas.Left="396"
+                   Canvas.Top="232"
+                   Width="100"
+                   Height="22"
+                   Text="Max Members"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <local:WorkerNumberField Canvas.Left="502"
+                                 Canvas.Top="225"
+                                 Width="112"
+                                 Height="34"
+                                 Text="{Binding MaxMembers, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- Profile -->
+        <TextBlock Canvas.Left="884"
+                   Canvas.Top="84"
+                   Width="120"
+                   Height="20"
+                   Text="Profile"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <TextBox Canvas.Left="884"
+                 Canvas.Top="108"
+                 Width="736"
+                 Height="151"
+                 Style="{StaticResource PwrMultilineField}"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
+                 Text="{Binding Profile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!-- ================================================================ -->
+        <!-- MID-LEFT PANEL: ALLIANCE TYPE & STRUCTURE (x=28..487, y=294..640)-->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="46"
+                   Canvas.Top="305"
+                   Width="420"
+                   Height="24"
+                   Text="ALLIANCE TYPE &amp; STRUCTURE"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   Foreground="#FFFFFF" />
+
+        <CheckBox Canvas.Left="52" Canvas.Top="360" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Public Alliance" IsChecked="{Binding TypePublic, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="52" Canvas.Top="404" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Consortium" IsChecked="{Binding TypeConsortium, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="52" Canvas.Top="448" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Bordered" IsChecked="{Binding TypeBordered, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="52" Canvas.Top="492" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Territorial" IsChecked="{Binding TypeTerritorial, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="52" Canvas.Top="536" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Protective" IsChecked="{Binding TypeProtective, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="52" Canvas.Top="580" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Talent Trading" IsChecked="{Binding TypeTrading, Mode=TwoWay}" />
+
+        <!-- ================================================================ -->
+        <!-- BOTTOM-LEFT: ELIGIBLE GENDER DIVISIONS (x=28..487, y=656..912)   -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="46"
+                   Canvas.Top="667"
+                   Width="420"
+                   Height="24"
+                   Text="ELIGIBLE GENDER DIVISIONS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   Foreground="#FFFFFF" />
+
+        <CheckBox Canvas.Left="52" Canvas.Top="724" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Men's Only" IsChecked="{Binding EligibleMenOnly, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="52" Canvas.Top="770" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Women's Only" IsChecked="{Binding EligibleWomenOnly, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="52" Canvas.Top="816" Width="380" Height="26" Style="{StaticResource PwrCheckBox}" Content="Integrated Division" IsChecked="{Binding EligibleIntegratedDivision, Mode=TwoWay}" />
+
+        <!-- ================================================================ -->
+        <!-- MID-CENTER: ELIGIBLE GAME AREAS (x=501..1065, y=294..637)        -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="519"
+                   Canvas.Top="305"
+                   Width="520"
+                   Height="24"
+                   Text="ELIGIBLE GAME AREAS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   Foreground="#FFFFFF" />
+
+        <!-- Left Column -->
+        <CheckBox Canvas.Left="524" Canvas.Top="360" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="United States" IsChecked="{Binding EligibleUnitedStates, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="524" Canvas.Top="404" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Canada" IsChecked="{Binding EligibleCanada, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="524" Canvas.Top="448" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Mexico" IsChecked="{Binding EligibleMexico, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="524" Canvas.Top="492" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="British Isles" IsChecked="{Binding EligibleBritishIsles, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="524" Canvas.Top="536" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Europe" IsChecked="{Binding EligibleEurope, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="524" Canvas.Top="580" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Japan" IsChecked="{Binding EligibleJapan, Mode=TwoWay}" />
+
+        <!-- Right Column -->
+        <CheckBox Canvas.Left="794" Canvas.Top="360" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="India" IsChecked="{Binding EligibleIndia, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="794" Canvas.Top="404" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Oceania" IsChecked="{Binding EligibleOceania, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="794" Canvas.Top="448" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="South America" IsChecked="{Binding EligibleSouthAmerica, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="794" Canvas.Top="492" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Africa" IsChecked="{Binding EligibleAfrica, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="794" Canvas.Top="536" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Continental Asia" IsChecked="{Binding EligibleContinentalAsia, Mode=TwoWay}" />
+
+        <!-- ================================================================ -->
+        <!-- BOTTOM-CENTER: ELIGIBLE COMPANY SIZES (x=501..1065, y=652..912)  -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="519"
+                   Canvas.Top="663"
+                   Width="520"
+                   Height="24"
+                   Text="ELIGIBLE COMPANY SIZES"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   Foreground="#FFFFFF" />
+
+        <!-- Left Column -->
+        <CheckBox Canvas.Left="524" Canvas.Top="720" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Local" IsChecked="{Binding EligibleLocal, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="524" Canvas.Top="764" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Territorial" IsChecked="{Binding EligibleTerritorial, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="524" Canvas.Top="808" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Regional" IsChecked="{Binding EligibleRegional, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="524" Canvas.Top="852" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="National" IsChecked="{Binding EligibleNational, Mode=TwoWay}" />
+
+        <!-- Right Column -->
+        <CheckBox Canvas.Left="794" Canvas.Top="720" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Continental" IsChecked="{Binding EligibleContinental, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="794" Canvas.Top="764" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="International" IsChecked="{Binding EligibleInternational, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="794" Canvas.Top="808" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Global" IsChecked="{Binding EligibleGlobal, Mode=TwoWay}" />
+
+        <!-- ================================================================ -->
+        <!-- RIGHT TALL PANEL: ELIGIBLE PRODUCT STYLES (x=1079..1643)         -->
+        <!-- ================================================================ -->
+        <TextBlock Canvas.Left="1097"
+                   Canvas.Top="305"
+                   Width="520"
+                   Height="24"
+                   Text="ELIGIBLE PRODUCT STYLES"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15"
+                   Foreground="#FFFFFF" />
+
+        <!-- Left Column -->
+        <CheckBox Canvas.Left="1104" Canvas.Top="360" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Traditional" IsChecked="{Binding EligibleTraditional, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1104" Canvas.Top="404" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Mainstream" IsChecked="{Binding EligibleMainstream, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1104" Canvas.Top="448" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Comedy" IsChecked="{Binding EligibleComedy, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1104" Canvas.Top="492" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Cult" IsChecked="{Binding EligibleCult, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1104" Canvas.Top="536" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Risque" IsChecked="{Binding EligibleRisque, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1104" Canvas.Top="580" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Modern" IsChecked="{Binding EligibleModern, Mode=TwoWay}" />
+
+        <!-- Right Column -->
+        <CheckBox Canvas.Left="1374" Canvas.Top="360" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Realism" IsChecked="{Binding EligibleRealism, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1374" Canvas.Top="404" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Hyper Realism" IsChecked="{Binding EligibleHyperRealism, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1374" Canvas.Top="448" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Hardcore" IsChecked="{Binding EligibleHardcore, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1374" Canvas.Top="492" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Lucha Libre" IsChecked="{Binding EligibleLuchaLibre, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1374" Canvas.Top="536" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Pure" IsChecked="{Binding EligiblePure, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="1374" Canvas.Top="580" Width="250" Height="26" Style="{StaticResource PwrCheckBox}" Content="Daredevil" IsChecked="{Binding EligibleDaredevil, Mode=TwoWay}" />
+
+        <!-- Status Line -->
+
+        <!-- Action Buttons Row 1 -->
+
+        <!-- Action Buttons Row 2 -->
+        <Button Canvas.Left="1280"
+                Canvas.Top="848"
+                Width="164"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="BACK"
+                Command="{Binding BackCommand}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+
+        <Button Canvas.Left="1456"
+                Canvas.Top="848"
+                Width="164"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="SAVE"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

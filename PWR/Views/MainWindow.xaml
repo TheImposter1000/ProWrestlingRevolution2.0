@@ -180,6 +180,147 @@
         <DataTemplate DataType="{x:Type vm:CompanyTitleLineageViewModel}">
             <views:CompanyTitleLineageView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyEstimatedRosterViewModel}">
+            <views:CompanyEstimatedRosterView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WorkerNameEditorViewModel}">
+            <views:WorkerNameEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ShowNameEditorViewModel}">
+            <views:ShowNameEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TagTeamNameEditorViewModel}">
+            <views:TagTeamNameEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StableNameEditorViewModel}">
+            <views:StableNameEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TitleNameEditorViewModel}">
+            <views:TitleNameEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StartAwayEditorViewModel}">
+            <views:StartAwayEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StartInjuryEditorViewModel}">
+            <views:StartInjuryEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StartingMoraleEditorViewModel}">
+            <views:StartingMoraleEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StartStorylineEditorViewModel}">
+            <views:StartStorylineEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TagTeamExperienceEditorViewModel}">
+            <views:TagTeamExperienceEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AllianceEditorViewModel}">
+            <views:AllianceEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AllianceMembershipEditorViewModel}">
+            <views:AllianceMembershipEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CommercialBrandEditorViewModel}">
+            <views:CommercialBrandEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyRelationshipEditorViewModel}">
+            <views:CompanyRelationshipEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HallOfFameEditorViewModel}">
+            <views:HallOfFameEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HallOfImmortalsEditorViewModel}">
+            <views:HallOfImmortalsEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:EndOfYearAwardsEditorViewModel}">
+            <views:EndOfYearAwardsEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:EndOfYearCompanyAwardsEditorViewModel}">
+            <views:EndOfYearCompanyAwardsEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BroadcasterEditorViewModel}">
+            <views:BroadcasterEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:RegionalCoverageEditorViewModel}">
+            <views:RegionalCoverageEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BroadcastingAgreementEditorViewModel}">
+            <views:BroadcastingAgreementEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PodcastEditorViewModel}">
+            <views:PodcastEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NarrativeEditorViewModel}">
+            <views:NarrativeEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ChemistryEditorViewModel}">
+            <views:ChemistryEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CommentaryExperienceEditorViewModel}">
+            <views:CommentaryExperienceEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ExcursionEditorViewModel}">
+            <views:ExcursionEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GraduateEditorViewModel}">
+            <views:GraduateEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ScandalEditorViewModel}">
+            <views:ScandalEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PodcastAgreementEditorViewModel}">
+            <views:PodcastAgreementEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:InjuryHistoryEditorViewModel}">
+            <views:InjuryHistoryEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MediaGroupEditorViewModel}">
+            <views:MediaGroupEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanySponsorshipEditorViewModel}">
+            <views:CompanySponsorshipEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WorkerRelationshipEditorViewModel}">
+            <views:WorkerRelationshipEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TrainingFacilityEditorViewModel}">
+            <views:TrainingFacilityEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:VenuesAndLocationsEditorViewModel}">
+            <views:VenuesAndLocationsEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MatchTypeEditorViewModel}">
+            <views:MatchTypeEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FreePictureEditorViewModel}">
+            <views:FreePictureEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ShowHistoryEditorViewModel}">
+            <views:ShowHistoryEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:Power500EditorViewModel}">
+            <views:Power500EditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OnThisDayEditorViewModel}">
+            <views:OnThisDayEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TributeShowEditorViewModel}">
+            <views:TributeShowEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WrestlingMoveEditorViewModel}">
+            <views:WrestlingMoveEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MoveSetEditorViewModel}">
+            <views:MoveSetEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:InjuryEditorViewModel}">
+            <views:InjuryEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:MaskHairHistoryEditorViewModel}">
+            <views:MaskHairHistoryEditorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:GimmickIdeaEditorViewModel}">
+            <views:GimmickIdeaEditorView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
             <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ContentControl.Style>

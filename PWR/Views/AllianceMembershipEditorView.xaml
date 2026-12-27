@@ -1,0 +1,203 @@
+﻿<UserControl x:Class="PWR.Views.AllianceMembershipEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:AllianceMembershipDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: Generic_Screen #2.png -->
+        <Image Source="{x:Static services:SkinAssets.GenericScreen2Background}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- Header Bar (x=376..1295, y=190..236) -->
+        <TextBlock Canvas.Left="408"
+                   Canvas.Top="201"
+                   Width="460"
+                   Height="26"
+                   Text="ALLIANCE MEMBERSHIP"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="17"
+                   Foreground="#FFFFFF" />
+
+        <!-- Record Name + Auto Name -->
+        <TextBlock Canvas.Left="414"
+                   Canvas.Top="274"
+                   Width="160"
+                   Height="22"
+                   Text="Record Name"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <TextBox Canvas.Left="586"
+                 Canvas.Top="266"
+                 Width="512"
+                 Height="36"
+                 Style="{StaticResource PwrTextField}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Text="{Binding RecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Button Canvas.Left="1112"
+                Canvas.Top="266"
+                Width="146"
+                Height="36"
+                Style="{StaticResource PwrBoxButton}"
+                Content="AUTO NAME"
+                Command="{Binding AutoNameCommand}" />
+
+        <!-- Alliance -->
+        <TextBlock Canvas.Left="414"
+                   Canvas.Top="334"
+                   Width="160"
+                   Height="22"
+                   Text="Alliance"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <ComboBox Canvas.Left="586"
+                  Canvas.Top="326"
+                  Width="672"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Alliances}"
+                  SelectedValue="{Binding SelectedAllianceUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- Company -->
+        <TextBlock Canvas.Left="414"
+                   Canvas.Top="394"
+                   Width="160"
+                   Height="22"
+                   Text="Company"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <ComboBox Canvas.Left="586"
+                  Canvas.Top="386"
+                  Width="672"
+                  Height="36"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValue="{Binding SelectedCompanyUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- Membership Status -->
+        <TextBlock Canvas.Left="414"
+                   Canvas.Top="454"
+                   Width="160"
+                   Height="22"
+                   Text="Membership Status"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <CheckBox Canvas.Left="586"
+                  Canvas.Top="453"
+                  Width="190"
+                  Height="26"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Current Member"
+                  IsChecked="{Binding CurrentMember, Mode=TwoWay}" />
+        <CheckBox Canvas.Left="792"
+                  Canvas.Top="453"
+                  Width="210"
+                  Height="26"
+                  Style="{StaticResource PwrCheckBox}"
+                  Content="Permanent Member"
+                  IsChecked="{Binding PermanentMember, Mode=TwoWay}" />
+
+        <!-- Joined -->
+        <TextBlock Canvas.Left="414"
+                   Canvas.Top="514"
+                   Width="160"
+                   Height="22"
+                   Text="Joined"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <DatePicker Canvas.Left="586"
+                    Canvas.Top="506"
+                    Width="230"
+                    Height="36"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding Joined, Mode=TwoWay}" />
+
+        <!-- Departed -->
+        <TextBlock Canvas.Left="414"
+                   Canvas.Top="574"
+                   Width="160"
+                   Height="22"
+                   Text="Departed"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   FontWeight="SemiBold"
+                   Foreground="#E2E2EA" />
+        <DatePicker Canvas.Left="586"
+                    Canvas.Top="566"
+                    Width="230"
+                    Height="36"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding Departed, Mode=TwoWay}" />
+        <TextBlock Canvas.Left="834"
+                   Canvas.Top="575"
+                   Width="420"
+                   Height="20"
+                   Text="(Leave blank if still an active member)"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#8E8E9E" />
+
+        <!-- Status Line -->
+
+        <!-- Action Buttons -->
+
+        <Button Canvas.Left="766"
+                Canvas.Top="674"
+                Width="140"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="CANCEL"
+                Command="{Binding BackCommand}" />
+
+        <Button Canvas.Left="922"
+                Canvas.Top="674"
+                Width="164"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="SAVE &amp; NEW"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1102"
+                Canvas.Top="674"
+                Width="156"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="SAVE"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

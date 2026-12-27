@@ -1,0 +1,248 @@
+﻿<UserControl x:Class="PWR.Views.ScandalEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:svc="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:ScandalDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="{x:Null}">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="ScanPanelTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#F2F4F8" />
+        </Style>
+
+        <Style x:Key="ScanFieldLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#C9CDD6" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="ScanPrimaryButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Background" Value="#B41F24" />
+            <Setter Property="BorderBrush" Value="#E0383E" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+
+        <Style x:Key="ScanDangerButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Background" Value="#3A1719" />
+            <Setter Property="BorderBrush" Value="#7A2428" />
+            <Setter Property="Foreground" Value="#F6C8CA" />
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background (Generic_Screen #4) -->
+        <Image Source="{Binding Source={x:Static svc:SkinAssets.GenericScreen4Background}}"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- ========================================================= -->
+        <!-- LEFT PANEL: SCANDAL DETAILS                               -->
+        <!-- ========================================================= -->
+        <TextBlock Text="SCANDAL DETAILS"
+                   Style="{StaticResource ScanPanelTitle}"
+                   Canvas.Left="240"
+                   Canvas.Top="190" />
+
+        <!-- Record Name + Auto -->
+        <TextBlock Text="Record Name"
+                   Style="{StaticResource ScanFieldLabel}"
+                   Width="116"
+                   Canvas.Left="240"
+                   Canvas.Top="264" />
+        <TextBox Style="{StaticResource PwrTextField}"
+                 Text="{Binding RecordName, UpdateSourceTrigger=PropertyChanged}"
+                 VerticalScrollBarVisibility="Disabled"
+                 HorizontalScrollBarVisibility="Disabled"
+                 Width="256"
+                 Height="34"
+                 Canvas.Left="362"
+                 Canvas.Top="256" />
+        <Button Style="{StaticResource PwrBoxButton}"
+                Content="AUTO"
+                Command="{Binding AutoNameCommand}"
+                Width="86"
+                Height="34"
+                Canvas.Left="626"
+                Canvas.Top="256" />
+
+        <!-- Worker -->
+        <TextBlock Text="Worker"
+                   Style="{StaticResource ScanFieldLabel}"
+                   Width="116"
+                   Canvas.Left="240"
+                   Canvas.Top="326" />
+        <ComboBox Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Workers}"
+                  SelectedValue="{Binding WorkerUid, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  Width="350"
+                  Height="34"
+                  Canvas.Left="362"
+                  Canvas.Top="318" />
+
+        <!-- Scandal Type -->
+        <TextBlock Text="Scandal Type"
+                   Style="{StaticResource ScanFieldLabel}"
+                   Width="116"
+                   Canvas.Left="240"
+                   Canvas.Top="388" />
+        <ComboBox Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding ScandalTypeOptions}"
+                  SelectedValue="{Binding ScandalType, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  Width="350"
+                  Height="34"
+                  Canvas.Left="362"
+                  Canvas.Top="380" />
+
+        <!-- Severity -->
+        <TextBlock Text="Severity"
+                   Style="{StaticResource ScanFieldLabel}"
+                   Width="116"
+                   Canvas.Left="240"
+                   Canvas.Top="450" />
+        <ComboBox Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding SeverityOptions}"
+                  SelectedValue="{Binding Severity, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label"
+                  Width="350"
+                  Height="34"
+                  Canvas.Left="362"
+                  Canvas.Top="442" />
+
+        <!-- Scandal Date -->
+        <TextBlock Text="Scandal Date"
+                   Style="{StaticResource ScanFieldLabel}"
+                   Width="116"
+                   Canvas.Left="240"
+                   Canvas.Top="512" />
+        <DatePicker Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding ScandalDate, Mode=TwoWay}"
+                    Width="350"
+                    Height="34"
+                    Canvas.Left="362"
+                    Canvas.Top="504" />
+
+        <!-- Expiry Date -->
+        <TextBlock Text="Expiry Date"
+                   Style="{StaticResource ScanFieldLabel}"
+                   Width="116"
+                   Canvas.Left="240"
+                   Canvas.Top="574" />
+        <DatePicker Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding ExpiryDate, Mode=TwoWay}"
+                    Width="350"
+                    Height="34"
+                    Canvas.Left="362"
+                    Canvas.Top="566" />
+
+        <!-- Summary Box -->
+        <Border Background="#141519"
+                BorderBrush="#2D313A"
+                BorderThickness="1"
+                CornerRadius="3"
+                Padding="12,8"
+                Width="472"
+                Height="70"
+                Canvas.Left="240"
+                Canvas.Top="644">
+            <TextBlock Text="{Binding SummaryText}"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="#E5E9F0"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center" />
+        </Border>
+
+        <!-- ========================================================= -->
+        <!-- RIGHT PANEL: SCANDAL DESCRIPTION                          -->
+        <!-- ========================================================= -->
+        <TextBlock Text="SCANDAL DESCRIPTION"
+                   Style="{StaticResource ScanPanelTitle}"
+                   Canvas.Left="774"
+                   Canvas.Top="190" />
+
+        <TextBlock Text="{Binding ScreenSubtitle}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="11"
+                   FontWeight="SemiBold"
+                   Foreground="#8C93A1"
+                   TextAlignment="Right"
+                   Width="292"
+                   Canvas.Left="1136"
+                   Canvas.Top="193" />
+
+        <TextBox Style="{StaticResource PwrMultilineField}"
+                 Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                 Width="654"
+                 Height="360"
+                 Canvas.Left="774"
+                 Canvas.Top="256" />
+
+        <!-- Status -->
+        <TextBlock Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#B4BCC9"
+                   Width="654"
+                   Height="20"
+                   Canvas.Left="774"
+                   Canvas.Top="638" />
+
+        <!-- Action Bar -->
+        <Button Style="{StaticResource ScanDangerButton}"
+                Content="DELETE"
+                Command="{Binding DeleteCommand}"
+                Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}"
+                Width="120"
+                Height="36"
+                Canvas.Left="774"
+                Canvas.Top="684" />
+
+        <Button Style="{StaticResource PwrBoxButton}"
+                Content="CANCEL"
+                Command="{Binding BackCommand}"
+                Width="120"
+                Height="36"
+                Canvas.Left="1010"
+                Canvas.Top="684" />
+
+        <Button Style="{StaticResource PwrBoxButton}"
+                Content="SAVE &amp; NEW"
+                Command="{Binding SaveAndContinueCommand}"
+                Width="142"
+                Height="36"
+                Canvas.Left="1142"
+                Canvas.Top="684" />
+
+        <Button Style="{StaticResource ScanPrimaryButton}"
+                Content="SAVE"
+                Command="{Binding SaveCommand}"
+                Width="132"
+                Height="36"
+                Canvas.Left="1296"
+                Canvas.Top="684" />
+    </Canvas>
+</UserControl>

@@ -1,0 +1,394 @@
+﻿<UserControl x:Class="PWR.Views.GimmickIdeaEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:svc="clr-namespace:PWR.Services"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             mc:Ignorable="d"
+             Width="1672"
+             Height="941"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=vm:GimmickIdeaDesignData, IsDesignTimeCreatable=True}"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#CFCFD6"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+
+        <!-- Generic_Screen #4 Background -->
+        <Image Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False"
+               Source="{Binding Source={x:Static svc:SkinAssets.GenericScreen4Background}}"/>
+
+        <!-- ==================== LEFT PANEL HEADER (x=216..735, y=180..219) ==================== -->
+        <Grid Canvas.Left="234" Canvas.Top="180" Width="484" Height="40">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="GIMMICK IDEA — IDENTITY &amp; ELIGIBILITY"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="15"
+                       FontWeight="Bold"
+                       Foreground="#F2F2F5"
+                       VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1"
+                       Text="{Binding ScreenSubtitle}"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="11"
+                       FontWeight="SemiBold"
+                       Foreground="#9A9CA8"
+                       VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Gimmick Name -->
+        <StackPanel Canvas.Left="236" Canvas.Top="232" Width="480">
+            <TextBlock Text="Gimmick Name" Style="{StaticResource FieldLabel}"/>
+            <TextBox Style="{StaticResource PwrTextField}"
+                     Height="32"
+                     VerticalScrollBarVisibility="Disabled"
+                     HorizontalScrollBarVisibility="Disabled"
+                     Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        </StackPanel>
+
+        <!-- Alignment Checkboxes -->
+        <Grid Canvas.Left="236" Canvas.Top="296" Width="480">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <CheckBox Grid.Column="0"
+                      Style="{StaticResource PwrCheckBox}"
+                      Content="Available for Faces"
+                      IsChecked="{Binding FaceGimmick, Mode=TwoWay}"/>
+            <CheckBox Grid.Column="2"
+                      Style="{StaticResource PwrCheckBox}"
+                      Content="Available for Heels"
+                      IsChecked="{Binding HeelGimmick, Mode=TwoWay}"/>
+        </Grid>
+
+        <!-- Basis & Gender -->
+        <Grid Canvas.Left="236" Canvas.Top="334" Width="480">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.25*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Gimmick Basis" Style="{StaticResource FieldLabel}"/>
+                <ComboBox Style="{StaticResource PwrFieldCombo}"
+                          Height="32"
+                          ItemsSource="{Binding GimmickBasisOptions}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Code"
+                          SelectedValue="{Binding GimmickBasis, Mode=TwoWay}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Gender Eligibility" Style="{StaticResource FieldLabel}"/>
+                <ComboBox Style="{StaticResource PwrFieldCombo}"
+                          Height="32"
+                          ItemsSource="{Binding GenderOptions}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Code"
+                          SelectedValue="{Binding Gender, Mode=TwoWay}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Age & Weight Ranges -->
+        <Grid Canvas.Left="236" Canvas.Top="402" Width="480">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Min Age" Style="{StaticResource FieldLabel}"/>
+                <local:WorkerNumberField Height="32"
+                                         Minimum="0"
+                                         Maximum="99"
+                                         Text="{Binding MinimumAge, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Max Age" Style="{StaticResource FieldLabel}"/>
+                <local:WorkerNumberField Height="32"
+                                         Minimum="0"
+                                         Maximum="99"
+                                         Text="{Binding MaximumAge, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="Min Weight" Style="{StaticResource FieldLabel}"/>
+                <local:WorkerNumberField Height="32"
+                                         Minimum="0"
+                                         Maximum="1000"
+                                         Text="{Binding MinimumWeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="6">
+                <TextBlock Text="Max Weight" Style="{StaticResource FieldLabel}"/>
+                <local:WorkerNumberField Height="32"
+                                         Minimum="0"
+                                         Maximum="1000"
+                                         Text="{Binding MaximumWeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Gimmick Profile -->
+        <StackPanel Canvas.Left="236" Canvas.Top="470" Width="480">
+            <TextBlock Text="Gimmick Profile / Description" Style="{StaticResource FieldLabel}"/>
+            <TextBox Style="{StaticResource PwrMultilineField}"
+                     Height="178"
+                     Text="{Binding Profile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        </StackPanel>
+
+        <!-- Left Panel Status -->
+        <TextBlock Canvas.Left="236"
+                   Canvas.Top="680"
+                   Width="480"
+                   Height="56"
+                   Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8AAB6"
+                   TextWrapping="Wrap"/>
+
+        <!-- ==================== RIGHT PANEL HEADER (x=750..1455, y=180..219) ==================== -->
+        <Grid Canvas.Left="768" Canvas.Top="180" Width="670" Height="40">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="SKILL REQUIREMENTS (28 SKILLS)"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="15"
+                       FontWeight="Bold"
+                       Foreground="#F2F2F5"
+                       VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1"
+                       Text="{Binding ActiveRequirementsText}"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#D64045"
+                       VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Category Filter & Reset -->
+        <Grid Canvas.Left="770" Canvas.Top="232" Width="666" Height="34">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0"
+                       Text="Skill Group:"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#CFCFD6"
+                       VerticalAlignment="Center"
+                       Margin="0,0,10,0"/>
+            <ComboBox Grid.Column="1"
+                      Style="{StaticResource PwrFieldCombo}"
+                      Height="32"
+                      ItemsSource="{Binding CategoryFilters}"
+                      SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"/>
+            <Button Grid.Column="3"
+                    Style="{StaticResource PwrBoxButton}"
+                    Width="156"
+                    Height="32"
+                    Content="Reset All Ranges"
+                    Command="{Binding ResetSkillRangesCommand}"/>
+        </Grid>
+
+        <!-- Skill Table Header -->
+        <Border Canvas.Left="770"
+                Canvas.Top="278"
+                Width="666"
+                Height="30"
+                Background="#1A1C22"
+                BorderBrush="#2E303A"
+                BorderThickness="1"
+                CornerRadius="3,3,0,0"
+                Padding="12,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.8*"/>
+                    <ColumnDefinition Width="1.1*"/>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="100"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="SKILL"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Foreground="#A6A8B4"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="GROUP"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Foreground="#A6A8B4"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="2"
+                           Text="MIN (0–100)"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Foreground="#A6A8B4"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4"
+                           Text="MAX (0–100)"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Foreground="#A6A8B4"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Scrollable 28-Skill Min/Max List -->
+        <Border Canvas.Left="770"
+                Canvas.Top="308"
+                Width="666"
+                Height="378"
+                Background="#111216"
+                BorderBrush="#2E303A"
+                BorderThickness="1,0,1,1"
+                CornerRadius="0,0,3,3"
+                Padding="6">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding FilteredSkillRanges}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,4"
+                                    CornerRadius="3"
+                                    Padding="10,5"
+                                    BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#16171C"/>
+                                        <Setter Property="BorderBrush" Value="#2A2C34"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRestricted}" Value="True">
+                                                <Setter Property="Background" Value="#241518"/>
+                                                <Setter Property="BorderBrush" Value="#8F2228"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.8*"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="100"/>
+                                        <ColumnDefinition Width="24"/>
+                                        <ColumnDefinition Width="100"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding SkillLabel}"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Foreground="#F2F2F5"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Category}"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="11"
+                                               Foreground="#9A9CA8"
+                                               VerticalAlignment="Center"/>
+                                    <local:WorkerNumberField Grid.Column="2"
+                                                             Height="28"
+                                                             Minimum="0"
+                                                             Maximum="100"
+                                                             Text="{Binding MinValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Grid.Column="3"
+                                               Text="–"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="13"
+                                               Foreground="#8E909E"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                    <local:WorkerNumberField Grid.Column="4"
+                                                             Height="28"
+                                                             Minimum="0"
+                                                             Maximum="100"
+                                                             Text="{Binding MaxValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Bottom Action Bar -->
+        <Grid Canvas.Left="770" Canvas.Top="702" Width="666" Height="38">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Style="{StaticResource PwrBoxButton}"
+                    Width="108"
+                    Content="Delete"
+                    Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}"
+                    Command="{Binding DeleteCommand}"/>
+
+            <Button Grid.Column="2"
+                    Style="{StaticResource PwrBoxButton}"
+                    Width="104"
+                    Content="Cancel"
+                    Command="{Binding BackCommand}"/>
+
+            <Button Grid.Column="4"
+                    Style="{StaticResource PwrBoxButton}"
+                    Width="126"
+                    Content="Save &amp; New"
+                    Command="{Binding SaveAndContinueCommand}"/>
+
+            <Button Grid.Column="6"
+                    Style="{StaticResource PwrBoxButton}"
+                    Width="120"
+                    Background="#9E1B20"
+                    BorderBrush="#C72C32"
+                    Content="Save"
+                    Command="{Binding SaveCommand}"/>
+        </Grid>
+
+    </Canvas>
+</UserControl>

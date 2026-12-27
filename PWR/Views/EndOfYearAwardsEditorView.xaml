@@ -1,0 +1,300 @@
+﻿<UserControl x:Class="PWR.Views.EndOfYearAwardsEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=local:EndOfYearAwardsDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="White"
+             FontFamily="{StaticResource BodyFont}"
+             Padding="0">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <!-- Skin Background: EndOfYearAwards_Editor.png -->
+        <Image Source="{x:Static services:SkinAssets.EndOfYearAwardsEditorBackground}"
+               Canvas.Left="0"
+               Canvas.Top="0"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False" />
+
+        <!-- =============================================================== -->
+        <!-- TOP PANEL: END OF YEAR AWARDS — YEAR & COMPANY HONORS           -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="40"
+                   Width="720"
+                   Height="24"
+                   Text="END OF YEAR AWARDS — YEAR &amp; COMPANY HONORS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="16"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="1180"
+                   Canvas.Top="42"
+                   Width="440"
+                   Height="20"
+                   Text="{Binding ScreenSubtitle}"
+                   TextAlignment="Right"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6" />
+
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="100"
+                   Width="96"
+                   Height="22"
+                   Text="Awards Year"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <local:WorkerNumberField Canvas.Left="150"
+                                 Canvas.Top="92"
+                                 Width="116"
+                                 Height="34"
+                                 Text="{Binding AwardsYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Canvas.Left="296"
+                   Canvas.Top="100"
+                   Width="162"
+                   Height="22"
+                   Text="Company of the Year"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="464"
+                  Canvas.Top="92"
+                  Width="430"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValue="{Binding CompanyOfTheYear, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="924"
+                   Canvas.Top="100"
+                   Width="180"
+                   Height="22"
+                   Text="Most Improved Company"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="13.5"
+                   Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1110"
+                  Canvas.Top="92"
+                  Width="506"
+                  Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding Companies}"
+                  SelectedValue="{Binding MostImprovedCompany, Mode=TwoWay}"
+                  SelectedValuePath="Code"
+                  DisplayMemberPath="Label" />
+
+        <!-- =============================================================== -->
+        <!-- LEFT COLUMN: MALE AWARDS (10)                                   -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="48"
+                   Canvas.Top="178"
+                   Width="360"
+                   Height="24"
+                   Text="MALE AWARDS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="234" Width="156" Height="22" Text="Overall Wrestler" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="228" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleOverallWrestler, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="300" Width="156" Height="22" Text="Young Wrestler" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="294" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleYoungWrestler, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="366" Width="156" Height="22" Text="Veteran Wrestler" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="360" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleVeteranWrestler, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="432" Width="156" Height="22" Text="Tag Team #1" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="426" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleTagTeam1, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="498" Width="156" Height="22" Text="Tag Team #2" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="492" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleTagTeam2, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="564" Width="156" Height="22" Text="Independent" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="558" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleIndependentWrestler, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="630" Width="156" Height="22" Text="Manager" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="624" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleManager, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="696" Width="156" Height="22" Text="Play-by-Play" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="690" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MalePlayByPlay, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="762" Width="156" Height="22" Text="Colour Commentator" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="756" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleColourCommentator, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="48" Canvas.Top="828" Width="156" Height="22" Text="Referee" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="210" Canvas.Top="822" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MaleReferee, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <!-- =============================================================== -->
+        <!-- MIDDLE COLUMN: FEMALE AWARDS (10)                               -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="578"
+                   Canvas.Top="178"
+                   Width="360"
+                   Height="24"
+                   Text="FEMALE AWARDS"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="234" Width="156" Height="22" Text="Overall Wrestler" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="228" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleOverallWrestler, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="300" Width="156" Height="22" Text="Young Wrestler" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="294" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleYoungWrestler, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="366" Width="156" Height="22" Text="Veteran Wrestler" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="360" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleVeteranWrestler, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="432" Width="156" Height="22" Text="Tag Team #1" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="426" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleTagTeam1, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="498" Width="156" Height="22" Text="Tag Team #2" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="492" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleTagTeam2, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="564" Width="156" Height="22" Text="Independent" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="558" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleIndependentWrestler, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="630" Width="156" Height="22" Text="Manager" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="624" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleManager, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="696" Width="156" Height="22" Text="Play-by-Play" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="690" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemalePlayByPlay, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="762" Width="156" Height="22" Text="Colour Commentator" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="756" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleColourCommentator, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="578" Canvas.Top="828" Width="156" Height="22" Text="Referee" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="740" Canvas.Top="822" Width="310" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding FemaleReferee, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <!-- =============================================================== -->
+        <!-- TOP-RIGHT PANEL: CARD OF THE YEAR                               -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="1107"
+                   Canvas.Top="178"
+                   Width="360"
+                   Height="24"
+                   Text="CARD OF THE YEAR"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="242" Width="112" Height="22" Text="Company" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="234" Width="392" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Companies}" SelectedValue="{Binding CardOfTheYearCompany, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="306" Width="112" Height="22" Text="Event / Card" FontFamily="{StaticResource BodyFont}" FontSize="13.5" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="298" Width="392" Height="34" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Events}" SelectedValue="{Binding CardOfTheYearEvent, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM-RIGHT PANEL: MATCH OF THE YEAR                           -->
+        <!-- =============================================================== -->
+        <TextBlock Canvas.Left="1107"
+                   Canvas.Top="387"
+                   Width="360"
+                   Height="24"
+                   Text="MATCH OF THE YEAR"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="15.5"
+                   Foreground="#FFFFFF" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="434" Width="112" Height="22" Text="Company" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="428" Width="392" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Companies}" SelectedValue="{Binding MatchOfTheYearCompany, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="472" Width="112" Height="22" Text="Event / Card" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="466" Width="392" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Events}" SelectedValue="{Binding MatchOfTheYearCard, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="510" Width="112" Height="22" Text="Match Type" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="504" Width="392" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding MatchTypes}" SelectedValue="{Binding MatchOfTheYearType, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <!-- Competitor / Side Headers -->
+        <TextBlock Canvas.Left="1226" Canvas.Top="542" Width="140" Height="16" Text="Competitor" FontFamily="{StaticResource BodyFont}" FontSize="11.5" Foreground="#9A9AA8" />
+        <TextBlock Canvas.Left="1512" Canvas.Top="542" Width="80" Height="16" Text="Side" FontFamily="{StaticResource BodyFont}" FontSize="11.5" Foreground="#9A9AA8" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="566" Width="112" Height="22" Text="Competitor #1" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="560" Width="276" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MatchOfTheYearCompetitor1, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+        <ComboBox Canvas.Left="1512" Canvas.Top="560" Width="106" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TeamSideOptions}" SelectedValue="{Binding MatchOfTheYearTeam1, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="604" Width="112" Height="22" Text="Competitor #2" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="598" Width="276" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MatchOfTheYearCompetitor2, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+        <ComboBox Canvas.Left="1512" Canvas.Top="598" Width="106" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TeamSideOptions}" SelectedValue="{Binding MatchOfTheYearTeam2, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="642" Width="112" Height="22" Text="Competitor #3" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="636" Width="276" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MatchOfTheYearCompetitor3, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+        <ComboBox Canvas.Left="1512" Canvas.Top="636" Width="106" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TeamSideOptions}" SelectedValue="{Binding MatchOfTheYearTeam3, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="680" Width="112" Height="22" Text="Competitor #4" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="674" Width="276" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MatchOfTheYearCompetitor4, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+        <ComboBox Canvas.Left="1512" Canvas.Top="674" Width="106" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TeamSideOptions}" SelectedValue="{Binding MatchOfTheYearTeam4, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="718" Width="112" Height="22" Text="Competitor #5" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="712" Width="276" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MatchOfTheYearCompetitor5, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+        <ComboBox Canvas.Left="1512" Canvas.Top="712" Width="106" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TeamSideOptions}" SelectedValue="{Binding MatchOfTheYearTeam5, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <TextBlock Canvas.Left="1107" Canvas.Top="756" Width="112" Height="22" Text="Competitor #6" FontFamily="{StaticResource BodyFont}" FontSize="13" Foreground="#C8C8D2" />
+        <ComboBox Canvas.Left="1226" Canvas.Top="750" Width="276" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding Workers}" SelectedValue="{Binding MatchOfTheYearCompetitor6, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+        <ComboBox Canvas.Left="1512" Canvas.Top="750" Width="106" Height="32" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding TeamSideOptions}" SelectedValue="{Binding MatchOfTheYearTeam6, Mode=TwoWay}" SelectedValuePath="Code" DisplayMemberPath="Label" />
+
+        <!-- Status Line -->
+        <TextBlock Canvas.Left="1107"
+                   Canvas.Top="798"
+                   Width="511"
+                   Height="20"
+                   Text="{Binding Status}"
+                   FontFamily="{StaticResource BodyFont}"
+                   FontSize="12"
+                   Foreground="#A8A8B6"
+                   TextTrimming="CharacterEllipsis" />
+
+        <!-- Action Bar -->
+        <Button Canvas.Left="1107"
+                Canvas.Top="848"
+                Width="96"
+                Height="36"
+                Content="DELETE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}"
+                Visibility="{Binding IsExistingRecord, Converter={StaticResource BoolToVis}}" />
+
+        <Button Canvas.Left="1226"
+                Canvas.Top="848"
+                Width="112"
+                Height="36"
+                Content="CANCEL"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}" />
+
+        <Button Canvas.Left="1348"
+                Canvas.Top="848"
+                Width="136"
+                Height="36"
+                Content="SAVE &amp; NEW"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndContinueCommand}" />
+
+        <Button Canvas.Left="1494"
+                Canvas.Top="848"
+                Width="124"
+                Height="36"
+                Content="SAVE"
+                Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveCommand}" />
+    </Canvas>
+</UserControl>

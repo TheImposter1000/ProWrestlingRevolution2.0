@@ -2,166 +2,188 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:services="clr-namespace:PWR.Services"
-             Width="1672" Height="941" Background="#0B0C11" Foreground="White"
-             FontFamily="{StaticResource BodyFont}">
-    <UserControl.Resources>
-        <Style x:Key="LineagePanelTitle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
-            <Setter Property="FontSize" Value="19" />
-            <Setter Property="Foreground" Value="#FFF5F5F5" />
-        </Style>
+             Width="1672"
+             Height="941"
+             Background="#0B0C10"
+             Foreground="#F1F2F3"
+             FontFamily="{StaticResource BodyFont}"
+             UseLayoutRounding="True">
+    <Canvas Width="1672" Height="941" ClipToBounds="True">
+        <Image Source="{x:Static services:SkinAssets.TitleLineageEditorBackground}"
+               Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
+               Stretch="Fill" IsHitTestVisible="False"/>
 
-        <Style x:Key="LineageLabel" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="#FFE8E8E8" />
-        </Style>
+        <!-- ================= TOP PANEL: TITLE LINEAGE ENTRY ================= -->
+        <TextBlock Canvas.Left="46" Canvas.Top="34" Width="1580" Height="28"
+                   Text="TITLE LINEAGE ENTRY" FontFamily="{StaticResource HeaderFont}"
+                   FontSize="18" FontWeight="SemiBold" Foreground="#F2F3F5"/>
 
-        <Style x:Key="LineageHint" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="#FFA8ACB4" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-    </UserControl.Resources>
+        <!-- Left Column: Record, Belt, Order, Holders -->
+        <TextBlock Canvas.Left="48" Canvas.Top="96" Width="130" Height="22"
+                   Text="Record Name" FontSize="14" Foreground="#D8D9DC"/>
+        <TextBox Canvas.Left="190" Canvas.Top="90" Width="470" Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 Text="{Binding RecordName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <Button Canvas.Left="676" Canvas.Top="90" Width="120" Height="32"
+                Content="AUTO NAME" Style="{StaticResource PwrBoxButton}" FontSize="13"
+                Command="{Binding AutoRecordNameCommand}"/>
 
-    <Canvas Width="1672" Height="941">
-        <!-- Background -->
-        <Image Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
-               Source="{x:Static services:SkinAssets.TitleLineageEditorBackground}"
-               Stretch="Fill" IsHitTestVisible="False" />
+        <TextBlock Canvas.Left="48" Canvas.Top="148" Width="130" Height="22"
+                   Text="Belt" FontSize="14" Foreground="#D8D9DC"/>
+        <ComboBox Canvas.Left="190" Canvas.Top="142" Width="606" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding BeltOptions}"
+                  SelectedValue="{Binding SelectedBeltUid, Mode=TwoWay}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"/>
 
-        <!-- ==================== TOP PANEL: TITLE LINEAGE ENTRY ==================== -->
-        <TextBlock Canvas.Left="48" Canvas.Top="36" Width="400" Height="28"
-                   Text="TITLE LINEAGE ENTRY" Style="{StaticResource LineagePanelTitle}" />
+        <TextBlock Canvas.Left="48" Canvas.Top="200" Width="130" Height="22"
+                   Text="Order Number" FontSize="14" Foreground="#D8D9DC"/>
+        <ComboBox Canvas.Left="190" Canvas.Top="194" Width="110" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding OrderOptions}"
+                  SelectedItem="{Binding OrderNumber, Mode=TwoWay}"/>
+        <TextBlock Canvas.Left="316" Canvas.Top="194" Width="560" Height="36"
+                   Text="Position in lineage (#1 = earliest title holder). Fill earliest-to-latest so the game can auto-assign the next order number."
+                   FontSize="12" Foreground="#9BA0AB" TextWrapping="Wrap"/>
 
-        <!-- Left Side -->
-        <TextBlock Canvas.Left="48" Canvas.Top="104" Width="134" Height="22" Text="Record Name" Style="{StaticResource LineageLabel}" />
-        <TextBox Canvas.Left="190" Canvas.Top="98" Width="460" Height="32" Style="{StaticResource PwrTextField}"
-                 Text="{Binding RecordName, UpdateSourceTrigger=PropertyChanged}" />
-        <Button Canvas.Left="664" Canvas.Top="98" Width="120" Height="32" Content="Auto Name" FontSize="12"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding AutoRecordNameCommand}" />
+        <TextBlock Canvas.Left="48" Canvas.Top="252" Width="130" Height="22"
+                   Text="Holder #1" FontSize="14" Foreground="#D8D9DC"/>
+        <TextBox Canvas.Left="190" Canvas.Top="246" Width="295" Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 Text="{Binding Holder1Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <ComboBox Canvas.Left="501" Canvas.Top="246" Width="325" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding WorkerOptions}"
+                  SelectedValue="{Binding Holder1Uid, Mode=TwoWay}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"/>
+        <Button Canvas.Left="842" Canvas.Top="246" Width="120" Height="32"
+                Content="AUTO NAME" Style="{StaticResource PwrBoxButton}" FontSize="13"
+                Command="{Binding AutoHolder1NameCommand}"/>
 
-        <TextBlock Canvas.Left="48" Canvas.Top="154" Width="134" Height="22" Text="Belt" Style="{StaticResource LineageLabel}" />
-        <ComboBox Canvas.Left="190" Canvas.Top="148" Width="594" Height="32" Style="{StaticResource PwrFieldCombo}"
-                  ItemsSource="{Binding BeltOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
-                  SelectedValue="{Binding SelectedBeltUid, Mode=TwoWay}" />
+        <TextBlock Canvas.Left="48" Canvas.Top="304" Width="130" Height="22"
+                   Text="Holder #2" FontSize="14" Foreground="#D8D9DC"/>
+        <TextBox Canvas.Left="190" Canvas.Top="298" Width="295" Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 Text="{Binding Holder2Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <ComboBox Canvas.Left="501" Canvas.Top="298" Width="325" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding WorkerOptions}"
+                  SelectedValue="{Binding Holder2Uid, Mode=TwoWay}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"/>
+        <Button Canvas.Left="842" Canvas.Top="298" Width="120" Height="32"
+                Content="AUTO NAME" Style="{StaticResource PwrBoxButton}" FontSize="13"
+                Command="{Binding AutoHolder2NameCommand}"/>
 
-        <TextBlock Canvas.Left="48" Canvas.Top="204" Width="134" Height="22" Text="Order Number" Style="{StaticResource LineageLabel}" />
-        <ComboBox Canvas.Left="190" Canvas.Top="198" Width="110" Height="32" Style="{StaticResource PwrFieldCombo}"
-                  ItemsSource="{Binding OrderOptions}" SelectedItem="{Binding OrderNumber, Mode=TwoWay}" />
-        <TextBlock Canvas.Left="314" Canvas.Top="196" Width="470" Height="38" Style="{StaticResource LineageHint}"
-                   Text="Position in lineage (#1 = earliest title holder). Fill earliest-to-latest so the game can auto-assign the next order number." />
+        <TextBlock Canvas.Left="48" Canvas.Top="356" Width="130" Height="22"
+                   Text="Holder #3" FontSize="14" Foreground="#D8D9DC"/>
+        <TextBox Canvas.Left="190" Canvas.Top="350" Width="295" Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 Text="{Binding Holder3Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <ComboBox Canvas.Left="501" Canvas.Top="350" Width="325" Height="32"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding WorkerOptions}"
+                  SelectedValue="{Binding Holder3Uid, Mode=TwoWay}"
+                  DisplayMemberPath="Label" SelectedValuePath="Code"/>
+        <Button Canvas.Left="842" Canvas.Top="350" Width="120" Height="32"
+                Content="AUTO NAME" Style="{StaticResource PwrBoxButton}" FontSize="13"
+                Command="{Binding AutoHolder3NameCommand}"/>
 
-        <TextBlock Canvas.Left="48" Canvas.Top="258" Width="134" Height="22" Text="Holder #1" Style="{StaticResource LineageLabel}" />
-        <TextBox Canvas.Left="190" Canvas.Top="252" Width="296" Height="32" Style="{StaticResource PwrTextField}"
-                 Text="{Binding Holder1Name, UpdateSourceTrigger=PropertyChanged}" />
-        <ComboBox Canvas.Left="500" Canvas.Top="252" Width="320" Height="32" Style="{StaticResource PwrFieldCombo}"
-                  ItemsSource="{Binding WorkerOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
-                  SelectedValue="{Binding Holder1Uid, Mode=TwoWay}" />
-        <Button Canvas.Left="834" Canvas.Top="252" Width="120" Height="32" Content="Auto Name" FontSize="12"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding AutoHolder1NameCommand}" />
+        <!-- Right Column: Dates & Defences -->
+        <TextBlock Canvas.Left="1040" Canvas.Top="96" Width="120" Height="22"
+                   Text="Reign Began" FontSize="14" Foreground="#D8D9DC"/>
+        <DatePicker Canvas.Left="1172" Canvas.Top="90" Width="260" Height="32"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding ReignBegan, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-        <TextBlock Canvas.Left="48" Canvas.Top="310" Width="134" Height="22" Text="Holder #2" Style="{StaticResource LineageLabel}" />
-        <TextBox Canvas.Left="190" Canvas.Top="304" Width="296" Height="32" Style="{StaticResource PwrTextField}"
-                 Text="{Binding Holder2Name, UpdateSourceTrigger=PropertyChanged}" />
-        <ComboBox Canvas.Left="500" Canvas.Top="304" Width="320" Height="32" Style="{StaticResource PwrFieldCombo}"
-                  ItemsSource="{Binding WorkerOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
-                  SelectedValue="{Binding Holder2Uid, Mode=TwoWay}" />
-        <Button Canvas.Left="834" Canvas.Top="304" Width="120" Height="32" Content="Auto Name" FontSize="12"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding AutoHolder2NameCommand}" />
+        <TextBlock Canvas.Left="1040" Canvas.Top="148" Width="120" Height="22"
+                   Text="Reign Ended" FontSize="14" Foreground="#D8D9DC"/>
+        <DatePicker Canvas.Left="1172" Canvas.Top="142" Width="260" Height="32"
+                    Style="{StaticResource PwrDatePicker}"
+                    SelectedDate="{Binding ReignEnded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-        <TextBlock Canvas.Left="48" Canvas.Top="362" Width="134" Height="22" Text="Holder #3" Style="{StaticResource LineageLabel}" />
-        <TextBox Canvas.Left="190" Canvas.Top="356" Width="296" Height="32" Style="{StaticResource PwrTextField}"
-                 Text="{Binding Holder3Name, UpdateSourceTrigger=PropertyChanged}" />
-        <ComboBox Canvas.Left="500" Canvas.Top="356" Width="320" Height="32" Style="{StaticResource PwrFieldCombo}"
-                  ItemsSource="{Binding WorkerOptions}" DisplayMemberPath="Label" SelectedValuePath="Code"
-                  SelectedValue="{Binding Holder3Uid, Mode=TwoWay}" />
-        <Button Canvas.Left="834" Canvas.Top="356" Width="120" Height="32" Content="Auto Name" FontSize="12"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding AutoHolder3NameCommand}" />
+        <TextBlock Canvas.Left="1040" Canvas.Top="200" Width="120" Height="22"
+                   Text="Defences" FontSize="14" Foreground="#D8D9DC"/>
+        <TextBox Canvas.Left="1172" Canvas.Top="194" Width="120" Height="32"
+                 Style="{StaticResource PwrTextField}"
+                 Text="{Binding DefencesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBlock Canvas.Left="1304" Canvas.Top="201" Width="260" Height="20"
+                   Text="(Leave blank if unknown)" FontSize="12" Foreground="#9BA0AB"/>
 
-        <!-- Right Side -->
-        <TextBlock Canvas.Left="1030" Canvas.Top="104" Width="130" Height="22" Text="Reign Began" Style="{StaticResource LineageLabel}" />
-        <DatePicker Canvas.Left="1170" Canvas.Top="98" Width="260" Height="32"
-                    SelectedDate="{Binding ReignBegan, Mode=TwoWay}" />
+        <!-- ================= BOTTOM PANEL: CURRENT HISTORY ================= -->
+        <TextBlock Canvas.Left="46" Canvas.Top="469" Width="1580" Height="28"
+                   Text="CURRENT HISTORY" FontFamily="{StaticResource HeaderFont}"
+                   FontSize="18" FontWeight="SemiBold" Foreground="#F2F3F5"/>
 
-        <TextBlock Canvas.Left="1030" Canvas.Top="154" Width="130" Height="22" Text="Reign Ended" Style="{StaticResource LineageLabel}" />
-        <DatePicker Canvas.Left="1170" Canvas.Top="148" Width="260" Height="32"
-                    SelectedDate="{Binding ReignEnded, Mode=TwoWay}" />
-
-        <TextBlock Canvas.Left="1030" Canvas.Top="204" Width="130" Height="22" Text="Defences" Style="{StaticResource LineageLabel}" />
-        <TextBox Canvas.Left="1170" Canvas.Top="198" Width="120" Height="32" Style="{StaticResource PwrTextField}"
-                 Text="{Binding DefencesText, UpdateSourceTrigger=PropertyChanged}" />
-        <TextBlock Canvas.Left="1304" Canvas.Top="206" Width="220" Height="22" Style="{StaticResource LineageHint}"
-                   Text="(Leave blank if unknown)" />
-
-        <!-- ==================== BOTTOM PANEL: CURRENT HISTORY ==================== -->
-        <TextBlock Canvas.Left="48" Canvas.Top="470" Width="400" Height="28"
-                   Text="CURRENT HISTORY" Style="{StaticResource LineagePanelTitle}" />
-
-        <ListBox Canvas.Left="48" Canvas.Top="522" Width="1576" Height="314"
-                 Background="#121318" BorderBrush="#3C3E46" BorderThickness="1" Foreground="White"
-                 ItemsSource="{Binding History}" SelectedItem="{Binding SelectedHistoryItem}">
+        <ListBox Canvas.Left="48" Canvas.Top="520" Width="1576" Height="314"
+                 Padding="0"
+                 Background="#121318" BorderBrush="#2C2F38" BorderThickness="1"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ItemsSource="{Binding History}"
+                 SelectedItem="{Binding SelectedHistoryItem, Mode=TwoWay}">
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem">
-                    <Setter Property="Padding" Value="12,5" />
-                    <Setter Property="Foreground" Value="#FFE8E8E8" />
-                    <Setter Property="FontSize" Value="14" />
-                    <Style.Triggers>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Background" Value="#5C161D" />
-                            <Setter Property="Foreground" Value="White" />
-                        </Trigger>
-                    </Style.Triggers>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Margin" Value="0,1"/>
+                    <Setter Property="Foreground" Value="#F0F1F4"/>
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="RowBorder" Background="{TemplateBinding Background}"
+                                        BorderBrush="#24262E" BorderThickness="0,0,0,1" MinHeight="32" Padding="0,4">
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="RowBorder" Property="Background" Value="#252830"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="RowBorder" Property="Background" Value="#3A1D22"/>
+                                        <Setter TargetName="RowBorder" Property="BorderBrush" Value="#A62532"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
                 </Style>
             </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock Text="{Binding DisplayLine}" FontFamily="{StaticResource BodyFont}" FontSize="14" />
+                    <TextBlock Text="{Binding DisplayLine}" FontSize="14" Foreground="#F0F1F4"
+                               Margin="0" TextTrimming="CharacterEllipsis"/>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
 
-        <!-- ==================== FOOTER BAR ==================== -->
-        <Button x:Name="CompanySectionsButton"
-                Canvas.Left="48" Canvas.Top="852" Width="180" Height="36"
-                Content="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
-                FontSize="13" Style="{StaticResource PwrBoxButton}" Click="CompanySections_Click" />
+        <!-- Bottom Action Bar -->
+        <Button Canvas.Left="48" Canvas.Top="852" Width="150" Height="40"
+                Content="BACK" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding BackCommand}"/>
 
-        <Popup x:Name="CompanySectionsPopup" Placement="Top" StaysOpen="False" AllowsTransparency="True">
-            <Border Width="241" Background="#17181D" BorderBrush="#47494F" BorderThickness="1" Padding="10,8">
-                <StackPanel>
-                    <TextBlock Text="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
-                               FontFamily="{StaticResource HeaderFont}" FontSize="19"
-                               TextAlignment="Center" Foreground="White" Margin="0,0,0,8" />
-                    <ItemsControl ItemsSource="{Binding Navigation}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Content="{Binding Label}" Command="{Binding Command}"
-                                        Style="{StaticResource PwrBoxButton}" Width="211" Height="34" FontSize="14" Margin="0,0,0,4" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-        </Popup>
+        <Button Canvas.Left="210" Canvas.Top="852" Width="150" Height="40"
+                Content="NEW ENTRY" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding NewEntryCommand}"/>
 
-        <Button Canvas.Left="240" Canvas.Top="852" Width="120" Height="36" Content="New Entry" FontSize="13"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding NewEntryCommand}" />
-        <Button Canvas.Left="372" Canvas.Top="852" Width="110" Height="36" Content="Delete" FontSize="13"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
-        <Button Canvas.Left="494" Canvas.Top="852" Width="110" Height="36" Content="Back" FontSize="13"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding BackCommand}" />
+        <Button Canvas.Left="372" Canvas.Top="852" Width="140" Height="40"
+                Content="DELETE" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding DeleteCommand}"
+                IsEnabled="{Binding CanDelete}"/>
 
-        <TextBlock Canvas.Left="618" Canvas.Top="862" Width="376" Height="22"
-                   Text="{Binding Status}" FontSize="13" Foreground="#FFDADADA" TextTrimming="CharacterEllipsis" />
+        <TextBlock Canvas.Left="528" Canvas.Top="858" Width="460" Height="28"
+                   Text="{Binding Status}" FontSize="13" Foreground="#C8CCD4"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
 
-        <Button Canvas.Left="1008" Canvas.Top="852" Width="210" Height="36" Content="Save &amp; Next In Order" FontSize="13"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding SaveAndNextInOrderCommand}" />
-        <Button Canvas.Left="1232" Canvas.Top="852" Width="200" Height="36" Content="Save &amp; Create New" FontSize="13"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding SaveAndCreateNewCommand}" />
-        <Button Canvas.Left="1446" Canvas.Top="852" Width="178" Height="36" Content="Save" FontSize="13"
-                Style="{StaticResource PwrBoxButton}" Command="{Binding SaveCommand}" />
+        <Button Canvas.Left="1004" Canvas.Top="852" Width="210" Height="40"
+                Content="SAVE &amp; NEXT IN ORDER" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndNextInOrderCommand}"/>
+
+        <Button Canvas.Left="1226" Canvas.Top="852" Width="200" Height="40"
+                Content="SAVE &amp; CREATE NEW" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveAndCreateNewCommand}"/>
+
+        <Button Canvas.Left="1438" Canvas.Top="852" Width="186" Height="40"
+                Content="SAVE" Style="{StaticResource PwrBoxButton}"
+                Command="{Binding SaveCommand}"/>
     </Canvas>
 </UserControl>

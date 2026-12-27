@@ -1,5 +1,4 @@
-﻿using System.Windows;
-using System.Windows.Controls;
+﻿using System.Windows.Controls;
 using System.Windows.Input;
 using PWR.ViewModels;
 
@@ -12,14 +11,9 @@ public partial class CompanyTitleBeltsSelectionView : UserControl
         InitializeComponent();
     }
 
-    private void CompanySections_Click(object sender, RoutedEventArgs e)
+    private void TitleBeltList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
-        CompanySectionsPopup.IsOpen = !CompanySectionsPopup.IsOpen;
-    }
-
-    private void BeltListBox_MouseDoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (DataContext is CompanyTitleBeltsViewModel vm && vm.HasSelection)
-            vm.EditSelectedCommand.Execute(null);
+        if (DataContext is CompanyTitleBeltsViewModel vm && vm.HasSelection && vm.EditCommand.CanExecute(null))
+            vm.EditCommand.Execute(null);
     }
 }
