@@ -7,6 +7,43 @@ using System.Linq;
 
 namespace PWR.Editor;
 
+public sealed class WorkerOption
+{
+    // Nullable so that Mask = null means No Mask.
+    public int? Code { get; }
+    public string Label { get; }
+
+    public WorkerOption(int? code, string label)
+    {
+        Code = code;
+        Label = label ?? throw new ArgumentNullException(nameof(label));
+    }
+
+    public override string ToString() => Label;
+}
+
+public readonly struct WorkerNumericRange
+{
+    public int Minimum { get; }
+    public int Maximum { get; }
+
+    public WorkerNumericRange(int minimum, int maximum)
+    {
+        Minimum = minimum;
+        Maximum = maximum;
+    }
+}
+
+public sealed record WorkerDropdownOption(int Code, string Label);
+public enum WorkerHistoryRecordMode { Job, Business }
+
+public sealed record WorkerDropdownDefinition(string Column,int DefaultCode,WorkerDropdownOption[] Options)
+{
+    public string DefaultLabel=>Options.First(o=>o.Code==DefaultCode).Label;
+    public int? Code(string? label)=>Options.FirstOrDefault(o=>o.Label==label)?.Code;
+    public string Label(int? code)=>Options.FirstOrDefault(o=>o.Code==code)?.Label??(code.HasValue?$"Invalid stored value ({code})":"Invalid stored value (Null)");
+}
+
 /// <summary>
 /// Master source of fixed Database Editor classification definitions. Numeric IDs are storage
 /// codes, not collection indices or arbitrary gameplay enum ordinals.
@@ -190,6 +227,10 @@ public static class DatabaseClassificationCatalog
     public static IReadOnlyList<WorkerOption> Rating { get; } =
         System.Array.AsReadOnly(Enumerable.Range(0, 101).Select(i => new WorkerOption(i, i.ToString(System.Globalization.CultureInfo.InvariantCulture))).ToArray());
 
+    public static IReadOnlyList<WorkerOption> WithPreservedCode(IReadOnlyList<WorkerOption> options, int code) =>
+        Contains(options, code) ? options :
+            Array.AsReadOnly(options.Append(new WorkerOption(code, $"Unknown code ({code})")).ToArray());
+
     public static bool Contains(IReadOnlyList<WorkerOption> options, int code) =>
         options.Any(option => option.Code == code);
 
@@ -221,6 +262,74 @@ public static class DatabaseClassificationCatalog
 
     public static class WorkerProfile
     {
+        public static IReadOnlyList<string> GetHometownsForRegion(int basedInCode) =>
+            HometownsByRegion.TryGetValue(basedInCode, out var list) ? list : [];
+
+        // Hometown is a Byte stored relative to the worker's Based In region, not
+        // a city name. The ordered city list is the current PWR codebook: first
+        // item = 1, second = 2, etc. Never reorder an existing region's entries
+        // without migrating previously saved Byte values.
+        public static IReadOnlyList<WorkerOption> GetHometownCodeOptions(int basedInCode) =>
+            GetHometownsForRegion(basedInCode)
+                .Select((city, index) => new WorkerOption(index + 1, city))
+                .ToArray();
+
+        public static IReadOnlyList<WorkerOption> GetOptions(string databaseFieldName)
+        {
+            if (!ByDatabaseField.TryGetValue(databaseFieldName, out var options))
+            {
+                throw new ArgumentException(
+                    $"No worker dropdown mapping is defined for {databaseFieldName}.",
+                    nameof(databaseFieldName));
+            }
+
+            return options;
+        }
+
+        // Useful when converting a stored numeric database value back to a label.
+        public static string GetLabel(string databaseFieldName, int? storedCode)
+        {
+            var option = GetOptions(databaseFieldName)
+                .FirstOrDefault(o => o.Code == storedCode);
+
+            if (option == null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(storedCode),
+                    $"Unknown code {storedCode} for {databaseFieldName}.");
+            }
+
+            return option.Label;
+        }
+
+        public static string FormatHeight(int totalInches)
+        {
+            if (totalInches < 36 || totalInches > 96)
+            {
+                throw new ArgumentOutOfRangeException(nameof(totalInches));
+            }
+
+            return $"{totalInches / 12}'{totalInches % 12}\"";
+        }
+
+        // Call ONLY on new-save initialization. Persist the generated result in the
+        // saved-game MaskRespect column; do not regenerate when loading a saved game.
+        // The default-database mask field remains the nullable Byte category.
+        public static int? GenerateInitialMaskRespect(int? maskCategory, Random random)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+
+            switch (maskCategory)
+            {
+                case null: return null;
+                case 0: return 0;
+                case 1: return random.Next(1, 25);
+                case 2: return random.Next(25, 65);
+                case 3: return random.Next(65, 90);
+                case 4: return random.Next(90, 101);
+                default: throw new ArgumentOutOfRangeException(nameof(maskCategory));
+            }
+        }
+
         public static IReadOnlyList<WorkerOption> Gender { get; } = Create(
             (1, "Male"),
             (2, "Transgender Male"),
@@ -884,12 +993,31 @@ public static class DatabaseClassificationCatalog
             return result.AsReadOnly();
         }
 
-        public static IReadOnlyList<WorkerBodyTypeOption> BaseBodyTypes { get; } =
-            Array.AsReadOnly(BodyType.Take(8).Select(o => new WorkerBodyTypeOption(o.Code!.Value, o.Label)).ToArray());
     }
 
     public static class CompanyRecords
     {
+        public static IReadOnlyList<WorkerOption> GetTitleMatchLimitOptions(int titleType) => titleType switch
+        {
+            2 => TitleTagMatches,
+            3 => TitleTriosMatches,
+            _ => TitleSinglesMatches
+        };
+
+
+        public static IReadOnlyList<WorkerOption> ProductionOptionsFor(string column) => column switch
+        {
+            "Merchandising" => DatabaseClassificationCatalog.Merchandising,
+            "ProductionValues" => DatabaseClassificationCatalog.ProductionValues,
+            "LiveEventExperience" => DatabaseClassificationCatalog.LiveEventExperience,
+            "BroadcastQuality" => DatabaseClassificationCatalog.BroadcastQuality,
+            "Music" => DatabaseClassificationCatalog.Music,
+            _ => throw new ArgumentOutOfRangeException(nameof(column))
+        };
+
+        public static string LabelFor(IReadOnlyList<WorkerOption> list, int code) =>
+            list.FirstOrDefault(o => o.Code == code)?.Label ?? code.ToString();
+
         public static IReadOnlyList<WorkerOption> ProductPresets { get; } = Seq(0,
             "No Preset",
             "Territorial Wrestling",
@@ -1216,6 +1344,8 @@ public static class DatabaseClassificationCatalog
 
     public static class WorkerDevelopment
     {
+        public static WorkerDropdownDefinition History(WorkerHistoryRecordMode mode)=>mode==WorkerHistoryRecordMode.Job?JobHistory:BusinessHistory;
+
         private static readonly WorkerDropdownOption[] PotentialScale = new WorkerDropdownOption[]{new(0,"Random"),new(1,"Very Low"),new(2,"Low"),new(3,"Below Average"),new(4,"Average"),new(5,"Above Average"),new(6,"High"),new(7,"Very High"),new(8,"Exceptional")};
         private static readonly WorkerDropdownOption[] ScoutingScale = new WorkerDropdownOption[]{new(0,"None"),new(1,"Very Minor"),new(2,"Minor"),new(3,"Medium"),new(4,"Major"),new(5,"Full")};
 
@@ -1272,6 +1402,27 @@ public static class DatabaseClassificationCatalog
 
     public static class CompanyGeneral
     {
+        public static IReadOnlyList<(string Column, string Label)> BackstageRules { get; } =
+        [
+            ("BackstageDrugs", "No Drugs"),
+            ("BackstageAlcohol", "No Alcohol"),
+            ("BackstageSmoking", "No Smoking"),
+            ("BackstagArrive", "Three Hour Pre Show Arrival"),
+            ("BackstageLeave", "Nobody Leaves Until Final Match"),
+            ("BackstageCatering", "Catering Provided"),
+            ("BackstageMassage", "Masseuse Provided"),
+            ("BackstageChiro", "Chiropractor Provided"),
+            ("BackstageTransport1", "Transportation Organized"),
+            ("BackstageTransport2", "Transportation Paid For"),
+            ("BackstageHotel1", "Hotels Organized"),
+            ("BackstageHotel2", "Hotels Paid For"),
+            ("BackstageDressCode", "Dress Code Enforced"),
+            ("BackstageOutsiders", "No Outsiders Allowed"),
+            ("BackstageDirtyDoctors", "Dirty Doctor Provided"),
+            ("MedicalStaffProvided", "Medical Staff Provided"),
+            ("BackstageSecurityProvided", "Backstage Security Provided")
+        ];
+
         public static IReadOnlyList<WorkerOption> LimitSize { get; } = [
             new(0, "No Limit"),
             new(1, "Local"),
@@ -2462,6 +2613,13 @@ public static class DatabaseClassificationCatalog
 
     public static class DatabaseDetails
     {
+        // Defaults apply only to new, empty database details records.
+        public const int DefaultStartMonth = 1;
+        public const int DefaultRestrictedAreas = 1;
+        public const int DefaultStartingDataVariance = 0;
+        public const int DefaultMarketCondition = 0;
+        public const int DefaultIndependentShowFrequency = 3;
+
         // Original DatabaseDetailsLookups.Level: identical codes for independent Economy and Industry values.
         public static IReadOnlyList<WorkerOption> MarketCondition { get; } = Seq(0,
             "Random", "High and Rising", "High and Falling", "Average and Rising",

@@ -143,10 +143,10 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
             return new CompanyTVShowListItem(
                 row,
                 row.DisplayName,
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.TVShowType, CompanyEditableField.ParseInt(st, 1)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.DayOfWeekOptions, CompanyEditableField.ParseInt(ho, 1)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.DayOfWeekOptions, CompanyEditableField.ParseInt(so, 1)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.TVLength, CompanyEditableField.ParseInt(len, 120)));
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.TVShowType, CompanyEditableField.ParseInt(st, 1)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.DayOfWeekOptions, CompanyEditableField.ParseInt(ho, 1)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.DayOfWeekOptions, CompanyEditableField.ParseInt(so, 1)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.TVLength, CompanyEditableField.ParseInt(len, 120)));
         }).ToArray();
 
         ApplyFilter();
@@ -223,18 +223,18 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
         [
             Make("Name", "Show Name", CompanyFieldKind.Text),
             Make("Brand", "Brand", CompanyFieldKind.CodedSelection, _data.Brands, 0),
-            Make("ShowType", "Show Type", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TVShowType, 1),
+            Make("ShowType", "Show Type", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TVShowType, 1),
             Make("Prestige", "Prestige (0–100)", CompanyFieldKind.Number),
             Make("Dormant", "Dormant", CompanyFieldKind.Boolean)
         ]);
 
         var left = new CompanyRecordPanel("BROADCAST & EPISODE SCHEDULE",
         [
-            Make("Length", "Show Length", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TVLength, 120),
-            Make("HeldOn", "Held On", CompanyFieldKind.CodedSelection, CompanyRecordLookups.DayOfWeekOptions, 1),
-            Make("ShownOn", "Shown On", CompanyFieldKind.CodedSelection, CompanyRecordLookups.DayOfWeekOptions, 1),
-            Make("TapeSchedule", "Tape Schedule", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TapeSchedule, 1),
-            Make("Numbering", "Numbering", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TVNumbering, 0),
+            Make("Length", "Show Length", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TVLength, 120),
+            Make("HeldOn", "Held On", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.DayOfWeekOptions, 1),
+            Make("ShownOn", "Shown On", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.DayOfWeekOptions, 1),
+            Make("TapeSchedule", "Tape Schedule", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TapeSchedule, 1),
+            Make("Numbering", "Numbering", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TVNumbering, 0),
             Make("NextSeasonNumber", "Next Season #", CompanyFieldKind.Number, defaultCode: 1),
             Make("NextEpisodeNumber", "Next Episode #", CompanyFieldKind.Number, defaultCode: 1)
         ]);
@@ -242,8 +242,8 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
         var rightTop = new CompanyRecordPanel("LOCATION & HOLIDAYS",
         [
             Make("FixVenue", "Fixed Venue", CompanyFieldKind.CodedSelection, _data.Venues, 0),
-            Make("FixAreaRegion", "Fixed Area / Region", CompanyFieldKind.CodedSelection, CompanyRecordLookups.Regions, 0),
-            Make("AvoidHolidays", "Avoid Holidays", CompanyFieldKind.CodedSelection, CompanyRecordLookups.AvoidHolidays, 0)
+            Make("FixAreaRegion", "Fixed Area / Region", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.Regions, 0),
+            Make("AvoidHolidays", "Avoid Holidays", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.AvoidHolidays, 0)
         ]);
 
         var rightBottom = new CompanyRecordPanel("COMMENTARY TEAM",

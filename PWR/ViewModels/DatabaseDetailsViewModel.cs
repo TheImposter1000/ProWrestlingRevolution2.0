@@ -15,9 +15,9 @@ using PWR.Views;
 namespace PWR.ViewModels;
 
 /// <summary>
-/// Per-game-area starting conditions row inside Database Details (tblDatabaseInfo).
+/// Per-game-area starting conditions row inside Database Details.
 /// Wrestling Industry and Economy are stored and configured independently using
-/// PwrClassificationCatalog.EconomyAndIndustryLevels (0–6).
+/// DatabaseClassificationCatalog.DatabaseDetails.MarketCondition (0–6).
 /// </summary>
 public sealed class DatabaseAreaConditionViewModel : ViewModelBase
 {
@@ -28,10 +28,10 @@ public sealed class DatabaseAreaConditionViewModel : ViewModelBase
     private int _economyLevel;
     private int _mensIndyShows;
     private int _womensIndyShows;
-    private IReadOnlyList<WorkerOption> _industryOptions = PwrClassificationCatalog.EconomyAndIndustryLevels;
-    private IReadOnlyList<WorkerOption> _economyOptions = PwrClassificationCatalog.EconomyAndIndustryLevels;
-    private IReadOnlyList<WorkerOption> _mensIndyOptions = PwrClassificationCatalog.IndyShowFrequencies;
-    private IReadOnlyList<WorkerOption> _womensIndyOptions = PwrClassificationCatalog.IndyShowFrequencies;
+    private IReadOnlyList<WorkerOption> _industryOptions = DatabaseClassificationCatalog.DatabaseDetails.MarketCondition;
+    private IReadOnlyList<WorkerOption> _economyOptions = DatabaseClassificationCatalog.DatabaseDetails.MarketCondition;
+    private IReadOnlyList<WorkerOption> _mensIndyOptions = DatabaseClassificationCatalog.DatabaseDetails.IndependentShowFrequency;
+    private IReadOnlyList<WorkerOption> _womensIndyOptions = DatabaseClassificationCatalog.DatabaseDetails.IndependentShowFrequency;
 
     public string ColumnPrefix { get; }
     public string DisplayName { get; }
@@ -105,10 +105,10 @@ public sealed class DatabaseAreaConditionViewModel : ViewModelBase
         DisplayName = displayName;
         _onChanged = onChanged;
         _isActive = defaultActive;
-        _industryLevel = PwrClassificationCatalog.DefaultEconomyIndustryCode;
-        _economyLevel = PwrClassificationCatalog.DefaultEconomyIndustryCode;
-        _mensIndyShows = PwrClassificationCatalog.DefaultIndyShowFrequencyCode;
-        _womensIndyShows = PwrClassificationCatalog.DefaultIndyShowFrequencyCode;
+        _industryLevel = DatabaseClassificationCatalog.DatabaseDetails.DefaultMarketCondition;
+        _economyLevel = DatabaseClassificationCatalog.DatabaseDetails.DefaultMarketCondition;
+        _mensIndyShows = DatabaseClassificationCatalog.DatabaseDetails.DefaultIndependentShowFrequency;
+        _womensIndyShows = DatabaseClassificationCatalog.DatabaseDetails.DefaultIndependentShowFrequency;
     }
 
     public void LoadValues(bool isActive, int industryLevel, int economyLevel, int mensIndyShows, int womensIndyShows)
@@ -124,14 +124,14 @@ public sealed class DatabaseAreaConditionViewModel : ViewModelBase
         LoadedMensIndyShows = mensIndyShows;
         LoadedWomensIndyShows = womensIndyShows;
 
-        IndustryOptions = PwrClassificationCatalog.BuildOptionsWithPreservedCode(
-            PwrClassificationCatalog.EconomyAndIndustryLevels, industryLevel);
-        EconomyOptions = PwrClassificationCatalog.BuildOptionsWithPreservedCode(
-            PwrClassificationCatalog.EconomyAndIndustryLevels, economyLevel);
-        MensIndyOptions = PwrClassificationCatalog.BuildOptionsWithPreservedCode(
-            PwrClassificationCatalog.IndyShowFrequencies, mensIndyShows);
-        WomensIndyOptions = PwrClassificationCatalog.BuildOptionsWithPreservedCode(
-            PwrClassificationCatalog.IndyShowFrequencies, womensIndyShows);
+        IndustryOptions = DatabaseClassificationCatalog.WithPreservedCode(
+            DatabaseClassificationCatalog.DatabaseDetails.MarketCondition, industryLevel);
+        EconomyOptions = DatabaseClassificationCatalog.WithPreservedCode(
+            DatabaseClassificationCatalog.DatabaseDetails.MarketCondition, economyLevel);
+        MensIndyOptions = DatabaseClassificationCatalog.WithPreservedCode(
+            DatabaseClassificationCatalog.DatabaseDetails.IndependentShowFrequency, mensIndyShows);
+        WomensIndyOptions = DatabaseClassificationCatalog.WithPreservedCode(
+            DatabaseClassificationCatalog.DatabaseDetails.IndependentShowFrequency, womensIndyShows);
 
         OnPropertyChanged(nameof(IsActive));
         OnPropertyChanged(nameof(IndustryLevel));
@@ -150,32 +150,23 @@ public sealed class DatabaseAreaConditionViewModel : ViewModelBase
 }
 
 /// <summary>
-/// Database Details Editor ViewModel (tblDatabaseInfo — 69 columns).
+/// Database Details Editor ViewModel (69 named fields across supported MDB layouts).
 /// Edits Database Identity, World & Simulation Settings, and independent
 /// Game Area Starting Conditions across all 11 game areas.
 /// </summary>
 public sealed class DatabaseDetailsViewModel : ViewModelBase
 {
-    private static readonly (string Prefix, string DisplayName, bool DefaultActive)[] AreaDefinitions =
-    [
-        ("USA", "USA", true),
-        ("Canada", "Canada", true),
-        ("Mexico", "Mexico", true),
-        ("BritishIsles", "British Isles", true),
-        ("Europe", "Europe", true),
-        ("Japan", "Japan", true),
-        ("India", "India", true),
-        ("Oceania", "Oceania", true),
-        ("SouthAmerica", "South America", false),
-        ("Africa", "Africa", false),
-        ("ContinentalAsia", "Continental Asia", false)
-    ];
+    internal static IReadOnlyList<(string Prefix, string DisplayName, bool DefaultActive)> AreaDefinitions =>
+        DatabaseDetailsStorage.AreaDefinitions;
 
     private readonly string _databasePath;
     private readonly Action _back;
     private readonly Action? _onSaved;
 
     private bool _hasExistingRow;
+    private DatabaseDetailsStorage.Snapshot? _loadedSnapshot;
+    private IReadOnlyDictionary<string, object?>? _loadedDisplay;
+    public bool CanSave => _loadedSnapshot is not null;
     private bool _isLoading;
     private bool _isDirty;
 
@@ -185,10 +176,10 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
     private string _pictureFolder = "Default";
     private string _description = "";
 
-    private int _gameStartMonth = PwrClassificationCatalog.DefaultGameStartMonthCode;
+    private int _gameStartMonth = DatabaseClassificationCatalog.DatabaseDetails.DefaultStartMonth;
     private string _gameStartYearText = "2026";
-    private int _restrictedAreas = PwrClassificationCatalog.DefaultRestrictedAreasCode;
-    private int _startDataVariance = PwrClassificationCatalog.DefaultStartDataVarianceCode;
+    private int _restrictedAreas = DatabaseClassificationCatalog.DatabaseDetails.DefaultRestrictedAreas;
+    private int _startDataVariance = DatabaseClassificationCatalog.DatabaseDetails.DefaultStartingDataVariance;
     private string _ppvRatingUnitText = "50000";
     private string _tvRatingUnitText = "75000";
 
@@ -200,9 +191,9 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
     private int? _loadedRestrictedAreas;
     private int? _loadedStartDataVariance;
 
-    private IReadOnlyList<WorkerOption> _gameStartMonthOptions = PwrClassificationCatalog.GameStartMonths;
-    private IReadOnlyList<WorkerOption> _restrictedAreaOptions = PwrClassificationCatalog.RestrictedAreaModes;
-    private IReadOnlyList<WorkerOption> _startDataVarianceOptions = PwrClassificationCatalog.StartDataVarianceLevels;
+    private IReadOnlyList<WorkerOption> _gameStartMonthOptions = DatabaseClassificationCatalog.DatabaseDetails.StartMonth;
+    private IReadOnlyList<WorkerOption> _restrictedAreaOptions = DatabaseClassificationCatalog.DatabaseDetails.RestrictedAreas;
+    private IReadOnlyList<WorkerOption> _startDataVarianceOptions = DatabaseClassificationCatalog.DatabaseDetails.StartingDataVariance;
 
     private string _status = "";
 
@@ -369,25 +360,24 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
         try
         {
             using var conn = OpenConnection(readOnly: true);
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = "SELECT TOP 1 " + string.Join(", ", BuildColumnList().Select(c => $"[{c}]")) + " FROM [tblDatabaseInfo]";
-
-            using var r = cmd.ExecuteReader();
-            if (r.Read())
+            var snapshot = DatabaseDetailsStorage.Read(conn);
+            _hasExistingRow = snapshot.Exists.Values.Any(value => value);
+            var r = DatabaseDetailsStorage.Columns.Select(column =>
+                snapshot.Values.TryGetValue(column, out var value) ? value : null).ToArray();
+            if (_hasExistingRow)
             {
-                _hasExistingRow = true;
                 var idx = 0;
 
-                _databaseTitle = ReadString(r, idx++);
+                _databaseTitle = ReadString(r, idx++, Path.GetFileName(Path.GetDirectoryName(_databasePath) ?? "") ?? "");
                 _description = ReadString(r, idx++);
-                _version = ReadString(r, idx++);
+                _version = ReadString(r, idx++, _version);
                 _author = ReadString(r, idx++);
-                _pictureFolder = ReadString(r, idx++);
+                _pictureFolder = ReadString(r, idx++, _pictureFolder);
 
-                _gameStartMonth = ReadInt(r, idx++, PwrClassificationCatalog.DefaultGameStartMonthCode);
+                _gameStartMonth = ReadInt(r, idx++, DatabaseClassificationCatalog.DatabaseDetails.DefaultStartMonth);
                 _gameStartYearText = ReadInt(r, idx++, 2026).ToString(CultureInfo.InvariantCulture);
-                _restrictedAreas = ReadInt(r, idx++, PwrClassificationCatalog.DefaultRestrictedAreasCode);
-                _startDataVariance = ReadInt(r, idx++, PwrClassificationCatalog.DefaultStartDataVarianceCode);
+                _restrictedAreas = ReadInt(r, idx++, DatabaseClassificationCatalog.DatabaseDetails.DefaultRestrictedAreas);
+                _startDataVariance = ReadInt(r, idx++, DatabaseClassificationCatalog.DatabaseDetails.DefaultStartingDataVariance);
                 _ppvRatingUnitText = ReadInt(r, idx++, 50000).ToString(CultureInfo.InvariantCulture);
                 _tvRatingUnitText = ReadInt(r, idx++, 75000).ToString(CultureInfo.InvariantCulture);
 
@@ -401,10 +391,10 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
 
                 for (var i = 0; i < Areas.Count; i++)
                 {
-                    var industry = ReadInt(r, idx++, PwrClassificationCatalog.DefaultEconomyIndustryCode);
-                    var economy = ReadInt(r, idx++, PwrClassificationCatalog.DefaultEconomyIndustryCode);
-                    var mens = ReadInt(r, idx++, PwrClassificationCatalog.DefaultIndyShowFrequencyCode);
-                    var womens = ReadInt(r, idx++, PwrClassificationCatalog.DefaultIndyShowFrequencyCode);
+                    var industry = ReadInt(r, idx++, DatabaseClassificationCatalog.DatabaseDetails.DefaultMarketCondition);
+                    var economy = ReadInt(r, idx++, DatabaseClassificationCatalog.DatabaseDetails.DefaultMarketCondition);
+                    var mens = ReadInt(r, idx++, DatabaseClassificationCatalog.DatabaseDetails.DefaultIndependentShowFrequency);
+                    var womens = ReadInt(r, idx++, DatabaseClassificationCatalog.DatabaseDetails.DefaultIndependentShowFrequency);
                     Areas[i].LoadValues(areaStatuses[i], industry, economy, mens, womens);
                 }
 
@@ -412,12 +402,12 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
                 _loadedRestrictedAreas = _restrictedAreas;
                 _loadedStartDataVariance = _startDataVariance;
 
-                GameStartMonthOptions = PwrClassificationCatalog.BuildOptionsWithPreservedCode(
-                    PwrClassificationCatalog.GameStartMonths, _gameStartMonth);
-                RestrictedAreaOptions = PwrClassificationCatalog.BuildOptionsWithPreservedCode(
-                    PwrClassificationCatalog.RestrictedAreaModes, _restrictedAreas);
-                StartDataVarianceOptions = PwrClassificationCatalog.BuildOptionsWithPreservedCode(
-                    PwrClassificationCatalog.StartDataVarianceLevels, _startDataVariance);
+                GameStartMonthOptions = DatabaseClassificationCatalog.WithPreservedCode(
+                    DatabaseClassificationCatalog.DatabaseDetails.StartMonth, _gameStartMonth);
+                RestrictedAreaOptions = DatabaseClassificationCatalog.WithPreservedCode(
+                    DatabaseClassificationCatalog.DatabaseDetails.RestrictedAreas, _restrictedAreas);
+                StartDataVarianceOptions = DatabaseClassificationCatalog.WithPreservedCode(
+                    DatabaseClassificationCatalog.DatabaseDetails.StartingDataVariance, _startDataVariance);
 
                 NotifyAll();
                 _isDirty = false;
@@ -431,20 +421,40 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
                 _isDirty = false;
                 Status = "No existing Database Details row — defaults ready to save.";
             }
+
+            // Snapshot the displayed values for changed-field saves, including empty split tables.
+            _loadedDisplay = BuildValues(_databaseTitle.Trim(),
+                short.Parse(_gameStartYearText, CultureInfo.InvariantCulture),
+                int.Parse(_ppvRatingUnitText, CultureInfo.InvariantCulture),
+                int.Parse(_tvRatingUnitText, CultureInfo.InvariantCulture));
+            _loadedSnapshot = snapshot;
         }
         catch (Exception ex)
         {
+            _loadedSnapshot = null;
+            _loadedDisplay = null;
             Status = "Failed to load Database Details: " + ex.Message;
             PwrMessageBox.ShowError("Could not load Database Details.\n\n" + ex.Message, "Database Details");
         }
         finally
         {
             _isLoading = false;
+            OnPropertyChanged(nameof(CanSave));
         }
     }
 
     private void SaveDetails()
     {
+        if (_loadedSnapshot is not { } snapshot || _loadedDisplay is not { } loaded)
+        {
+            PwrMessageBox.ShowWarning("Database Details could not be loaded. Reopen it before saving.", "Database Details");
+            return;
+        }
+        if (_description.Length > 5000)
+        {
+            PwrMessageBox.ShowWarning("The description cannot exceed 5,000 characters.", "Database Details");
+            return;
+        }
         var title = _databaseTitle.Trim();
         if (string.IsNullOrWhiteSpace(title))
         {
@@ -473,19 +483,19 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
             return;
         }
 
-        if (!IsValidOrPreserved(PwrClassificationCatalog.GameStartMonths, _gameStartMonth, _loadedGameStartMonth))
+        if (!IsValidOrPreserved(DatabaseClassificationCatalog.DatabaseDetails.StartMonth, _gameStartMonth, _loadedGameStartMonth))
         {
             PwrMessageBox.ShowWarning("Select an approved Game Start Month (January–December).", "Database Details");
             return;
         }
 
-        if (!IsValidOrPreserved(PwrClassificationCatalog.RestrictedAreaModes, _restrictedAreas, _loadedRestrictedAreas))
+        if (!IsValidOrPreserved(DatabaseClassificationCatalog.DatabaseDetails.RestrictedAreas, _restrictedAreas, _loadedRestrictedAreas))
         {
             PwrMessageBox.ShowWarning("Select an approved Restricted Areas mode.", "Database Details");
             return;
         }
 
-        if (!IsValidOrPreserved(PwrClassificationCatalog.StartDataVarianceLevels, _startDataVariance, _loadedStartDataVariance))
+        if (!IsValidOrPreserved(DatabaseClassificationCatalog.DatabaseDetails.StartingDataVariance, _startDataVariance, _loadedStartDataVariance))
         {
             PwrMessageBox.ShowWarning("Select an approved Start Data Variance level.", "Database Details");
             return;
@@ -493,22 +503,22 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
 
         foreach (var area in Areas)
         {
-            if (!IsValidOrPreserved(PwrClassificationCatalog.EconomyAndIndustryLevels, area.IndustryLevel, area.LoadedIndustryLevel))
+            if (!IsValidOrPreserved(DatabaseClassificationCatalog.DatabaseDetails.MarketCondition, area.IndustryLevel, area.LoadedIndustryLevel))
             {
                 PwrMessageBox.ShowWarning($"Select an approved Wrestling Industry level for {area.DisplayName}.", "Database Details");
                 return;
             }
-            if (!IsValidOrPreserved(PwrClassificationCatalog.EconomyAndIndustryLevels, area.EconomyLevel, area.LoadedEconomyLevel))
+            if (!IsValidOrPreserved(DatabaseClassificationCatalog.DatabaseDetails.MarketCondition, area.EconomyLevel, area.LoadedEconomyLevel))
             {
                 PwrMessageBox.ShowWarning($"Select an approved Economy level for {area.DisplayName}.", "Database Details");
                 return;
             }
-            if (!IsValidOrPreserved(PwrClassificationCatalog.IndyShowFrequencies, area.MensIndyShows, area.LoadedMensIndyShows))
+            if (!IsValidOrPreserved(DatabaseClassificationCatalog.DatabaseDetails.IndependentShowFrequency, area.MensIndyShows, area.LoadedMensIndyShows))
             {
                 PwrMessageBox.ShowWarning($"Select an approved Men's Indy Shows frequency for {area.DisplayName}.", "Database Details");
                 return;
             }
-            if (!IsValidOrPreserved(PwrClassificationCatalog.IndyShowFrequencies, area.WomensIndyShows, area.LoadedWomensIndyShows))
+            if (!IsValidOrPreserved(DatabaseClassificationCatalog.DatabaseDetails.IndependentShowFrequency, area.WomensIndyShows, area.LoadedWomensIndyShows))
             {
                 PwrMessageBox.ShowWarning($"Select an approved Women's Indy Shows frequency for {area.DisplayName}.", "Database Details");
                 return;
@@ -518,24 +528,16 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
         try
         {
             using var conn = OpenConnection(readOnly: false);
-            var columns = BuildColumnList();
+            var current = BuildValues(title, (short)startYear, ppvUnit, tvUnit);
+            var changed = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var part in snapshot.Layout)
+            foreach (var column in part.Columns)
+                if (!snapshot.Exists[part.Table] || !Equals(current[column], loaded[column]))
+                    changed[column] = current[column];
 
-            using var cmd = conn.CreateCommand();
-            if (_hasExistingRow)
-            {
-                cmd.CommandText = "UPDATE [tblDatabaseInfo] SET " +
-                    string.Join(", ", columns.Select(c => $"[{c}] = ?"));
-            }
-            else
-            {
-                cmd.CommandText = "INSERT INTO [tblDatabaseInfo] (" +
-                    string.Join(", ", columns.Select(c => $"[{c}]")) +
-                    ") VALUES (" +
-                    string.Join(", ", columns.Select(_ => "?")) + ")";
-            }
-
-            AddParameters(cmd, title, (short)startYear, ppvUnit, tvUnit);
-            cmd.ExecuteNonQuery();
+            DatabaseDetailsStorage.Save(conn, snapshot, changed);
+            _loadedDisplay = current;
+            // The screen closes after successful save; there is no second read that could misreport a committed save.
 
             _hasExistingRow = true;
             _databaseTitle = title;
@@ -550,14 +552,20 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
 
             _isDirty = false;
             Status = "Database Details saved.";
-            _onSaved?.Invoke();
-            _back();
         }
         catch (Exception ex)
         {
             Status = "Save failed: " + ex.Message;
             PwrMessageBox.ShowError("Could not save Database Details.\n\n" + ex.Message, "Database Details");
+            return;
         }
+
+        try { _onSaved?.Invoke(); }
+        catch (Exception ex)
+        {
+            PwrMessageBox.ShowWarning("Database Details was saved, but the editor could not refresh.\n\n" + ex.Message, "Database Details");
+        }
+        _back();
     }
 
     private void CancelWithPrompt()
@@ -568,70 +576,37 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
     }
 
     private bool IsValidOrPreserved(IReadOnlyList<WorkerOption> approved, int current, int? loaded)
-        => PwrClassificationCatalog.IsApprovedCode(approved, current) || (_hasExistingRow && loaded == current);
+        => current is >= 0 and <= 255 &&
+            (DatabaseClassificationCatalog.Contains(approved, current) || (_hasExistingRow && loaded == current));
 
-    private List<string> BuildColumnList()
+    private IReadOnlyDictionary<string, object?> BuildValues(string title, short startYear, int ppvUnit, int tvUnit)
     {
-        var cols = new List<string>(69)
+        var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
         {
-            "DatabaseTitle",
-            "Description",
-            "Version",
-            "Author",
-            "PictureFolder",
-            "GameStartMonth",
-            "GameStartYear",
-            "RestrictedAreas",
-            "StartDataVariance",
-            "PPVRatingUnit",
-            "TVRatingUnit",
-            "BackgroundLogos",
-            "DefaultBackdrop",
-            "CelebrityGeneration"
+            ["DatabaseTitle"] = title,
+            ["Description"] = _description ?? "",
+            ["Version"] = _version.Trim(),
+            ["Author"] = _author.Trim(),
+            ["PictureFolder"] = _pictureFolder.Trim(),
+            ["GameStartMonth"] = (byte)_gameStartMonth,
+            ["GameStartYear"] = startYear,
+            ["RestrictedAreas"] = (byte)_restrictedAreas,
+            ["StartDataVariance"] = (byte)_startDataVariance,
+            ["PPVRatingUnit"] = ppvUnit,
+            ["TVRatingUnit"] = tvUnit,
+            ["BackgroundLogos"] = _backgroundLogos,
+            ["DefaultBackdrop"] = _defaultBackdrop,
+            ["CelebrityGeneration"] = _celebrityGeneration
         };
-
-        foreach (var area in Areas)
-            cols.Add(area.ColumnPrefix + "AreaStatus");
-
         foreach (var area in Areas)
         {
-            cols.Add(area.ColumnPrefix + "IndustryLevel");
-            cols.Add(area.ColumnPrefix + "EconomyLevel");
-            cols.Add(area.ColumnPrefix + "MensIndyShows");
-            cols.Add(area.ColumnPrefix + "WomensIndyShows");
+            values[area.ColumnPrefix + "AreaStatus"] = area.IsActive;
+            values[area.ColumnPrefix + "IndustryLevel"] = (byte)area.IndustryLevel;
+            values[area.ColumnPrefix + "EconomyLevel"] = (byte)area.EconomyLevel;
+            values[area.ColumnPrefix + "MensIndyShows"] = (byte)area.MensIndyShows;
+            values[area.ColumnPrefix + "WomensIndyShows"] = (byte)area.WomensIndyShows;
         }
-
-        return cols;
-    }
-
-    private void AddParameters(OleDbCommand cmd, string title, short startYear, int ppvUnit, int tvUnit)
-    {
-        var p = 1;
-        cmd.Parameters.AddWithValue($"@p{p++}", title);
-        cmd.Parameters.AddWithValue($"@p{p++}", _description ?? "");
-        cmd.Parameters.AddWithValue($"@p{p++}", _version.Trim());
-        cmd.Parameters.AddWithValue($"@p{p++}", _author.Trim());
-        cmd.Parameters.AddWithValue($"@p{p++}", _pictureFolder.Trim());
-        cmd.Parameters.AddWithValue($"@p{p++}", (byte)Math.Clamp(_gameStartMonth, 0, 255));
-        cmd.Parameters.AddWithValue($"@p{p++}", startYear);
-        cmd.Parameters.AddWithValue($"@p{p++}", (byte)Math.Clamp(_restrictedAreas, 0, 255));
-        cmd.Parameters.AddWithValue($"@p{p++}", (byte)Math.Clamp(_startDataVariance, 0, 255));
-        cmd.Parameters.AddWithValue($"@p{p++}", ppvUnit);
-        cmd.Parameters.AddWithValue($"@p{p++}", tvUnit);
-        cmd.Parameters.AddWithValue($"@p{p++}", _backgroundLogos);
-        cmd.Parameters.AddWithValue($"@p{p++}", _defaultBackdrop);
-        cmd.Parameters.AddWithValue($"@p{p++}", _celebrityGeneration);
-
-        foreach (var area in Areas)
-            cmd.Parameters.AddWithValue($"@p{p++}", area.IsActive);
-
-        foreach (var area in Areas)
-        {
-            cmd.Parameters.AddWithValue($"@p{p++}", (byte)Math.Clamp(area.IndustryLevel, 0, 255));
-            cmd.Parameters.AddWithValue($"@p{p++}", (byte)Math.Clamp(area.EconomyLevel, 0, 255));
-            cmd.Parameters.AddWithValue($"@p{p++}", (byte)Math.Clamp(area.MensIndyShows, 0, 255));
-            cmd.Parameters.AddWithValue($"@p{p++}", (byte)Math.Clamp(area.WomensIndyShows, 0, 255));
-        }
+        return values;
     }
 
     private void NotifyAll()
@@ -657,14 +632,14 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
         if (!_isLoading) _isDirty = true;
     }
 
-    private static string ReadString(OleDbDataReader r, int idx)
-        => r.IsDBNull(idx) ? "" : Convert.ToString(r.GetValue(idx), CultureInfo.InvariantCulture) ?? "";
+    private static string ReadString(object?[] r, int idx, string fallback = "")
+        => r[idx] is null ? fallback : Convert.ToString(r[idx], CultureInfo.InvariantCulture) ?? fallback;
 
-    private static int ReadInt(OleDbDataReader r, int idx, int fallback)
-        => r.IsDBNull(idx) ? fallback : Convert.ToInt32(r.GetValue(idx), CultureInfo.InvariantCulture);
+    private static int ReadInt(object?[] r, int idx, int fallback)
+        => r[idx] is null ? fallback : Convert.ToInt32(r[idx], CultureInfo.InvariantCulture);
 
-    private static bool ReadBool(OleDbDataReader r, int idx, bool fallback)
-        => r.IsDBNull(idx) ? fallback : Convert.ToBoolean(r.GetValue(idx), CultureInfo.InvariantCulture);
+    private static bool ReadBool(object?[] r, int idx, bool fallback)
+        => r[idx] is null ? fallback : Convert.ToBoolean(r[idx], CultureInfo.InvariantCulture);
 
     private OleDbConnection OpenConnection(bool readOnly)
     {

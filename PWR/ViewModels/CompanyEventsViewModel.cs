@@ -143,10 +143,10 @@ public sealed class CompanyEventsViewModel : ViewModelBase
             return new CompanyEventListItem(
                 row,
                 row.DisplayName,
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.EventType, CompanyEditableField.ParseInt(et, 1)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.EventSchedule, CompanyEditableField.ParseInt(sc, 1)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.BaseMonth, CompanyEditableField.ParseInt(bm, 1)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.EventStatus, CompanyEditableField.ParseInt(st, 1)));
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.EventType, CompanyEditableField.ParseInt(et, 1)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.EventSchedule, CompanyEditableField.ParseInt(sc, 1)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.BaseMonth, CompanyEditableField.ParseInt(bm, 1)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.EventStatus, CompanyEditableField.ParseInt(st, 1)));
         }).ToArray();
 
         ApplyFilter();
@@ -224,18 +224,18 @@ public sealed class CompanyEventsViewModel : ViewModelBase
         [
             Make("Name", "Event Name", CompanyFieldKind.Text),
             Make("Brand", "Brand", CompanyFieldKind.CodedSelection, _data.Brands, 0),
-            Make("EventType", "Event Type", CompanyFieldKind.CodedSelection, CompanyRecordLookups.EventType, 1),
-            Make("Status", "Status", CompanyFieldKind.CodedSelection, CompanyRecordLookups.EventStatus, 1),
+            Make("EventType", "Event Type", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.EventType, 1),
+            Make("Status", "Status", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.EventStatus, 1),
             Make("AssociatedTVShow", "Associated TV Show", CompanyFieldKind.CodedSelection, _data.TVShows, 0),
             Make("Importance", "Importance", CompanyFieldKind.Decimal)
         ]);
 
         var left = new CompanyRecordPanel("SCHEDULE & DATES",
         [
-            Make("Schedule", "Schedule", CompanyFieldKind.CodedSelection, CompanyRecordLookups.EventSchedule, 1),
-            Make("BaseMonth", "Base Month", CompanyFieldKind.CodedSelection, CompanyRecordLookups.BaseMonth, 1),
-            Make("PositioningShift", "Positioning Shift", CompanyFieldKind.CodedSelection, CompanyRecordLookups.PositioningShift, 0),
-            Make("Length", "Show Length", CompanyFieldKind.CodedSelection, CompanyRecordLookups.EventLength, 180),
+            Make("Schedule", "Schedule", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.EventSchedule, 1),
+            Make("BaseMonth", "Base Month", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.BaseMonth, 1),
+            Make("PositioningShift", "Positioning Shift", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.PositioningShift, 0),
+            Make("Length", "Show Length", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.EventLength, 180),
             Make("NextScheduled", "Next Scheduled", CompanyFieldKind.Date),
             Make("MultiDayEvent", "Multi-Day Event", CompanyFieldKind.Date),
             Make("Revives", "Revives", CompanyFieldKind.Date),
@@ -245,12 +245,12 @@ public sealed class CompanyEventsViewModel : ViewModelBase
         var center = new CompanyRecordPanel("VENUE & PRESENTATION",
         [
             Make("FixVenue", "Fixed Venue", CompanyFieldKind.CodedSelection, _data.Venues, 0),
-            Make("FixAreaRegion", "Fixed Area / Region", CompanyFieldKind.CodedSelection, CompanyRecordLookups.Regions, 0),
-            Make("AvoidHolidays", "Avoid Holidays", CompanyFieldKind.CodedSelection, CompanyRecordLookups.AvoidHolidays, 0),
-            Make("Intent", "Intent", CompanyFieldKind.CodedSelection, CompanyRecordLookups.EventIntent, 1),
-            Make("NamePostfix", "Name Postfix", CompanyFieldKind.CodedSelection, CompanyRecordLookups.NamePostfix, 0),
+            Make("FixAreaRegion", "Fixed Area / Region", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.Regions, 0),
+            Make("AvoidHolidays", "Avoid Holidays", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.AvoidHolidays, 0),
+            Make("Intent", "Intent", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.EventIntent, 1),
+            Make("NamePostfix", "Name Postfix", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.NamePostfix, 0),
             Make("NextPostfixNumber", "Next Postfix Number", CompanyFieldKind.Number),
-            Make("AIInstructions", "AI Instructions", CompanyFieldKind.CodedSelection, CompanyRecordLookups.AIInstructions, 0)
+            Make("AIInstructions", "AI Instructions", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.AIInstructions, 0)
         ]);
 
         var right = new CompanyRecordPanel("TOUR & BROADCAST OPTIONS",
@@ -325,9 +325,9 @@ public sealed class CompanyEventsViewModel : ViewModelBase
             {
                 var approved = item.Column switch
                 {
-                    "Schedule" => CompanyRecordLookups.EventSchedule,
-                    "Intent" => CompanyRecordLookups.EventIntent,
-                    "Length" => CompanyRecordLookups.EventLength,
+                    "Schedule" => DatabaseClassificationCatalog.CompanyRecords.EventSchedule,
+                    "Intent" => DatabaseClassificationCatalog.CompanyRecords.EventIntent,
+                    "Length" => DatabaseClassificationCatalog.CompanyRecords.EventLength,
                     _ => null
                 };
                 if (approved is not null && !DatabaseClassificationCatalog.Contains(approved, item.SelectedCode))

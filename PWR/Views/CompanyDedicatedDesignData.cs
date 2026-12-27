@@ -189,7 +189,7 @@ public sealed class CompanyHiringRulesDesignData : CompanyDedicatedDesignData
 public sealed class CompanyProductionDesignData : CompanyDedicatedDesignData
 {
     private static DesignComboField Field(string column, int selectedCode) =>
-        new(CompanyRecordLookups.ProductionOptionsFor(column).Select(o => new DesignOption(o.Code ?? throw new InvalidOperationException("Production classification must have a code."), o.Label)).ToArray(), selectedCode);
+        new(DatabaseClassificationCatalog.CompanyRecords.ProductionOptionsFor(column).Select(o => new DesignOption(o.Code ?? throw new InvalidOperationException("Production classification must have a code."), o.Label)).ToArray(), selectedCode);
 
     public DesignComboField Merchandising { get; } = Field("Merchandising", 5);
     public DesignComboField ProductionValues { get; } = Field("ProductionValues", 5);

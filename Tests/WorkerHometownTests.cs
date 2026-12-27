@@ -14,32 +14,32 @@ public sealed class WorkerHometownTests
     {
         var canonical = CompanySizeCalculator.HomeRegionNames;
         Assert.AreEqual(72, canonical.Count);
-        var labels = WorkerEditorLookups.BasedIn
+        var labels = DatabaseClassificationCatalog.WorkerProfile.BasedIn
             .Select(option => option.Label).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var region in canonical)
             Assert.IsTrue(labels.Contains(region), "Missing a PWR region: " + region);
-        Assert.AreEqual(83, WorkerEditorLookups.BasedIn.Count,
+        Assert.AreEqual(83, DatabaseClassificationCatalog.WorkerProfile.BasedIn.Count,
             "Includes 72 individual regions and 11 broad markets.");
-        Assert.AreEqual(83, WorkerEditorLookups.HometownsByRegion.Count);
-        foreach (var option in WorkerEditorLookups.BasedIn)
+        Assert.AreEqual(83, DatabaseClassificationCatalog.WorkerProfile.HometownsByRegion.Count);
+        foreach (var option in DatabaseClassificationCatalog.WorkerProfile.BasedIn)
         {
             Assert.IsTrue(option.Code.HasValue);
-            Assert.IsTrue(WorkerEditorLookups.GetHometownsForRegion(option.Code.Value).Count > 0,
+            Assert.IsTrue(DatabaseClassificationCatalog.WorkerProfile.GetHometownsForRegion(option.Code.Value).Count > 0,
                 "Missing hometown choices for " + option.Label);
         }
-        Assert.AreEqual(83, WorkerEditorLookups.BasedIn
+        Assert.AreEqual(83, DatabaseClassificationCatalog.WorkerProfile.BasedIn
             .Select(option => option.Code).Distinct().Count());
     }
 
     [TestMethod]
     public void OriginalRegionCodesArePreserved()
     {
-        Assert.AreEqual("USA", WorkerEditorLookups.BasedIn.Single(x => x.Code == 1).Label);
-        Assert.AreEqual("South West", WorkerEditorLookups.BasedIn.Single(x => x.Code == 16).Label);
-        Assert.AreEqual("Western Australia", WorkerEditorLookups.BasedIn.Single(x => x.Code == 65).Label);
-        Assert.AreEqual("Northern South America", WorkerEditorLookups.BasedIn.Single(x => x.Code == 66).Label);
-        Assert.AreEqual("Western Asia", WorkerEditorLookups.BasedIn.Single(x => x.Code == 80).Label);
-        Assert.AreEqual("Continental Asia", WorkerEditorLookups.BasedIn.Single(x => x.Code == 83).Label);
+        Assert.AreEqual("USA", DatabaseClassificationCatalog.WorkerProfile.BasedIn.Single(x => x.Code == 1).Label);
+        Assert.AreEqual("South West", DatabaseClassificationCatalog.WorkerProfile.BasedIn.Single(x => x.Code == 16).Label);
+        Assert.AreEqual("Western Australia", DatabaseClassificationCatalog.WorkerProfile.BasedIn.Single(x => x.Code == 65).Label);
+        Assert.AreEqual("Northern South America", DatabaseClassificationCatalog.WorkerProfile.BasedIn.Single(x => x.Code == 66).Label);
+        Assert.AreEqual("Western Asia", DatabaseClassificationCatalog.WorkerProfile.BasedIn.Single(x => x.Code == 80).Label);
+        Assert.AreEqual("Continental Asia", DatabaseClassificationCatalog.WorkerProfile.BasedIn.Single(x => x.Code == 83).Label);
     }
 
     [TestMethod]
@@ -147,9 +147,9 @@ public sealed class WorkerHometownTests
     [TestMethod]
     public void EveryRegionHometownCodeFitsAnAccessByte()
     {
-        foreach (var region in WorkerEditorLookups.BasedIn)
+        foreach (var region in DatabaseClassificationCatalog.WorkerProfile.BasedIn)
         {
-            var options = WorkerEditorLookups.GetHometownCodeOptions(region.Code!.Value);
+            var options = DatabaseClassificationCatalog.WorkerProfile.GetHometownCodeOptions(region.Code!.Value);
             Assert.IsTrue(options.Count <= byte.MaxValue);
             Assert.AreEqual(options.Count, options.Select(x => x.Code).Distinct().Count());
             Assert.IsTrue(options.All(x => x.Code is >= 1 and <= byte.MaxValue));

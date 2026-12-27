@@ -26,7 +26,7 @@ public partial class CompanySizeWindow : Window
         _ratings = ratings;
         _limitSize = limitSize;
 
-        var regions = WorkerEditorLookups.BasedIn
+        var regions = DatabaseClassificationCatalog.WorkerProfile.BasedIn
             .Where(o => o.Code is >= 9 and <= 80)
             .Select(o => o.Label)
             .ToArray();

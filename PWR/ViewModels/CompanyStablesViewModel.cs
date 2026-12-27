@@ -218,9 +218,9 @@ public sealed class CompanyStablesViewModel : ViewModelBase
             return new CompanyStableListItem(
                 row,
                 row.DisplayName,
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.StableType, CompanyEditableField.ParseInt(st, 1)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.StableDisposition, CompanyEditableField.ParseInt(dp, 0)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.StableStatus, CompanyEditableField.ParseInt(status, 1)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.StableType, CompanyEditableField.ParseInt(st, 1)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.StableDisposition, CompanyEditableField.ParseInt(dp, 0)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.StableStatus, CompanyEditableField.ParseInt(status, 1)),
                 $"{count} Members");
         }).ToArray();
 
@@ -288,10 +288,10 @@ public sealed class CompanyStablesViewModel : ViewModelBase
         var banner = new CompanyRecordPanel("STABLE OVERVIEW",
         [
             Make("Name", "Stable Name", CompanyFieldKind.Text),
-            Make("Status", "Status", CompanyFieldKind.CodedSelection, CompanyRecordLookups.StableStatus, 1),
-            Make("StableType", "Stable Type", CompanyFieldKind.CodedSelection, CompanyRecordLookups.StableType, 1),
-            Make("Disposition", "Disposition", CompanyFieldKind.CodedSelection, CompanyRecordLookups.StableDisposition, 0),
-            Make("GenderLimit", "Gender Limit", CompanyFieldKind.CodedSelection, CompanyRecordLookups.GenderLimit, 0),
+            Make("Status", "Status", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.StableStatus, 1),
+            Make("StableType", "Stable Type", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.StableType, 1),
+            Make("Disposition", "Disposition", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.StableDisposition, 0),
+            Make("GenderLimit", "Gender Limit", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.GenderLimit, 0),
             Make("Description", "Description", CompanyFieldKind.MultilineText)
         ]);
 
@@ -310,7 +310,7 @@ public sealed class CompanyStablesViewModel : ViewModelBase
         StableMembers = Enumerable.Range(1, 18).Select(i => new CompanyStableMemberSlot(
             i,
             Make($"Member{i}", $"Member {i}", CompanyFieldKind.CodedSelection, _data.Workers, 0),
-            Make($"MemberRole{i}", $"Role {i}", CompanyFieldKind.CodedSelection, CompanyRecordLookups.StableMemberRole, 0)
+            Make($"MemberRole{i}", $"Role {i}", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.StableMemberRole, 0)
         )).ToArray();
 
         _allFields = fields;

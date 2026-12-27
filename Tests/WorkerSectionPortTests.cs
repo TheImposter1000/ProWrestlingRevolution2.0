@@ -91,7 +91,7 @@ public sealed class WorkerSectionPortTests
     [TestMethod]
     public void OriginalFameCategoriesUseOnlyTheApprovedFiveCodes()
     {
-        var options = WorkerEditorLookups.Famous;
+        var options = DatabaseClassificationCatalog.WorkerProfile.Famous;
         CollectionAssert.AreEqual(new[] { 1, 2, 3, 4, 5 },
             options.Select(option => option.Code!.Value).ToArray());
         CollectionAssert.AreEqual(new[] { "No Celebrity", "D-List", "C-List", "B-List", "A-List" },
@@ -101,7 +101,7 @@ public sealed class WorkerSectionPortTests
     [TestMethod]
     public void LanguageProficiencyRetainsLegacyDatabaseCodes()
     {
-        var options = WorkerEditorLookups.LanguageProficiency;
+        var options = DatabaseClassificationCatalog.WorkerProfile.LanguageProficiency;
         CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4, 5 },
             options.Select(option => option.Code!.Value).ToArray());
         CollectionAssert.AreEqual(new[] { "None", "Basic", "Casual",
@@ -131,12 +131,12 @@ public sealed class WorkerSectionPortTests
     [TestMethod]
     public void OriginalSkillAndBusinessDropdownDefinitionsArePorted()
     {
-        Assert.IsTrue(WorkerDropdownCatalog.Skills.Values.Any(d => d.Column == "PotentialPrimary"));
-        Assert.IsTrue(WorkerDropdownCatalog.Skills.Values.Any(d => d.Column == "ScoutingInRing"));
-        Assert.IsTrue(WorkerDropdownCatalog.Business.Values.Any(d => d.Column == "PersonalWealth"));
-        Assert.IsTrue(WorkerDropdownCatalog.Business.Values.Any(d => d.Column == "HiringPreference"));
-        Assert.IsNotNull(WorkerDropdownCatalog.JobHistory);
-        Assert.IsNotNull(WorkerDropdownCatalog.BusinessHistory);
+        Assert.IsTrue(DatabaseClassificationCatalog.WorkerDevelopment.Skills.Values.Any(d => d.Column == "PotentialPrimary"));
+        Assert.IsTrue(DatabaseClassificationCatalog.WorkerDevelopment.Skills.Values.Any(d => d.Column == "ScoutingInRing"));
+        Assert.IsTrue(DatabaseClassificationCatalog.WorkerDevelopment.Business.Values.Any(d => d.Column == "PersonalWealth"));
+        Assert.IsTrue(DatabaseClassificationCatalog.WorkerDevelopment.Business.Values.Any(d => d.Column == "HiringPreference"));
+        Assert.IsNotNull(DatabaseClassificationCatalog.WorkerDevelopment.JobHistory);
+        Assert.IsNotNull(DatabaseClassificationCatalog.WorkerDevelopment.BusinessHistory);
     }
 
     [TestMethod]

@@ -61,7 +61,7 @@ public sealed class DatabaseClassificationTests
         CheckEnum<PWR.Gameplay.Storylines.StorylineStage>(Catalog.StorylineStage);
         CheckEnum<PWR.Gameplay.Storylines.ParticipantRole>(Catalog.StorylineRole);
         CheckEnum<PWR.Gameplay.TrainingFacilities.FacilityClosureType>(Catalog.ClosureType);
-        CheckEnum<EventType>(CompanyRecordLookups.EventType);
+        CheckEnum<EventType>(DatabaseClassificationCatalog.CompanyRecords.EventType);
         CheckEnum<MatchChemistryLevel>(Catalog.ChemistryLevel.Where(o => o.Code != 3).ToArray());
         Assert.AreEqual("Neutral", Catalog.Label(Catalog.ChemistryLevel, 3)); // legacy no-effect record
     }
@@ -95,11 +95,11 @@ public sealed class DatabaseClassificationTests
     [TestMethod]
     public void ProductionAndSignificanceShareTheCorrectCatalogues()
     {
-        Assert.AreSame(Catalog.Merchandising, CompanyRecordLookups.ProductionOptionsFor("Merchandising"));
-        Assert.AreSame(Catalog.ProductionValues, CompanyRecordLookups.ProductionOptionsFor("ProductionValues"));
-        Assert.AreSame(Catalog.LiveEventExperience, CompanyRecordLookups.ProductionOptionsFor("LiveEventExperience"));
-        Assert.AreSame(Catalog.BroadcastQuality, CompanyRecordLookups.ProductionOptionsFor("BroadcastQuality"));
-        Assert.AreSame(Catalog.Music, CompanyRecordLookups.ProductionOptionsFor("Music"));
+        Assert.AreSame(Catalog.Merchandising, DatabaseClassificationCatalog.CompanyRecords.ProductionOptionsFor("Merchandising"));
+        Assert.AreSame(Catalog.ProductionValues, DatabaseClassificationCatalog.CompanyRecords.ProductionOptionsFor("ProductionValues"));
+        Assert.AreSame(Catalog.LiveEventExperience, DatabaseClassificationCatalog.CompanyRecords.ProductionOptionsFor("LiveEventExperience"));
+        Assert.AreSame(Catalog.BroadcastQuality, DatabaseClassificationCatalog.CompanyRecords.ProductionOptionsFor("BroadcastQuality"));
+        Assert.AreSame(Catalog.Music, DatabaseClassificationCatalog.CompanyRecords.ProductionOptionsFor("Music"));
         Assert.AreSame(Catalog.ProductionValues, BroadcasterEditorViewModel.DefaultProductionTierOptions);
         Assert.AreSame(Catalog.Music, BroadcasterEditorViewModel.DefaultMusicTierOptions);
         Assert.AreSame(CommercialBrandEditorViewModel.DefaultSignificanceOptions, CompanySponsorshipEditorViewModel.DefaultSignificanceOptions);
@@ -115,7 +115,7 @@ public sealed class DatabaseClassificationTests
         CollectionAssert.AreEqual(Enumerable.Range(0, 101).ToArray(), Catalog.FanSuccess.Select(o => o.Code!.Value).ToArray());
         Assert.AreSame(Catalog.Rating, TrainingFacilityEditorViewModel.DefaultRatingTierOptions);
         Assert.AreSame(Catalog.FanSuccess, StartStorylineEditorViewModel.FanSuccessOptions);
-        CollectionAssert.AreEqual(Enumerable.Range(2, 15).Select(i => i * 30).ToArray(), CompanyRecordLookups.EventLength.Select(o => o.Code!.Value).ToArray());
+        CollectionAssert.AreEqual(Enumerable.Range(2, 15).Select(i => i * 30).ToArray(), DatabaseClassificationCatalog.CompanyRecords.EventLength.Select(o => o.Code!.Value).ToArray());
         Assert.AreEqual("Average", Catalog.FanSuccessLabel(50));
         Assert.AreEqual("Exceptional", Catalog.FanSuccessLabel(90));
         var e = EventDefinitionRules.Create(1, "Joint event", 1);
@@ -165,15 +165,15 @@ public sealed class DatabaseClassificationTests
     {
         var all = Catalog.All;
         Assert.IsTrue(all.Count >= 200, "Master catalogue must include the editor domains, not just the previously reconciled subset.");
-        Assert.AreSame(WorkerEditorLookups.Gender, all["WorkerProfile.Gender"]);
-        Assert.AreSame(WorkerEditorLookups.BodyType, all["WorkerProfile.BodyType"]);
-        Assert.AreSame(CompanyRecordLookups.EventType, all["CompanyRecords.EventType"]);
-        Assert.AreSame(CompanyEditorLookups.Location, all["CompanyGeneral.Location"]);
+        Assert.AreSame(DatabaseClassificationCatalog.WorkerProfile.Gender, all["WorkerProfile.Gender"]);
+        Assert.AreSame(DatabaseClassificationCatalog.WorkerProfile.BodyType, all["WorkerProfile.BodyType"]);
+        Assert.AreSame(DatabaseClassificationCatalog.CompanyRecords.EventType, all["CompanyRecords.EventType"]);
+        Assert.AreSame(DatabaseClassificationCatalog.CompanyGeneral.Location, all["CompanyGeneral.Location"]);
         Assert.AreSame(WorkerContractPresentation.MomentumOptions, all["Contract.MomentumOptions"]);
         Assert.AreSame(InjuryEditorViewModel.DefaultSeverityOptions, all["Injury.DefaultSeverityOptions"]);
         Assert.AreSame(StartingMoraleEditorViewModel.MoraleClassOptions, all["StartingMorale.MoraleClassOptions"]);
-        Assert.AreSame(WorkerDropdownCatalog.Skills, Catalog.WorkerDevelopment.Skills);
-        Assert.AreSame(WorkerDropdownCatalog.Business, Catalog.WorkerDevelopment.Business);
+        Assert.AreSame(DatabaseClassificationCatalog.WorkerDevelopment.Skills, Catalog.WorkerDevelopment.Skills);
+        Assert.AreSame(DatabaseClassificationCatalog.WorkerDevelopment.Business, Catalog.WorkerDevelopment.Business);
         Assert.AreSame(BroadcasterEditorViewModel.AllCoverageRegions, Catalog.Broadcaster.AllCoverageRegions);
         Assert.AreEqual(72, Catalog.Broadcaster.AllCoverageRegions.Count);
         Assert.AreEqual("Random", Catalog.Label(all["WorkerDevelopment.Potential.Primary Skills"], 0));

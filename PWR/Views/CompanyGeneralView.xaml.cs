@@ -136,7 +136,7 @@ public sealed class CompanyGeneralDesignData
     public IReadOnlyList<WorkerGeneralField> FinancesAndPolicies { get; } = Make(CompanyGeneralLayout.FinancesAndPolicies);
     public IReadOnlyList<WorkerGeneralField> LeadershipAndCommentary { get; } = Make(CompanyGeneralLayout.LeadershipAndCommentary);
     public IReadOnlyList<WorkerGeneralField> ShowStructureAndSystems { get; } = Make(CompanyGeneralLayout.ShowStructureAndSystems, flags: true);
-    public IReadOnlyList<WorkerGeneralField> BackstageRules { get; } = Make(CompanyEditorLookups.BackstageRules, flags: true);
+    public IReadOnlyList<WorkerGeneralField> BackstageRules { get; } = Make(DatabaseClassificationCatalog.CompanyGeneral.BackstageRules, flags: true);
 
     private static readonly HashSet<string> DateColumns = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -173,7 +173,7 @@ public sealed class CompanyGeneralDesignData
                 field.Load(d.Column == "CompanyOpens" ? new DateTime(1998, 4, 12) : null, typeof(DateTime));
                 return field;
             }
-            if (CompanyEditorLookups.ByDatabaseField.TryGetValue(d.Column, out var coded))
+            if (DatabaseClassificationCatalog.CompanyGeneral.ByDatabaseField.TryGetValue(d.Column, out var coded))
             {
                 field.Load(d.Column == "Based_In" ? 17 : 0, typeof(int), codedOptions: coded);
                 return field;

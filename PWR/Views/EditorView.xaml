@@ -12,7 +12,7 @@
  <Grid Margin="24,0">
  <UniformGrid Rows="1" Columns="8" Height="48" VerticalAlignment="Center">
  <Button Content="Create Database" Command="{Binding CreateDatabaseCommand}" Style="{StaticResource Action}"/>
- <Button Content="Database Details" IsEnabled="False" Style="{StaticResource Action}"/>
+ <Button Content="Database Details" Command="{Binding DatabaseDetailsCommand}" IsEnabled="{Binding CanOpenDatabaseDetails}" Style="{StaticResource Action}"/>
  <Button Content="Data Check" IsEnabled="False" Style="{StaticResource Action}"/>
  
  <Button Content="New Pic Folder" IsEnabled="False" Style="{StaticResource Action}"/>

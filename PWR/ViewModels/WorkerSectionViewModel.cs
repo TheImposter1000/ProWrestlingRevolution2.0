@@ -967,15 +967,15 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             if (field.Equals("CompanyRestriction", StringComparison.OrdinalIgnoreCase))
                 return DatabaseClassificationCatalog.AlterEgo.CompanyRestriction;
             if (field.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
-                return WorkerEditorLookups.GimmickBasis;
+                return DatabaseClassificationCatalog.WorkerProfile.GimmickBasis;
             if (field.Equals("Mask", StringComparison.OrdinalIgnoreCase))
-                return WorkerEditorLookups.Mask;
+                return DatabaseClassificationCatalog.WorkerProfile.Mask;
         }
         IReadOnlyDictionary<string, WorkerDropdownDefinition>? definitions =
             table.Equals("tblWorkerSkills", StringComparison.OrdinalIgnoreCase)
-                ? WorkerDropdownCatalog.Skills
+                ? DatabaseClassificationCatalog.WorkerDevelopment.Skills
                 : table.Equals("tblWorkerBusinessSkills", StringComparison.OrdinalIgnoreCase)
-                    ? WorkerDropdownCatalog.Business : null;
+                    ? DatabaseClassificationCatalog.WorkerDevelopment.Business : null;
         var match = definitions?.Values.FirstOrDefault(option =>
             option.Column.Equals(field, StringComparison.OrdinalIgnoreCase));
         if (match is not null)
@@ -984,9 +984,9 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         {
             WorkerDropdownDefinition? history =
                 table.Equals("tblJobHistory", StringComparison.OrdinalIgnoreCase)
-                    ? WorkerDropdownCatalog.JobHistory
+                    ? DatabaseClassificationCatalog.WorkerDevelopment.JobHistory
                     : table.Equals("tblBusinessHistory", StringComparison.OrdinalIgnoreCase)
-                        ? WorkerDropdownCatalog.BusinessHistory : null;
+                        ? DatabaseClassificationCatalog.WorkerDevelopment.BusinessHistory : null;
             if (history is not null)
                 return history.Options.Select(option => new WorkerOption(option.Code, option.Label)).ToArray();
         }
@@ -1568,7 +1568,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 ? Math.Clamp(parsed, 0, 100)
                 : 0;
 
-            var regionLabel = WorkerEditorLookups.BasedIn.FirstOrDefault(o => o.Code == 8 + num)?.Label;
+            var regionLabel = DatabaseClassificationCatalog.WorkerProfile.BasedIn.FirstOrDefault(o => o.Code == 8 + num)?.Label;
             if (string.IsNullOrWhiteSpace(regionLabel)) continue;
 
             var resolved = CompanySizeEngine.Resolve(regionLabel);
@@ -1630,7 +1630,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
         var companyId = Convert.ToInt32(_workerUid, CultureInfo.InvariantCulture);
         var (name, basedInCode, limitSize) = CompanySizeEngine.ReadCompanyMeta(connection, companyId);
-        var homeLocation = WorkerEditorLookups.BasedIn.FirstOrDefault(o => o.Code == basedInCode)?.Label;
+        var homeLocation = DatabaseClassificationCatalog.WorkerProfile.BasedIn.FirstOrDefault(o => o.Code == basedInCode)?.Label;
         return (name, homeLocation, limitSize);
     }
 }

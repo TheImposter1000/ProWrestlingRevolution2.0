@@ -181,7 +181,7 @@ public sealed class CompanyGeneralViewModel : ViewModelBase
         FinancesAndPolicies = Create(CompanyGeneralLayout.FinancesAndPolicies);
         LeadershipAndCommentary = Create(CompanyGeneralLayout.LeadershipAndCommentary);
         ShowStructureAndSystems = Create(CompanyGeneralLayout.ShowStructureAndSystems, checkboxes: true);
-        BackstageRules = Create(CompanyEditorLookups.BackstageRules, checkboxes: true);
+        BackstageRules = Create(DatabaseClassificationCatalog.CompanyGeneral.BackstageRules, checkboxes: true);
 
         _companyFields = new[]
             {
@@ -317,7 +317,7 @@ public sealed class CompanyGeneralViewModel : ViewModelBase
             }
 
             IReadOnlyList<WorkerOption>? codedOptions = null;
-            if (CompanyEditorLookups.ByDatabaseField.TryGetValue(field.Column, out var lookup))
+            if (DatabaseClassificationCatalog.CompanyGeneral.ByDatabaseField.TryGetValue(field.Column, out var lookup))
                 codedOptions = lookup;
             else if (record.ReferenceOptions.TryGetValue(field.Column, out var refs))
                 codedOptions = refs;

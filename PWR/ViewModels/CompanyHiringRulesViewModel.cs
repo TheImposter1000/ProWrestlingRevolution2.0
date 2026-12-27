@@ -17,11 +17,11 @@ public sealed record CompanyHiringRuleItem(
     int GenderApplicability)
 {
     public string DisplayName => string.IsNullOrWhiteSpace(RuleName)
-        ? CompanyRecordLookups.LabelFor(CompanyRecordLookups.HiringRuleType, RuleType)
+        ? DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.HiringRuleType, RuleType)
         : RuleName;
 
     public string Subtitle =>
-        $"{CompanyRecordLookups.LabelFor(CompanyRecordLookups.HiringRuleType, RuleType)}: {RuleValue} • {CompanyRecordLookups.LabelFor(CompanyRecordLookups.HiringGenderApplicability, GenderApplicability)}";
+        $"{DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.HiringRuleType, RuleType)}: {RuleValue} • {DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.HiringGenderApplicability, GenderApplicability)}";
 }
 
 public sealed class CompanyHiringRulesViewModel : ViewModelBase
@@ -196,9 +196,9 @@ public sealed class CompanyHiringRulesViewModel : ViewModelBase
     private void BuildFields(string name, int type, int value, int gender)
     {
         RuleName = new CompanyEditableField("RuleName", "Rule Name", CompanyFieldKind.Text, name);
-        RuleType = new CompanyEditableField("RuleType", "Rule Type", CompanyFieldKind.CodedSelection, type, CompanyRecordLookups.HiringRuleType, 1);
+        RuleType = new CompanyEditableField("RuleType", "Rule Type", CompanyFieldKind.CodedSelection, type, DatabaseClassificationCatalog.CompanyRecords.HiringRuleType, 1);
         RuleValue = new CompanyEditableField("RuleValue", "Rule Value", CompanyFieldKind.Number, value);
-        GenderApplicability = new CompanyEditableField("GenderApplicability", "Gender Applicability", CompanyFieldKind.CodedSelection, gender, CompanyRecordLookups.HiringGenderApplicability, 0);
+        GenderApplicability = new CompanyEditableField("GenderApplicability", "Gender Applicability", CompanyFieldKind.CodedSelection, gender, DatabaseClassificationCatalog.CompanyRecords.HiringGenderApplicability, 0);
 
         _allFields = [RuleName, RuleType, RuleValue, GenderApplicability];
 

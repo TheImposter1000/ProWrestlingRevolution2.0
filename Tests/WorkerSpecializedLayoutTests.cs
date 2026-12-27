@@ -53,7 +53,7 @@ public sealed class WorkerSpecializedLayoutTests
         {
             var region = regions[index];
             Assert.AreEqual("Over" + (index + 1), region.Column);
-            Assert.AreEqual(WorkerEditorLookups.BasedIn.Single(x => x.Code == index + 9).Label,
+            Assert.AreEqual(DatabaseClassificationCatalog.WorkerProfile.BasedIn.Single(x => x.Code == index + 9).Label,
                 region.Region);
         }
         Assert.AreEqual("Great Lakes", regions[0].Region);

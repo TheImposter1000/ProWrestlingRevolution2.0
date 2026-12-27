@@ -116,6 +116,10 @@ public static class EditorSectionCatalog
     public static IReadOnlyList<string> DatabaseDetailsTables { get; } =
         Array.AsReadOnly(new[] { "tblInfo", "tblGameAreaStatus" });
 
+    // These are alternate layouts, not additional tables in the approved 82-table split schema.
+    public static IReadOnlyList<string> AlternateDatabaseDetailsTables { get; } =
+        Array.AsReadOnly(new[] { "tblDatabaseInfo", "tblDatabaseDetails" });
+
     public static IReadOnlyList<EditorSection> ForTables(IEnumerable<string> installedTables)
     {
         ArgumentNullException.ThrowIfNull(installedTables);

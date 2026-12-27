@@ -29,7 +29,7 @@ public sealed class WorkerSkillsDesignData : WorkerDedicatedDesignData
 {
     public WorkerSkillsDesignData()
     {
-        var options = WorkerDropdownCatalog.Skills.Values.ToDictionary(
+        var options = DatabaseClassificationCatalog.WorkerDevelopment.Skills.Values.ToDictionary(
             x => x.Column, StringComparer.OrdinalIgnoreCase);
         FieldMap = WorkerSpecializedLayouts.SkillColumns.ToDictionary(name => name, name =>
         {
@@ -73,7 +73,7 @@ public sealed class WorkerBusinessSkillsDesignData : WorkerDedicatedDesignData
     {
         // Designer examples come from the approved PWR business code catalog.
         // At runtime the view model displays the actual selected MDB columns.
-        var all = WorkerDropdownCatalog.Business.Values.Select(definition =>
+        var all = DatabaseClassificationCatalog.WorkerDevelopment.Business.Values.Select(definition =>
         {
             var editorField = new WorkerGeneralField(definition.Column,
                 System.Text.RegularExpressions.Regex.Replace(definition.Column,
@@ -108,7 +108,7 @@ public sealed class WorkerHistoryDesignData : WorkerDedicatedDesignData
     {
         var employment = new WorkerGeneralField("EmploymentType", "Employment Type");
         employment.Load((byte)1, typeof(byte),
-            codedOptions: WorkerDropdownCatalog.JobHistory.Options.Select(option =>
+            codedOptions: DatabaseClassificationCatalog.WorkerDevelopment.JobHistory.Options.Select(option =>
                 new WorkerOption(option.Code, option.Label)).ToArray());
         Fields =
         [
@@ -181,8 +181,8 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
             PreviewNumber("Usage", "Usage"),
             PreviewNullableCoded("Moveset", "Move Set", []),
             PreviewText("Gimmick", "Gimmick"),
-            PreviewCoded("GimmickBasis", "Gimmick Basis", WorkerEditorLookups.GimmickBasis),
-            PreviewCoded("Mask", "Mask", WorkerEditorLookups.Mask),
+            PreviewCoded("GimmickBasis", "Gimmick Basis", DatabaseClassificationCatalog.WorkerProfile.GimmickBasis),
+            PreviewCoded("Mask", "Mask", DatabaseClassificationCatalog.WorkerProfile.Mask),
             PreviewNumber("MinAgeToUse", "Min Age To Use"),
             PreviewNumber("MaxAgeToUse", "Max Age To Use"),
             PreviewText("Biography", "Biography")

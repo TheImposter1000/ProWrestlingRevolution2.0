@@ -49,7 +49,7 @@ public sealed class MainViewModel : ViewModelBase
                     or CompanyDivisionsViewModel or CompanyScheduleViewModel
                     or CompanyHiringRulesViewModel or CompanyProductionViewModel
                     or CompanyEstimatedRosterViewModel;
-                IsFullScreenPage = value is EditorViewModel || IsWorkerPage;
+                IsFullScreenPage = value is EditorViewModel or DatabaseDetailsViewModel || IsWorkerPage;
             }
         }
     }
@@ -79,6 +79,26 @@ public sealed class MainViewModel : ViewModelBase
         var editorDatabases = new EditorDatabaseService();
         var editorDialogs = new EditorDialogService(editorDatabases, log);
         var editor = new EditorViewModel(editorDialogs.CreateDatabase, HomeCommand, DatabaseCommand, editorDatabases, database, log);
+
+        editor.OpenDatabaseDetails = () =>
+        {
+            if (editor.SelectedDatabase is not { } selected)
+            {
+                PwrMessageBox.ShowMessage("Select an editor database first.", "Database Details");
+                return;
+            }
+            try
+            {
+                CurrentPage = new DatabaseDetailsViewModel(selected.DefaultDatabasePath,
+                    () => CurrentPage = editor,
+                    () => editor.RefreshCurrentSectionRecords());
+            }
+            catch (Exception ex)
+            {
+                log.Write("Unable to open Database Details", ex);
+                PwrMessageBox.ShowError(ex.Message, "Database Details");
+            }
+        };
 
         editor.OpenWorker = uid =>
         {
