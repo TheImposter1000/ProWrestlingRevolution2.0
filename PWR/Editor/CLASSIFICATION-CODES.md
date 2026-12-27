@@ -1,4 +1,14 @@
-# Database Editor classification corrections
+# PWR Database Editor Master Classification Catalogue
+
+The single source of fixed numerical classification definitions is [DatabaseClassificationCatalog.cs](DatabaseClassificationCatalog.cs). Its `All` index exposes the documented sets by category and field. Worker, company, contract and individual editor compatibility properties delegate to that master catalogue, rather than creating their own fixed lists. New classifications and corrections belong in the master catalogue. Existing WPF bindings are unchanged.
+
+A classification ID belongs to a field or category, not to one universal numeric sequence. For example, Economy code 1 and Chemistry code 1 mean different things. Keep sparse codes, null sentinels, actual numeric ranges, and field-specific region/month codes intact. Dynamic record UIDs (workers, companies, events, titles, attributes, etc.) remain queries/reference data, not fixed code lists.
+
+## Database Details
+
+Economy and Wrestling Industry use the original PWR DatabaseDetailsLookups codes. These are separate fields with the same fixed classification options, so they can be configured independently. 0 Random, 1 High and Rising, 2 High and Falling, 3 Average and Rising, 4 Average and Falling, 5 Low and Rising, 6 Low and Falling. Area Status is 0 Inactive, 1 Active. Independent Show Frequency is 0 None, 1 Very Infrequent, 2 Infrequent, 3 Average, 4 Frequent, 5 Very Frequent. Restricted Areas uses the approved 0 None, 1 Partial, 2 Full. The Database Details button remains disabled in the current PWR 2.0 editor; this change supplies the original fixed mapping without building a new screen or inventing economic cycle rules.
+
+## Previous reconciliation notes
 
 This change restores confirmed persisted code/label mappings in the editor, using the approved gameplay enum values and original PWR storage catalogues as documented in the December 27 classification audit. Repeated production, company-size, closure and commercial significance lists now have a single source. The existing Access field types and table structure are unchanged. Event type 3 is recognized as Joint Promotion in the event definition; the full joint-promotion negotiation and booking flow is not implemented by this classification change.
 

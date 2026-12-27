@@ -17,25 +17,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class ScandalEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultScandalTypeOptions =
-    [
-        new(0, "Substance / Drug Incident"),
-        new(1, "Backstage Fight / Altercation"),
-        new(2, "Public Controversy / Social Media"),
-        new(3, "Legal Trouble / Arrest"),
-        new(4, "Relationship / Personal Scandal"),
-        new(5, "Financial / Contract Dispute"),
-        new(6, "Other Scandal")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultScandalTypeOptions = DatabaseClassificationCatalog.Scandal.DefaultScandalTypeOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultSeverityOptions =
-    [
-        new(0, "Minor"),
-        new(1, "Moderate"),
-        new(2, "Serious"),
-        new(3, "Major"),
-        new(4, "Career-Threatening")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultSeverityOptions = DatabaseClassificationCatalog.Scandal.DefaultSeverityOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

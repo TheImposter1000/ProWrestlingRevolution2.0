@@ -88,12 +88,7 @@ public sealed class GimmickSkillRangeRow : ViewModelBase
 /// </summary>
 public sealed class GimmickIdeaEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultGenderOptions =
-    [
-        new(0, "Any Gender"),
-        new(1, "Male Only"),
-        new(2, "Female Only")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultGenderOptions = DatabaseClassificationCatalog.GimmickIdea.DefaultGenderOptions;
 
     public static readonly IReadOnlyList<string> SkillCategories =
     [

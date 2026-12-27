@@ -965,7 +965,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         if (table.Equals("tblAlternative", StringComparison.OrdinalIgnoreCase))
         {
             if (field.Equals("CompanyRestriction", StringComparison.OrdinalIgnoreCase))
-                return [new WorkerOption(1, "In"), new WorkerOption(2, "All But In")];
+                return DatabaseClassificationCatalog.AlterEgo.CompanyRestriction;
             if (field.Equals("GimmickBasis", StringComparison.OrdinalIgnoreCase))
                 return WorkerEditorLookups.GimmickBasis;
             if (field.Equals("Mask", StringComparison.OrdinalIgnoreCase))

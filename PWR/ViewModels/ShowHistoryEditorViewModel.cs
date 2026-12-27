@@ -117,22 +117,9 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
 
     public static readonly IReadOnlyList<WorkerOption> DefaultMatchResultOptions = DatabaseClassificationCatalog.ShowHistoryResult;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultWinningSideOptions =
-    [
-        new(0, "Draw / No Winner"),
-        new(1, "Team 1"),
-        new(2, "Team 2"),
-        new(3, "Team 3"),
-        new(4, "Team 4")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultWinningSideOptions = DatabaseClassificationCatalog.ShowHistory.DefaultWinningSideOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultSideOptions =
-    [
-        new(1, "Team 1"),
-        new(2, "Team 2"),
-        new(3, "Team 3"),
-        new(4, "Team 4")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultSideOptions = DatabaseClassificationCatalog.ShowHistory.DefaultSideOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

@@ -17,19 +17,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class HallOfImmortalsEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultInducteeTypes =
-    [
-        new(1, "Singles Worker"),
-        new(2, "Tag Team")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultInducteeTypes = DatabaseClassificationCatalog.HallOfImmortals.DefaultInducteeTypes;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultStatusOptions =
-    [
-        new(0, "Eligible / Candidate"),
-        new(1, "Inducted"),
-        new(2, "Nominee"),
-        new(3, "Posthumous Inductee")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultStatusOptions = DatabaseClassificationCatalog.HallOfImmortals.DefaultStatusOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

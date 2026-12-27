@@ -17,34 +17,17 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class VenuesAndLocationsEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultRegionOptions = BuildRegionOptions();
+    public static readonly IReadOnlyList<WorkerOption> DefaultRegionOptions = DatabaseClassificationCatalog.Venue.DefaultRegionOptions;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultVenueTypeOptions = DatabaseClassificationCatalog.VenueType;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultImportanceOptions =
-    [
-        new(0, "Standard Venue"),
-        new(1, "Notable Venue"),
-        new(2, "Regional Landmark"),
-        new(3, "Historic Venue"),
-        new(4, "Iconic / Legendary Venue")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultImportanceOptions = DatabaseClassificationCatalog.Venue.DefaultImportanceOptions;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultClosureTypeOptions = DatabaseClassificationCatalog.ClosureType;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultManagementTypeOptions = DatabaseClassificationCatalog.VenueManagement;
 
-    private static IReadOnlyList<WorkerOption> BuildRegionOptions()
-    {
-        var list = new List<WorkerOption> { new(0, "Unspecified") };
-        var regions = BroadcasterEditorViewModel.AllCoverageRegions;
-        for (var i = 0; i < regions.Count; i++)
-        {
-            var reg = regions[i];
-            list.Add(new WorkerOption(i + 1, $"{reg.AreaName} — {reg.DisplayName}"));
-        }
-        return list;
-    }
+
 
     private readonly string _databasePath;
     private readonly Action _back;

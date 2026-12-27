@@ -20,82 +20,21 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class TributeShowEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultShowSizeOptions =
-    [
-        new(0, "Small (Local Tribute)"),
-        new(1, "Medium (Regional Tribute)"),
-        new(2, "Big (Major Tribute Event)"),
-        new(3, "Huge (Landmark Tribute)"),
-        new(4, "Historic (All-Time Tribute)")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultShowSizeOptions = DatabaseClassificationCatalog.TributeShow.DefaultShowSizeOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultTributeDivisionOptions =
-    [
-        new(0, "Integrated (Men & Women)"),
-        new(1, "Men's Division Only"),
-        new(2, "Women's Division Only")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultTributeDivisionOptions = DatabaseClassificationCatalog.TributeShow.DefaultTributeDivisionOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultHeldOptions =
-    [
-        new(0, "Annually"),
-        new(1, "Biennially (Every 2 Years)"),
-        new(2, "One-Off Special"),
-        new(3, "Inactive / Dormant")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultHeldOptions = DatabaseClassificationCatalog.TributeShow.DefaultHeldOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultSchedulePositionOptions = BuildSchedulePositions();
+    public static readonly IReadOnlyList<WorkerOption> DefaultSchedulePositionOptions = DatabaseClassificationCatalog.TributeShow.DefaultSchedulePositionOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultEventShiftOptions =
-    [
-        new(0, "Standard"),
-        new(1, "Shift Earlier If Conflict"),
-        new(2, "Shift Later If Conflict"),
-        new(3, "Strict Date (No Shift)")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultEventShiftOptions = DatabaseClassificationCatalog.TributeShow.DefaultEventShiftOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultMonthOptions =
-    [
-        new(0, "None (Flexible)"),
-        new(1, "January"),
-        new(2, "February"),
-        new(3, "March"),
-        new(4, "April"),
-        new(5, "May"),
-        new(6, "June"),
-        new(7, "July"),
-        new(8, "August"),
-        new(9, "September"),
-        new(10, "October"),
-        new(11, "November"),
-        new(12, "December")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMonthOptions = DatabaseClassificationCatalog.TributeShow.DefaultMonthOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultGameAreaOptions =
-    [
-        new(0, "United States"),
-        new(1, "Canada"),
-        new(2, "Mexico"),
-        new(3, "British Isles"),
-        new(4, "Europe"),
-        new(5, "Japan"),
-        new(6, "India"),
-        new(7, "Oceania"),
-        new(8, "South America"),
-        new(9, "Africa"),
-        new(10, "Continental Asia")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultGameAreaOptions = DatabaseClassificationCatalog.TributeShow.DefaultGameAreaOptions;
 
-    private static IReadOnlyList<WorkerOption> BuildSchedulePositions()
-    {
-        var list = new List<WorkerOption> { new(0, "Flexible / Any Day") };
-        string[] days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-        var code = 1;
-        for (var w = 1; w <= 4; w++)
-            foreach (var d in days)
-                list.Add(new WorkerOption(code++, $"Week {w}, {d}"));
-        return list;
-    }
+
 
     private readonly string _databasePath;
     private readonly Action _back;

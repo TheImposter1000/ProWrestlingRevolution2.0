@@ -352,8 +352,7 @@ public sealed class CompanyProductViewModel : ViewModelBase
     public ICommand SaveCommand { get; }
     public ICommand BackCommand { get; }
 
-    private static readonly IReadOnlyList<WorkerOption> RatioOptions =
-        Enumerable.Range(0, 21).Select(i => new WorkerOption(i * 5, $"{i * 5}%")).ToArray();
+    private static readonly IReadOnlyList<WorkerOption> RatioOptions = DatabaseClassificationCatalog.CompanyProduct.RatioOptions;
 
     public CompanyProductViewModel(string databasePath, object companyUid, Action back)
     {

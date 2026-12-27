@@ -16,30 +16,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class StartAwayEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> AbsenceReasonOptions =
-    [
-        new(1, "On Hiatus"),
-        new(2, "Filming Movie"),
-        new(3, "Filming TV Show"),
-        new(4, "On Tour (Music)"),
-        new(5, "MMA Fight Camp / Bout"),
-        new(6, "Boxing Fight Camp / Bout"),
-        new(7, "Political Campaign"),
-        new(8, "Military Service"),
-        new(9, "Personal Reasons"),
-        new(10, "Rehab"),
-        new(11, "In Prison"),
-        new(12, "Maternity / Paternity Leave"),
-        new(13, "Suspended"),
-        new(14, "Other (Custom)")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> AbsenceReasonOptions = DatabaseClassificationCatalog.StartingAbsence.AbsenceReasonOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> AbsenceExpiresOptions =
-    [
-        new(0, "Never (Indefinite)"),
-        new(1, "On Expiry Date"),
-        new(2, "Randomly After Expiry Date")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> AbsenceExpiresOptions = DatabaseClassificationCatalog.StartingAbsence.AbsenceExpiresOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

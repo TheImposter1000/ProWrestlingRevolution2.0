@@ -20,40 +20,11 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class FreePictureEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultGenderOptions =
-    [
-        new(0, "Male"),
-        new(1, "Female"),
-        new(2, "Non-Binary / Any")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultGenderOptions = DatabaseClassificationCatalog.FreePicture.DefaultGenderOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultMaskColourOptions =
-    [
-        new(0, "None / Unspecified"),
-        new(1, "Black"),
-        new(2, "White"),
-        new(3, "Red"),
-        new(4, "Blue"),
-        new(5, "Green"),
-        new(6, "Yellow / Gold"),
-        new(7, "Silver / Grey"),
-        new(8, "Purple"),
-        new(9, "Orange"),
-        new(10, "Pink"),
-        new(11, "Multi-Colour")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMaskColourOptions = DatabaseClassificationCatalog.FreePicture.DefaultMaskColourOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultHeightOptions =
-    [
-        new(0, "Very Short"),
-        new(1, "Short"),
-        new(2, "Below Average"),
-        new(3, "Average"),
-        new(4, "Above Average"),
-        new(5, "Tall"),
-        new(6, "Very Tall"),
-        new(7, "Giant")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultHeightOptions = DatabaseClassificationCatalog.FreePicture.DefaultHeightOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

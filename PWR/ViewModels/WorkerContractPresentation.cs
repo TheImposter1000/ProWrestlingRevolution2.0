@@ -20,157 +20,55 @@ public sealed record WorkerContractPanel(
 
 public static class WorkerContractPresentation
 {
-    private static IReadOnlyList<WorkerOption> Sequential(int first, params string[] labels) =>
-        labels.Select((label, index) => new WorkerOption(first + index, label)).ToArray();
+
 
     // Approved PWR contract lookup tables sourced from ContractEditorLookups.cs.
-    public static IReadOnlyList<WorkerOption> ContractTypeOptions { get; } =
-        Sequential(1, "Written", "Handshake");
+    public static IReadOnlyList<WorkerOption> ContractTypeOptions { get; } = DatabaseClassificationCatalog.Contract.ContractTypeOptions;
 
-    public static IReadOnlyList<WorkerOption> PayOptions { get; } =
-        Sequential(1, "Per Appearance", "Monthly");
+    public static IReadOnlyList<WorkerOption> PayOptions { get; } = DatabaseClassificationCatalog.Contract.PayOptions;
 
-    public static IReadOnlyList<WorkerOption> ExpiresInOptions { get; } =
-    [
-        new WorkerOption(0, "Random"),
-        new WorkerOption(1, "1 Month"),
-        new WorkerOption(3, "3 Months"),
-        new WorkerOption(6, "6 Months"),
-        new WorkerOption(9, "9 Months"),
-        new WorkerOption(12, "1 Year"),
-        new WorkerOption(18, "18 Months"),
-        new WorkerOption(24, "2 Years"),
-        new WorkerOption(36, "3 Years"),
-        new WorkerOption(48, "4 Years"),
-        new WorkerOption(60, "5 Years"),
-        new WorkerOption(72, "6 Years"),
-        new WorkerOption(84, "7 Years"),
-        new WorkerOption(96, "8 Years"),
-        new WorkerOption(108, "9 Years"),
-        new WorkerOption(120, "10 Years"),
-        new WorkerOption(-1, "Ongoing")
-    ];
+    public static IReadOnlyList<WorkerOption> ExpiresInOptions { get; } = DatabaseClassificationCatalog.Contract.ExpiresInOptions;
 
-    public static IReadOnlyList<WorkerOption> AppearancesLeftOptions { get; } =
-    [
-        new WorkerOption(0, "Unlimited Appearances"),
-        new WorkerOption(1, "1 Appearance"),
-        new WorkerOption(2, "2 Appearances"),
-        new WorkerOption(3, "3 Appearances"),
-        new WorkerOption(4, "4 Appearances"),
-        new WorkerOption(5, "5 Appearances"),
-        new WorkerOption(6, "6 Appearances"),
-        new WorkerOption(7, "7 Appearances"),
-        new WorkerOption(8, "8 Appearances"),
-        new WorkerOption(9, "9 Appearances"),
-        new WorkerOption(10, "10 Appearances")
-    ];
+    public static IReadOnlyList<WorkerOption> AppearancesLeftOptions { get; } = DatabaseClassificationCatalog.Contract.AppearancesLeftOptions;
 
-    public static IReadOnlyList<WorkerOption> PushOptions { get; } =
-        Sequential(0, "Automatic", "Enhancement Talent", "Opener",
-            "Lower Midcard", "Midcard", "Upper Midcard", "Main Eventer",
-            "Special Attraction");
+    public static IReadOnlyList<WorkerOption> PushOptions { get; } = DatabaseClassificationCatalog.Contract.PushOptions;
 
     public static IReadOnlyList<WorkerOption> AlignmentOptions { get; } =
         DatabaseClassificationCatalog.ContractAlignment;
 
-    public static IReadOnlyList<WorkerOption> LastTurnOptions { get; } =
-        Sequential(0, "Random", "Recent", "Over 3 Months", "1 Year Ago",
-            "2 Years Ago", "3 Years Ago", "4 Years Ago", "5 Years Ago");
+    public static IReadOnlyList<WorkerOption> LastTurnOptions { get; } = DatabaseClassificationCatalog.Contract.LastTurnOptions;
 
-    public static IReadOnlyList<WorkerOption> CompetesInOptions { get; } =
-        Sequential(0, "Unassigned", "Men's Division", "Women's Division",
-            "Unrestricted");
+    public static IReadOnlyList<WorkerOption> CompetesInOptions { get; } = DatabaseClassificationCatalog.Contract.CompetesInOptions;
 
     // Approved PWR 2.0 10-band Momentum scale (025. Worker Momentum) plus Random.
-    public static IReadOnlyList<WorkerOption> MomentumOptions { get; } =
-        Sequential(0, "Random", "Ice Cold", "Very Cold", "Cold",
-            "Cooling Down", "Lukewarm", "Neutral", "Warming Up",
-            "Hot", "Red Hot", "White Hot");
+    public static IReadOnlyList<WorkerOption> MomentumOptions { get; } = DatabaseClassificationCatalog.Contract.MomentumOptions;
 
-    public static IReadOnlyList<WorkerOption> GimmickBasisOptions { get; } =
-        new[] { new WorkerOption(0, "None") }
-            .Concat(WorkerEditorLookups.GimmickBasis)
-            .ToArray();
+    public static IReadOnlyList<WorkerOption> GimmickBasisOptions { get; } = DatabaseClassificationCatalog.Contract.GimmickBasisOptions;
 
-    public static IReadOnlyList<WorkerOption> GimmickRatingOptions { get; } =
-        Sequential(0, "Random", "Awful", "Poor", "Average", "Very Good",
-            "Great", "Legendary");
+    public static IReadOnlyList<WorkerOption> GimmickRatingOptions { get; } = DatabaseClassificationCatalog.Contract.GimmickRatingOptions;
 
-    public static IReadOnlyList<WorkerOption> GimmickStatusOptions { get; } =
-        Sequential(0, "Random", "Brand New", "Established", "Stale",
-            "Very Stale");
+    public static IReadOnlyList<WorkerOption> GimmickStatusOptions { get; } = DatabaseClassificationCatalog.Contract.GimmickStatusOptions;
 
-    public static IReadOnlyList<WorkerOption> MerchandiseCutOptions { get; } =
-        new[] { new WorkerOption(0, "Automatic") }
-            .Concat(Enumerable.Range(1, 20)
-                .Select(step => new WorkerOption(step * 5, (step * 5).ToString(CultureInfo.InvariantCulture) + "%")))
-            .ToArray();
+    public static IReadOnlyList<WorkerOption> MerchandiseCutOptions { get; } = DatabaseClassificationCatalog.Contract.MerchandiseCutOptions;
 
-    public static IReadOnlyList<WorkerOption> RosterUsageOptions { get; } =
-        Sequential(0, "Unrestricted", "Wrestler Only", "Manager Only",
-            "Personality Only", "Play by Play Announcer Only",
-            "Colour Commentator Only", "Referee Only", "Producer Only",
-            "Non Wrestling Roles Only");
+    public static IReadOnlyList<WorkerOption> RosterUsageOptions { get; } = DatabaseClassificationCatalog.Contract.RosterUsageOptions;
 
-    public static IReadOnlyList<WorkerOption> IntendedRoleOptions { get; } =
-        Sequential(0, "Normal", "Icon", "Special Attraction", "Gatekeeper",
-            "Passing the Torch", "Future Main Eventer", "Backbone",
-            "Blue Chipper", "Nostalgia Act", "Developing", "Franchise Player",
-            "Championship Contender", "Established Main Eventer", "Rising Star",
-            "Enhancement Talent", "Veteran Mentor", "Division Cornerstone",
-            "Part Time Attraction", "Major Events Only",
-            "Occasional Appearance", "Supporting Act", "Utility Talent");
+    public static IReadOnlyList<WorkerOption> IntendedRoleOptions { get; } = DatabaseClassificationCatalog.Contract.IntendedRoleOptions;
 
-    public static IReadOnlyList<WorkerOption> ShowsControlOptions { get; } =
-        Sequential(0, "All Shows", "All Except House Shows",
-            "Events and A TV Shows Only", "Events Only", "Television Only",
-            "Major Events Only");
+    public static IReadOnlyList<WorkerOption> ShowsControlOptions { get; } = DatabaseClassificationCatalog.Contract.ShowsControlOptions;
 
-    public static IReadOnlyList<WorkerOption> BonusTypeOptions { get; } =
-        Sequential(0, "None", "Per Show", "Per Event",
-            "Per Television Show", "Per Major Event");
+    public static IReadOnlyList<WorkerOption> BonusTypeOptions { get; } = DatabaseClassificationCatalog.Contract.BonusTypeOptions;
 
-    public static IReadOnlyList<WorkerOption> DefaultDivisionOptions { get; } =
-    [
-        new WorkerOption(0, "None")
-    ];
+    public static IReadOnlyList<WorkerOption> DefaultDivisionOptions { get; } = DatabaseClassificationCatalog.Contract.DefaultDivisionOptions;
 
-    public static IReadOnlyList<WorkerOption> DefaultBrandOptions { get; } =
-    [
-        new WorkerOption(0, "None")
-    ];
+    public static IReadOnlyList<WorkerOption> DefaultBrandOptions { get; } = DatabaseClassificationCatalog.Contract.DefaultBrandOptions;
 
-    public static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> CodedOptions { get; } =
-        new Dictionary<string, IReadOnlyList<WorkerOption>>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["ContractType"] = ContractTypeOptions,
-            ["Pay"] = PayOptions,
-            ["ExpiresIn"] = ExpiresInOptions,
-            ["AppearancesLeft"] = AppearancesLeftOptions,
-            ["Push"] = PushOptions,
-            ["Alignment"] = AlignmentOptions,
-            ["LastTurn"] = LastTurnOptions,
-            ["CompetesIn"] = CompetesInOptions,
-            ["Mask"] = WorkerEditorLookups.Mask,
-            ["Momentum"] = MomentumOptions,
-            ["GimmickBasis"] = GimmickBasisOptions,
-            ["GimmickRating"] = GimmickRatingOptions,
-            ["GimmickStatus"] = GimmickStatusOptions,
-            ["MerchandiseCut"] = MerchandiseCutOptions,
-            ["RosterUsage"] = RosterUsageOptions,
-            ["IntendedRole"] = IntendedRoleOptions,
-            ["ShowsControl"] = ShowsControlOptions,
-            ["BonusType"] = BonusTypeOptions,
-            ["Brand"] = DefaultBrandOptions,
-            ["Division"] = DefaultDivisionOptions
-        };
+    public static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> CodedOptions { get; } = DatabaseClassificationCatalog.Contract.CodedOptions;
 
     // Deliberate field placement, not automatic guesses from fragments of a
     // database column name. UID and Employee are keys owned by the database
     // service and are not editable form fields.
-    public static IReadOnlyList<(string Title, string[] Columns)> Layout { get; } =
-    [
+    public static IReadOnlyList<(string Title, string[] Columns)> Layout { get; } = [
         ("CONTRACT DETAILS", ["Employer", "ContractType", "ContractBegins",
             "ExpiresIn", "Exclusive", "Touring"]),
         ("ROSTER ASSIGNMENTS", ["Push", "Alignment", "LastTurn", "CompetesIn",
@@ -188,8 +86,7 @@ public static class WorkerContractPresentation
         ("BIOGRAPHY", ["Biography"])
     ];
 
-    public static IReadOnlyDictionary<string, string> Labels { get; } =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    public static IReadOnlyDictionary<string, string> Labels { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             ["Employer"] = "Company",
             ["ContractType"] = "Contract Type",

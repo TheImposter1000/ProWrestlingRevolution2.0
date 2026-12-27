@@ -24,18 +24,7 @@ public sealed record CoverageRegionDef(string AreaName, string ColumnName, strin
 /// </summary>
 public sealed class BroadcasterEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultCoverageSizeOptions =
-    [
-        new(0, "None"),
-        new(1, "Tiny"),
-        new(2, "Very Small"),
-        new(3, "Small"),
-        new(4, "Medium"),
-        new(5, "Big"),
-        new(6, "Very Big"),
-        new(7, "Huge"),
-        new(8, "Enormous")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultCoverageSizeOptions = DatabaseClassificationCatalog.Broadcaster.DefaultCoverageSizeOptions;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultBroadcasterSizeOptions = DatabaseClassificationCatalog.BroadcasterSize;
 
@@ -51,122 +40,13 @@ public sealed class BroadcasterEditorViewModel : ViewModelBase
 
     public static readonly IReadOnlyList<WorkerOption> DefaultCompanySizeOptions = DatabaseClassificationCatalog.CompanySize;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultGameAreaOptions =
-    [
-        new(0, "Any / Worldwide"),
-        new(1, "United States"),
-        new(2, "Canada"),
-        new(3, "Mexico"),
-        new(4, "British Isles"),
-        new(5, "Europe"),
-        new(6, "Japan"),
-        new(7, "India"),
-        new(8, "Oceania"),
-        new(9, "South America"),
-        new(10, "Africa"),
-        new(11, "Continental Asia")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultGameAreaOptions = DatabaseClassificationCatalog.Broadcaster.DefaultGameAreaOptions;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultProductionTierOptions = DatabaseClassificationCatalog.ProductionValues;
 
     public static readonly IReadOnlyList<WorkerOption> DefaultMusicTierOptions = DatabaseClassificationCatalog.Music;
 
-    public static readonly IReadOnlyList<CoverageRegionDef> AllCoverageRegions =
-    [
-        // United States (11)
-        new("United States", "CoverageGreatLakes", "Great Lakes"),
-        new("United States", "CoverageMidAtlantic", "Mid Atlantic"),
-        new("United States", "CoverageMidSouth", "Mid South"),
-        new("United States", "CoverageMidWest", "Mid West"),
-        new("United States", "CoverageNewEngland", "New England"),
-        new("United States", "CoverageNorthWest", "North West"),
-        new("United States", "CoverageSouthEast", "South East"),
-        new("United States", "CoverageSouthWest", "South West"),
-        new("United States", "CoverageTriState", "Tri State"),
-        new("United States", "CoveragePuertoRico", "Puerto Rico"),
-        new("United States", "CoverageHawaii", "Hawaii"),
-
-        // Canada (7)
-        new("Canada", "CoverageAlberta", "Alberta"),
-        new("Canada", "CoverageBritishColumbia", "British Columbia"),
-        new("Canada", "CoverageManitoba", "Manitoba"),
-        new("Canada", "CoverageOntario", "Ontario"),
-        new("Canada", "CoverageQuebec", "Quebec"),
-        new("Canada", "CoverageSaskatchewan", "Saskatchewan"),
-        new("Canada", "CoverageTheMaritimes", "The Maritimes"),
-
-        // Mexico (6)
-        new("Mexico", "CoverageCentro", "Centro"),
-        new("Mexico", "CoverageNoreste", "Noreste"),
-        new("Mexico", "CoverageNoroccidente", "Noroccidente"),
-        new("Mexico", "CoverageOccidente", "Occidente"),
-        new("Mexico", "CoverageSur", "Sur"),
-        new("Mexico", "CoverageSureste", "Sureste"),
-
-        // British Isles (6)
-        new("British Isles", "CoverageMidlands", "Midlands"),
-        new("British Isles", "CoverageNorthernEngland", "Northern England"),
-        new("British Isles", "CoverageSouthernEngland", "Southern England"),
-        new("British Isles", "CoverageScotland", "Scotland"),
-        new("British Isles", "CoverageIreland", "Ireland"),
-        new("British Isles", "CoverageWales", "Wales"),
-
-        // Europe (8)
-        new("Europe", "CoverageCentralEurope", "Central Europe"),
-        new("Europe", "CoverageEasternEurope", "Eastern Europe"),
-        new("Europe", "CoverageEasternCentralEurope", "Eastern Central Europe"),
-        new("Europe", "CoverageIberia", "Iberia"),
-        new("Europe", "CoverageNorthernEurope", "Northern Europe"),
-        new("Europe", "CoverageSouthernEurope", "Southern Europe"),
-        new("Europe", "CoverageSouthernMediterranean", "Southern Mediterranean"),
-        new("Europe", "CoverageWesternEurope", "Western Europe"),
-
-        // Japan (8)
-        new("Japan", "CoverageChubu", "Chubu"),
-        new("Japan", "CoverageChugoku", "Chugoku"),
-        new("Japan", "CoverageHokkaido", "Hokkaido"),
-        new("Japan", "CoverageKansai", "Kansai"),
-        new("Japan", "CoverageKanto", "Kanto"),
-        new("Japan", "CoverageKyushu", "Kyushu"),
-        new("Japan", "CoverageShikoku", "Shikoku"),
-        new("Japan", "CoverageTohoku", "Tohoku"),
-
-        // India (4)
-        new("India", "CoverageNorthernIndia", "Northern India"),
-        new("India", "CoverageEasternIndia", "Eastern India"),
-        new("India", "CoverageSouthernIndia", "Southern India"),
-        new("India", "CoverageWesternIndia", "Western India"),
-
-        // Oceania (7)
-        new("Oceania", "CoverageNewSouthWales", "New South Wales"),
-        new("Oceania", "CoverageQueensland", "Queensland"),
-        new("Oceania", "CoverageSouthAustralia", "South Australia"),
-        new("Oceania", "CoverageVictoria", "Victoria"),
-        new("Oceania", "CoverageWesternAustralia", "Western Australia"),
-        new("Oceania", "CoverageTasmania", "Tasmania"),
-        new("Oceania", "CoverageNewZealand", "New Zealand"),
-
-        // South America (5)
-        new("South America", "CoverageNorthernSouthAmerica", "Northern South America"),
-        new("South America", "CoverageAndeanRegion", "Andean Region"),
-        new("South America", "CoverageBrazil", "Brazil"),
-        new("South America", "CoverageSouthernCone", "Southern Cone"),
-        new("South America", "CoverageOtherSouthAmerica", "Other South America"),
-
-        // Africa (5)
-        new("Africa", "CoverageNorthAfrica", "North Africa"),
-        new("Africa", "CoverageWestAfrica", "West Africa"),
-        new("Africa", "CoverageCentralAfrica", "Central Africa"),
-        new("Africa", "CoverageEastAfrica", "East Africa"),
-        new("Africa", "CoverageSouthernAfrica", "Southern Africa"),
-
-        // Continental Asia (5)
-        new("Continental Asia", "CoverageChina", "China"),
-        new("Continental Asia", "CoverageKorea", "Korea"),
-        new("Continental Asia", "CoverageSoutheastAsia", "Southeast Asia"),
-        new("Continental Asia", "CoverageCentralAsia", "Central Asia"),
-        new("Continental Asia", "CoverageWesternAsia", "Western Asia")
-    ];
+    public static readonly IReadOnlyList<CoverageRegionDef> AllCoverageRegions = DatabaseClassificationCatalog.Broadcaster.AllCoverageRegions;
 
     private readonly string _databasePath;
     private readonly Action _back;

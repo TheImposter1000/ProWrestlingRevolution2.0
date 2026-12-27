@@ -29,13 +29,7 @@ public sealed record MoveSetArsenalRow(
 /// </summary>
 public sealed class MoveSetEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultFinisherTypeOptions =
-    [
-        new(0, "Regular / Arsenal Move"),
-        new(1, "Signature Move"),
-        new(2, "Secondary Finisher"),
-        new(3, "Primary Finisher")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultFinisherTypeOptions = DatabaseClassificationCatalog.MoveSet.DefaultFinisherTypeOptions;
 
     private sealed record MoveCatalogEntry(int Uid, string Name, int MoveType, string MoveTypeLabel);
 
