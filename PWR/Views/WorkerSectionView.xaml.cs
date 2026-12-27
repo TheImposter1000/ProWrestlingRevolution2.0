@@ -52,7 +52,7 @@ public sealed class WorkerSectionDesignData
         var safety = new WorkerGeneralField("Safety", "Safety");
         safety.Load(80, typeof(int));
         var potential = new WorkerGeneralField("PotentialPrimary", "Potential Primary");
-        potential.Load(5, typeof(byte), codedOptions: WorkerDropdownCatalog.Skills
+        potential.Load(5, typeof(byte), codedOptions: DatabaseClassificationCatalog.WorkerDevelopment.Skills
             .Values.First(item => item.Column == "PotentialPrimary").Options
             .Select(item => new WorkerOption(item.Code, item.Label)).ToArray());
         var enabled = new WorkerGeneralField("CanWrestle", "Can Wrestle", true);

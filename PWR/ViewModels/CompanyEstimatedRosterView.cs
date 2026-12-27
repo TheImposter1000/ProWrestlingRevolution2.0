@@ -88,7 +88,7 @@ public sealed class CompanyEstimatedRosterViewModel : ViewModelBase
 
             // 2. Popularity ratings (Over1..Over72 -> Market/Region); defaults to Local unless tier criteria are met
             var ratings = ReadPopularityRatings(connection, companyId);
-            var homeLocation = WorkerEditorLookups.BasedIn.FirstOrDefault(o => o.Code == basedInCode)?.Label;
+            var homeLocation = DatabaseClassificationCatalog.WorkerProfile.BasedIn.FirstOrDefault(o => o.Code == basedInCode)?.Label;
             var size = CompanySizeEngine.Calculate(homeLocation, ratings, limitSize);
             SizeLabel = size.ToString();
 
@@ -177,7 +177,7 @@ public sealed class CompanyEstimatedRosterViewModel : ViewModelBase
         {
             if (!schemaCols.TryGetValue($"Over{i}", out var ordinal)) continue;
             var val = r.IsDBNull(ordinal) ? 0 : Math.Clamp(Convert.ToInt32(r.GetValue(ordinal), CultureInfo.InvariantCulture), 0, 100);
-            var regionLabel = WorkerEditorLookups.BasedIn.FirstOrDefault(o => o.Code == 8 + i)?.Label;
+            var regionLabel = DatabaseClassificationCatalog.WorkerProfile.BasedIn.FirstOrDefault(o => o.Code == 8 + i)?.Label;
             if (string.IsNullOrWhiteSpace(regionLabel)) continue;
 
             var resolved = CompanySizeEngine.Resolve(regionLabel);

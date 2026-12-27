@@ -393,10 +393,10 @@ public sealed class CompanyRecordsDatabaseService
             list.FirstOrDefault(o => o.Code == code)?.Label ?? code.ToString(CultureInfo.InvariantCulture);
 
         if (tableName.Equals("tblEvent", StringComparison.OrdinalIgnoreCase))
-            return $"{LabelOf(CompanyRecordLookups.EventType, IntOf("EventType"))} • {LabelOf(CompanyRecordLookups.EventStatus, IntOf("Status"))}";
+            return $"{LabelOf(DatabaseClassificationCatalog.CompanyRecords.EventType, IntOf("EventType"))} • {LabelOf(DatabaseClassificationCatalog.CompanyRecords.EventStatus, IntOf("Status"))}";
 
         if (tableName.Equals("tblTVShow", StringComparison.OrdinalIgnoreCase))
-            return $"{LabelOf(CompanyRecordLookups.TVShowType, IntOf("ShowType"))} • Held: {LabelOf(CompanyRecordLookups.DayOfWeekOptions, IntOf("HeldOn"))}";
+            return $"{LabelOf(DatabaseClassificationCatalog.CompanyRecords.TVShowType, IntOf("ShowType"))} • Held: {LabelOf(DatabaseClassificationCatalog.CompanyRecords.DayOfWeekOptions, IntOf("HeldOn"))}";
 
         if (tableName.Equals("tblTagTeam", StringComparison.OrdinalIgnoreCase))
         {
@@ -406,10 +406,10 @@ public sealed class CompanyRecordsDatabaseService
         }
 
         if (tableName.Equals("tblStable", StringComparison.OrdinalIgnoreCase))
-            return $"{LabelOf(CompanyRecordLookups.StableDisposition, IntOf("Disposition"))} • {LabelOf(CompanyRecordLookups.StableStatus, IntOf("Status"))}";
+            return $"{LabelOf(DatabaseClassificationCatalog.CompanyRecords.StableDisposition, IntOf("Disposition"))} • {LabelOf(DatabaseClassificationCatalog.CompanyRecords.StableStatus, IntOf("Status"))}";
 
         if (tableName.Equals("tblTitleBelt", StringComparison.OrdinalIgnoreCase))
-            return $"{LabelOf(CompanyRecordLookups.TitleLevel, IntOf("TitleLevel"))} {LabelOf(CompanyRecordLookups.TitleType, IntOf("TitleType"))} • {LabelOf(CompanyRecordLookups.TitleStatus, IntOf("Status"))}";
+            return $"{LabelOf(DatabaseClassificationCatalog.CompanyRecords.TitleLevel, IntOf("TitleLevel"))} {LabelOf(DatabaseClassificationCatalog.CompanyRecords.TitleType, IntOf("TitleType"))} • {LabelOf(DatabaseClassificationCatalog.CompanyRecords.TitleStatus, IntOf("Status"))}";
 
         if (tableName.Equals("tblCompanyBrand", StringComparison.OrdinalIgnoreCase))
             return $"Brand";

@@ -28,7 +28,7 @@ public sealed class WorkerHometownBinding : IDisposable
         if (_basedIn.SelectedCode is int code) return code;
         if (int.TryParse(_basedIn.Text, NumberStyles.Integer,
                 CultureInfo.InvariantCulture, out code)) return code;
-        return WorkerEditorLookups.BasedIn.FirstOrDefault(option =>
+        return DatabaseClassificationCatalog.WorkerProfile.BasedIn.FirstOrDefault(option =>
             option.Label.Equals(_basedIn.Text, StringComparison.OrdinalIgnoreCase))?.Code;
     }
 
@@ -56,7 +56,7 @@ public sealed class WorkerHometownBinding : IDisposable
             var priorCity = _hometown.CodeOptions
                 .FirstOrDefault(option => option.Code == _hometown.SelectedCode)?.Label;
             IReadOnlyList<WorkerOption> choices = RegionCode() is int region
-                ? WorkerEditorLookups.GetHometownCodeOptions(region) : [];
+                ? DatabaseClassificationCatalog.WorkerProfile.GetHometownCodeOptions(region) : [];
 
             int? nextCode = null;
             if (!preserveExisting && !string.IsNullOrWhiteSpace(priorCity)
@@ -72,7 +72,7 @@ public sealed class WorkerHometownBinding : IDisposable
 
         if (!_hometown.IsSelection) return;
         IReadOnlyList<string> textChoices = RegionCode() is int code
-            ? WorkerEditorLookups.GetHometownsForRegion(code) : [];
+            ? DatabaseClassificationCatalog.WorkerProfile.GetHometownsForRegion(code) : [];
 
         if (!preserveExisting && !string.IsNullOrWhiteSpace(_hometown.Text)
             && !textChoices.Contains(_hometown.Text, StringComparer.OrdinalIgnoreCase))

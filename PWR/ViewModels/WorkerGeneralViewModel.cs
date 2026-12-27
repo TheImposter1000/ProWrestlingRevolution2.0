@@ -28,7 +28,7 @@ public sealed class WorkerGeneralField : ViewModelBase
     private string _originalText = "";
     private bool _originalChecked;
     // Language proficiency codes and labels come from the original PWR worker catalog.
-    public IReadOnlyList<WorkerOption> LanguageOptions => WorkerEditorLookups.LanguageProficiency;
+    public IReadOnlyList<WorkerOption> LanguageOptions => DatabaseClassificationCatalog.WorkerProfile.LanguageProficiency;
 
     private static readonly HashSet<string> SelectionColumns = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -113,7 +113,7 @@ public sealed class WorkerGeneralField : ViewModelBase
                 && columnType != typeof(string)
                 && (codedOptions is { Count: > 0 }
                     || Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
-                    || WorkerEditorLookups.ByDatabaseField.ContainsKey(Column));
+                    || DatabaseClassificationCatalog.WorkerProfile.ByDatabaseField.ContainsKey(Column));
             value = Column.Equals("USA", StringComparison.OrdinalIgnoreCase) ? true
                 : Column.Equals("Speak_English", StringComparison.OrdinalIgnoreCase) ? 5
                 : Column.Equals("WorkerHeight", StringComparison.OrdinalIgnoreCase) ? 70
@@ -128,7 +128,7 @@ public sealed class WorkerGeneralField : ViewModelBase
         IsCodedSelection = !IsBoolean && !IsDate && columnType != typeof(string)
             && (codedOptions is { Count: > 0 }
                 || Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
-                || WorkerEditorLookups.ByDatabaseField.ContainsKey(Column));
+                || DatabaseClassificationCatalog.WorkerProfile.ByDatabaseField.ContainsKey(Column));
         IsSelection = !IsBoolean && !IsDate && !IsCodedSelection && SelectionColumns.Contains(Column);
         IsNumber = !IsBoolean && !IsDate && !IsSelection && !IsCodedSelection && columnType != typeof(string);
         Options = options ?? Array.Empty<string>();
@@ -145,7 +145,7 @@ public sealed class WorkerGeneralField : ViewModelBase
             // WorkerHometownBinding after all worker fields have loaded.
             var approved = codedOptions ??
                 (Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
-                    ? Array.Empty<WorkerOption>() : WorkerEditorLookups.GetOptions(Column));
+                    ? Array.Empty<WorkerOption>() : DatabaseClassificationCatalog.WorkerProfile.GetOptions(Column));
             var storedCode = int.TryParse(Text, NumberStyles.Integer, CultureInfo.InvariantCulture,
                 out var numericCode) ? numericCode : (int?)null;
             CodeOptions = approved.Any(option => option.Code == storedCode)
@@ -268,7 +268,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
     public IReadOnlyList<string> InRingStatusOptions { get; } = ["Active", "Retired", "Not a Wrestler"];
     // Fame is a byte field. No descriptive labels are assumed without an approved scale.
-    public IReadOnlyList<WorkerOption> FameOptions { get; } = WorkerEditorLookups.Famous;
+    public IReadOnlyList<WorkerOption> FameOptions { get; } = DatabaseClassificationCatalog.WorkerProfile.Famous;
     public string GameStatus { get => _gameStatus; set => Set(ref _gameStatus, value); }
     public string InRingStatus { get => _inRingStatus; set => Set(ref _inRingStatus, value); }
     public int FameLevel
@@ -447,16 +447,16 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         _hometownBinding?.Dispose();
         _hometownBinding = new WorkerHometownBinding(_fields["BasedIn"], _fields["Hometown"]);
 
-        GameStatus = StoredStatus("GameStatus", WorkerEditorLookups.GameStatus)
+        GameStatus = StoredStatus("GameStatus", DatabaseClassificationCatalog.WorkerProfile.GameStatus)
             ?? (FieldFlag("Deceased") || FieldFlag("Dead") ? "Deceased"
                 : FieldFlag("LeftTheBusiness") ? "Left the Business" : "Active");
-        InRingStatus = StoredStatus("InRingStatus", WorkerEditorLookups.InRingStatus)
+        InRingStatus = StoredStatus("InRingStatus", DatabaseClassificationCatalog.WorkerProfile.InRingStatus)
             ?? (FieldFlag("Retired") ? "Retired"
                 : FieldFlag("NonWrestler") ? "Not a Wrestler" : "Active");
         FameAvailable = _fields["Famous"].Available;
         FameLevel = FameAvailable &&
             int.TryParse(_fields["Famous"].Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var fame)
-                && WorkerEditorLookups.Famous.Any(option => option.Code == fame) ? fame : 1;
+                && DatabaseClassificationCatalog.WorkerProfile.Famous.Any(option => option.Code == fame) ? fame : 1;
         _originalGameStatus = GameStatus;
         _originalInRingStatus = InRingStatus;
         _originalFameLevel = FameLevel;
@@ -540,7 +540,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
                 SetStoredFlag(values, "Deceased", GameStatus == "Deceased");
                 SetStoredFlag(values, "Dead", GameStatus == "Deceased");
                 if (_fields["GameStatus"].Available)
-                    values["GameStatus"] = WorkerEditorLookups.GameStatus
+                    values["GameStatus"] = DatabaseClassificationCatalog.WorkerProfile.GameStatus
                         .First(option => option.Label == GameStatus).Code!.Value;
             }
             if (!IsExisting || InRingStatus != _originalInRingStatus)
@@ -548,7 +548,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
                 SetStoredFlag(values, "Retired", InRingStatus == "Retired");
                 SetStoredFlag(values, "NonWrestler", InRingStatus == "Not a Wrestler");
                 if (_fields["InRingStatus"].Available)
-                    values["InRingStatus"] = WorkerEditorLookups.InRingStatus
+                    values["InRingStatus"] = DatabaseClassificationCatalog.WorkerProfile.InRingStatus
                         .First(option => option.Label == InRingStatus).Code!.Value;
             }
             if (FameAvailable && (!IsExisting || FameLevel != _originalFameLevel))

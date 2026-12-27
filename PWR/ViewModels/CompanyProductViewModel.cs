@@ -396,11 +396,11 @@ public sealed class CompanyProductViewModel : ViewModelBase
 
             // Top-Left: Product Settings
             StyleName = Make("StyleName", "Style Name", CompanyFieldKind.Text);
-            GenderSetting = Make("GenderSetting", "Gender Setting", CompanyFieldKind.CodedSelection, CompanyRecordLookups.GenderSetting, 1);
+            GenderSetting = Make("GenderSetting", "Gender Setting", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.GenderSetting, 1);
             FaceHeelDivide = Make("FaceHeelDivide", "Face / Heel Divide", CompanyFieldKind.Boolean);
-            ProductPreset = Make("ProductPreset", "Product Presets", CompanyFieldKind.CodedSelection, CompanyRecordLookups.ProductPresets, 0);
-            CrowdExpressiveness = Make("CrowdExpressiveness", "Crowd Expressiveness", CompanyFieldKind.CodedSelection, CompanyRecordLookups.CrowdExpressiveness, 3);
-            CrowdTemperament = Make("CrowdTemperament", "Crowd Temperament", CompanyFieldKind.CodedSelection, CompanyRecordLookups.CrowdTemperament, 1);
+            ProductPreset = Make("ProductPreset", "Product Presets", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.ProductPresets, 0);
+            CrowdExpressiveness = Make("CrowdExpressiveness", "Crowd Expressiveness", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.CrowdExpressiveness, 3);
+            CrowdTemperament = Make("CrowdTemperament", "Crowd Temperament", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.CrowdTemperament, 1);
             Stables = Make("Stables", "Stables", CompanyFieldKind.Boolean);
             Managers = Make("Managers", "Managers", CompanyFieldKind.Boolean);
 
@@ -424,9 +424,9 @@ public sealed class CompanyProductViewModel : ViewModelBase
             ProductStyles = styleDefs.Select(def => new CompanyProductStyleRow(
                 def.Prefix,
                 def.Label,
-                Make(def.Prefix + "Current", def.Label + " Current", CompanyFieldKind.CodedSelection, CompanyRecordLookups.AppealLevels, 0),
-                Make(def.Prefix + "Minimum", def.Label + " Min", CompanyFieldKind.CodedSelection, CompanyRecordLookups.AppealLevels, 0),
-                Make(def.Prefix + "Maximum", def.Label + " Max", CompanyFieldKind.CodedSelection, CompanyRecordLookups.AppealLevels, 0)
+                Make(def.Prefix + "Current", def.Label + " Current", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.AppealLevels, 0),
+                Make(def.Prefix + "Minimum", def.Label + " Min", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.AppealLevels, 0),
+                Make(def.Prefix + "Maximum", def.Label + " Max", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.AppealLevels, 0)
             )).ToArray();
 
             // Top-Right Tab 1 & 2: Events & TV Shows Match Ratio (DB) + mirrored Angle Ratio (UI-derived)
@@ -448,11 +448,11 @@ public sealed class CompanyProductViewModel : ViewModelBase
             AngleDialogueScripted = Make("AngleDialogueScripted", "Angle dialogue should be scripted", CompanyFieldKind.Boolean);
             MensWeightSplit = Make("MensWeightSplit", "Men's Weight Split", CompanyFieldKind.Boolean);
             JuniorWeightLimit = Make("JuniorWeightLimit", "Junior Weight Limit (lbs)", CompanyFieldKind.Number, defaultCode: 205);
-            JuniorDivisionName = Make("JuniorDivisionName", "Junior Division Name", CompanyFieldKind.CodedSelection, CompanyRecordLookups.JuniorDivisionName, 1);
-            ContentRating = Make("ContentRating", "Content Rating", CompanyFieldKind.CodedSelection, CompanyRecordLookups.ContentRating, 4);
-            TALevels = Make("TALevels", "T&A Levels", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TALevels, 0);
-            FaceHeelRoles = Make("FaceHeelRoles", "Face / Heel Roles", CompanyFieldKind.CodedSelection, CompanyRecordLookups.FaceHeelRoles, 0);
-            FaceHeelRules = Make("FaceHeelRules", "Face / Heel Rules", CompanyFieldKind.CodedSelection, CompanyRecordLookups.FaceHeelRules, 0);
+            JuniorDivisionName = Make("JuniorDivisionName", "Junior Division Name", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.JuniorDivisionName, 1);
+            ContentRating = Make("ContentRating", "Content Rating", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.ContentRating, 4);
+            TALevels = Make("TALevels", "T&A Levels", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TALevels, 0);
+            FaceHeelRoles = Make("FaceHeelRoles", "Face / Heel Roles", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.FaceHeelRoles, 0);
+            FaceHeelRules = Make("FaceHeelRules", "Face / Heel Rules", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.FaceHeelRules, 0);
 
             _allFields = fields;
 

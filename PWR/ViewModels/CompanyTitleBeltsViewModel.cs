@@ -35,7 +35,7 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
     private IReadOnlyList<TitleBeltSelectionItem> _filteredItems = [];
     private TitleBeltSelectionItem? _selectedItem;
     private IReadOnlyList<CompanyEditableField> _allFields = [];
-    private IReadOnlyList<WorkerOption> _matchLimitOptions = CompanyRecordLookups.TitleSinglesMatches;
+    private IReadOnlyList<WorkerOption> _matchLimitOptions = DatabaseClassificationCatalog.CompanyRecords.TitleSinglesMatches;
     private BitmapSource? _beltPicture;
     private bool _available;
     private bool _isEditing;
@@ -226,9 +226,9 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
         var prestige = Math.Clamp(CompanyEditableField.ParseInt(GetValue(row, "Prestige"), 50), 0, 100);
         var statusCode = CompanyEditableField.ParseInt(GetValue(row, "Status"), 1);
 
-        var typeLabel = LookupLabel(CompanyRecordLookups.TitleType, typeCode, "Singles");
-        var levelLabel = LookupLabel(CompanyRecordLookups.TitleLevel, levelCode, "Secondary");
-        var statusLabel = LookupLabel(CompanyRecordLookups.TitleStatus, statusCode, "Active");
+        var typeLabel = LookupLabel(DatabaseClassificationCatalog.CompanyRecords.TitleType, typeCode, "Singles");
+        var levelLabel = LookupLabel(DatabaseClassificationCatalog.CompanyRecords.TitleLevel, levelCode, "Secondary");
+        var statusLabel = LookupLabel(DatabaseClassificationCatalog.CompanyRecords.TitleStatus, statusCode, "Active");
 
         return new TitleBeltSelectionItem(
             Row: row,
@@ -318,25 +318,25 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
         TitleName = Make("TitleName", "Title Name", CompanyFieldKind.Text);
         OriginalOwner = Make("OriginalOwner", "Original Owner", CompanyFieldKind.CodedSelection, companies, 0);
         Picture = Make("Picture", "Picture", CompanyFieldKind.Text);
-        StatusField = Make("Status", "Status", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleStatus, 1);
-        TitleType = Make("TitleType", "Title Type", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleType, 1);
-        TitleLevel = Make("TitleLevel", "Title Level", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleLevel, 2);
-        TitleFunction = Make("TitleFunction", "Title Function", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleFunction, 1);
+        StatusField = Make("Status", "Status", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleStatus, 1);
+        TitleType = Make("TitleType", "Title Type", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleType, 1);
+        TitleLevel = Make("TitleLevel", "Title Level", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleLevel, 2);
+        TitleFunction = Make("TitleFunction", "Title Function", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleFunction, 1);
         Brand = Make("Brand", "Brand", CompanyFieldKind.CodedSelection, _data.Brands, 0);
         Prestige = Make("Prestige", "Prestige", CompanyFieldKind.Number, defaultCode: 50);
 
         // Bottom-Left: Eligibility & Defence Frequency
-        var initialMatchOptions = CompanyRecordLookups.GetTitleMatchLimitOptions(TitleType.SelectedCode);
+        var initialMatchOptions = DatabaseClassificationCatalog.CompanyRecords.GetTitleMatchLimitOptions(TitleType.SelectedCode);
         MatchLimitOptions = initialMatchOptions;
         MatchLimit = Make("MatchLimit", "Match Limit", CompanyFieldKind.CodedSelection, initialMatchOptions, 0);
-        GenderLimit = Make("GenderLimit", "Gender Limit", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleGenderLimit, 0);
-        DivisionLimit = Make("DivisionLimit", "Division Limit", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleDivisionLimit, 0);
+        GenderLimit = Make("GenderLimit", "Gender Limit", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleGenderLimit, 0);
+        DivisionLimit = Make("DivisionLimit", "Division Limit", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleDivisionLimit, 0);
         MinimumWeight = Make("MinimumWeight", "Minimum Weight (lbs)", CompanyFieldKind.Number, defaultCode: 60);
         MaximumWeight = Make("MaximumWeight", "Maximum Weight (lbs)", CompanyFieldKind.Number, defaultCode: 850);
-        FixAreaRegion = Make("FixAreaRegion", "Fix Area / Region", CompanyFieldKind.CodedSelection, CompanyRecordLookups.Regions, 0);
-        EventFrequency = Make("EventFrequency", "Event Frequency", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleFrequency, 3);
-        TourFrequency = Make("TourFrequency", "Tour Frequency", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleFrequency, 3);
-        TVFrequency = Make("TVFrequency", "TV Frequency", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleFrequency, 3);
+        FixAreaRegion = Make("FixAreaRegion", "Fix Area / Region", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.Regions, 0);
+        EventFrequency = Make("EventFrequency", "Event Frequency", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleFrequency, 3);
+        TourFrequency = Make("TourFrequency", "Tour Frequency", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleFrequency, 3);
+        TVFrequency = Make("TVFrequency", "TV Frequency", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleFrequency, 3);
 
         // Middle-Top: Current Champions
         Holder1 = Make("Holder1", "Holder 1", CompanyFieldKind.CodedSelection, holders, 0);
@@ -350,7 +350,7 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
         AnnualCompetition = Make("AnnualCompetition", "Annual Competition", CompanyFieldKind.Boolean);
         RetainedAfterVictory = Make("RetainedAfterVictory", "Retained After Victory", CompanyFieldKind.Boolean);
         HeldAt = Make("HeldAt", "Held At", CompanyFieldKind.CodedSelection, events, 0);
-        CompetitionFormat = Make("CompetitionFormat", "Competition Format", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TitleCompetitionFormat, 1);
+        CompetitionFormat = Make("CompetitionFormat", "Competition Format", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TitleCompetitionFormat, 1);
 
         // Middle-Bottom: Profile
         Profile = Make("Profile", "Profile", CompanyFieldKind.MultilineText);
@@ -409,7 +409,7 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
     private void OnTitleTypeChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(CompanyEditableField.SelectedCode)) return;
-        var opts = CompanyRecordLookups.GetTitleMatchLimitOptions(TitleType.SelectedCode);
+        var opts = DatabaseClassificationCatalog.CompanyRecords.GetTitleMatchLimitOptions(TitleType.SelectedCode);
         MatchLimitOptions = opts;
         if (opts.All(o => o.Code != MatchLimit.SelectedCode))
             MatchLimit.SelectedCode = 0;

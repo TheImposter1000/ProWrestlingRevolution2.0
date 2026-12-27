@@ -111,7 +111,7 @@ public sealed class WorkerContractsDesignData
         if (column == "GimmickBasis")
         {
             field.Load((byte)1, typeof(byte),
-                codedOptions: WorkerEditorLookups.GimmickBasis);
+                codedOptions: DatabaseClassificationCatalog.WorkerProfile.GimmickBasis);
             return field;
         }
         if (column == "GimmickRating")
@@ -129,7 +129,7 @@ public sealed class WorkerContractsDesignData
         if (column == "Mask")
         {
             field.Load((byte)0, typeof(byte),
-                codedOptions: WorkerEditorLookups.Mask);
+                codedOptions: DatabaseClassificationCatalog.WorkerProfile.Mask);
             return field;
         }
         var amount = column switch

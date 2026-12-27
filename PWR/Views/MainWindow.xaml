@@ -20,6 +20,9 @@
         <DataTemplate DataType="{x:Type vm:EditorViewModel}">
             <views:EditorView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DatabaseDetailsViewModel}">
+            <views:DatabaseDetailsView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:WorkerGeneralViewModel}">
             <views:WorkerGeneralView/>
         </DataTemplate>

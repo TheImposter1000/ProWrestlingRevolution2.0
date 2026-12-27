@@ -106,6 +106,7 @@
         <TextBox Canvas.Left="48" Canvas.Top="302" Width="485" Height="152"
                  Style="{StaticResource PwrMultilineField}"
                  Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                 MaxLength="5000"
                  AcceptsReturn="True"
                  TextWrapping="Wrap"
                  VerticalScrollBarVisibility="Auto"/>
@@ -289,6 +290,7 @@
         <Button Canvas.Left="1458" Canvas.Top="844" Width="160" Height="40"
                 Content="Save"
                 Style="{StaticResource PwrBoxButton}"
-                Command="{Binding SaveCommand}"/>
+                Command="{Binding SaveCommand}"
+                IsEnabled="{Binding CanSave}"/>
     </Canvas>
 </UserControl>

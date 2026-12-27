@@ -143,7 +143,11 @@ public sealed class EditorViewModel : ViewModelBase
         get => _selectedDatabase;
         set
         {
-            if (Set(ref _selectedDatabase, value)) InspectSelectedDatabase();
+            if (Set(ref _selectedDatabase, value))
+            {
+                OnPropertyChanged(nameof(CanOpenDatabaseDetails));
+                InspectSelectedDatabase();
+            }
         }
     }
 
@@ -654,6 +658,8 @@ public sealed class EditorViewModel : ViewModelBase
         Summary = Sections.Select(s => $"{s.Name}: {_access.CountEditorSection(SelectedDatabase.DefaultDatabasePath, s.Table):N0} Items").ToArray();
     }
 
+    public bool CanOpenDatabaseDetails => SelectedDatabase is not null;
+    public Action? OpenDatabaseDetails { get; set; }
     public Action<object?>? OpenWorker { get; set; }
     public Action<object?>? OpenCompany { get; set; }
     public Action<string, object?>? OpenSectionRecord { get; set; }
@@ -661,6 +667,7 @@ public sealed class EditorViewModel : ViewModelBase
 
     public string CreationStatus { get => _creationStatus; private set => Set(ref _creationStatus, value); }
     public string InspectionStatus { get => _inspectionStatus; private set => Set(ref _inspectionStatus, value); }
+    public ICommand DatabaseDetailsCommand { get; }
     public ICommand CreateDatabaseCommand { get; }
     public ICommand RefreshCommand { get; }
     public ICommand BackCommand { get; }
@@ -675,6 +682,7 @@ public sealed class EditorViewModel : ViewModelBase
         BackCommand = back;
         DiagnosticsCommand = diagnostics;
         RefreshCommand = new RelayCommand(() => RefreshDatabases());
+        DatabaseDetailsCommand = new RelayCommand(() => OpenDatabaseDetails?.Invoke());
         CreateDatabaseCommand = new RelayCommand(() =>
         {
             var created = createDatabase();

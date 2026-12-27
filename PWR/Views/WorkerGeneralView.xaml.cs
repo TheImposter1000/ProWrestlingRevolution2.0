@@ -107,7 +107,7 @@ public sealed class WorkerGeneralDesignData
     public IReadOnlyList<WorkerGeneralField> Status { get; } = Make(WorkerGeneralLayout.Status, true);
     public IReadOnlyList<string> GameStatusOptions { get; } = ["Active", "Left the Business", "Deceased"];
     public IReadOnlyList<string> InRingStatusOptions { get; } = ["Active", "Retired", "Not a Wrestler"];
-    public IReadOnlyList<WorkerOption> FameOptions { get; } = WorkerEditorLookups.Famous;
+    public IReadOnlyList<WorkerOption> FameOptions { get; } = DatabaseClassificationCatalog.WorkerProfile.Famous;
     public string GameStatus { get; set; } = "Active";
     public string InRingStatus { get; set; } = "Active";
     public int FameLevel { get; set; } = 1;

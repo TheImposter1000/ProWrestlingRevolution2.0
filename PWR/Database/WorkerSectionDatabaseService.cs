@@ -26,7 +26,7 @@ public sealed record WorkerSectionData(
     // For tblContract in Company Mode, identifies the company/employer foreign key column.
     public string? CompanyColumn { get; init; }
 
-    // First day of tblInfo's GameStartMonth / GameStartYear for new contracts.
+    // First day of Database Details' GameStartMonth / GameStartYear for new contracts.
     public DateTime? DefaultContractStartDate { get; init; }
 
     // tblContract reference labels are loaded from the selected Access database,
@@ -141,28 +141,11 @@ public sealed class WorkerSectionDatabaseService
 
     private static DateTime? ReadDatabaseStartDate(OleDbConnection connection)
     {
-        try
-        {
-            var columns = Columns(connection, "tblInfo");
-            var monthCol = FindColumn(columns, "GameStartMonth");
-            var yearCol = FindColumn(columns, "GameStartYear");
-            if (monthCol is null || yearCol is null) return null;
-            using var command = connection.CreateCommand();
-            command.CommandText = "SELECT TOP 1 " + Quote(monthCol) + ", " + Quote(yearCol)
-                + " FROM [tblInfo]";
-            using var reader = command.ExecuteReader();
-            if (!reader.Read() || reader.IsDBNull(0) || reader.IsDBNull(1)) return null;
-            if (!int.TryParse(Convert.ToString(reader.GetValue(0), CultureInfo.InvariantCulture),
-                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var month))
-                return null;
-            if (!int.TryParse(Convert.ToString(reader.GetValue(1), CultureInfo.InvariantCulture),
-                    NumberStyles.Integer, CultureInfo.InvariantCulture, out var year))
-                return null;
-            if (month < 1 || month > 12 || year < 1 || year > 9999) return null;
-            return new DateTime(year, month, 1);
-        }
+        try { return DatabaseDetailsStorage.ReadStartDate(connection); }
         catch (OleDbException) { return null; }
         catch (InvalidOperationException) { return null; }
+        catch (FormatException) { return null; }
+        catch (OverflowException) { return null; }
     }
 
     private static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ContractReferences(
@@ -489,7 +472,7 @@ public sealed class WorkerSectionDatabaseService
         if (section.Key is "jobhistory" or "businesshistory")
         {
             var employmentCodes = section.Key == "jobhistory"
-                ? WorkerDropdownCatalog.JobHistory : WorkerDropdownCatalog.BusinessHistory;
+                ? DatabaseClassificationCatalog.WorkerDevelopment.JobHistory : DatabaseClassificationCatalog.WorkerDevelopment.BusinessHistory;
             records = records.Select(row =>
             {
                 var employerColumn = CompanyColumnNames

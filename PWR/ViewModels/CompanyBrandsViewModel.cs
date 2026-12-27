@@ -176,11 +176,11 @@ public sealed class CompanyBrandsViewModel : ViewModelBase
         }
 
         BrandName = Make("BrandName", "Brand Name", CompanyFieldKind.Text);
-        BrandLevel = Make("BrandLevel", "Brand Level", CompanyFieldKind.CodedSelection, CompanyRecordLookups.BrandLevel, 1);
-        BrandFocus = Make("BrandFocus", "Brand Focus", CompanyFieldKind.CodedSelection, CompanyRecordLookups.BrandFocus, 0);
-        ProductPreset = Make("ProductPreset", "Product Preset", CompanyFieldKind.CodedSelection, CompanyRecordLookups.ProductPresets, 0);
-        CrowdExpressiveness = Make("CrowdExpressiveness", "Crowd Expressiveness", CompanyFieldKind.CodedSelection, CompanyRecordLookups.CrowdExpressiveness, 3);
-        CrowdTemperament = Make("CrowdTemperament", "Crowd Temperament", CompanyFieldKind.CodedSelection, CompanyRecordLookups.CrowdTemperament, 1);
+        BrandLevel = Make("BrandLevel", "Brand Level", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.BrandLevel, 1);
+        BrandFocus = Make("BrandFocus", "Brand Focus", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.BrandFocus, 0);
+        ProductPreset = Make("ProductPreset", "Product Preset", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.ProductPresets, 0);
+        CrowdExpressiveness = Make("CrowdExpressiveness", "Crowd Expressiveness", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.CrowdExpressiveness, 3);
+        CrowdTemperament = Make("CrowdTemperament", "Crowd Temperament", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.CrowdTemperament, 1);
         Logo = Make("Logo", "Logo", CompanyFieldKind.Text);
         Backdrop = Make("Backdrop", "Backdrop", CompanyFieldKind.Text);
         Announcer1 = Make("Announcer1", "Announcer 1", CompanyFieldKind.CodedSelection, _data.Workers, 0);

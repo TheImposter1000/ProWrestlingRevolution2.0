@@ -138,9 +138,9 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
             return new CompanyTagTeamListItem(
                 row,
                 row.DisplayName,
-                CompanyRecordLookups.LabelFor(_data.Workers, CompanyEditableField.ParseInt(p1, 0)),
-                CompanyRecordLookups.LabelFor(_data.Workers, CompanyEditableField.ParseInt(p2, 0)),
-                CompanyRecordLookups.LabelFor(CompanyRecordLookups.TeamType, CompanyEditableField.ParseInt(tt, 2)));
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(_data.Workers, CompanyEditableField.ParseInt(p1, 0)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(_data.Workers, CompanyEditableField.ParseInt(p2, 0)),
+                DatabaseClassificationCatalog.CompanyRecords.LabelFor(DatabaseClassificationCatalog.CompanyRecords.TeamType, CompanyEditableField.ParseInt(tt, 2)));
         }).ToArray();
 
         ApplyFilter();
@@ -201,7 +201,7 @@ public sealed class CompanyTagTeamsViewModel : ViewModelBase
             Make("Partner1", "Partner 1", CompanyFieldKind.CodedSelection, _data.Workers, 0),
             Make("Partner2", "Partner 2", CompanyFieldKind.CodedSelection, _data.Workers, 0),
             Make("Manager", "Manager", CompanyFieldKind.CodedSelection, _data.Workers, 0),
-            Make("TeamType", "Team Type", CompanyFieldKind.CodedSelection, CompanyRecordLookups.TeamType, 2)
+            Make("TeamType", "Team Type", CompanyFieldKind.CodedSelection, DatabaseClassificationCatalog.CompanyRecords.TeamType, 2)
         ]);
 
         var topRight = new CompanyRecordPanel("TIMELINE",
