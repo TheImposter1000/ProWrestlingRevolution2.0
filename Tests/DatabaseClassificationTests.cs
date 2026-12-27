@@ -69,10 +69,10 @@ public sealed class DatabaseClassificationTests
     [TestMethod]
     public void MatchStructuresAndCompanySizeUseExistingCodeContracts()
     {
-        CollectionAssert.AreEqual(Enumerable.Range(1, 67).ToArray(), Catalog.MatchFormat.Select(o => o.Code).ToArray());
+        CollectionAssert.AreEqual(Enumerable.Range(1, 67).ToArray(), Catalog.MatchFormat.Select(o => o.Code!.Value).ToArray());
         foreach (var option in Catalog.MatchFormat)
         {
-            var sizes = MatchBookingRules.TeamSizes(option.Code);
+            var sizes = MatchBookingRules.TeamSizes(option.Code!.Value);
             if (option.Code <= 6)
                 Assert.AreEqual($"{sizes[0]} vs {sizes[1]}", option.Label);
             else if (option.Code <= 14)
@@ -87,7 +87,7 @@ public sealed class DatabaseClassificationTests
                 Assert.AreEqual($"Battle Royal ({sizes.Count} Competitors)", option.Label);
         }
         foreach (var option in Catalog.CompanySize)
-            Assert.AreEqual(option.Label, CompanySizeRules.FromCode(option.Code).ToString());
+            Assert.AreEqual(option.Label, CompanySizeRules.FromCode(option.Code!.Value).ToString());
         Assert.AreSame(Catalog.CompanySize, BroadcasterEditorViewModel.DefaultCompanySizeOptions);
         Assert.AreSame(Catalog.MatchFormat, MatchTypeEditorViewModel.DefaultMatchFormatOptions);
     }
@@ -111,11 +111,11 @@ public sealed class DatabaseClassificationTests
     [TestMethod]
     public void ActualScoresSchedulesAndNewEventTypeRemainValid()
     {
-        CollectionAssert.AreEqual(Enumerable.Range(0, 101).ToArray(), Catalog.Rating.Select(o => o.Code).ToArray());
-        CollectionAssert.AreEqual(Enumerable.Range(0, 101).ToArray(), Catalog.FanSuccess.Select(o => o.Code).ToArray());
+        CollectionAssert.AreEqual(Enumerable.Range(0, 101).ToArray(), Catalog.Rating.Select(o => o.Code!.Value).ToArray());
+        CollectionAssert.AreEqual(Enumerable.Range(0, 101).ToArray(), Catalog.FanSuccess.Select(o => o.Code!.Value).ToArray());
         Assert.AreSame(Catalog.Rating, TrainingFacilityEditorViewModel.DefaultRatingTierOptions);
         Assert.AreSame(Catalog.FanSuccess, StartStorylineEditorViewModel.FanSuccessOptions);
-        CollectionAssert.AreEqual(Enumerable.Range(2, 15).Select(i => i * 30).ToArray(), CompanyRecordLookups.EventLength.Select(o => o.Code).ToArray());
+        CollectionAssert.AreEqual(Enumerable.Range(2, 15).Select(i => i * 30).ToArray(), CompanyRecordLookups.EventLength.Select(o => o.Code!.Value).ToArray());
         Assert.AreEqual("Average", Catalog.FanSuccessLabel(50));
         Assert.AreEqual("Exceptional", Catalog.FanSuccessLabel(90));
         var e = EventDefinitionRules.Create(1, "Joint event", 1);
