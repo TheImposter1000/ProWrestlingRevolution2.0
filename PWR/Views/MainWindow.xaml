@@ -321,6 +321,9 @@
         <DataTemplate DataType="{x:Type vm:GimmickIdeaEditorViewModel}">
             <views:GimmickIdeaEditorView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DatabaseDetailsViewModel}">
+            <views:DatabaseDetailsView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
             <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ContentControl.Style>
