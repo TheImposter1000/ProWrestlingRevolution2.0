@@ -276,8 +276,8 @@ public sealed class StartingMoraleDesignData
     public int Level3 { get; set; } = 3;
     public IReadOnlyList<WorkerOption> MoraleClasses { get; } = [new(3, "Unhappy (35)"), new(5, "Neutral (55)")];
     public int Level1 { get; set; } = 3;
-    public IReadOnlyList<WorkerOption> Significances { get; } = [new(3, "Significant (±10 pts / 60d)")];
-    public int Level2 { get; set; } = 3;
+    public IReadOnlyList<WorkerOption> Significances { get; } = StartingMoraleEditorViewModel.SignificanceOptions;
+    public int Level2 { get; set; } = 4;
     public IReadOnlyList<WorkerOption> SeriousActions { get; } = [new(0, "None"), new(2, "Formal Complaint")];
     public int Level4 { get; set; } = 2;
     public DateTime? MoraleDate { get; set; } = DateTime.Today;

@@ -33,20 +33,9 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
 
     public static readonly IReadOnlyList<WorkerOption> ProgressionStageOptions = DatabaseClassificationCatalog.StorylineStage;
 
-    public static readonly IReadOnlyList<WorkerOption> StorylineStatusOptions =
-    [
-        new(1, "Active"),
-        new(2, "On Hold"),
-        new(3, "Concluded")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> StorylineStatusOptions = DatabaseClassificationCatalog.StorylineStatus;
 
-    public static readonly IReadOnlyList<WorkerOption> ImportanceOptions =
-    [
-        new(1, "Minor"),
-        new(2, "Standard"),
-        new(3, "Major"),
-        new(4, "Main Event")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> ImportanceOptions = DatabaseClassificationCatalog.StorylineImportance;
 
     public static readonly IReadOnlyList<WorkerOption> ParticipantRoleOptions = DatabaseClassificationCatalog.StorylineRole;
 
@@ -432,7 +421,9 @@ public sealed class StartStorylineEditorViewModel : ViewModelBase
     {
         var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
             ("Storyline Type", DatabaseClassificationCatalog.StorylineType, _storylineType),
-            ("Stage", DatabaseClassificationCatalog.StorylineStage, _progressionStage));
+            ("Stage", DatabaseClassificationCatalog.StorylineStage, _progressionStage),
+            ("Status", StorylineStatusOptions, _storylineStatus),
+            ("Importance", ImportanceOptions, _importance));
         if (invalidClassification is not null)
         {
             PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");

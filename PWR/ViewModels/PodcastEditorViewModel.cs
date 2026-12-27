@@ -24,15 +24,7 @@ public sealed class PodcastEditorViewModel : ViewModelBase
 
     public static readonly IReadOnlyList<WorkerOption> DefaultProductionFormatOptions = DatabaseClassificationCatalog.PodcastFormat;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultReleaseFrequencyOptions =
-    [
-        new(0, "Daily"),
-        new(1, "Twice Weekly"),
-        new(2, "Weekly"),
-        new(3, "Bi-Weekly"),
-        new(4, "Monthly"),
-        new(5, "Irregular / Special")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultReleaseFrequencyOptions = DatabaseClassificationCatalog.PodcastFrequency;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -393,6 +385,9 @@ public sealed class PodcastEditorViewModel : ViewModelBase
         var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
             ("Podcast Type", DatabaseClassificationCatalog.PodcastType, _podcastType),
             ("Production Format", DatabaseClassificationCatalog.PodcastFormat, _productionFormat));
+        if (invalidClassification is null && _podcastType == 0)
+            invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+                ("Release Frequency", DefaultReleaseFrequencyOptions, _releaseFrequency));
         if (invalidClassification is not null)
         {
             PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
