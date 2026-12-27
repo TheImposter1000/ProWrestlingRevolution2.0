@@ -17,18 +17,7 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class OnThisDayEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultCategoryOptions =
-    [
-        new(0, "General / Industry History"),
-        new(1, "Company Milestone"),
-        new(2, "Championship History"),
-        new(3, "Classic Match / Event"),
-        new(4, "Worker Milestone"),
-        new(5, "Debut / Retirement"),
-        new(6, "Passing / Memorial"),
-        new(7, "Media / Broadcast"),
-        new(8, "Scandal / Controversy")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultCategoryOptions = DatabaseClassificationCatalog.OnThisDay.DefaultCategoryOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

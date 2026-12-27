@@ -22,18 +22,7 @@ public static class WorkerBodyTypeCatalog
 {
     public const int FirstAdditionalCode = 8;
 
-    public static IReadOnlyList<WorkerBodyTypeOption> BaseTypes { get; } =
-        Array.AsReadOnly(new[]
-        {
-            new WorkerBodyTypeOption(0, "Average"),
-            new WorkerBodyTypeOption(1, "Skinny"),
-            new WorkerBodyTypeOption(2, "Toned"),
-            new WorkerBodyTypeOption(3, "Muscular"),
-            new WorkerBodyTypeOption(4, "Ripped"),
-            new WorkerBodyTypeOption(5, "Flabby"),
-            new WorkerBodyTypeOption(6, "Bulky"),
-            new WorkerBodyTypeOption(7, "Obese")
-        });
+    public static IReadOnlyList<WorkerBodyTypeOption> BaseTypes { get; } = DatabaseClassificationCatalog.WorkerProfile.BaseBodyTypes;
 
     /// <summary>
     /// Supplies future approved labels in order. For example, the first

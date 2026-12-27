@@ -59,50 +59,13 @@ public sealed class NarrativeEffectItem : ViewModelBase
 /// </summary>
 public sealed class NarrativeEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultImportanceOptions =
-    [
-        new(0, "Minor / Flavour News"),
-        new(1, "Standard Industry News"),
-        new(2, "Major Industry Event"),
-        new(3, "World-Shaking Event")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultImportanceOptions = DatabaseClassificationCatalog.Narrative.DefaultImportanceOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultRequirementTypeOptions =
-    [
-        new(0, "Company Is Active"),
-        new(1, "Company Is Closed"),
-        new(2, "Worker Is Active"),
-        new(3, "Worker Works For Company"),
-        new(4, "Region Economy >="),
-        new(5, "Region Economy <="),
-        new(6, "Region Wrestling Industry >="),
-        new(7, "Company Size >="),
-        new(8, "Worker Popularity >="),
-        new(9, "Custom Condition")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultRequirementTypeOptions = DatabaseClassificationCatalog.Narrative.DefaultRequirementTypeOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultEffectTypeOptions =
-    [
-        new(0, "Company Prestige Increase"),
-        new(1, "Company Prestige Decrease"),
-        new(2, "Company Finances Boost"),
-        new(3, "Company Finances Loss"),
-        new(4, "Company Momentum Boost"),
-        new(5, "Area Wrestling Industry"),
-        new(6, "Area Economy Shift"),
-        new(7, "Worker Popularity Boost"),
-        new(8, "Worker Morale Shift"),
-        new(9, "News Story Only")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultEffectTypeOptions = DatabaseClassificationCatalog.Narrative.DefaultEffectTypeOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultEffectStrengthOptions =
-    [
-        new(0, "Tiny"),
-        new(1, "Small"),
-        new(2, "Medium"),
-        new(3, "Large"),
-        new(4, "Massive")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultEffectStrengthOptions = DatabaseClassificationCatalog.Narrative.DefaultEffectStrengthOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

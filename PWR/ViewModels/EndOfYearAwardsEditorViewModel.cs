@@ -17,16 +17,7 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class EndOfYearAwardsEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultTeamSideOptions =
-    [
-        new(0, "None"),
-        new(1, "Team 1"),
-        new(2, "Team 2"),
-        new(3, "Team 3"),
-        new(4, "Team 4"),
-        new(5, "Team 5"),
-        new(6, "Team 6")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultTeamSideOptions = DatabaseClassificationCatalog.EndOfYearAwards.DefaultTeamSideOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

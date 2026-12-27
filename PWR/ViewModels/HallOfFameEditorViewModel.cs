@@ -17,19 +17,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class HallOfFameEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultInducteeTypes =
-    [
-        new(1, "Singles Worker"),
-        new(2, "Tag Team")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultInducteeTypes = DatabaseClassificationCatalog.HallOfFame.DefaultInducteeTypes;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultStatusOptions =
-    [
-        new(0, "Eligible / Candidate"),
-        new(1, "Inducted"),
-        new(2, "Nominee"),
-        new(3, "Posthumous Inductee")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultStatusOptions = DatabaseClassificationCatalog.HallOfFame.DefaultStatusOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

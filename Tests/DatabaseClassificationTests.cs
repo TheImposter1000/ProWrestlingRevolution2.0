@@ -161,6 +161,40 @@ public sealed class DatabaseClassificationTests
     }
 
     [TestMethod]
+    public void MasterCatalogueContainsAllFixedEditorDomains()
+    {
+        var all = Catalog.All;
+        Assert.IsTrue(all.Count >= 200, "Master catalogue must include the editor domains, not just the previously reconciled subset.");
+        Assert.AreSame(WorkerEditorLookups.Gender, all["WorkerProfile.Gender"]);
+        Assert.AreSame(WorkerEditorLookups.BodyType, all["WorkerProfile.BodyType"]);
+        Assert.AreSame(CompanyRecordLookups.EventType, all["CompanyRecords.EventType"]);
+        Assert.AreSame(CompanyEditorLookups.Location, all["CompanyGeneral.Location"]);
+        Assert.AreSame(WorkerContractPresentation.MomentumOptions, all["Contract.MomentumOptions"]);
+        Assert.AreSame(InjuryEditorViewModel.DefaultSeverityOptions, all["Injury.DefaultSeverityOptions"]);
+        Assert.AreSame(StartingMoraleEditorViewModel.MoraleClassOptions, all["StartingMorale.MoraleClassOptions"]);
+        Assert.AreSame(WorkerDropdownCatalog.Skills, Catalog.WorkerDevelopment.Skills);
+        Assert.AreSame(WorkerDropdownCatalog.Business, Catalog.WorkerDevelopment.Business);
+        Assert.AreSame(BroadcasterEditorViewModel.AllCoverageRegions, Catalog.Broadcaster.AllCoverageRegions);
+        Assert.AreEqual(72, Catalog.Broadcaster.AllCoverageRegions.Count);
+        Assert.AreEqual("Random", Catalog.Label(all["WorkerDevelopment.Potential.Primary Skills"], 0));
+        Assert.AreEqual("In", Catalog.Label(all["AlterEgo.CompanyRestriction"], 1));
+    }
+
+    [TestMethod]
+    public void OriginalEconomyAndIndustryCodesAreAvailableForDatabaseDetails()
+    {
+        var expected = new[] { "Random", "High and Rising", "High and Falling", "Average and Rising",
+            "Average and Falling", "Low and Rising", "Low and Falling" };
+        foreach (var key in new[] { "DatabaseDetails.Economy", "DatabaseDetails.WrestlingIndustry" })
+        {
+            var options = Catalog.All[key];
+            CollectionAssert.AreEqual(Enumerable.Range(0, 7).ToArray(), options.Select(o => o.Code!.Value).ToArray());
+            CollectionAssert.AreEqual(expected, options.Select(o => o.Label).ToArray());
+        }
+        Assert.AreEqual("Partial", Catalog.Label(Catalog.DatabaseDetails.RestrictedAreas, 1));
+    }
+
+    [TestMethod]
     public void InvalidStoredCodesAreNotClampedToAValidClassification()
     {
         Assert.IsNotNull(Catalog.InvalidSelection(("Chemistry", Catalog.ChemistryType, 0)));

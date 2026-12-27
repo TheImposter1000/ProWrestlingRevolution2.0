@@ -17,97 +17,25 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class InjuryEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultCategoryOptions =
-    [
-        new(0, "Head / Neck"),
-        new(1, "Upper Body / Torso"),
-        new(2, "Arm / Shoulder / Hand"),
-        new(3, "Leg / Knee / Ankle"),
-        new(4, "Back / Spine"),
-        new(5, "Internal / Illness"),
-        new(6, "General / Full Body")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultCategoryOptions = DatabaseClassificationCatalog.Injury.DefaultCategoryOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultTypeOptions =
-    [
-        new(0, "Muscle / Strain"),
-        new(1, "Joint / Ligament"),
-        new(2, "Bone / Fracture"),
-        new(3, "Concussion / Nerve"),
-        new(4, "Laceration / Bruise"),
-        new(5, "Illness / Condition")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultTypeOptions = DatabaseClassificationCatalog.Injury.DefaultTypeOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultLevelOptions =
-    [
-        new(0, "Workable (No Time Off)"),
-        new(1, "Workable (Reduced)"),
-        new(2, "Out of Action"),
-        new(3, "Forced Retirement")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultLevelOptions = DatabaseClassificationCatalog.Injury.DefaultLevelOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultCanOccurOptions =
-    [
-        new(0, "In-Ring & Outside"),
-        new(1, "In-Ring Only"),
-        new(2, "Outside Ring Only"),
-        new(3, "Freak / Non-Wrestling"),
-        new(4, "High-Risk / Hardcore")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultCanOccurOptions = DatabaseClassificationCatalog.Injury.DefaultCanOccurOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultSeverityOptions =
-    [
-        new(0, "Minor"),
-        new(1, "Medium"),
-        new(2, "Major"),
-        new(3, "Career Threatening"),
-        new(4, "Career Ending")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultSeverityOptions = DatabaseClassificationCatalog.Injury.DefaultSeverityOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultEffectOnMatchOptions =
-    [
-        new(0, "None"),
-        new(1, "Slight Penalty"),
-        new(2, "Moderate Penalty"),
-        new(3, "Severe Penalty"),
-        new(4, "Immediate Stoppage")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultEffectOnMatchOptions = DatabaseClassificationCatalog.Injury.DefaultEffectOnMatchOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultFrequencyOptions =
-    [
-        new(0, "Very Rare"),
-        new(1, "Rare"),
-        new(2, "Uncommon"),
-        new(3, "Common"),
-        new(4, "Very Common")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultFrequencyOptions = DatabaseClassificationCatalog.Injury.DefaultFrequencyOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultRecoveryTimeOptions =
-    [
-        new(0, "Days (1–7d)"),
-        new(1, "Weeks (2–6w)"),
-        new(2, "Months (2–5m)"),
-        new(3, "Long Term (6–12m)"),
-        new(4, "Extended (1–2y)"),
-        new(5, "Permanent")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultRecoveryTimeOptions = DatabaseClassificationCatalog.Injury.DefaultRecoveryTimeOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultSurgeryOptions =
-    [
-        new(0, "Not Required"),
-        new(1, "Optional"),
-        new(2, "Recommended"),
-        new(3, "Required")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultSurgeryOptions = DatabaseClassificationCatalog.Injury.DefaultSurgeryOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultAffectsOptions =
-    [
-        new(0, "All Workers"),
-        new(1, "Male Only"),
-        new(2, "Female Only"),
-        new(3, "Heavyweights"),
-        new(4, "High Flyers")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultAffectsOptions = DatabaseClassificationCatalog.Injury.DefaultAffectsOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

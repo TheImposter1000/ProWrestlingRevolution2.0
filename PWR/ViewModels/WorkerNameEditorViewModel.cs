@@ -143,13 +143,7 @@ public sealed class WorkerNameEditorViewModel : ViewModelBase
     private string _selectedGroupTitle = "GROUP NATIONALITIES";
     private string _selectedGroupDescription = "Please click a group name to view the nationalities contained within it.";
 
-    public IReadOnlyList<WorkerNameTypeOption> NameTypeOptions { get; } =
-    [
-        new(1, "Regular Name"),
-        new(2, "Single Name"),
-        new(3, "Masked / Lucha Name"),
-        new(4, "Ring Name / Alias")
-    ];
+    public IReadOnlyList<WorkerNameTypeOption> NameTypeOptions { get; } = PWR.Editor.DatabaseClassificationCatalog.WorkerName.NameTypeOptions;
 
     public IReadOnlyList<WorkerNameGroupItem> Groups { get; }
 

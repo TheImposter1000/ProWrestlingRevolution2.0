@@ -16,12 +16,7 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class StartInjuryEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> InjuryExpiresOptions =
-    [
-        new(0, "Never (Indefinite)"),
-        new(1, "On Expiry Date"),
-        new(2, "Randomly After Expiry Date")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> InjuryExpiresOptions = DatabaseClassificationCatalog.StartingInjury.InjuryExpiresOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

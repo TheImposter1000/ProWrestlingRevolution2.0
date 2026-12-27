@@ -17,11 +17,7 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class MaskHairHistoryEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultLossTypeOptions =
-    [
-        new(0, "Mask"),
-        new(1, "Hair")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultLossTypeOptions = DatabaseClassificationCatalog.MaskHairHistory.DefaultLossTypeOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

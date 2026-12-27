@@ -61,66 +61,19 @@ public static class CompanySectionCatalog
 /// </summary>
 public static class CompanyEditorLookups
 {
-    public static IReadOnlyList<WorkerOption> LimitSize { get; } =
-    [
-        new(0, "No Limit"),
-        new(1, "Local"),
-        new(2, "Territorial"),
-        new(3, "Regional"),
-        new(4, "National"),
-        new(5, "Continental"),
-        new(6, "International"),
-        new(7, "Global")
-    ];
+    public static IReadOnlyList<WorkerOption> LimitSize { get; } = DatabaseClassificationCatalog.CompanyGeneral.LimitSize;
 
     // Codes 9–80 are the 72 individual PWR regions (excluding macro markets 1–8 and 81–83).
-    public static IReadOnlyList<WorkerOption> Location { get; } =
-        WorkerEditorLookups.BasedIn
-            .Where(option => option.Code is >= 9 and <= 80)
-            .ToArray();
+    public static IReadOnlyList<WorkerOption> Location { get; } = DatabaseClassificationCatalog.CompanyGeneral.Location;
 
-    public static IReadOnlyList<WorkerOption> DrugPolicy { get; } =
-    [
-        new(0, "None"),
-        new(1, "Low"),
-        new(2, "Medium"),
-        new(3, "High")
-    ];
+    public static IReadOnlyList<WorkerOption> DrugPolicy { get; } = DatabaseClassificationCatalog.CompanyGeneral.DrugPolicy;
 
-    public static IReadOnlyList<WorkerOption> CompanyLoyalty { get; } =
-    [
-        new(0, "None"),
-        new(1, "Low"),
-        new(2, "Medium"),
-        new(3, "High")
-    ];
+    public static IReadOnlyList<WorkerOption> CompanyLoyalty { get; } = DatabaseClassificationCatalog.CompanyGeneral.CompanyLoyalty;
 
     // Stored in days (1 = 1 day, 30 = 1 Month, 365 = 1 Year).
-    public static IReadOnlyList<WorkerOption> FigureheadLength { get; } =
-    [
-        new(0, "None"),
-        new(30, "1 Month"),
-        new(90, "3 Months"),
-        new(180, "6 Months"),
-        new(270, "9 Months"),
-        new(365, "1 Year"),
-        new(366, "Over a Year"),
-        new(731, "Over Two Years"),
-        new(1096, "Over Three Years"),
-        new(1461, "Over Four Years"),
-        new(1826, "Over Five Years")
-    ];
+    public static IReadOnlyList<WorkerOption> FigureheadLength { get; } = DatabaseClassificationCatalog.CompanyGeneral.FigureheadLength;
 
-    public static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ByDatabaseField { get; } =
-        new Dictionary<string, IReadOnlyList<WorkerOption>>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["LimitSize"] = LimitSize,
-            ["Based_In"] = Location,
-            ["DrugPolicy"] = DrugPolicy,
-            ["CompanyLoyalty"] = CompanyLoyalty,
-            ["TheFaceLength"] = FigureheadLength,
-            ["HeirLength"] = FigureheadLength
-        };
+    public static IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ByDatabaseField { get; } = DatabaseClassificationCatalog.CompanyGeneral.ByDatabaseField;
 
     public static IReadOnlyList<(string Column, string Label)> BackstageRules { get; } =
     [

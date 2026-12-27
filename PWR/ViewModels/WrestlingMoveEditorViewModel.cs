@@ -17,28 +17,9 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class WrestlingMoveEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultMoveTypeOptions =
-    [
-        new(0, "Impact"),
-        new(1, "Submission"),
-        new(2, "Pinfall / Roll-Up"),
-        new(3, "Top Rope / Aerial"),
-        new(4, "Corner / Running"),
-        new(5, "Strike / Kick"),
-        new(6, "Power / Slam"),
-        new(7, "Suplex / Throw"),
-        new(8, "Tag Team / Double Team")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultMoveTypeOptions = DatabaseClassificationCatalog.WrestlingMove.DefaultMoveTypeOptions;
 
-    public static readonly IReadOnlyList<WorkerOption> DefaultCanBeDoneOnOptions =
-    [
-        new(0, "Any Opponent"),
-        new(1, "Standing Opponent"),
-        new(2, "Grounded Opponent"),
-        new(3, "Cornered Opponent"),
-        new(4, "Rope / Apron Opponent"),
-        new(5, "Mid-Air / Diving Opponent")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultCanBeDoneOnOptions = DatabaseClassificationCatalog.WrestlingMove.DefaultCanBeDoneOnOptions;
 
     private readonly string _databasePath;
     private readonly Action _back;

@@ -69,21 +69,9 @@ public sealed class CompanyPowerViewModel : ViewModelBase
     private bool _available;
 
     // Approved PWR ownership & founder classifications (016A. Company Ownership and Founders).
-    public static IReadOnlyList<WorkerOption> OwnerTypeOptions { get; } =
-    [
-        new(0, "None"),
-        new(1, "Lifetime"),
-        new(2, "Purchased"),
-        new(3, "CEO"),
-        new(4, "Partnership")
-    ];
+    public static IReadOnlyList<WorkerOption> OwnerTypeOptions { get; } = DatabaseClassificationCatalog.CompanyPower.OwnerTypeOptions;
 
-    public static IReadOnlyList<WorkerOption> FoundersAreOptions { get; } =
-    [
-        new(0, "None"),
-        new(1, "Preferred"),
-        new(2, "Mandatory")
-    ];
+    public static IReadOnlyList<WorkerOption> FoundersAreOptions { get; } = DatabaseClassificationCatalog.CompanyPower.FoundersAreOptions;
 
     public Action<string>? NavigateSection { get; set; }
     public string NavigationButtonLabel => "COMPANY SECTIONS";
