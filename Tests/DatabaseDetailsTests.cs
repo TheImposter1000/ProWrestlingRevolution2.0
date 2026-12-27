@@ -72,6 +72,17 @@ public sealed class DatabaseDetailsTests
     }
 
     [TestMethod]
+    public void AccessFlagStorageUsesZeroAndOneForLegacyNumericColumns()
+    {
+        Assert.AreEqual((byte)1, DatabaseDetailsStorage.ToStorageValue(true, typeof(byte)));
+        Assert.AreEqual((byte)0, DatabaseDetailsStorage.ToStorageValue(false, typeof(byte)));
+        Assert.AreEqual((short)1, DatabaseDetailsStorage.ToStorageValue(true, typeof(short)));
+        Assert.AreEqual(1, DatabaseDetailsStorage.ToStorageValue(true, typeof(int)));
+        Assert.AreEqual(true, DatabaseDetailsStorage.ToStorageValue(true, typeof(bool)));
+        Assert.AreSame(DBNull.Value, DatabaseDetailsStorage.ToStorageValue(null, typeof(byte)));
+    }
+
+    [TestMethod]
     public void AlternativeDetailsTablesAreNotRecordEditorSections()
     {
         Assert.AreEqual(0, EditorSectionCatalog.ForTables(EditorSectionCatalog.AlternateDatabaseDetailsTables).Count);

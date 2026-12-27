@@ -155,6 +155,18 @@ public static class DatabaseDetailsStorage
                 // Update only changed values; keep null and unknown values that the user did not change.
                 var columns = existing ? part.Columns.Where(values.ContainsKey).ToArray() : part.Columns.ToArray();
                 if (columns.Length == 0) continue;
+                // Older MDBs store logical flags as Byte values (0/1); newer ones
+                // may use Access Yes/No. Inspect the actual column type before binding.
+                var types = new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase);
+                using (var typeCommand = connection.CreateCommand())
+                {
+                    typeCommand.Transaction = tx;
+                    typeCommand.CommandText = "SELECT " + string.Join(", ", columns.Select(Quote)) +
+                        " FROM " + Quote(part.Table) + " WHERE 1=0";
+                    using var reader = typeCommand.ExecuteReader(CommandBehavior.SchemaOnly);
+                    for (int i = 0; i < reader.FieldCount; i++)
+                        types[reader.GetName(i)] = reader.GetFieldType(i);
+                }
                 using var cmd = connection.CreateCommand();
                 cmd.Transaction = tx;
                 cmd.CommandText = existing
@@ -162,7 +174,8 @@ public static class DatabaseDetailsStorage
                     : "INSERT INTO " + Quote(part.Table) + " (" + string.Join(", ", columns.Select(Quote)) +
                         ") VALUES (" + string.Join(", ", columns.Select(_ => "?")) + ")";
                 for (var i = 0; i < columns.Length; i++)
-                    cmd.Parameters.AddWithValue("@p" + i, values.TryGetValue(columns[i], out var value) ? value ?? DBNull.Value : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@p" + i,
+                        ToStorageValue(values.TryGetValue(columns[i], out var value) ? value : null, types[columns[i]]));
                 if (cmd.ExecuteNonQuery() != 1)
                     throw new InvalidOperationException($"Database Details could not save exactly one row in {part.Table}.");
             }
@@ -173,6 +186,20 @@ public static class DatabaseDetailsStorage
             tx.Rollback();
             throw;
         }
+    }
+
+    public static object ToStorageValue(object? value, Type columnType)
+    {
+        if (value is null) return DBNull.Value;
+        if (value is bool flag)
+        {
+            // Convert explicitly: Access true can otherwise become -1 in numeric columns.
+            if (columnType == typeof(byte)) return (byte)(flag ? 1 : 0);
+            if (columnType == typeof(short)) return (short)(flag ? 1 : 0);
+            if (columnType == typeof(int)) return flag ? 1 : 0;
+            if (columnType == typeof(long)) return flag ? 1L : 0L;
+        }
+        return value;
     }
 
     public static DateTime? ReadStartDate(OleDbConnection connection)
