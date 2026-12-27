@@ -72,7 +72,7 @@ public static class WorkerContractPresentation
             "Special Attraction");
 
     public static IReadOnlyList<WorkerOption> AlignmentOptions { get; } =
-        Sequential(0, "Tweener", "Face", "Heel");
+        DatabaseClassificationCatalog.ContractAlignment;
 
     public static IReadOnlyList<WorkerOption> LastTurnOptions { get; } =
         Sequential(0, "Random", "Recent", "Over 3 Months", "1 Year Ago",

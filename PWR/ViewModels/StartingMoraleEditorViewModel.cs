@@ -16,7 +16,7 @@ namespace PWR.ViewModels;
 /// Dropdowns map directly to PWR/Gameplay/Morale (WorkerMoraleRules, MoraleSourceRules, MoraleManagementRules):
 ///   - MoraleType : Morale source category (1..26)
 ///   - Level 1    : MoraleClass (0 = Furious .. 9 = Ecstatic)
-///   - Level 2    : IncidentSignificance (0 = Insignificant .. 6 = Phenomenal)
+///   - Level 2    : IncidentSignificance (1 = Insignificant .. 7 = Phenomenal)
 ///   - Level 3    : Specific circumstance within the selected MoraleType (1..N)
 ///   - Level 4    : MoraleSeriousAction / grievance state (0 = None .. 6 = Sit Out)
 /// </summary>
@@ -69,17 +69,8 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
         new(9, "Ecstatic (95)")
     ];
 
-    // Matches PWR.Gameplay.Morale.WorkerMoraleRules.IncidentSignificance (0..6)
-    public static readonly IReadOnlyList<WorkerOption> SignificanceOptions =
-    [
-        new(0, "Insignificant (0 pts / 0d)"),
-        new(1, "Minor (±2 pts / 14d)"),
-        new(2, "Moderate (±5 pts / 30d)"),
-        new(3, "Significant (±10 pts / 60d)"),
-        new(4, "Major (±20 pts / 90d)"),
-        new(5, "Exceptional (±35 pts / 180d)"),
-        new(6, "Phenomenal (±50 pts / 365d)")
-    ];
+    // Approved IncidentSignificance identifiers (1..7).
+    public static readonly IReadOnlyList<WorkerOption> SignificanceOptions = DatabaseClassificationCatalog.IncidentSignificance;
 
     // Matches PWR.Gameplay.Morale.MoraleManagementRules.MoraleSeriousAction
     public static readonly IReadOnlyList<WorkerOption> SeriousActionOptions =
@@ -98,352 +89,352 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
     {
         [1] = // Booking
         [
-            new(0, "(General Booking)", 0, 0),
-            new(1, "Minor Objection (-2)", -2, 1),
-            new(2, "Reluctant Acceptance (-5)", -5, 2),
-            new(3, "Strong Objection (-10)", -10, 3),
-            new(4, "Serious Objection (-20)", -20, 4),
-            new(5, "Forced Burial / Humiliation (-35)", -35, 5),
-            new(6, "Requested Opportunity (+5)", 5, 2),
-            new(7, "Requested Character Development (+5)", 5, 2),
-            new(8, "Accepted Suggestion (+10)", 10, 3),
-            new(9, "Desired Career Opportunity (+20)", 20, 4)
+            new(0, "(General Booking)", 0, 1),
+            new(1, "Minor Objection (-2)", -2, 2),
+            new(2, "Reluctant Acceptance (-5)", -5, 3),
+            new(3, "Strong Objection (-10)", -10, 4),
+            new(4, "Serious Objection (-20)", -20, 5),
+            new(5, "Forced Burial / Humiliation (-35)", -35, 6),
+            new(6, "Requested Opportunity (+5)", 5, 3),
+            new(7, "Requested Character Development (+5)", 5, 3),
+            new(8, "Accepted Suggestion (+10)", 10, 4),
+            new(9, "Desired Career Opportunity (+20)", 20, 5)
         ],
         [2] = // Storyline
         [
-            new(0, "(General Storyline)", 0, 0),
-            new(1, "Requested Involvement (+5)", 5, 2),
-            new(2, "Requested Partner (+5)", 5, 2),
-            new(3, "Requested Direction (+10)", 10, 3),
-            new(4, "Accepted Suggestion (+10)", 10, 3),
-            new(5, "Desired Opportunity (+20)", 20, 4),
-            new(6, "Unhappy Role (-5)", -5, 2),
-            new(7, "Rejected Suggestion (-5)", -5, 2),
-            new(8, "Unwanted Removal (-10)", -10, 3),
-            new(9, "Unwanted Direction (-10)", -10, 3),
-            new(10, "Desired Story Abandoned (-20)", -20, 4)
+            new(0, "(General Storyline)", 0, 1),
+            new(1, "Requested Involvement (+5)", 5, 3),
+            new(2, "Requested Partner (+5)", 5, 3),
+            new(3, "Requested Direction (+10)", 10, 4),
+            new(4, "Accepted Suggestion (+10)", 10, 4),
+            new(5, "Desired Opportunity (+20)", 20, 5),
+            new(6, "Unhappy Role (-5)", -5, 3),
+            new(7, "Rejected Suggestion (-5)", -5, 3),
+            new(8, "Unwanted Removal (-10)", -10, 4),
+            new(9, "Unwanted Direction (-10)", -10, 4),
+            new(10, "Desired Story Abandoned (-20)", -20, 5)
         ],
         [3] = // Push & Omissions
         [
-            new(0, "(General Push / Omission)", 0, 0),
-            new(1, "Push Dissatisfied (-2)", -2, 1),
-            new(2, "Deserves Opportunity (-5)", -5, 2),
-            new(3, "Overlooked (-10)", -10, 3),
-            new(4, "Held Back (-20)", -20, 4),
-            new(5, "Ordinary Live Omission (0)", 0, 0),
-            new(6, "Television Omission (-2)", -2, 1),
-            new(7, "Major Event Omission (-5)", -5, 2),
-            new(8, "Prestigious Event Omission (-10)", -10, 3),
-            new(9, "Season Finale Omission (-20)", -20, 4)
+            new(0, "(General Push / Omission)", 0, 1),
+            new(1, "Push Dissatisfied (-2)", -2, 2),
+            new(2, "Deserves Opportunity (-5)", -5, 3),
+            new(3, "Overlooked (-10)", -10, 4),
+            new(4, "Held Back (-20)", -20, 5),
+            new(5, "Ordinary Live Omission (0)", 0, 1),
+            new(6, "Television Omission (-2)", -2, 2),
+            new(7, "Major Event Omission (-5)", -5, 3),
+            new(8, "Prestigious Event Omission (-10)", -10, 4),
+            new(9, "Season Finale Omission (-20)", -20, 5)
         ],
         [4] = // Gimmick, Turns & Signatures
         [
-            new(0, "(General Gimmick / Turn)", 0, 0),
-            new(1, "Gimmick Stale (-2)", -2, 1),
-            new(2, "Gimmick Very Stale (-5)", -5, 2),
-            new(3, "Strong Freshness Grievance (-10)", -10, 3),
-            new(4, "Routine Agreed Change (0)", 0, 0),
-            new(5, "Requested Adjustment (+2)", 2, 1),
-            new(6, "Requested Replacement (+5)", 5, 2),
-            new(7, "Accepted Idea (+10)", 10, 3),
-            new(8, "Unwanted Minor Adjustment (-2)", -2, 1),
-            new(9, "Unwanted Major Adjustment (-5)", -5, 2),
-            new(10, "Unwanted Replacement (-10)", -10, 3),
-            new(11, "Strongly Opposed Replacement (-20)", -20, 4),
-            new(12, "Requested Turn (+5)", 5, 2),
-            new(13, "Unwanted Turn (-5)", -5, 2),
-            new(14, "Strong Turn Objection (-10)", -10, 3),
-            new(15, "Forced Turn (-20)", -20, 4),
-            new(16, "Requested Signature Revival (+10)", 10, 3),
-            new(17, "Agreed Signature Retirement (0)", 0, 0),
-            new(18, "Unwanted Signature Retirement (-20)", -20, 4),
-            new(19, "Serious Signature Retirement Objection (-35)", -35, 5)
+            new(0, "(General Gimmick / Turn)", 0, 1),
+            new(1, "Gimmick Stale (-2)", -2, 2),
+            new(2, "Gimmick Very Stale (-5)", -5, 3),
+            new(3, "Strong Freshness Grievance (-10)", -10, 4),
+            new(4, "Routine Agreed Change (0)", 0, 1),
+            new(5, "Requested Adjustment (+2)", 2, 2),
+            new(6, "Requested Replacement (+5)", 5, 3),
+            new(7, "Accepted Idea (+10)", 10, 4),
+            new(8, "Unwanted Minor Adjustment (-2)", -2, 2),
+            new(9, "Unwanted Major Adjustment (-5)", -5, 3),
+            new(10, "Unwanted Replacement (-10)", -10, 4),
+            new(11, "Strongly Opposed Replacement (-20)", -20, 5),
+            new(12, "Requested Turn (+5)", 5, 3),
+            new(13, "Unwanted Turn (-5)", -5, 3),
+            new(14, "Strong Turn Objection (-10)", -10, 4),
+            new(15, "Forced Turn (-20)", -20, 5),
+            new(16, "Requested Signature Revival (+10)", 10, 4),
+            new(17, "Agreed Signature Retirement (0)", 0, 1),
+            new(18, "Unwanted Signature Retirement (-20)", -20, 5),
+            new(19, "Serious Signature Retirement Objection (-35)", -35, 6)
         ],
         [5] = // Employment & Compensation
         [
-            new(0, "(General Employment)", 0, 0),
-            new(1, "Routine Agreement (0)", 0, 0),
-            new(2, "Requested Improvement (+5)", 5, 2),
-            new(3, "Substantial Raise (+10)", 10, 3),
-            new(4, "Desired Arrangement (+20)", 20, 4),
-            new(5, "Dissatisfied Compensation (-5)", -5, 2),
-            new(6, "Underpaid / Workload (-10)", -10, 3),
-            new(7, "Strong Dissatisfaction (-20)", -20, 4),
-            new(8, "Travel Violation (-5)", -5, 2),
-            new(9, "Unpaid Bonus (-10)", -10, 3),
-            new(10, "Missed Wages (-20)", -20, 4),
-            new(11, "Serious Breach (-35)", -35, 5),
-            new(12, "Deliberate Breach (-50)", -50, 6)
+            new(0, "(General Employment)", 0, 1),
+            new(1, "Routine Agreement (0)", 0, 1),
+            new(2, "Requested Improvement (+5)", 5, 3),
+            new(3, "Substantial Raise (+10)", 10, 4),
+            new(4, "Desired Arrangement (+20)", 20, 5),
+            new(5, "Dissatisfied Compensation (-5)", -5, 3),
+            new(6, "Underpaid / Workload (-10)", -10, 4),
+            new(7, "Strong Dissatisfaction (-20)", -20, 5),
+            new(8, "Travel Violation (-5)", -5, 3),
+            new(9, "Unpaid Bonus (-10)", -10, 4),
+            new(10, "Missed Wages (-20)", -20, 5),
+            new(11, "Serious Breach (-35)", -35, 6),
+            new(12, "Deliberate Breach (-50)", -50, 7)
         ],
         [6] = // Personal
         [
-            new(0, "(General Personal)", 0, 0),
-            new(1, "Positive Interaction (+2)", 2, 1),
-            new(2, "Friendship (+5)", 5, 2),
-            new(3, "Reconciliation (+10)", 10, 3),
-            new(4, "Minor Disagreement (-2)", -2, 1),
-            new(5, "Serious Argument (-5)", -5, 2),
-            new(6, "Friendship Breakdown (-10)", -10, 3),
-            new(7, "Betrayal (-20)", -20, 4),
-            new(8, "Severe Conflict (-35)", -35, 5)
+            new(0, "(General Personal)", 0, 1),
+            new(1, "Positive Interaction (+2)", 2, 2),
+            new(2, "Friendship (+5)", 5, 3),
+            new(3, "Reconciliation (+10)", 10, 4),
+            new(4, "Minor Disagreement (-2)", -2, 2),
+            new(5, "Serious Argument (-5)", -5, 3),
+            new(6, "Friendship Breakdown (-10)", -10, 4),
+            new(7, "Betrayal (-20)", -20, 5),
+            new(8, "Severe Conflict (-35)", -35, 6)
         ],
         [7] = // Romantic
         [
-            new(0, "(General Romantic)", 0, 0),
-            new(1, "Romantic Relationship (+5)", 5, 2),
-            new(2, "Engagement (+20)", 20, 4),
-            new(3, "Marriage (+35)", 35, 5),
-            new(4, "Amicable Separation (-2)", -2, 1),
-            new(5, "Unwanted Breakup (-20)", -20, 4),
-            new(6, "Infidelity (-35)", -35, 5),
-            new(7, "Unwanted Divorce (-35)", -35, 5)
+            new(0, "(General Romantic)", 0, 1),
+            new(1, "Romantic Relationship (+5)", 5, 3),
+            new(2, "Engagement (+20)", 20, 5),
+            new(3, "Marriage (+35)", 35, 6),
+            new(4, "Amicable Separation (-2)", -2, 2),
+            new(5, "Unwanted Breakup (-20)", -20, 5),
+            new(6, "Infidelity (-35)", -35, 6),
+            new(7, "Unwanted Divorce (-35)", -35, 6)
         ],
         [8] = // Professional & Mentoring
         [
-            new(0, "(General Professional)", 0, 0),
-            new(1, "Respect (+2)", 2, 1),
-            new(2, "Trusted Partnership (+5)", 5, 2),
-            new(3, "Assistance (+5)", 5, 2),
-            new(4, "Disagreement (-2)", -2, 1),
-            new(5, "Distrust (-5)", -5, 2),
-            new(6, "Betrayal (-20)", -20, 4),
-            new(7, "Mentoring (+5)", 5, 2),
-            new(8, "Hired Mentor (+10)", 10, 3),
-            new(9, "Protégé Accomplishment (+10)", 10, 3),
-            new(10, "Released Mentor (-10)", -10, 3),
-            new(11, "Mentoring Breakdown (-10)", -10, 3)
+            new(0, "(General Professional)", 0, 1),
+            new(1, "Respect (+2)", 2, 2),
+            new(2, "Trusted Partnership (+5)", 5, 3),
+            new(3, "Assistance (+5)", 5, 3),
+            new(4, "Disagreement (-2)", -2, 2),
+            new(5, "Distrust (-5)", -5, 3),
+            new(6, "Betrayal (-20)", -20, 5),
+            new(7, "Mentoring (+5)", 5, 3),
+            new(8, "Hired Mentor (+10)", 10, 4),
+            new(9, "Protégé Accomplishment (+10)", 10, 4),
+            new(10, "Released Mentor (-10)", -10, 4),
+            new(11, "Mentoring Breakdown (-10)", -10, 4)
         ],
         [9] = // Relationship (Hire)
         [
-            new(0, "(General Hire Reaction)", 0, 0),
-            new(1, "Respect (+2)", 2, 1),
-            new(2, "Friendship (+5)", 5, 2),
-            new(3, "Strong Friendship (+10)", 10, 3),
-            new(4, "Best Friends (+20)", 20, 4),
-            new(5, "Loyalty (+10)", 10, 3),
-            new(6, "Dislike (-2)", -2, 1),
-            new(7, "Strong Dislike (-5)", -5, 2),
-            new(8, "Hatred (-10)", -10, 3),
-            new(9, "Bitter Rivals (-20)", -20, 4),
-            new(10, "Distant Relative (+2)", 2, 1),
-            new(11, "Close Relative (+5)", 5, 2),
-            new(12, "Immediate Family (+10)", 10, 3),
-            new(13, "Dating (+10)", 10, 3),
-            new(14, "Engaged / Married (+20)", 20, 4)
+            new(0, "(General Hire Reaction)", 0, 1),
+            new(1, "Respect (+2)", 2, 2),
+            new(2, "Friendship (+5)", 5, 3),
+            new(3, "Strong Friendship (+10)", 10, 4),
+            new(4, "Best Friends (+20)", 20, 5),
+            new(5, "Loyalty (+10)", 10, 4),
+            new(6, "Dislike (-2)", -2, 2),
+            new(7, "Strong Dislike (-5)", -5, 3),
+            new(8, "Hatred (-10)", -10, 4),
+            new(9, "Bitter Rivals (-20)", -20, 5),
+            new(10, "Distant Relative (+2)", 2, 2),
+            new(11, "Close Relative (+5)", 5, 3),
+            new(12, "Immediate Family (+10)", 10, 4),
+            new(13, "Dating (+10)", 10, 4),
+            new(14, "Engaged / Married (+20)", 20, 5)
         ],
         [10] = // Relationship (Release)
         [
-            new(0, "(General Release Reaction)", 0, 0),
-            new(1, "Friendship (-2)", -2, 1),
-            new(2, "Strong Friendship (-5)", -5, 2),
-            new(3, "Best Friends (-10)", -10, 3),
-            new(4, "Loyalty (-10)", -10, 3),
-            new(5, "Dislike (+2)", 2, 1),
-            new(6, "Strong Dislike (+5)", 5, 2),
-            new(7, "Hatred (+10)", 10, 3),
-            new(8, "Bitter Rivals (+20)", 20, 4),
-            new(9, "Close Family (-10)", -10, 3),
-            new(10, "Romantic Partner (-20)", -20, 4)
+            new(0, "(General Release Reaction)", 0, 1),
+            new(1, "Friendship (-2)", -2, 2),
+            new(2, "Strong Friendship (-5)", -5, 3),
+            new(3, "Best Friends (-10)", -10, 4),
+            new(4, "Loyalty (-10)", -10, 4),
+            new(5, "Dislike (+2)", 2, 2),
+            new(6, "Strong Dislike (+5)", 5, 3),
+            new(7, "Hatred (+10)", 10, 4),
+            new(8, "Bitter Rivals (+20)", 20, 5),
+            new(9, "Close Family (-10)", -10, 4),
+            new(10, "Romantic Partner (-20)", -20, 5)
         ],
         [11] = // Discipline
         [
-            new(0, "(General Discipline)", 0, 0),
-            new(1, "Understanding (+5)", 5, 2),
-            new(2, "Leniency (+2)", 2, 1),
-            new(3, "Accepted Responsibility (0)", 0, 0),
-            new(4, "Reluctant (-2)", -2, 1),
-            new(5, "Excessive (-5)", -5, 2),
-            new(6, "Unfair (-10)", -10, 3),
-            new(7, "Targeted (-20)", -20, 4),
-            new(8, "Severe Mistreatment (-35)", -35, 5),
-            new(9, "Satisfied Response (+2)", 2, 1),
-            new(10, "Defended (+5)", 5, 2),
-            new(11, "Appropriate Serious Response (+10)", 10, 3),
-            new(12, "Inadequate Response (-5)", -5, 2),
-            new(13, "Ignored Misconduct (-10)", -10, 3),
-            new(14, "Permitted Mistreatment (-20)", -20, 4),
-            new(15, "Minor Favouritism (-2)", -2, 1),
-            new(16, "Inconsistent Punishment (-5)", -5, 2),
-            new(17, "Preferential Treatment (-10)", -10, 3),
-            new(18, "Systematic Mistreatment (-20)", -20, 4)
+            new(0, "(General Discipline)", 0, 1),
+            new(1, "Understanding (+5)", 5, 3),
+            new(2, "Leniency (+2)", 2, 2),
+            new(3, "Accepted Responsibility (0)", 0, 1),
+            new(4, "Reluctant (-2)", -2, 2),
+            new(5, "Excessive (-5)", -5, 3),
+            new(6, "Unfair (-10)", -10, 4),
+            new(7, "Targeted (-20)", -20, 5),
+            new(8, "Severe Mistreatment (-35)", -35, 6),
+            new(9, "Satisfied Response (+2)", 2, 2),
+            new(10, "Defended (+5)", 5, 3),
+            new(11, "Appropriate Serious Response (+10)", 10, 4),
+            new(12, "Inadequate Response (-5)", -5, 3),
+            new(13, "Ignored Misconduct (-10)", -10, 4),
+            new(14, "Permitted Mistreatment (-20)", -20, 5),
+            new(15, "Minor Favouritism (-2)", -2, 2),
+            new(16, "Inconsistent Punishment (-5)", -5, 3),
+            new(17, "Preferential Treatment (-10)", -10, 4),
+            new(18, "Systematic Mistreatment (-20)", -20, 5)
         ],
         [12] = // Leave
         [
-            new(0, "(General Leave)", 0, 0),
-            new(1, "Accepted Postponement (0)", 0, 0),
-            new(2, "Minor Disappointment (-2)", -2, 1),
-            new(3, "Rejected Reasonable Request (-5)", -5, 2),
-            new(4, "Repeated Workload Rejection (-10)", -10, 3),
-            new(5, "Serious Personal Refusal (-20)", -20, 4),
-            new(6, "Disregarded Welfare (-35)", -35, 5),
-            new(7, "Forced Unpaid Leave (-10)", -10, 3),
-            new(8, "Paid Leave Granted (+2 to +35)", 10, 3)
+            new(0, "(General Leave)", 0, 1),
+            new(1, "Accepted Postponement (0)", 0, 1),
+            new(2, "Minor Disappointment (-2)", -2, 2),
+            new(3, "Rejected Reasonable Request (-5)", -5, 3),
+            new(4, "Repeated Workload Rejection (-10)", -10, 4),
+            new(5, "Serious Personal Refusal (-20)", -20, 5),
+            new(6, "Disregarded Welfare (-35)", -35, 6),
+            new(7, "Forced Unpaid Leave (-10)", -10, 4),
+            new(8, "Paid Leave Granted (+2 to +35)", 10, 4)
         ],
         [13] = // Injury
         [
-            new(0, "(General Injury)", 0, 0),
-            new(1, "Accident Without Resentment (0)", 0, 0),
-            new(2, "Serious Frustration (-5)", -5, 2),
-            new(3, "Negligence (-10)", -10, 3),
-            new(4, "Unsafe Decision (-20)", -20, 4),
-            new(5, "Disregarded Injury (-35)", -35, 5),
-            new(6, "Successful Surgery (+5)", 5, 2),
-            new(7, "Unsuccessful Surgery (-5)", -5, 2),
-            new(8, "Extended Recovery (-10)", -10, 3)
+            new(0, "(General Injury)", 0, 1),
+            new(1, "Accident Without Resentment (0)", 0, 1),
+            new(2, "Serious Frustration (-5)", -5, 3),
+            new(3, "Negligence (-10)", -10, 4),
+            new(4, "Unsafe Decision (-20)", -20, 5),
+            new(5, "Disregarded Injury (-35)", -35, 6),
+            new(6, "Successful Surgery (+5)", 5, 3),
+            new(7, "Unsuccessful Surgery (-5)", -5, 3),
+            new(8, "Extended Recovery (-10)", -10, 4)
         ],
         [14] = // Development
         [
-            new(0, "(General Development)", 0, 0),
-            new(1, "Appreciates Opportunity (+2)", 2, 1),
-            new(2, "Requested Assignment (+5)", 5, 2),
-            new(3, "Reluctant Assignment (-2)", -2, 1),
-            new(4, "Demotion (-10)", -10, 3),
-            new(5, "Established Objection (-20)", -20, 4),
-            new(6, "Deliberately Undermined (-35)", -35, 5),
-            new(7, "Ready for Main Roster (-5)", -5, 2),
-            new(8, "Overlooked (-10)", -10, 3),
-            new(9, "Prevented Advancement (-20)", -20, 4),
-            new(10, "Welcomed Call-Up (+5)", 5, 2),
-            new(11, "Requested Call-Up (+10)", 10, 3),
-            new(12, "Highly Anticipated Call-Up (+20)", 20, 4),
-            new(13, "Prefer Developmental (-5)", -5, 2),
-            new(14, "Unwanted Cancellation (-5)", -5, 2),
-            new(15, "Repeated Cancellation (-20)", -20, 4),
-            new(16, "Requested Training (+5)", 5, 2),
-            new(17, "Insulting Training (-5)", -5, 2),
-            new(18, "Strong Training Objection (-10)", -10, 3),
-            new(19, "Preferred Position Lost (-10)", -10, 3)
+            new(0, "(General Development)", 0, 1),
+            new(1, "Appreciates Opportunity (+2)", 2, 2),
+            new(2, "Requested Assignment (+5)", 5, 3),
+            new(3, "Reluctant Assignment (-2)", -2, 2),
+            new(4, "Demotion (-10)", -10, 4),
+            new(5, "Established Objection (-20)", -20, 5),
+            new(6, "Deliberately Undermined (-35)", -35, 6),
+            new(7, "Ready for Main Roster (-5)", -5, 3),
+            new(8, "Overlooked (-10)", -10, 4),
+            new(9, "Prevented Advancement (-20)", -20, 5),
+            new(10, "Welcomed Call-Up (+5)", 5, 3),
+            new(11, "Requested Call-Up (+10)", 10, 4),
+            new(12, "Highly Anticipated Call-Up (+20)", 20, 5),
+            new(13, "Prefer Developmental (-5)", -5, 3),
+            new(14, "Unwanted Cancellation (-5)", -5, 3),
+            new(15, "Repeated Cancellation (-20)", -20, 5),
+            new(16, "Requested Training (+5)", 5, 3),
+            new(17, "Insulting Training (-5)", -5, 3),
+            new(18, "Strong Training Objection (-10)", -10, 4),
+            new(19, "Preferred Position Lost (-10)", -10, 4)
         ],
         [15] = // Appointment
         [
-            new(0, "(General Appointment)", 0, 0),
-            new(1, "Appreciates Responsibility (+2)", 2, 1),
-            new(2, "Requested Appointment (+5)", 5, 2),
-            new(3, "Strongly Desired (+10)", 10, 3),
-            new(4, "Significant Advancement (+20)", 20, 4),
-            new(5, "Career Ambition (+35)", 35, 5),
-            new(6, "Desired Rejection (-5)", -5, 2),
-            new(7, "Overlooked (-10)", -10, 3),
-            new(8, "Deliberate Exclusion (-20)", -20, 4),
-            new(9, "Pressured Resignation (-10)", -10, 3),
-            new(10, "Welcomed Figurehead (+20)", 20, 4),
-            new(11, "Desired Figurehead (+35)", 35, 5),
-            new(12, "Unwanted Figurehead Removal (-20)", -20, 4),
-            new(13, "Established Figurehead Replacement (-35)", -35, 5),
-            new(14, "Professional Jealousy (-5)", -5, 2),
-            new(15, "Preferential Treatment (-10)", -10, 3),
-            new(16, "Political Exclusion (-20)", -20, 4)
+            new(0, "(General Appointment)", 0, 1),
+            new(1, "Appreciates Responsibility (+2)", 2, 2),
+            new(2, "Requested Appointment (+5)", 5, 3),
+            new(3, "Strongly Desired (+10)", 10, 4),
+            new(4, "Significant Advancement (+20)", 20, 5),
+            new(5, "Career Ambition (+35)", 35, 6),
+            new(6, "Desired Rejection (-5)", -5, 3),
+            new(7, "Overlooked (-10)", -10, 4),
+            new(8, "Deliberate Exclusion (-20)", -20, 5),
+            new(9, "Pressured Resignation (-10)", -10, 4),
+            new(10, "Welcomed Figurehead (+20)", 20, 5),
+            new(11, "Desired Figurehead (+35)", 35, 6),
+            new(12, "Unwanted Figurehead Removal (-20)", -20, 5),
+            new(13, "Established Figurehead Replacement (-35)", -35, 6),
+            new(14, "Professional Jealousy (-5)", -5, 3),
+            new(15, "Preferential Treatment (-10)", -10, 4),
+            new(16, "Political Exclusion (-20)", -20, 5)
         ],
         [16] = // Management Feedback
         [
-            new(0, "(General Feedback)", 0, 0),
-            new(1, "Good Performance Praise (+2)", 2, 1),
-            new(2, "Exceptional Performance Praise (+5)", 5, 2),
-            new(3, "Outstanding Contribution Praise (+10)", 10, 3),
-            new(4, "Disappointed Criticism (-2)", -2, 1),
-            new(5, "Unfair Criticism (-5)", -5, 2),
-            new(6, "Undermined (-10)", -10, 3),
-            new(7, "Humiliated (-20)", -20, 4),
-            new(8, "Appreciates Support (+2)", 2, 1),
-            new(9, "Meaningful Reassurance (+5)", 5, 2),
-            new(10, "Unsupported Reassurance (-5)", -5, 2),
-            new(11, "Sincere Apology (+2)", 2, 1),
-            new(12, "Insincere Apology (-2)", -2, 1),
-            new(13, "Inspired / Motivated (+5)", 5, 2),
-            new(14, "Exceptional Inspiration (+10)", 10, 3)
+            new(0, "(General Feedback)", 0, 1),
+            new(1, "Good Performance Praise (+2)", 2, 2),
+            new(2, "Exceptional Performance Praise (+5)", 5, 3),
+            new(3, "Outstanding Contribution Praise (+10)", 10, 4),
+            new(4, "Disappointed Criticism (-2)", -2, 2),
+            new(5, "Unfair Criticism (-5)", -5, 3),
+            new(6, "Undermined (-10)", -10, 4),
+            new(7, "Humiliated (-20)", -20, 5),
+            new(8, "Appreciates Support (+2)", 2, 2),
+            new(9, "Meaningful Reassurance (+5)", 5, 3),
+            new(10, "Unsupported Reassurance (-5)", -5, 3),
+            new(11, "Sincere Apology (+2)", 2, 2),
+            new(12, "Insincere Apology (-2)", -2, 2),
+            new(13, "Inspired / Motivated (+5)", 5, 3),
+            new(14, "Exceptional Inspiration (+10)", 10, 4)
         ],
         [17] = // Release Request
         [
-            new(0, "(General Release Request)", 0, 0),
-            new(1, "Accepted Explanation (0)", 0, 0),
-            new(2, "Reluctant Refusal (-5)", -5, 2),
-            new(3, "Strong Objection (-10)", -10, 3),
-            new(4, "Serious Grievance Refusal (-20)", -20, 4)
+            new(0, "(General Release Request)", 0, 1),
+            new(1, "Accepted Explanation (0)", 0, 1),
+            new(2, "Reluctant Refusal (-5)", -5, 3),
+            new(3, "Strong Objection (-10)", -10, 4),
+            new(4, "Serious Grievance Refusal (-20)", -20, 5)
         ],
         [18] = // Video Games
         [
-            new(0, "(General Video Game)", 0, 0),
-            new(1, "Featured in Video Game (+2)", 2, 1),
-            new(2, "Video Game Cover Star (+10)", 10, 3),
-            new(3, "Prestigious Sole Cover Star (+20)", 20, 4)
+            new(0, "(General Video Game)", 0, 1),
+            new(1, "Featured in Video Game (+2)", 2, 2),
+            new(2, "Video Game Cover Star (+10)", 10, 4),
+            new(3, "Prestigious Sole Cover Star (+20)", 20, 5)
         ],
         [19] = // Performance (Match / Angle)
         [
-            new(0, "(General Performance)", 0, 0),
-            new(1, "Very Poor Performance (<20, -10)", -10, 3),
-            new(2, "Poor Performance (<40, -5)", -5, 2),
-            new(3, "Great Performance (90–94, +2)", 2, 1),
-            new(4, "Outstanding Performance (95+, +5)", 5, 2)
+            new(0, "(General Performance)", 0, 1),
+            new(1, "Very Poor Performance (<20, -10)", -10, 4),
+            new(2, "Poor Performance (<40, -5)", -5, 3),
+            new(3, "Great Performance (90–94, +2)", 2, 2),
+            new(4, "Outstanding Performance (95+, +5)", 5, 3)
         ],
         [20] = // Championship
         [
-            new(0, "(General Championship)", 0, 0),
-            new(1, "Title Victory — Low Prestige (+2)", 2, 1),
-            new(2, "Title Victory — Mid Prestige (+5)", 5, 2),
-            new(3, "Title Victory — High Prestige (+10)", 10, 3),
-            new(4, "Title Victory — Major Prestige (+20)", 20, 4),
-            new(5, "Title Victory — Elite Prestige (+35)", 35, 5),
-            new(6, "Title Loss — Low Prestige (-2)", -2, 1),
-            new(7, "Title Loss — Mid Prestige (-5)", -5, 2),
-            new(8, "Title Loss — High Prestige (-10)", -10, 3),
-            new(9, "Title Loss — Elite Prestige (-20)", -20, 4)
+            new(0, "(General Championship)", 0, 1),
+            new(1, "Title Victory — Low Prestige (+2)", 2, 2),
+            new(2, "Title Victory — Mid Prestige (+5)", 5, 3),
+            new(3, "Title Victory — High Prestige (+10)", 10, 4),
+            new(4, "Title Victory — Major Prestige (+20)", 20, 5),
+            new(5, "Title Victory — Elite Prestige (+35)", 35, 6),
+            new(6, "Title Loss — Low Prestige (-2)", -2, 2),
+            new(7, "Title Loss — Mid Prestige (-5)", -5, 3),
+            new(8, "Title Loss — High Prestige (-10)", -10, 4),
+            new(9, "Title Loss — Elite Prestige (-20)", -20, 5)
         ],
         [21] = // Sustained Momentum
         [
-            new(0, "(Neutral Momentum)", 0, 0),
-            new(1, "Ice Cold (-10)", -10, 3),
-            new(2, "Very Cold (-5)", -5, 2),
-            new(3, "Cold (-2)", -2, 1),
-            new(4, "Hot (+2)", 2, 1),
-            new(5, "Red Hot (+5)", 5, 2),
-            new(6, "White Hot (+10)", 10, 3)
+            new(0, "(Neutral Momentum)", 0, 1),
+            new(1, "Ice Cold (-10)", -10, 4),
+            new(2, "Very Cold (-5)", -5, 3),
+            new(3, "Cold (-2)", -2, 2),
+            new(4, "Hot (+2)", 2, 2),
+            new(5, "Red Hot (+5)", 5, 3),
+            new(6, "White Hot (+10)", 10, 4)
         ],
         [22] = // Perception / Push Change
         [
-            new(0, "(General Perception / Push)", 0, 0),
-            new(1, "Minor Rise (+5)", 5, 2),
-            new(2, "Major Rise (+10)", 10, 3),
-            new(3, "Main Event / Massive Rise (+20)", 20, 4),
-            new(4, "Minor Drop (-5)", -5, 2),
-            new(5, "Major Drop (-10)", -10, 3),
-            new(6, "Lost Main Event / Massive Drop (-20)", -20, 4)
+            new(0, "(General Perception / Push)", 0, 1),
+            new(1, "Minor Rise (+5)", 5, 3),
+            new(2, "Major Rise (+10)", 10, 4),
+            new(3, "Main Event / Massive Rise (+20)", 20, 5),
+            new(4, "Minor Drop (-5)", -5, 3),
+            new(5, "Major Drop (-10)", -10, 4),
+            new(6, "Lost Main Event / Massive Drop (-20)", -20, 5)
         ],
         [23] = // Discretionary Bonus
         [
-            new(0, "(General Bonus)", 0, 0),
-            new(1, "Small Bonus (+2)", 2, 1),
-            new(2, "Moderate Bonus (+5)", 5, 2),
-            new(3, "Generous Bonus (+10)", 10, 3),
-            new(4, "Large Bonus (+20)", 20, 4),
-            new(5, "Huge Bonus (+35)", 35, 5),
-            new(6, "Massive Bonus (+50)", 50, 6)
+            new(0, "(General Bonus)", 0, 1),
+            new(1, "Small Bonus (+2)", 2, 2),
+            new(2, "Moderate Bonus (+5)", 5, 3),
+            new(3, "Generous Bonus (+10)", 10, 4),
+            new(4, "Large Bonus (+20)", 20, 5),
+            new(5, "Huge Bonus (+35)", 35, 6),
+            new(6, "Massive Bonus (+50)", 50, 7)
         ],
         [24] = // Promise (Fulfilled / Broken)
         [
-            new(0, "(General Promise)", 0, 0),
-            new(1, "Fulfilled Minor Promise (+2)", 2, 1),
-            new(2, "Fulfilled Moderate Promise (+5)", 5, 2),
-            new(3, "Fulfilled Significant Promise (+10)", 10, 3),
-            new(4, "Fulfilled Major Promise (+20)", 20, 4),
-            new(5, "Broken Minor Promise (-5)", -5, 2),
-            new(6, "Broken Moderate Promise (-10)", -10, 3),
-            new(7, "Broken Significant Promise (-20)", -20, 4),
-            new(8, "Broken Major Promise (-35)", -35, 5),
-            new(9, "Broken Exceptional Promise (-50)", -50, 6)
+            new(0, "(General Promise)", 0, 1),
+            new(1, "Fulfilled Minor Promise (+2)", 2, 2),
+            new(2, "Fulfilled Moderate Promise (+5)", 5, 3),
+            new(3, "Fulfilled Significant Promise (+10)", 10, 4),
+            new(4, "Fulfilled Major Promise (+20)", 20, 5),
+            new(5, "Broken Minor Promise (-5)", -5, 3),
+            new(6, "Broken Moderate Promise (-10)", -10, 4),
+            new(7, "Broken Significant Promise (-20)", -20, 5),
+            new(8, "Broken Major Promise (-35)", -35, 6),
+            new(9, "Broken Exceptional Promise (-50)", -50, 7)
         ],
         [25] = // Locker Room Isolation
         [
-            new(0, "(General Isolation)", 0, 0),
-            new(1, "Isolated (2–3 Negative Colleagues, -5)", -5, 2),
-            new(2, "Severely Isolated (4+ Negative Colleagues, -10)", -10, 3)
+            new(0, "(General Isolation)", 0, 1),
+            new(1, "Isolated (2–3 Negative Colleagues, -5)", -5, 3),
+            new(2, "Severely Isolated (4+ Negative Colleagues, -10)", -10, 4)
         ],
         [26] = // Company Size / Countdown
         [
-            new(0, "(General Company Event)", 0, 0),
-            new(1, "Company Size Increased (+10)", 10, 3),
-            new(2, "Company Size Decreased (-10)", -10, 3),
-            new(3, "Countdown Programme Boost (+4)", 4, 2),
-            new(4, "Countdown Programme Drop (-5)", -5, 2)
+            new(0, "(General Company Event)", 0, 1),
+            new(1, "Company Size Increased (+10)", 10, 4),
+            new(2, "Company Size Decreased (-10)", -10, 4),
+            new(3, "Countdown Programme Boost (+4)", 4, 3),
+            new(4, "Countdown Programme Drop (-5)", -5, 3)
         ]
     };
 
@@ -455,7 +446,7 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
     private int _selectedCompanyUid;
     private int _moraleType = 1;
     private int _level1 = 5; // Neutral (55)
-    private int _level2 = 2; // Moderate (±5 / 30d)
+    private int _level2 = 3; // Moderate (±5 / 30d)
     private int _level3 = 0; // Specific circumstance
     private int _level4 = 0; // None (MoraleSeriousAction)
     private DateTime? _moraleDate;
@@ -540,14 +531,13 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Stored in [Level 2]: IncidentSignificance (0 = Insignificant .. 6 = Phenomenal).</summary>
+    /// <summary>Stored in [Level 2]: IncidentSignificance (1 = Insignificant .. 7 = Phenomenal).</summary>
     public int Level2
     {
         get => _level2;
         set
         {
-            var clamped = Math.Clamp(value, 0, 6);
-            if (Set(ref _level2, clamped))
+            if (Set(ref _level2, value))
             {
                 OnPropertyChanged(nameof(GameplaySummary));
                 MarkDirty();
@@ -609,7 +599,7 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
         get
         {
             var cls = MoraleClassOptions.FirstOrDefault(o => o.Code == _level1)?.Label ?? "Neutral (55)";
-            var sig = SignificanceOptions.FirstOrDefault(o => o.Code == _level2)?.Label ?? "Moderate (±5 pts / 30d)";
+            var sig = DatabaseClassificationCatalog.Label(SignificanceOptions, _level2);
             var cat = MoraleTypeOptions.FirstOrDefault(o => o.Code == _moraleType)?.Label ?? "Booking";
             var circ = _circumstanceOptions.FirstOrDefault(o => o.Code == _level3)?.Label ?? "(General)";
             return $"Class: {cls}  •  Significance: {sig}\nSource: {cat} — {circ}";
@@ -767,7 +757,7 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
             _selectedCompanyUid = reader.IsDBNull(3) ? 0 : Convert.ToInt32(reader.GetValue(3), CultureInfo.InvariantCulture);
             _moraleType = reader.IsDBNull(4) ? 1 : Math.Clamp(Convert.ToInt32(reader.GetValue(4), CultureInfo.InvariantCulture), 1, 26);
             _level1 = reader.IsDBNull(5) ? 5 : Math.Clamp(Convert.ToInt32(reader.GetValue(5), CultureInfo.InvariantCulture), 0, 9);
-            _level2 = reader.IsDBNull(6) ? 2 : Math.Clamp(Convert.ToInt32(reader.GetValue(6), CultureInfo.InvariantCulture), 0, 6);
+            _level2 = reader.IsDBNull(6) ? 3 : Convert.ToInt32(reader.GetValue(6), CultureInfo.InvariantCulture);
             _level3 = reader.IsDBNull(7) ? 0 : Math.Clamp(Convert.ToInt32(reader.GetValue(7), CultureInfo.InvariantCulture), 0, 255);
             _level4 = reader.IsDBNull(8) ? 0 : Math.Clamp(Convert.ToInt32(reader.GetValue(8), CultureInfo.InvariantCulture), 0, 6);
             _moraleDate = reader.IsDBNull(9) ? null : Convert.ToDateTime(reader.GetValue(9), CultureInfo.InvariantCulture);
@@ -795,7 +785,7 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
             _selectedCompanyUid = 0;
             _moraleType = 1;
             _level1 = 5; // Neutral (55)
-            _level2 = 2; // Moderate (±5 / 30d)
+            _level2 = 3; // Moderate (±5 / 30d)
             _level3 = 0;
             _level4 = 0; // None
             _moraleDate = DateTime.Today;
@@ -830,6 +820,14 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
 
     private void SaveRecord(bool closeAfterSave)
     {
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Incident Significance", SignificanceOptions, _level2));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (_selectedWorkerUid <= 0)
         {
             PwrMessageBox.ShowWarning("Please select a Worker before saving.", "Missing Worker");
@@ -911,7 +909,7 @@ public sealed class StartingMoraleEditorViewModel : ViewModelBase
         cmd.Parameters.AddWithValue("?", _selectedCompanyUid);
         cmd.Parameters.AddWithValue("?", (byte)Math.Clamp(_moraleType, 0, 255));
         cmd.Parameters.AddWithValue("?", (byte)Math.Clamp(_level1, 0, 255));
-        cmd.Parameters.AddWithValue("?", (byte)Math.Clamp(_level2, 0, 255));
+        cmd.Parameters.AddWithValue("?", (byte)_level2);
         cmd.Parameters.AddWithValue("?", (byte)Math.Clamp(_level3, 0, 255));
         cmd.Parameters.AddWithValue("?", (byte)Math.Clamp(_level4, 0, 255));
         cmd.Parameters.AddWithValue("?", _moraleDate.HasValue ? _moraleDate.Value : DBNull.Value);

@@ -88,6 +88,34 @@ public static class DatabaseClassificationCatalog
     public static IReadOnlyList<WorkerOption> MatchRisk { get; } = Seq(1,
         "Very Low", "Low", "Average", "High", "Very High");
 
+    // Original 024/026 specifications use these identifiers (not zero-based positions).
+    public static IReadOnlyList<WorkerOption> IncidentSignificance { get; } = Seq(1,
+        "Insignificant (0 pts / 0d)", "Minor (±2 pts / 14d)", "Moderate (±5 pts / 30d)",
+        "Significant (±10 pts / 60d)", "Major (±20 pts / 90d)",
+        "Exceptional (±35 pts / 180d)", "Phenomenal (±50 pts / 365d)");
+
+    // Restore the original ContractEditorLookups identifiers.
+    public static IReadOnlyList<WorkerOption> ContractAlignment { get; } = Seq(0,
+        "Neutral", "Face", "Heel", "Tweener");
+
+    // Original tblExcursion.Ends: 0 = specific date; 1..36 = remaining months.
+    // Not the six negotiation duration-option identifiers.
+    public static IReadOnlyList<WorkerOption> ExcursionEnds { get; } =
+        System.Array.AsReadOnly(Enumerable.Range(0, 37).Select(n => new WorkerOption(
+            n, n == 0 ? "Specific Date" : n == 1 ? "1 Month" : $"{n} Months")).ToArray());
+
+    // Preserve existing weekly/fortnightly/monthly/unscheduled editor identifiers.
+    public static IReadOnlyList<WorkerOption> PodcastFrequency { get; } = Seq(2,
+        "Weekly", "Every Two Weeks", "Monthly", "Manual");
+
+    // Existing 1 Active, 2 On Hold, 3 Concluded; the approved gameplay
+    // statuses add Draft, Abandoned and Transitioned at their domain IDs.
+    public static IReadOnlyList<WorkerOption> StorylineStatus { get; } = Seq(0,
+        "Draft", "Active", "On Hold", "Completed", "Abandoned", "Transitioned");
+
+    public static IReadOnlyList<WorkerOption> StorylineImportance { get; } = Seq(1,
+        "Minor", "Standard", "Major");
+
     public static IReadOnlyList<WorkerOption> PodcastType { get; } = Seq(0,
         "Interviews", "Event Coverage");
 

@@ -125,6 +125,42 @@ public sealed class DatabaseClassificationTests
     }
 
     [TestMethod]
+    public void ApprovedOriginalMoraleCodesMatchGameplay()
+    {
+        Assert.AreSame(Catalog.IncidentSignificance, StartingMoraleEditorViewModel.SignificanceOptions);
+        var values = Enum.GetValues<PWR.Gameplay.Incidents.IncidentSignificance>();
+        CollectionAssert.AreEqual(Enumerable.Range(1, 7).ToArray(),
+            Catalog.IncidentSignificance.Select(o => o.Code!.Value).ToArray());
+        foreach (var value in values)
+            Assert.IsTrue(Catalog.Label(Catalog.IncidentSignificance, (int)value).StartsWith(value.ToString() + " ("));
+        Assert.AreEqual("Moderate (±5 pts / 30d)", Catalog.Label(Catalog.IncidentSignificance, 3));
+        Assert.AreEqual("Phenomenal (±50 pts / 365d)", Catalog.Label(Catalog.IncidentSignificance, 7));
+        Assert.IsNotNull(Catalog.InvalidSelection(("Incident Significance", Catalog.IncidentSignificance, 0)));
+    }
+
+    [TestMethod]
+    public void ApprovedOriginalEditorOptionsRemainCompatible()
+    {
+        Assert.AreSame(Catalog.ContractAlignment, WorkerContractPresentation.AlignmentOptions);
+        CollectionAssert.AreEqual(new[] {"Neutral", "Face", "Heel", "Tweener"},
+            Catalog.ContractAlignment.Select(o => o.Label).ToArray());
+        CollectionAssert.AreEqual(Enumerable.Range(0, 4).ToArray(), Catalog.ContractAlignment.Select(o => o.Code!.Value).ToArray());
+        Assert.AreSame(Catalog.ExcursionEnds, ExcursionEditorViewModel.DefaultEndsOptions);
+        CollectionAssert.AreEqual(Enumerable.Range(0,37).ToArray(), Catalog.ExcursionEnds.Select(o => o.Code!.Value).ToArray());
+        Assert.AreEqual("Specific Date", Catalog.Label(Catalog.ExcursionEnds, 0));
+        Assert.AreEqual("36 Months", Catalog.Label(Catalog.ExcursionEnds, 36));
+        Assert.AreSame(Catalog.PodcastFrequency, PodcastEditorViewModel.DefaultReleaseFrequencyOptions);
+        CollectionAssert.AreEqual(new[] {"Weekly", "Every Two Weeks", "Monthly", "Manual"},
+            Catalog.PodcastFrequency.Select(o => o.Label).ToArray());
+        CollectionAssert.AreEqual(new[] {2,3,4,5}, Catalog.PodcastFrequency.Select(o => o.Code!.Value).ToArray());
+        Assert.AreSame(Catalog.StorylineStatus, StartStorylineEditorViewModel.StorylineStatusOptions);
+        CheckEnum<PWR.Gameplay.Storylines.StorylineStatus>(Catalog.StorylineStatus);
+        Assert.AreSame(Catalog.StorylineImportance, StartStorylineEditorViewModel.ImportanceOptions);
+        CollectionAssert.AreEqual(new[] {"Minor", "Standard", "Major"}, Catalog.StorylineImportance.Select(o => o.Label).ToArray());
+        CollectionAssert.AreEqual(new[] {1,2,3}, Catalog.StorylineImportance.Select(o => o.Code!.Value).ToArray());
+    }
+
+    [TestMethod]
     public void InvalidStoredCodesAreNotClampedToAValidClassification()
     {
         Assert.IsNotNull(Catalog.InvalidSelection(("Chemistry", Catalog.ChemistryType, 0)));

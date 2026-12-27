@@ -17,12 +17,7 @@ namespace PWR.ViewModels;
 /// </summary>
 public sealed class ExcursionEditorViewModel : ViewModelBase
 {
-    public static readonly IReadOnlyList<WorkerOption> DefaultEndsOptions =
-    [
-        new(0, "Specific Date"),
-        new(1, "Indefinite / Never"),
-        new(2, "When Worker Is Ready")
-    ];
+    public static readonly IReadOnlyList<WorkerOption> DefaultEndsOptions = DatabaseClassificationCatalog.ExcursionEnds;
 
     private readonly string _databasePath;
     private readonly Action _back;
@@ -232,6 +227,14 @@ FROM [tblExcursion] WHERE [UID] = ?";
             return;
         }
 
+        var invalidClassification = DatabaseClassificationCatalog.InvalidSelection(
+            ("Excursion End", DefaultEndsOptions, _ends));
+        if (invalidClassification is not null)
+        {
+            PwrMessageBox.ShowWarning(invalidClassification, "Invalid Classification");
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(_recordName))
             ApplyAutoName();
 
@@ -300,7 +303,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         cmd.Parameters.AddWithValue("@p3", _sentByUid);
         cmd.Parameters.AddWithValue("@p4", _sentToUid);
         cmd.Parameters.AddWithValue("@p5", _returnsToUid);
-        cmd.Parameters.AddWithValue("@p6", (byte)Math.Clamp(_ends, 0, 255));
+        cmd.Parameters.AddWithValue("@p6", (byte)_ends);
         cmd.Parameters.Add("@p7", OleDbType.Date).Value = _endDate.HasValue ? _endDate.Value : DBNull.Value;
         cmd.Parameters.AddWithValue("@p8", _activeUnitedStates);
         cmd.Parameters.AddWithValue("@p9", _activeCanada);
