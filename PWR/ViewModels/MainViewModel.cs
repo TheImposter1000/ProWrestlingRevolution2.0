@@ -49,7 +49,7 @@ public sealed class MainViewModel : ViewModelBase
                     or CompanyDivisionsViewModel or CompanyScheduleViewModel
                     or CompanyHiringRulesViewModel or CompanyProductionViewModel
                     or CompanyEstimatedRosterViewModel;
-                IsFullScreenPage = value is EditorViewModel or DatabaseDetailsViewModel || IsWorkerPage;
+                IsFullScreenPage = value is EditorViewModel or DatabaseDetailsViewModel or DatabaseSelectorViewModel or SkinSelectorViewModel or AchievementsViewModel or AvatarSelectionViewModel or LoadGameViewModel || IsWorkerPage;
             }
         }
     }
@@ -64,6 +64,8 @@ public sealed class MainViewModel : ViewModelBase
     public ICommand HomeCommand { get; }
     public ICommand DatabaseCommand { get; }
     public ICommand EditorCommand { get; }
+    public ICommand DatabaseSelectorPopupCommand { get; }
+    public ICommand SkinSelectorPopupCommand { get; }
     public ICommand NewGameCommand { get; }
     public ICommand LoadGameCommand { get; }
     public ICommand OptionsCommand { get; }
@@ -718,27 +720,119 @@ public sealed class MainViewModel : ViewModelBase
             }
         };
 
-        var newGame = new MenuPageViewModel("New Game", "New game initialization awaits the approved database mapping.", HomeCommand);
-        var loadGame = new MenuPageViewModel("Load Game", "Save game loading has not yet been implemented.", HomeCommand);
+        var loadGame = new LoadGameViewModel(
+            selectedSave =>
+            {
+                CurrentPage = new MenuPageViewModel(
+                    $"NEWS — {selectedSave.SaveName}",
+                    $"Loaded save '{selectedSave.SaveName}' ({selectedSave.DatabaseTitle}). News screen is next.",
+                    HomeCommand);
+            },
+            () => CurrentPage = _home,
+            log);
+
         OptionsViewModel? options = null;
         var returnToOptions = new RelayCommand(() => CurrentPage = options!);
-        var databaseSelector = new MenuPageViewModel("Database Selector", "Database selection awaits its approved interface and functionality.", returnToOptions);
-        var skinSelector = new MenuPageViewModel("Skin Selector", "Skin selection awaits its approved interface and functionality.", returnToOptions);
-        var achievements = new MenuPageViewModel("Achievements", "Achievements await their approved specifications.", returnToOptions);
+        var databaseSelector = new DatabaseSelectorViewModel(
+            editorDatabases,
+            editorDialogs.CreateDatabase,
+            returnToOptions,
+            log,
+            selectedDb => editor.RefreshDatabases(selectedDb.FolderPath));
+        var skinSelector = new SkinSelectorViewModel(returnToOptions, log);
+        var achievements = new AchievementsViewModel(returnToOptions);
         var credits = new MenuPageViewModel("Credits", "Credits await their approved content.", returnToOptions);
 
-        NewGameCommand = new RelayCommand(() => CurrentPage = newGame);
-        LoadGameCommand = new RelayCommand(() => CurrentPage = loadGame);
+        DatabaseSelectorPopupCommand = new RelayCommand(() =>
+        {
+            var popupVm = new DatabaseSelectorViewModel(
+                editorDatabases,
+                editorDialogs.CreateDatabase,
+                returnToOptions,
+                log,
+                selectedDb => editor.RefreshDatabases(selectedDb.FolderPath));
+            DatabaseSelectorWindow.ShowSelector(Application.Current?.MainWindow, popupVm);
+        });
+
+        SkinSelectorPopupCommand = new RelayCommand(() =>
+        {
+            var popupVm = new SkinSelectorViewModel(returnToOptions, log);
+            SkinSelectorWindow.ShowSelector(Application.Current?.MainWindow, popupVm);
+        });
+
+        NewGameCommand = new RelayCommand(() =>
+        {
+            var activePath = DatabaseSelectorViewModel.LoadSavedActiveDatabasePath();
+            var dbInfo = NewGameService.ResolveActiveDatabase(activePath, editor.SelectedDatabase?.DefaultDatabasePath);
+            if (dbInfo is null)
+            {
+                PwrMessageBox.ShowMessage("Select an active database first.", "New Game");
+                return;
+            }
+
+            CurrentPage = _home;
+            var owner = Application.Current?.MainWindow;
+
+            if (!NewGameDataCheckWindow.ShowAndCheck(owner, dbInfo.DatabasePath, dbInfo.DatabaseTitle))
+                return;
+
+            var setup = NewGameNameWindow.ShowSetup(owner, dbInfo);
+            if (setup is null)
+                return;
+
+            var session = NewGameBuilderWindow.ShowAndBuild(owner, dbInfo, setup);
+            if (session is null)
+                return;
+
+            try
+            {
+                CurrentPage = new AvatarSelectionViewModel(
+                    session,
+                    (selectedAvatar, password) =>
+                    {
+                        CurrentPage = new MenuPageViewModel(
+                            $"COMPANY SELECTION — {selectedAvatar.Name}",
+                            $"Playing as {selectedAvatar.Name} in save \"{session.SaveName}\". Starting Company Selection is next.",
+                            HomeCommand);
+                    },
+                    () => CurrentPage = _home);
+            }
+            catch (Exception ex)
+            {
+                log.Write("Unable to open Avatar Selection", ex);
+                PwrMessageBox.ShowError("Unable to open Avatar Selection.\n\n" + ex.Message, "New Game");
+            }
+        });
+
+        LoadGameCommand = new RelayCommand(() =>
+        {
+            loadGame.Refresh();
+            CurrentPage = loadGame;
+        });
         OptionsCommand = returnToOptions;
-        SkinSelectorCommand = new RelayCommand(() => CurrentPage = skinSelector);
-        AchievementsCommand = new RelayCommand(() => CurrentPage = achievements);
+        SkinSelectorCommand = new RelayCommand(() =>
+        {
+            skinSelector.Refresh();
+            CurrentPage = skinSelector;
+        });
+        AchievementsCommand = new RelayCommand(() =>
+        {
+            AchievementService.ClearIconCache();
+            achievements.Refresh();
+            CurrentPage = achievements;
+        });
         CreditsCommand = new RelayCommand(() => CurrentPage = credits);
         options = new OptionsViewModel(
-            new RelayCommand(() => CurrentPage = databaseSelector),
+            new RelayCommand(() =>
+            {
+                databaseSelector.Refresh(editor.SelectedDatabase?.FolderPath);
+                CurrentPage = databaseSelector;
+            }),
             SkinSelectorCommand, AchievementsCommand, CreditsCommand, HomeCommand);
         EditorCommand = new RelayCommand(() =>
         {
-            editor.RefreshDatabases();
+            var activePath = DatabaseSelectorViewModel.LoadSavedActiveDatabasePath();
+            editor.RefreshDatabases(string.IsNullOrWhiteSpace(activePath) ? null : activePath);
             CurrentPage = editor;
         });
         _home = new HomeViewModel(

@@ -1,0 +1,483 @@
+﻿<UserControl x:Class="PWR.Views.DatabaseSelectorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1672"
+             d:DesignHeight="941"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="DbCardItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="CardBorder"
+                                Background="#15171D"
+                                BorderBrush="#2A2D38"
+                                BorderThickness="1"
+                                CornerRadius="5"
+                                Padding="16,13"
+                                Cursor="Hand">
+                            <Grid>
+                                <Border x:Name="LeftAccent"
+                                        Width="4"
+                                        Background="#DF1623"
+                                        CornerRadius="2"
+                                        HorizontalAlignment="Left"
+                                        Margin="-16,-13,0,-13"
+                                        Visibility="Collapsed"/>
+                                <ContentPresenter/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="#1B1E26"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#464B5C"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="#21171B"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#B72025"/>
+                                <Setter TargetName="LeftAccent" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StatBoxBorder" TargetType="Border">
+            <Setter Property="Background" Value="#14161C"/>
+            <Setter Property="BorderBrush" Value="#2A2D38"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="14,10"/>
+        </Style>
+
+        <Style x:Key="FooterActionButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" ClipToBounds="True" Background="#121318">
+        <Image Source="{x:Static services:SkinAssets.DatabaseSelectorFullScreenBackground}"
+               Width="1672"
+               Height="941"
+               Stretch="Fill"
+               IsHitTestVisible="False"/>
+
+        <!-- ==================== LEFT PANEL: AVAILABLE DATABASES ==================== -->
+        <TextBlock Canvas.Left="28"
+                   Canvas.Top="26"
+                   Width="586"
+                   Height="40"
+                   Text="AVAILABLE DATABASES"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="19"
+                   FontWeight="Bold"
+                   Foreground="#F5F5F8"
+                   TextAlignment="Center"
+                   Padding="0,8,0,0"/>
+
+        <Grid Canvas.Left="28" Canvas.Top="67" Width="586" Height="787">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Search Input -->
+            <Grid Grid.Row="0" Margin="20,18,20,14">
+                <TextBox x:Name="SearchBox"
+                         Height="38"
+                         FontSize="14"
+                         Padding="12,0"
+                         VerticalContentAlignment="Center"
+                         Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Text="Search databases by title, author, or era..."
+                           Foreground="#7A7D8C"
+                           FontSize="13"
+                           Margin="14,0,0,0"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+
+            <!-- Database Cards List -->
+            <ListBox Grid.Row="1"
+                     Margin="20,0,20,8"
+                     ItemsSource="{Binding FilteredDatabases}"
+                     SelectedItem="{Binding SelectedDatabase, Mode=TwoWay}"
+                     ItemContainerStyle="{StaticResource DbCardItemStyle}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="6"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Grid.Column="0"
+                                       Text="{Binding DisplayTitle}"
+                                       Foreground="#F5F5F8"
+                                       FontSize="17"
+                                       FontWeight="Bold"
+                                       TextTrimming="CharacterEllipsis"
+                                       Margin="0,0,10,0"/>
+
+                            <Border Grid.Row="0"
+                                    Grid.Column="1"
+                                    Background="#3C1418"
+                                    BorderBrush="#B72025"
+                                    BorderThickness="1"
+                                    CornerRadius="3"
+                                    Padding="8,2"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding IsActive, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="ACTIVE"
+                                           Foreground="#FF4A55"
+                                           FontSize="11"
+                                           FontWeight="Bold"/>
+                            </Border>
+
+                            <TextBlock Grid.Row="2"
+                                       Grid.Column="0"
+                                       Grid.ColumnSpan="2"
+                                       Text="{Binding CardSubtitleFull}"
+                                       Foreground="#9EA1B0"
+                                       FontSize="13"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Footer Count -->
+            <TextBlock Grid.Row="2"
+                       Margin="22,6,20,14"
+                       Text="{Binding DatabaseCountText}"
+                       Foreground="#8A8D9C"
+                       FontSize="13"/>
+        </Grid>
+
+        <!-- ==================== TOP-RIGHT PANEL: DATABASE OVERVIEW ==================== -->
+        <TextBlock Canvas.Left="632"
+                   Canvas.Top="26"
+                   Width="1009"
+                   Height="40"
+                   Text="DATABASE OVERVIEW"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="19"
+                   FontWeight="Bold"
+                   Foreground="#F5F5F8"
+                   TextAlignment="Center"
+                   Padding="0,8,0,0"/>
+
+        <Grid Canvas.Left="632"
+              Canvas.Top="67"
+              Width="1009"
+              Height="392"
+              Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+            <Grid Margin="22,16,22,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="14"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="6"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Title + Currently Loaded Badge -->
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding SelectedDatabase.DisplayTitle}"
+                               FontFamily="{StaticResource HeaderFont}"
+                               FontSize="26"
+                               FontWeight="Bold"
+                               Foreground="#F5F5F8"
+                               TextTrimming="CharacterEllipsis"/>
+                    <Border Grid.Column="1"
+                            Background="#3C1418"
+                            BorderBrush="#B72025"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Padding="10,4"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding SelectedDatabase.IsActive, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="CURRENTLY LOADED"
+                                   Foreground="#FF5A65"
+                                   FontSize="12"
+                                   FontWeight="Bold"/>
+                    </Border>
+                </Grid>
+
+                <!-- 4 Identity Stat Cards -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="1.25*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource StatBoxBorder}">
+                        <StackPanel>
+                            <TextBlock Text="AUTHOR" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.Author}" Foreground="#F2F3F7" FontSize="16" FontWeight="Bold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource StatBoxBorder}">
+                        <StackPanel>
+                            <TextBlock Text="VERSION" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.Version}" Foreground="#F2F3F7" FontSize="16" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="4" Style="{StaticResource StatBoxBorder}">
+                        <StackPanel>
+                            <TextBlock Text="START DATE" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.StartDateFull}" Foreground="#F2F3F7" FontSize="16" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="6" Style="{StaticResource StatBoxBorder}">
+                        <StackPanel>
+                            <TextBlock Text="PICTURE FOLDER" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.PictureFolder}" Foreground="#F2F3F7" FontSize="16" FontWeight="Bold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Inline Metadata Strip -->
+                <Border Grid.Row="4" Background="#12141A" BorderBrush="#262934" BorderThickness="1" CornerRadius="4" Padding="14,8">
+                    <TextBlock Text="{Binding SelectedDatabase.MetadataStrip}"
+                               Foreground="#B4B7C5"
+                               FontSize="13"
+                               TextTrimming="CharacterEllipsis"/>
+                </Border>
+
+                <!-- Description -->
+                <TextBlock Grid.Row="6" Text="Description" Foreground="#C8CBD7" FontSize="13" FontWeight="SemiBold"/>
+                <Border Grid.Row="8" Background="#101217" BorderBrush="#282B36" BorderThickness="1" CornerRadius="4" Padding="14,10">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <TextBlock Text="{Binding SelectedDatabase.Description}"
+                                   Foreground="#D9DCE6"
+                                   FontSize="14"
+                                   LineHeight="22"
+                                   TextWrapping="Wrap"/>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- ==================== BOTTOM-RIGHT PANEL: ACTIVE AREAS & CONTENT SUMMARY ==================== -->
+        <TextBlock Canvas.Left="632"
+                   Canvas.Top="474"
+                   Width="1009"
+                   Height="40"
+                   Text="ACTIVE GAME AREAS &amp; CONTENT SUMMARY"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="19"
+                   FontWeight="Bold"
+                   Foreground="#F5F5F8"
+                   TextAlignment="Center"
+                   Padding="0,8,0,0"/>
+
+        <Grid Canvas.Left="632"
+              Canvas.Top="516"
+              Width="1009"
+              Height="338"
+              Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+            <Grid Margin="22,16,22,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="18"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="{Binding SelectedDatabase.ActiveAreasHeader}"
+                           Foreground="#D0D3DF"
+                           FontSize="14"
+                           FontWeight="SemiBold"/>
+
+                <!-- 11 Game Area Pills -->
+                <ItemsControl Grid.Row="2" ItemsSource="{Binding SelectedDatabase.GameAreas}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="4" Padding="12,6" Margin="0,0,8,8" BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#14161C"/>
+                                        <Setter Property="BorderBrush" Value="#2D303B"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                <Setter Property="Background" Value="#5C131A"/>
+                                                <Setter Property="BorderBrush" Value="#DF1623"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#7A7E8E"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                    <Setter Property="Foreground" Value="#F5F5F8"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Grid.Row="4"
+                           Text="Database Contents"
+                           Foreground="#D0D3DF"
+                           FontSize="14"
+                           FontWeight="SemiBold"/>
+
+                <!-- 8 Content Counter Cards (2 Rows x 4 Columns) -->
+                <UniformGrid Grid.Row="6" Rows="2" Columns="4">
+                    <Border Style="{StaticResource StatBoxBorder}" Margin="0,0,10,10">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="COMPANIES" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.CompaniesCount, StringFormat={}{0:N0}}" Foreground="#F5F5F8" FontSize="22" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatBoxBorder}" Margin="0,0,10,10">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="WORKERS" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.WorkersCount, StringFormat={}{0:N0}}" Foreground="#F5F5F8" FontSize="22" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatBoxBorder}" Margin="0,0,10,10">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="TITLE BELTS" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.TitleBeltsCount, StringFormat={}{0:N0}}" Foreground="#F5F5F8" FontSize="22" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatBoxBorder}" Margin="0,0,0,10">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="EVENTS &amp; TV" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.EventsAndTvCount, StringFormat={}{0:N0}}" Foreground="#F5F5F8" FontSize="22" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatBoxBorder}" Margin="0,0,10,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="BROADCASTERS" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.BroadcastersCount, StringFormat={}{0:N0}}" Foreground="#F5F5F8" FontSize="22" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatBoxBorder}" Margin="0,0,10,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="TAG TEAMS" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.TagTeamsCount, StringFormat={}{0:N0}}" Foreground="#F5F5F8" FontSize="22" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatBoxBorder}" Margin="0,0,10,0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="STABLES" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.StablesCount, StringFormat={}{0:N0}}" Foreground="#F5F5F8" FontSize="22" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource StatBoxBorder}" Margin="0">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="VENUES" Foreground="#8C8F9E" FontSize="11" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedDatabase.VenuesCount, StringFormat={}{0:N0}}" Foreground="#F5F5F8" FontSize="22" FontWeight="Bold" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </Grid>
+        </Grid>
+
+        <!-- ==================== BOTTOM ACTION BAR ==================== -->
+        <Grid Canvas.Left="28" Canvas.Top="868" Width="1613" Height="52">
+            <Button Content="Back"
+                    Style="{StaticResource FooterActionButton}"
+                    Width="150"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Command="{Binding BackCommand}"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="New Database"
+                        Style="{StaticResource FooterActionButton}"
+                        Width="160"
+                        Margin="0,0,12,0"
+                        Command="{Binding NewDatabaseCommand}"/>
+                <Button Content="Duplicate"
+                        Style="{StaticResource FooterActionButton}"
+                        Width="140"
+                        Margin="0,0,12,0"
+                        IsEnabled="{Binding HasSelection}"
+                        Command="{Binding DuplicateDatabaseCommand}"/>
+                <Button Content="Delete"
+                        Style="{StaticResource FooterActionButton}"
+                        Width="130"
+                        Margin="0,0,12,0"
+                        IsEnabled="{Binding HasSelection}"
+                        Command="{Binding DeleteDatabaseCommand}"/>
+                <Button Content="Select Database"
+                        Style="{StaticResource FooterActionButton}"
+                        Width="220"
+                        Background="#B71C24"
+                        BorderBrush="#DF2E38"
+                        IsEnabled="{Binding HasSelection}"
+                        Command="{Binding SelectDatabaseCommand}"/>
+            </StackPanel>
+        </Grid>
+    </Canvas>
+</UserControl>

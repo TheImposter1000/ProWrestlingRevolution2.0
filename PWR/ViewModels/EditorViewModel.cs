@@ -2139,20 +2139,23 @@ public sealed class EditorViewModel : ViewModelBase
     private IReadOnlyList<ExternalDataSetItem> _externalDataSetFiles = Array.Empty<ExternalDataSetItem>();
     private ExternalDataSetItem? _selectedWorkerDataSet;
     private ExternalDataSetItem? _selectedFullDataSet;
+    private string _externalExportFileName = "";
     private string _externalEditingStatus = "";
 
     public bool IsExternalEditingOpen { get => _isExternalEditingOpen; private set => Set(ref _isExternalEditingOpen, value); }
     public IReadOnlyList<ExternalDataSetItem> ExternalDataSetFiles { get => _externalDataSetFiles; private set => Set(ref _externalDataSetFiles, value); }
     public ExternalDataSetItem? SelectedWorkerDataSet { get => _selectedWorkerDataSet; set => Set(ref _selectedWorkerDataSet, value); }
     public ExternalDataSetItem? SelectedFullDataSet { get => _selectedFullDataSet; set => Set(ref _selectedFullDataSet, value); }
+    public string ExternalExportFileName { get => _externalExportFileName; set => Set(ref _externalExportFileName, value ?? ""); }
     public string ExternalEditingStatus { get => _externalEditingStatus; private set => Set(ref _externalEditingStatus, value); }
 
     public string ExternalEditingFolderPath =>
-        SelectedDatabase is null ? "" : Path.Combine(SelectedDatabase.FolderPath, "ExternalEditing");
+        SelectedDatabase is null ? "" : SelectedDatabase.FolderPath;
 
     public void OpenExternalEditing()
     {
         if (SelectedDatabase is null) return;
+        ExternalExportFileName = MakeSafeFileSegment(SelectedDatabase.Name);
         OnPropertyChanged(nameof(ExternalEditingFolderPath));
         RefreshExternalDataSets();
         IsExternalEditingOpen = true;
@@ -2163,16 +2166,27 @@ public sealed class EditorViewModel : ViewModelBase
     public void RefreshExternalDataSets()
     {
         var dir = ExternalEditingFolderPath;
-        if (string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
+        if (SelectedDatabase is null || string.IsNullOrWhiteSpace(dir) || !Directory.Exists(dir))
         {
             ExternalDataSetFiles = Array.Empty<ExternalDataSetItem>();
             SelectedWorkerDataSet = null;
             SelectedFullDataSet = null;
-            ExternalEditingStatus = "No external data set files found yet. Click Create to export one.";
+            ExternalEditingStatus = "No .mdb data sets found in this database folder yet. Enter a name and click Create.";
             return;
         }
 
+        var activeDbFullPath = Path.GetFullPath(SelectedDatabase.DefaultDatabasePath);
         var files = Directory.GetFiles(dir, "*.mdb", SearchOption.TopDirectoryOnly)
+            .Where(f =>
+            {
+                var full = Path.GetFullPath(f);
+                if (string.Equals(full, activeDbFullPath, StringComparison.OrdinalIgnoreCase))
+                    return false;
+                var fileName = Path.GetFileName(f);
+                if (fileName.StartsWith("PWRDefault_Backup_", StringComparison.OrdinalIgnoreCase))
+                    return false;
+                return true;
+            })
             .OrderByDescending(File.GetLastWriteTimeUtc)
             .Select(f => new ExternalDataSetItem(Path.GetFileName(f), f))
             .ToArray();
@@ -2181,8 +2195,8 @@ public sealed class EditorViewModel : ViewModelBase
         SelectedWorkerDataSet = files.FirstOrDefault();
         SelectedFullDataSet = files.FirstOrDefault();
         ExternalEditingStatus = files.Length == 0
-            ? "No .mdb data sets found in ExternalEditing folder."
-            : $"Found {files.Length} external data set{(files.Length == 1 ? "" : "s")}.";
+            ? "No .mdb data sets found in this database folder."
+            : $"Found {files.Length} .mdb data set{(files.Length == 1 ? "" : "s")} in database folder.";
     }
 
     public void CreateExternalDataSet()
@@ -2190,20 +2204,42 @@ public sealed class EditorViewModel : ViewModelBase
         if (SelectedDatabase is null) return;
         try
         {
+            var rawName = (_externalExportFileName ?? "").Trim();
+            if (string.IsNullOrWhiteSpace(rawName))
+            {
+                PwrMessageBox.ShowWarning("Enter a file name for the .mdb data set first.", "External Editing");
+                return;
+            }
+
+            if (rawName.EndsWith(".mdb", StringComparison.OrdinalIgnoreCase))
+                rawName = rawName[..^4].Trim();
+
+            var safeName = MakeSafeFileSegment(rawName);
+            var fileName = safeName + ".mdb";
             var dir = ExternalEditingFolderPath;
             Directory.CreateDirectory(dir);
-            var safeName = MakeSafeFileSegment(SelectedDatabase.Name);
-            var fileName = $"{safeName}_External_{DateTime.Now:yyyyMMdd_HHmmss}.mdb";
             var destPath = Path.Combine(dir, fileName);
+
+            if (string.Equals(Path.GetFullPath(destPath), Path.GetFullPath(SelectedDatabase.DefaultDatabasePath), StringComparison.OrdinalIgnoreCase))
+            {
+                PwrMessageBox.ShowWarning("Choose a different file name—you cannot overwrite the active database file directly.", "External Editing");
+                return;
+            }
+
+            if (File.Exists(destPath) &&
+                !PwrMessageBox.Confirm($"'{fileName}' already exists in this database folder. Overwrite it?", "External Editing"))
+                return;
+
             File.Copy(SelectedDatabase.DefaultDatabasePath, destPath, overwrite: true);
+            File.SetLastWriteTimeUtc(destPath, DateTime.UtcNow);
             RefreshExternalDataSets();
-            ExternalEditingStatus = $"Created '{fileName}' in ExternalEditing folder.";
-            PwrMessageBox.ShowMessage($"External data set created:\n{destPath}\n\nEdit it in Microsoft Access or Excel, then import it back here.", "External Editing");
+            ExternalEditingStatus = $"Created '{fileName}' in database folder.";
+            PwrMessageBox.ShowMessage($"External database created:\n{destPath}\n\nEdit it externally in Microsoft Access, save it, then import it back here.", "External Editing");
         }
         catch (Exception ex)
         {
             ExternalEditingStatus = "Create failed: " + ex.Message;
-            PwrMessageBox.ShowError("Unable to create external data set.\n\n" + ex.Message, "External Editing");
+            PwrMessageBox.ShowError("Unable to create .mdb data set.\n\n" + ex.Message, "External Editing");
         }
     }
 
@@ -2226,7 +2262,7 @@ public sealed class EditorViewModel : ViewModelBase
     {
         if (SelectedDatabase is null || _selectedWorkerDataSet is null)
         {
-            PwrMessageBox.ShowWarning("Select an external data set file first.", "Import Workers");
+            PwrMessageBox.ShowWarning("Select an .mdb data set file first.", "Import Workers");
             return;
         }
 
@@ -2253,47 +2289,44 @@ public sealed class EditorViewModel : ViewModelBase
             }
 
             var dstSchema = ReadTableSchema(dstConn, "tblWorker");
-            var srcWorkers = new List<(int SrcUid, string Name, Dictionary<string, object> Row)>();
-            using (var cmd = srcConn.CreateCommand())
+            var added = 0;
+            var updated = 0;
+
+            using (var srcCmd = srcConn.CreateCommand())
             {
-                cmd.CommandText = "SELECT * FROM [tblWorker]";
-                using var r = cmd.ExecuteReader();
+                srcCmd.CommandText = "SELECT * FROM [tblWorker]";
+                using var r = srcCmd.ExecuteReader();
                 while (r.Read())
                 {
-                    var dict = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                    var rowValues = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
                     for (var i = 0; i < r.FieldCount; i++)
-                        dict[r.GetName(i)] = r.IsDBNull(i) ? DBNull.Value : r.GetValue(i);
-                    if (!dict.TryGetValue("WorkerUID", out var idObj) || idObj == DBNull.Value) continue;
+                        rowValues[r.GetName(i)] = r.IsDBNull(i) ? DBNull.Value : r.GetValue(i);
+
+                    if (!rowValues.TryGetValue("WorkerUID", out var idObj) || idObj == DBNull.Value) continue;
                     var srcUid = Convert.ToInt32(idObj, CultureInfo.InvariantCulture);
-                    var name = dict.TryGetValue("Name", out var nmObj) && nmObj != DBNull.Value
+                    var name = rowValues.TryGetValue("Name", out var nmObj) && nmObj != DBNull.Value
                         ? Convert.ToString(nmObj, CultureInfo.InvariantCulture) ?? ""
                         : "";
                     if (string.IsNullOrWhiteSpace(name)) continue;
-                    srcWorkers.Add((srcUid, name, dict));
-                }
-            }
 
-            var added = 0;
-            var updated = 0;
-            foreach (var (srcUid, name, row) in srcWorkers)
-            {
-                if (dstWorkersByName.TryGetValue(name, out var existingUid))
-                {
-                    UpdateRowFromMap(dstConn, "tblWorker", "WorkerUID", dstSchema, row, existingUid);
-                    CopyWorkerChildTable(srcConn, dstConn, "tblWorkerSkills", srcUid, existingUid);
-                    CopyWorkerChildTable(srcConn, dstConn, "tblWorkerPopularity", srcUid, existingUid);
-                    CopyWorkerChildTable(srcConn, dstConn, "tblWorkerPersonality", srcUid, existingUid);
-                    updated++;
-                }
-                else
-                {
-                    var newUid = NextIntKey(dstConn, "tblWorker", "WorkerUID");
-                    InsertRowFromMap(dstConn, "tblWorker", "WorkerUID", dstSchema, row, newUid);
-                    CopyWorkerChildTable(srcConn, dstConn, "tblWorkerSkills", srcUid, newUid);
-                    CopyWorkerChildTable(srcConn, dstConn, "tblWorkerPopularity", srcUid, newUid);
-                    CopyWorkerChildTable(srcConn, dstConn, "tblWorkerPersonality", srcUid, newUid);
-                    dstWorkersByName[name] = newUid;
-                    added++;
+                    if (dstWorkersByName.TryGetValue(name, out var existingUid))
+                    {
+                        UpdateRowFromMap(dstConn, "tblWorker", "WorkerUID", dstSchema, rowValues, existingUid);
+                        CopyWorkerChildTable(srcConn, dstConn, "tblWorkerSkills", srcUid, existingUid);
+                        CopyWorkerChildTable(srcConn, dstConn, "tblWorkerPopularity", srcUid, existingUid);
+                        CopyWorkerChildTable(srcConn, dstConn, "tblWorkerPersonality", srcUid, existingUid);
+                        updated++;
+                    }
+                    else
+                    {
+                        var newUid = NextIntKey(dstConn, "tblWorker", "WorkerUID");
+                        InsertRowFromMap(dstConn, "tblWorker", "WorkerUID", dstSchema, rowValues, newUid);
+                        CopyWorkerChildTable(srcConn, dstConn, "tblWorkerSkills", srcUid, newUid);
+                        CopyWorkerChildTable(srcConn, dstConn, "tblWorkerPopularity", srcUid, newUid);
+                        CopyWorkerChildTable(srcConn, dstConn, "tblWorkerPersonality", srcUid, newUid);
+                        dstWorkersByName[name] = newUid;
+                        added++;
+                    }
                 }
             }
 
@@ -2312,23 +2345,23 @@ public sealed class EditorViewModel : ViewModelBase
     {
         if (SelectedDatabase is null || _selectedFullDataSet is null)
         {
-            PwrMessageBox.ShowWarning("Select an external data set file first.", "Import Everything");
+            PwrMessageBox.ShowWarning("Select an .mdb data set file first.", "Import Everything");
             return;
         }
 
-        if (!PwrMessageBox.Confirm($"Replace '{SelectedDatabase.Name}' with ALL data from '{_selectedFullDataSet.FileName}'?\n\nAn automatic safety backup of your current database will be saved in ExternalEditing\\Backups first.", "Import Everything"))
+        if (!PwrMessageBox.Confirm($"Replace '{SelectedDatabase.Name}' with '{_selectedFullDataSet.FileName}'?\n\nAn automatic safety backup of PWRDefault.mdb will be saved in this database folder first.", "Import Everything"))
             return;
 
         try
         {
-            var backupDir = Path.Combine(ExternalEditingFolderPath, "Backups");
-            Directory.CreateDirectory(backupDir);
-            var backupPath = Path.Combine(backupDir, $"Backup_{DateTime.Now:yyyyMMdd_HHmmss}.mdb");
+            var backupPath = Path.Combine(ExternalEditingFolderPath, $"PWRDefault_Backup_{DateTime.Now:yyyyMMdd_HHmmss}.mdb");
+            OleDbConnection.ReleaseObjectPool();
             File.Copy(SelectedDatabase.DefaultDatabasePath, backupPath, overwrite: true);
             File.Copy(_selectedFullDataSet.FullPath, SelectedDatabase.DefaultDatabasePath, overwrite: true);
 
             InspectSelectedDatabase();
-            ExternalEditingStatus = $"Imported everything from '{_selectedFullDataSet.FileName}' (backup saved).";
+            RefreshExternalDataSets();
+            ExternalEditingStatus = $"Imported full database from '{_selectedFullDataSet.FileName}' (backup saved).";
             PwrMessageBox.ShowMessage($"Full database import complete.\n\nSafety backup saved to:\n{backupPath}", "Import Everything");
         }
         catch (Exception ex)

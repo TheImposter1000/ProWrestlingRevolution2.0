@@ -1,0 +1,292 @@
+﻿<UserControl x:Class="PWR.Views.LoadGameView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:PWR.Services"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="SaveCardItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="CardBorder"
+                                Background="#15171D"
+                                BorderBrush="#2A2D38"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="14,12"
+                                Cursor="Hand">
+                            <Grid>
+                                <Border x:Name="LeftAccent"
+                                        Width="3"
+                                        Background="#DF1623"
+                                        CornerRadius="2"
+                                        HorizontalAlignment="Left"
+                                        Margin="-14,-12,0,-12"
+                                        Visibility="Collapsed"/>
+                                <ContentPresenter/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="#1B1E26"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#464B5C"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="#21171B"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="#B72025"/>
+                                <Setter TargetName="LeftAccent" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1672" Height="941" ClipToBounds="True">
+            <Image Source="{x:Static services:SkinAssets.LoadGameBackground}"
+                   Width="1672"
+                   Height="941"
+                   Stretch="Fill"
+                   IsHitTestVisible="False"/>
+
+            <!-- LEFT HEADER -->
+            <TextBlock Canvas.Left="28"
+                       Canvas.Top="29"
+                       Width="516"
+                       Height="42"
+                       Text="SAVED GAMES"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       Foreground="#F5F5F8"
+                       TextAlignment="Center"
+                       Padding="0,11,0,0"/>
+
+            <!-- LEFT LIST OF SAVED GAMES -->
+            <ListBox Canvas.Left="46"
+                     Canvas.Top="88"
+                     Width="480"
+                     Height="752"
+                     ItemsSource="{Binding SavedGames}"
+                     SelectedItem="{Binding SelectedSave, Mode=TwoWay}"
+                     ItemContainerStyle="{StaticResource SaveCardItemStyle}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding SaveName, Mode=OneWay}"
+                                       Foreground="#F5F5F8"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding CardSubtitle, Mode=OneWay}"
+                                       Foreground="#9EA1B0"
+                                       FontSize="12.5"
+                                       Margin="0,3,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- RIGHT HEADER -->
+            <TextBlock Canvas.Left="562"
+                       Canvas.Top="29"
+                       Width="1082"
+                       Height="42"
+                       Text="INFORMATION ON THIS SAVE GAME"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       Foreground="#F5F5F8"
+                       TextAlignment="Center"
+                       Padding="0,11,0,0"/>
+
+            <!-- RIGHT SAVE DETAILS PANEL -->
+            <StackPanel Canvas.Left="592"
+                        Canvas.Top="98"
+                        Width="1020"
+                        Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding SelectedSave.ValidityHeadline, Mode=OneWay}"
+                           FontSize="15"
+                           FontWeight="Bold"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,18">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#F5F5F8"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedSave.IsValid}" Value="False">
+                                    <Setter Property="Foreground" Value="#FF5A64"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <TextBlock Text="{Binding SelectedSave.RelativePathDisplay, Mode=OneWay}"
+                           Foreground="#9EA1B0"
+                           FontSize="14"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,18"/>
+
+                <TextBlock Text="{Binding SelectedSave.RecoveryStatusText, Mode=OneWay}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,18">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="#DF3B44"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedSave.HasRecoveryFile}" Value="True">
+                                    <Setter Property="Foreground" Value="#5AD67D"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <TextBlock Text="{Binding SelectedSave.DatabaseLineText, Mode=OneWay}"
+                           Foreground="#C8CCD8"
+                           FontSize="14"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,18"/>
+
+                <TextBlock Text="{Binding SelectedSave.GameDateLineText, Mode=OneWay}"
+                           Foreground="#C8CCD8"
+                           FontSize="14"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,18"/>
+
+                <TextBlock Text="{Binding SelectedSave.LastAccessedText, Mode=OneWay}"
+                           Foreground="#8C8F9E"
+                           FontSize="13.5"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,20"/>
+
+                <TextBlock Text="{Binding SelectedSave.PlayerSummaryText, Mode=OneWay}"
+                           Foreground="#F0B429"
+                           FontSize="14.5"
+                           FontWeight="Bold"
+                           TextWrapping="Wrap"/>
+
+                <Border Height="1" Background="#2A2D38" Margin="0,34,0,28"/>
+
+                <TextBlock Text="{Binding SelectedSave.WorkersSummaryText, Mode=OneWay}"
+                           Foreground="#E3E6F0"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,16"/>
+
+                <TextBlock Text="{Binding SelectedSave.CompaniesSummaryText, Mode=OneWay}"
+                           Foreground="#E3E6F0"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,16"/>
+
+                <TextBlock Text="{Binding SelectedSave.ActiveAreasSummaryText, Mode=OneWay}"
+                           Foreground="#9EA1B0"
+                           FontSize="14"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <!-- EMPTY STATE -->
+            <TextBlock Canvas.Left="592"
+                       Canvas.Top="240"
+                       Width="1020"
+                       Text="No saved games found. Start a New Game from the Title Screen to create a save."
+                       Foreground="#8C8F9E"
+                       FontSize="15"
+                       TextAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding HasSelection}" Value="False">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- FOOTER BAR -->
+            <Grid Canvas.Left="28" Canvas.Top="874" Width="1616" Height="44">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <Button Content="Load"
+                            Width="130"
+                            Height="40"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            Background="#B71C24"
+                            BorderBrush="#DF2E38"
+                            Margin="0,0,12,0"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding CanLoadSelected}"
+                            Command="{Binding LoadCommand}"/>
+                    <Button Content="Rename"
+                            Width="130"
+                            Height="40"
+                            FontSize="13.5"
+                            Margin="0,0,12,0"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding HasSelection}"
+                            Click="Rename_Click"/>
+                    <Button Content="Copy"
+                            Width="126"
+                            Height="40"
+                            FontSize="13.5"
+                            Margin="0,0,12,0"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding HasSelection}"
+                            Click="Copy_Click"/>
+                    <Button Content="Recovery"
+                            Width="134"
+                            Height="40"
+                            FontSize="13.5"
+                            Margin="0,0,12,0"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding HasSelection}"
+                            Command="{Binding RecoveryCommand}"/>
+                    <Button Content="Delete"
+                            Width="130"
+                            Height="40"
+                            FontSize="13.5"
+                            Foreground="#FF4A55"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding HasSelection}"
+                            Command="{Binding DeleteCommand}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Back"
+                            Width="136"
+                            Height="40"
+                            FontSize="13.5"
+                            Margin="0,0,12,0"
+                            Style="{StaticResource PwrBoxButton}"
+                            Command="{Binding BackCommand}"/>
+                    <Button Content="Repair"
+                            Width="136"
+                            Height="40"
+                            FontSize="13.5"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding HasSelection}"
+                            Command="{Binding RepairCommand}"/>
+                </StackPanel>
+            </Grid>
+        </Canvas>
+    </Viewbox>
+</UserControl>

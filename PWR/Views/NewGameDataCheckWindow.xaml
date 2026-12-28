@@ -1,0 +1,177 @@
+﻿<Window x:Class="PWR.Views.NewGameDataCheckWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="1040"
+        Height="620"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        FontFamily="{StaticResource BodyFont}">
+    <Border Background="#F20D0F14"
+            BorderBrush="#3A3D4A"
+            BorderThickness="1.5"
+            CornerRadius="6"
+            Padding="22,18">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="12"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="14"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="16"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Bar -->
+            <Grid Grid.Row="0" MouseLeftButtonDown="Header_MouseLeftButtonDown" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="DATABASE DATA CHECK"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontSize="19"
+                           FontWeight="Bold"
+                           Foreground="#F5F5F8"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="1"
+                        Content="✕"
+                        Width="34"
+                        Height="34"
+                        FontSize="14"
+                        Style="{StaticResource PwrBoxButton}"
+                        Click="Cancel_Click"/>
+            </Grid>
+
+            <!-- Status Line -->
+            <StackPanel Grid.Row="2" HorizontalAlignment="Center">
+                <TextBlock x:Name="StatusHeadlineText"
+                           Text="Your database is now being checked for errors, please wait..."
+                           Foreground="#F5F5F8"
+                           FontSize="15"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"/>
+                <TextBlock x:Name="StatusSubText"
+                           Text="Checking data integrity..."
+                           Foreground="#9EA1B0"
+                           FontSize="13"
+                           Margin="0,4,0,0"
+                           TextAlignment="Center"/>
+                <ProgressBar x:Name="CheckingProgressBar"
+                             Width="380"
+                             Height="8"
+                             Margin="0,12,0,0"
+                             IsIndeterminate="True"
+                             Foreground="#DF1623"
+                             Background="#1B1E26"
+                             BorderBrush="#323542"/>
+            </StackPanel>
+
+            <!-- Issues List -->
+            <Border Grid.Row="4"
+                    Background="#101218"
+                    BorderBrush="#2C2F3C"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8">
+                <ListBox x:Name="IssuesList"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="8,5"/>
+                            <Setter Property="Margin" Value="0,0,0,3"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="RowBg" Background="#151820" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="RowBg" Property="Background" Value="#251A1F"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="78"/>
+                                    <ColumnDefinition Width="135"/>
+                                    <ColumnDefinition Width="210"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding SeverityLabel, Mode=OneWay}"
+                                           FontWeight="Bold"
+                                           FontSize="12">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#F0B429"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SeverityLabel}" Value="ERROR">
+                                                    <Setter Property="Foreground" Value="#FF4A55"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Grid.Column="1" Text="{Binding Category, Mode=OneWay}" Foreground="#C6C9D6" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Record, Mode=OneWay}" Foreground="#F2F3F7" FontWeight="SemiBold" FontSize="12.5" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Message, Mode=OneWay}" Foreground="#D8DBE6" FontSize="12.5" TextWrapping="Wrap"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <!-- Footer Buttons -->
+            <Grid Grid.Row="6">
+                <Button Content="Cancel"
+                        HorizontalAlignment="Left"
+                        Width="132"
+                        Height="40"
+                        FontSize="13.5"
+                        Style="{StaticResource PwrBoxButton}"
+                        Click="Cancel_Click"/>
+
+                <Button x:Name="BeginGameButton"
+                        Content="Begin Game"
+                        HorizontalAlignment="Center"
+                        Width="190"
+                        Height="40"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Background="#B71C24"
+                        BorderBrush="#DF2E38"
+                        Style="{StaticResource PwrBoxButton}"
+                        IsEnabled="False"
+                        Click="BeginGame_Click"/>
+
+                <Button x:Name="TextVersionButton"
+                        Content="Text Version"
+                        HorizontalAlignment="Right"
+                        Width="150"
+                        Height="40"
+                        FontSize="13.5"
+                        Style="{StaticResource PwrBoxButton}"
+                        IsEnabled="False"
+                        Click="TextVersion_Click"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

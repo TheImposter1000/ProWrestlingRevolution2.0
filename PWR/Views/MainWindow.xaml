@@ -1,18 +1,27 @@
 <Window x:Class="PWR.Views.MainWindow"
- xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:vm="clr-namespace:PWR.ViewModels"
- xmlns:views="clr-namespace:PWR.Views"
- xmlns:services="clr-namespace:PWR.Services"
- FontFamily="{StaticResource BodyFont}" Title="Pro Wrestling Revolution" Width="1672" Height="941" MinWidth="836" MinHeight="471"
- WindowStartupLocation="CenterScreen" Background="Black"
- WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:PWR.ViewModels"
+        xmlns:views="clr-namespace:PWR.Views"
+        xmlns:services="clr-namespace:PWR.Services"
+        FontFamily="{StaticResource BodyFont}" Title="Pro Wrestling Revolution" Width="1672" Height="941" MinWidth="836" MinHeight="471"
+        WindowStartupLocation="CenterScreen" Background="Black"
+        WindowStyle="None" ResizeMode="CanMinimize" ShowInTaskbar="True">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:HomeViewModel}">
             <views:HomeView/>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:OptionsViewModel}">
             <views:OptionsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DatabaseSelectorViewModel}">
+            <views:DatabaseSelectorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SkinSelectorViewModel}">
+            <views:SkinSelectorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AchievementsViewModel}">
+            <views:AchievementsView/>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:MenuPageViewModel}">
             <views:MenuPageView/>
@@ -324,9 +333,6 @@
         <DataTemplate DataType="{x:Type vm:GimmickIdeaEditorViewModel}">
             <views:GimmickIdeaEditorView/>
         </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:DatabaseDetailsViewModel}">
-            <views:DatabaseDetailsView/>
-        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:WorkerSectionViewModel}">
             <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ContentControl.Style>
@@ -474,6 +480,12 @@
                         Command="{Binding DataContext.EditorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
                 <views:DatabaseView/>
             </DockPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AvatarSelectionViewModel}">
+            <views:AvatarSelectionView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LoadGameViewModel}">
+            <views:LoadGameView/>
         </DataTemplate>
     </Window.Resources>
     <!-- All full-screen pages share the application's native 1672 x 941 canvas. -->

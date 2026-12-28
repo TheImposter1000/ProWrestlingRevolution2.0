@@ -596,7 +596,7 @@
 
                     <TextBlock Grid.Row="1"
                                Margin="18,12,18,12"
-                               Text="Use your preferred external editor (such as Microsoft Access or Excel) to modify a copy of your database and import changes back cleanly. Data sets are stored in this database's ExternalEditing folder."
+                               Text="Create a named .mdb copy of your current database saved directly inside this database folder, edit it externally in Microsoft Access, and import your changes back cleanly."
                                Foreground="#C5C7D1"
                                FontSize="13"
                                TextWrapping="Wrap"/>
@@ -627,16 +627,25 @@
                                            Foreground="#D64045"
                                            Margin="0,0,0,10"/>
                                 <StackPanel Grid.Row="1">
-                                    <TextBlock Text="Creates a timestamped copy of your current database (.mdb) inside the ExternalEditing folder so you can edit tables externally without risking your live data."
+                                    <TextBlock Text="Creates a copy of your current database (.mdb) with the name you choose, saved directly in this database folder."
                                                Foreground="#CFD1DB"
                                                FontSize="13"
                                                TextWrapping="Wrap"
                                                LineHeight="20"/>
-                                    <TextBlock Text="Folder:"
+                                    <TextBlock Text="Database File Name (.mdb):"
+                                               Foreground="#CFD1DB"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Margin="0,16,0,6"/>
+                                    <TextBox Height="32"
+                                             Text="{Binding ExternalExportFileName, UpdateSourceTrigger=PropertyChanged}"
+                                             VerticalScrollBarVisibility="Disabled"
+                                             HorizontalScrollBarVisibility="Disabled"/>
+                                    <TextBlock Text="Database Folder:"
                                                Foreground="#8F92A1"
                                                FontSize="11"
                                                FontWeight="SemiBold"
-                                               Margin="0,16,0,4"/>
+                                               Margin="0,14,0,4"/>
                                     <TextBlock Text="{Binding ExternalEditingFolderPath}"
                                                Foreground="#A6A8B6"
                                                FontSize="11"
@@ -677,7 +686,7 @@
                                            Foreground="#D64045"
                                            Margin="0,0,0,10"/>
                                 <TextBlock Grid.Row="1"
-                                           Text="Imports Workers (including skills, popularity, and personality) from a selected external .mdb file. Matching names are updated; new workers are added."
+                                           Text="Imports Workers (including skills, popularity, and personality) from a selected .mdb file in this database folder. Matching names are updated; new workers are added."
                                            Foreground="#CFD1DB"
                                            FontSize="12"
                                            TextWrapping="Wrap"
@@ -727,7 +736,7 @@
                                            Foreground="#D64045"
                                            Margin="0,0,0,10"/>
                                 <TextBlock Grid.Row="1"
-                                           Text="Replaces the active database with all tables from the selected external .mdb file. An automatic backup of your current database is saved in ExternalEditing\Backups first."
+                                           Text="Replaces the active database with the selected .mdb file from this database folder. An automatic .mdb safety backup is saved in this database folder first."
                                            Foreground="#CFD1DB"
                                            FontSize="12"
                                            TextWrapping="Wrap"

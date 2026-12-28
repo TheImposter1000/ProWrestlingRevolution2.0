@@ -1,27 +1,46 @@
 <UserControl x:Class="PWR.Views.EditorView"
- xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:views="clr-namespace:PWR.Views" FontFamily="{StaticResource BodyFont}">
- <UserControl.Resources><Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}"><Setter Property="Width" Value="Auto"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="Height" Value="36"/><Setter Property="FontSize" Value="18"/><Setter Property="Margin" Value="8,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style></UserControl.Resources>
- <Canvas Width="1672" Height="941" Background="Black" ClipToBounds="True">
-  <views:NavigationFrame Canvas.Left="0" Canvas.Top="0" PageTitle="Prototype Build" ShowBack="True" BackCommand="{Binding BackCommand}" HelpText="{Binding InspectionStatus}">
- <views:NavigationFrame.Workspace>
- <views:EditorWorkspace Loaded="EditorWorkspace_Loaded"/>
- </views:NavigationFrame.Workspace>
- <views:NavigationFrame.LowerBarContent>
- <Grid Margin="24,0">
- <UniformGrid Rows="1" Columns="8" Height="48" VerticalAlignment="Center">
- <Button Content="Create Database" Command="{Binding CreateDatabaseCommand}" Style="{StaticResource Action}"/>
- <Button Content="Database Details" Command="{Binding DatabaseDetailsCommand}" IsEnabled="{Binding CanOpenDatabaseDetails}" Style="{StaticResource Action}"/>
- <Button Content="Data Check" IsEnabled="False" Style="{StaticResource Action}"/>
- 
- <Button Content="New Pic Folder" IsEnabled="False" Style="{StaticResource Action}"/>
- <Button Content="Install A Mod" IsEnabled="False" Style="{StaticResource Action}"/>
- <Button Content="Clear Database" IsEnabled="False" Style="{StaticResource Action}"/>
- <Button Content="Delete Database" IsEnabled="False" Style="{StaticResource Action}"/><Button Content="Quick Fill" IsEnabled="False" Style="{StaticResource Action}"/>
- </UniformGrid>
- </Grid>
- </views:NavigationFrame.LowerBarContent>
-  </views:NavigationFrame>
- </Canvas>
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PWR.Views" FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <Style x:Key="Action" TargetType="Button" BasedOn="{StaticResource PwrMenuButton}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+                            <TextBlock Text="{Binding}" Margin="2,0"/>
+                        </Viewbox>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Canvas Width="1672" Height="941" Background="Black" ClipToBounds="True">
+        <views:NavigationFrame Canvas.Left="0" Canvas.Top="0" PageTitle="Prototype Build" ShowBack="True" BackCommand="{Binding BackCommand}" HelpText="{Binding InspectionStatus}">
+            <views:NavigationFrame.Workspace>
+                <views:EditorWorkspace Loaded="EditorWorkspace_Loaded"/>
+            </views:NavigationFrame.Workspace>
+            <views:NavigationFrame.LowerBarContent>
+                <Grid Margin="12,0">
+                    <UniformGrid Rows="1" Columns="8" Height="48" VerticalAlignment="Center">
+                        <Button Content="Create Database" Command="{Binding CreateDatabaseCommand}" Style="{StaticResource Action}"/>
+                        <Button Content="Database Details" Command="{Binding DatabaseDetailsCommand}" IsEnabled="{Binding CanOpenDatabaseDetails}" Style="{StaticResource Action}"/>
+                        <Button Content="Data Check" Click="DataCheck_Click" IsEnabled="{Binding CanOpenDatabaseDetails}" Style="{StaticResource Action}"/>
+                        <Button Content="New Pic Folder" Style="{StaticResource Action}"/>
+                        <Button Content="Install A Mod" Style="{StaticResource Action}"/>
+                        <Button Content="Clear Database" Style="{StaticResource Action}"/>
+                        <Button Content="Delete Database" Style="{StaticResource Action}"/>
+                        <Button Content="Quick Fill" Style="{StaticResource Action}"/>
+                    </UniformGrid>
+                </Grid>
+            </views:NavigationFrame.LowerBarContent>
+        </views:NavigationFrame>
+    </Canvas>
 </UserControl>

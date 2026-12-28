@@ -1,0 +1,364 @@
+﻿using PWR.Database;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.OleDb;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+
+namespace PWR.Services;
+
+public sealed record SavedGameInfo(
+    string SaveName,
+    string DatabaseFolderName,
+    string SaveFolderPath,
+    string SaveDatabasePath,
+    string RelativePathDisplay,
+    bool IsValid,
+    string ValidityHeadline,
+    bool HasRecoveryFile,
+    string RecoveryStatusText,
+    string DatabaseTitle,
+    string DatabaseLineText,
+    string GameDateLineText,
+    string CardSubtitle,
+    string LastAccessedText,
+    string PlayerSummaryText,
+    string WorkersSummaryText,
+    string CompaniesSummaryText,
+    string ActiveAreasSummaryText,
+    DateTime LastAccessedUtc);
+
+public static class LoadGameService
+{
+    private static readonly Dictionary<int, string> AreaNamesById = new()
+    {
+        [1] = "USA",
+        [2] = "Canada",
+        [3] = "Mexico",
+        [4] = "Japan",
+        [5] = "British Isles",
+        [6] = "Europe",
+        [7] = "Oceania",
+        [8] = "India",
+        [9] = "South America",
+        [10] = "Africa",
+        [11] = "Continental Asia"
+    };
+
+    public static IReadOnlyList<SavedGameInfo> DiscoverSaves(string? activeDatabasePath = null)
+    {
+        var dbRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        var gameRoot = Path.GetDirectoryName(GamePaths.Skins);
+        if (!string.IsNullOrWhiteSpace(gameRoot))
+        {
+            var defaultDbRoot = Path.Combine(gameRoot, "Databases");
+            if (Directory.Exists(defaultDbRoot))
+                dbRoots.Add(defaultDbRoot);
+        }
+
+        if (!string.IsNullOrWhiteSpace(activeDatabasePath))
+        {
+            var activeFolder = File.Exists(activeDatabasePath)
+                ? Path.GetDirectoryName(activeDatabasePath)
+                : activeDatabasePath;
+            var parent = string.IsNullOrWhiteSpace(activeFolder) ? null : Path.GetDirectoryName(activeFolder);
+            if (!string.IsNullOrWhiteSpace(parent) && Directory.Exists(parent))
+                dbRoots.Add(parent);
+        }
+
+        var results = new List<SavedGameInfo>();
+
+        foreach (var dbRoot in dbRoots)
+        {
+            foreach (var dbDir in Directory.GetDirectories(dbRoot))
+            {
+                var saveGamesDir = Path.Combine(dbDir, "SaveGames");
+                if (!Directory.Exists(saveGamesDir)) continue;
+
+                var dbFolderName = Path.GetFileName(dbDir);
+                foreach (var saveDir in Directory.GetDirectories(saveGamesDir))
+                {
+                    var saveName = Path.GetFileName(saveDir);
+                    results.Add(InspectSaveFolder(dbFolderName, saveName, saveDir));
+                }
+            }
+        }
+
+        return results
+            .OrderByDescending(s => s.LastAccessedUtc)
+            .ThenBy(s => s.SaveName, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public static SavedGameInfo InspectSaveFolder(string dbFolderName, string saveName, string saveFolderPath)
+    {
+        var mdbPath = Path.Combine(saveFolderPath, "PWRsave.mdb");
+        var relPath = $"Databases / {dbFolderName} / SaveGames / {saveName}";
+
+        var recoveryPath = GetRecoveryFilePath(saveFolderPath);
+        var hasRecovery = recoveryPath is not null;
+        var recoveryText = hasRecovery
+            ? "A recovery file is available for this save game."
+            : "There is not currently a recovery file available for this save game.";
+
+        if (!File.Exists(mdbPath))
+        {
+            var dirTime = Directory.GetLastWriteTime(saveFolderPath);
+            return new SavedGameInfo(
+                saveName,
+                dbFolderName,
+                saveFolderPath,
+                mdbPath,
+                $"The files for this game are found in {relPath}.",
+                false,
+                $"'{saveName}' is missing PWRsave.mdb and cannot be loaded.",
+                hasRecovery,
+                recoveryText,
+                dbFolderName,
+                $"Database folder: {dbFolderName}",
+                "No valid save database was found in this folder.",
+                $"{dbFolderName} • Missing PWRsave.mdb",
+                $"The folder was last modified at {dirTime:HH:mm, dddd dd MMMM yyyy}.",
+                "Player data unavailable.",
+                "Worker data unavailable.",
+                "Company data unavailable.",
+                "Active game world data unavailable.",
+                dirTime.ToUniversalTime());
+        }
+
+        var lastWrite = File.GetLastWriteTime(mdbPath);
+        var dbTitle = dbFolderName;
+        var version = "1.00";
+        var author = "PWR Dev Team";
+        var startMonth = 1;
+        var startYear = DateTime.Today.Year;
+        var activeWorkers = 0;
+        var totalWorkers = 0;
+        var activeCompanies = 0;
+        var totalCompanies = 0;
+        var activeAreas = new List<string>();
+        var valid = true;
+        string? readError = null;
+
+        try
+        {
+            var builder = new OleDbConnectionStringBuilder
+            {
+                Provider = "Microsoft.ACE.OLEDB.12.0",
+                DataSource = AccessDatabaseService.ValidateMdbPath(mdbPath)
+            };
+            builder["Mode"] = "Read";
+
+            using var conn = new OleDbConnection(builder.ConnectionString);
+            conn.Open();
+
+            var schema = InspectTables(conn);
+
+            foreach (var infoTable in new[] { "tblDatabaseInfo", "tblInfo", "tblDatabaseDetails" })
+            {
+                if (!schema.ContainsKey(infoTable)) continue;
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = $"SELECT TOP 1 * FROM [{infoTable}]";
+                using var r = cmd.ExecuteReader();
+                if (r.Read())
+                {
+                    var cols = Enumerable.Range(0, r.FieldCount)
+                        .ToDictionary(i => r.GetName(i), i => i, StringComparer.OrdinalIgnoreCase);
+
+                    if (cols.TryGetValue("DatabaseTitle", out var ti) && !r.IsDBNull(ti))
+                    {
+                        var val = AsString(r.GetValue(ti)).Trim();
+                        if (!string.IsNullOrWhiteSpace(val)) dbTitle = val;
+                    }
+                    foreach (var vCol in new[] { "Version", "DatabaseVersion", "DBVersion" })
+                    {
+                        if (cols.TryGetValue(vCol, out var vi) && !r.IsDBNull(vi))
+                        {
+                            var val = AsString(r.GetValue(vi)).Trim();
+                            if (!string.IsNullOrWhiteSpace(val)) { version = val; break; }
+                        }
+                    }
+                    foreach (var aCol in new[] { "Author", "DatabaseAuthor", "Creator" })
+                    {
+                        if (cols.TryGetValue(aCol, out var ai) && !r.IsDBNull(ai))
+                        {
+                            var val = AsString(r.GetValue(ai)).Trim();
+                            if (!string.IsNullOrWhiteSpace(val)) { author = val; break; }
+                        }
+                    }
+                    if (cols.TryGetValue("GameStartMonth", out var mi) && !r.IsDBNull(mi))
+                    {
+                        var m = AsInt(r.GetValue(mi));
+                        if (m is >= 1 and <= 12) startMonth = m;
+                    }
+                    if (cols.TryGetValue("GameStartYear", out var yi) && !r.IsDBNull(yi))
+                    {
+                        var y = AsInt(r.GetValue(yi));
+                        if (y is >= 1900 and <= 2100) startYear = y;
+                    }
+                }
+                break;
+            }
+
+            if (schema.TryGetValue("tblWorker", out var wCols))
+            {
+                totalWorkers = CountRows(conn, "SELECT COUNT(*) FROM [tblWorker]");
+                if (wCols.Contains("Active") && wCols.Contains("Deceased"))
+                    activeWorkers = CountRows(conn, "SELECT COUNT(*) FROM [tblWorker] WHERE [Active] <> 0 AND ([Deceased] = 0 OR [Deceased] IS NULL)");
+                else if (wCols.Contains("Active"))
+                    activeWorkers = CountRows(conn, "SELECT COUNT(*) FROM [tblWorker] WHERE [Active] <> 0");
+                else
+                    activeWorkers = totalWorkers;
+            }
+
+            if (schema.TryGetValue("tblCompany", out var cCols))
+            {
+                totalCompanies = CountRows(conn, "SELECT COUNT(*) FROM [tblCompany]");
+                activeCompanies = cCols.Contains("CompanyClosed")
+                    ? CountRows(conn, "SELECT COUNT(*) FROM [tblCompany] WHERE [CompanyClosed] IS NULL")
+                    : totalCompanies;
+            }
+
+            if (schema.TryGetValue("tblGameAreaStatus", out var aCols) && aCols.Contains("AreaUID") && aCols.Contains("ActiveArea"))
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT [AreaUID], [ActiveArea] FROM [tblGameAreaStatus] ORDER BY [AreaUID]";
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                {
+                    if (r.IsDBNull(0) || r.IsDBNull(1)) continue;
+                    var uid = AsInt(r.GetValue(0));
+                    if (AsBool(r.GetValue(1)) && AreaNamesById.TryGetValue(uid, out var areaName))
+                        activeAreas.Add(areaName);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            valid = false;
+            readError = ex.Message;
+        }
+
+        var startDate = new DateTime(startYear, startMonth, 1);
+        var shortDate = startDate.ToString("ddd dd MMM yyyy", CultureInfo.InvariantCulture);
+        var fullDate = startDate.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture);
+        var startMonthYear = startDate.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+
+        var areasDisplay = activeAreas.Count > 0
+            ? string.Join(", ", activeAreas)
+            : "All configured game areas";
+
+        return new SavedGameInfo(
+            saveName,
+            dbFolderName,
+            saveFolderPath,
+            mdbPath,
+            $"The files for this game are found in {relPath}.",
+            valid,
+            valid
+                ? $"'{saveName}' is a valid save game and can be continued."
+                : $"'{saveName}' could not be read: {readError}",
+            hasRecovery,
+            recoveryText,
+            dbTitle,
+            $"It is based on the {dbTitle} database, version {version}, by {author}.",
+            $"The game is currently in the afternoon of {fullDate}. It started in {startMonthYear}.",
+            $"{dbTitle} • {shortDate}",
+            $"The game was last accessed at {lastWrite:HH:mm, dddd dd MMMM yyyy}.",
+            "This is a one player game. Ready to continue.",
+            $"There are {activeWorkers:N0} workers active and {totalWorkers:N0} in total.",
+            $"There are {activeCompanies:N0} companies active and {totalCompanies:N0} in total.",
+            $"The active game world is made up of {areasDisplay}.",
+            lastWrite.ToUniversalTime());
+    }
+
+    public static string? GetRecoveryFilePath(string saveFolderPath)
+    {
+        var candidates = new[]
+        {
+            Path.Combine(saveFolderPath, "Backup", "PWRsave.mdb"),
+            Path.Combine(saveFolderPath, "Recovery", "PWRsave.mdb"),
+            Path.Combine(saveFolderPath, "PWRsave.bak")
+        };
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    public static void RenameSave(SavedGameInfo save, string newName)
+    {
+        var trimmed = newName.Trim();
+        var parent = Path.GetDirectoryName(save.SaveFolderPath)!;
+        var target = Path.Combine(parent, trimmed);
+        if (Directory.Exists(target))
+            throw new IOException($"A save named \"{trimmed}\" already exists.");
+        Directory.Move(save.SaveFolderPath, target);
+    }
+
+    public static void CopySave(SavedGameInfo save, string newName)
+    {
+        var trimmed = newName.Trim();
+        var parent = Path.GetDirectoryName(save.SaveFolderPath)!;
+        var target = Path.Combine(parent, trimmed);
+        if (Directory.Exists(target))
+            throw new IOException($"A save named \"{trimmed}\" already exists.");
+        CopyDirectory(save.SaveFolderPath, target);
+    }
+
+    public static void RestoreRecovery(SavedGameInfo save)
+    {
+        var recovery = GetRecoveryFilePath(save.SaveFolderPath)
+            ?? throw new FileNotFoundException("No recovery file exists for this save.");
+        File.Copy(recovery, save.SaveDatabasePath, overwrite: true);
+    }
+
+    public static void DeleteSave(SavedGameInfo save)
+    {
+        if (Directory.Exists(save.SaveFolderPath))
+            Directory.Delete(save.SaveFolderPath, recursive: true);
+    }
+
+    private static void CopyDirectory(string sourceDir, string destDir)
+    {
+        Directory.CreateDirectory(destDir);
+        foreach (var file in Directory.GetFiles(sourceDir))
+            File.Copy(file, Path.Combine(destDir, Path.GetFileName(file)), overwrite: true);
+        foreach (var subDir in Directory.GetDirectories(sourceDir))
+            CopyDirectory(subDir, Path.Combine(destDir, Path.GetFileName(subDir)));
+    }
+
+    private static int CountRows(OleDbConnection conn, string sql)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        var val = cmd.ExecuteScalar();
+        return val is null || val == DBNull.Value ? 0 : Convert.ToInt32(val, CultureInfo.InvariantCulture);
+    }
+
+    private static Dictionary<string, HashSet<string>> InspectTables(OleDbConnection conn)
+    {
+        var result = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        using var schema = conn.GetSchema("Tables");
+        foreach (DataRow row in schema.Rows)
+        {
+            if (!string.Equals(Convert.ToString(row["TABLE_TYPE"]), "TABLE", StringComparison.OrdinalIgnoreCase)) continue;
+            var name = Convert.ToString(row["TABLE_NAME"]) ?? "";
+            if (string.IsNullOrWhiteSpace(name)) continue;
+
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = $"SELECT * FROM [{name.Replace("]", "]]")}] WHERE 1=0";
+            using var reader = cmd.ExecuteReader(CommandBehavior.SchemaOnly);
+            var cols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < reader.FieldCount; i++)
+                cols.Add(reader.GetName(i));
+            result[name] = cols;
+        }
+        return result;
+    }
+
+    private static string AsString(object? v) => v is null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture) ?? "";
+    private static int AsInt(object? v) =>
+        v is not null && int.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Any, CultureInfo.InvariantCulture, out var n) ? n : 0;
+    private static bool AsBool(object? v) => v is bool b ? b : AsInt(v) != 0;
+}

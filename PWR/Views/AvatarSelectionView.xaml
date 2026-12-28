@@ -1,0 +1,869 @@
+﻿<UserControl x:Class="PWR.Views.AvatarSelectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#0D0E11">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Skill / Popularity Card Style -->
+        <Style x:Key="DetailCardBorder" TargetType="Border">
+            <Setter Property="Background" Value="#121419"/>
+            <Setter Property="BorderBrush" Value="#272B33"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+        </Style>
+
+        <!-- Role Pill Style -->
+        <Style x:Key="RolePillStyle" TargetType="Border">
+            <Setter Property="Background" Value="#14161B"/>
+            <Setter Property="BorderBrush" Value="#2A2E37"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+        </Style>
+
+        <!-- Footer / Secondary Dark Button -->
+        <Style x:Key="DarkActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#181A20"/>
+            <Setter Property="Foreground" Value="#E6EAF0"/>
+            <Setter Property="BorderBrush" Value="#2F343E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#232731"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#555D6E"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#121419"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Primary Crimson Button -->
+        <Style x:Key="PrimaryCrimsonButton" TargetType="Button" BasedOn="{StaticResource DarkActionButton}">
+            <Setter Property="Background" Value="#A31621"/>
+            <Setter Property="BorderBrush" Value="#D62839"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#C41E2C"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#F03E4D"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#82111A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Tab Button Style -->
+        <Style x:Key="DetailTabButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#A8B0BC"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Width" Value="128"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1E2128"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Compact Skill Row Template -->
+        <DataTemplate x:Key="SkillRowTemplate">
+            <Grid Margin="10,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{Binding Label, Mode=OneWay}"
+                           Foreground="#C8CFD9"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="12"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding Value, Mode=OneWay}"
+                           Foreground="{Binding ValueBrush, Mode=OneWay}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="12"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Right"/>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Popularity Area Card Template -->
+        <DataTemplate x:Key="PopularityAreaCardTemplate">
+            <Border Style="{StaticResource DetailCardBorder}" Margin="0,0,0,10">
+                <StackPanel>
+                    <Border Background="#181B22" BorderBrush="#272B33" BorderThickness="0,0,0,1" Padding="8,4">
+                        <TextBlock Text="{Binding AreaName, Mode=OneWay}"
+                                   Foreground="#E6B84C"
+                                   FontFamily="{StaticResource BodyFont}"
+                                   FontSize="11.5"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"/>
+                    </Border>
+                    <ItemsControl ItemsSource="{Binding Regions}" Margin="0,3,0,4">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="9,1.2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Label, Mode=OneWay}"
+                                               Foreground="#C5CCD6"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="11.2"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Value, Mode=OneWay}"
+                                               Foreground="{Binding ValueBrush, Mode=OneWay}"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="11.2"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Right"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1672" Height="941">
+            <!-- Skin Background (Status vs Blank) -->
+            <Image Width="1672" Height="941"
+                   Source="{Binding CurrentBackground}"
+                   Stretch="Fill"/>
+
+            <!-- ==================== PANEL HEADERS ==================== -->
+            <TextBlock Canvas.Left="28" Canvas.Top="34" Width="338"
+                       Text="SELECT CHARACTER"
+                       Foreground="#F0F2F5"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="17" FontWeight="Bold"
+                       TextAlignment="Center"/>
+
+            <TextBlock Canvas.Left="384" Canvas.Top="34" Width="1260"
+                       Text="WORKER PROFILE"
+                       Foreground="#F0F2F5"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="17" FontWeight="Bold"
+                       TextAlignment="Center"/>
+
+            <TextBlock Canvas.Left="384" Canvas.Top="299" Width="1260"
+                       Text="WORKER DETAILS"
+                       Foreground="#F0F2F5"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontSize="17" FontWeight="Bold"
+                       TextAlignment="Center"/>
+
+            <!-- ==================== LEFT PANEL: CHARACTER LIST ==================== -->
+            <Grid Canvas.Left="46" Canvas.Top="82" Width="302" Height="34">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="74"/>
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="#121419" BorderBrush="#2E333E" BorderThickness="1" CornerRadius="3">
+                    <TextBox x:Name="WorkerSearchBox"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Background="Transparent" Foreground="#F0F2F5" CaretBrush="#F0F2F5"
+                             BorderThickness="0" Padding="8,6" FontSize="12.5"
+                             VerticalContentAlignment="Center"/>
+                </Border>
+                <Button Grid.Column="2" Content="Search"
+                        Command="{Binding SearchCommand}"
+                        Style="{StaticResource DarkActionButton}" FontSize="12"/>
+            </Grid>
+
+            <ListBox Canvas.Left="46" Canvas.Top="126" Width="302" Height="690"
+                     ItemsSource="{Binding FilteredWorkers}"
+                     SelectedItem="{Binding SelectedWorker}"
+                     Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Margin" Value="0,0,0,7"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Card"
+                                            Background="#15171D"
+                                            BorderBrush="#272B34"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="12,9">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Card" Property="Background" Value="#1E2129"/>
+                                            <Setter TargetName="Card" Property="BorderBrush" Value="#484F5E"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Card" Property="Background" Value="#2A1419"/>
+                                            <Setter TargetName="Card" Property="BorderBrush" Value="#D62839"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name, Mode=OneWay}"
+                                       Foreground="#F2F4F8"
+                                       FontFamily="{StaticResource BodyFont}"
+                                       FontSize="13.5" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding ListSubtitle, Mode=OneWay}"
+                                       Foreground="#8F98A6"
+                                       FontFamily="{StaticResource BodyFont}"
+                                       FontSize="11.5" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock Canvas.Left="48" Canvas.Top="826" Width="298"
+                       Text="{Binding WorkerCountText, Mode=OneWay}"
+                       Foreground="#7F8796"
+                       FontFamily="{StaticResource BodyFont}"
+                       FontSize="11.5"/>
+
+            <!-- ==================== TOP RIGHT: WORKER PROFILE ==================== -->
+            <Border Canvas.Left="408" Canvas.Top="92" Width="156" Height="156"
+                    Background="#111318" ClipToBounds="True">
+                <Image Source="{Binding SelectedPortrait}" Stretch="UniformToFill"/>
+            </Border>
+
+            <StackPanel Canvas.Left="584" Canvas.Top="92" Width="690">
+                <TextBlock Text="{Binding SelectedWorker.HeadlineText, Mode=OneWay}"
+                           Foreground="#E8B949"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="18" FontWeight="Bold"
+                           TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding SelectedWorker.DisplayBio, Mode=OneWay}"
+                           Foreground="#D5DCE6"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="13" LineHeight="20"
+                           Margin="0,10,0,0"
+                           TextWrapping="Wrap"
+                           MaxHeight="120"
+                           TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+
+            <!-- Quick Profile Metadata (Right Column) -->
+            <Grid Canvas.Left="1312" Canvas.Top="92" Width="312">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="96"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                    <RowDefinition Height="26"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Role:" Foreground="#8A92A0" FontSize="12.5"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedWorker.PrimaryRoleLabel, Mode=OneWay}" Foreground="#F0F2F5" FontSize="12.5" FontWeight="SemiBold"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Build:" Foreground="#8A92A0" FontSize="12.5"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedWorker.BuildText, Mode=OneWay}" Foreground="#F0F2F5" FontSize="12.5" FontWeight="SemiBold"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Style:" Foreground="#8A92A0" FontSize="12.5"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedWorker.Style, Mode=OneWay}" Foreground="#F0F2F5" FontSize="12.5" FontWeight="SemiBold"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Experience:" Foreground="#8A92A0" FontSize="12.5"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedWorker.ExperienceText, Mode=OneWay}" Foreground="#F0F2F5" FontSize="12.5" FontWeight="SemiBold"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Based In:" Foreground="#8A92A0" FontSize="12.5"/>
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedWorker.BasedIn, Mode=OneWay}" Foreground="#F0F2F5" FontSize="12.5" FontWeight="SemiBold"/>
+
+                <TextBlock Grid.Row="5" Grid.Column="0" Text="Personality:" Foreground="#8A92A0" FontSize="12.5"/>
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedWorker.Personality, Mode=OneWay}" Foreground="#F0F2F5" FontSize="12.5" FontWeight="SemiBold"/>
+            </Grid>
+
+            <!-- ==================== WORKER DETAILS TAB BAR ==================== -->
+            <Border Canvas.Left="402" Canvas.Top="342" Width="1224" Height="34"
+                    Background="#14161B" BorderBrush="#262A33" BorderThickness="0,0,0,1">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Status" Command="{Binding SelectStatusTabCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource DetailTabButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsStatusTab}" Value="True">
+                                        <Setter Property="Foreground" Value="#E8B949"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                        <Setter Property="Background" Value="#1E181B"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="Skills" Command="{Binding SelectSkillsTabCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource DetailTabButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSkillsTab}" Value="True">
+                                        <Setter Property="Foreground" Value="#E8B949"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                        <Setter Property="Background" Value="#1E181B"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="Popularity" Command="{Binding SelectPopularityTabCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource DetailTabButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPopularityTab}" Value="True">
+                                        <Setter Property="Foreground" Value="#E8B949"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                        <Setter Property="Background" Value="#1E181B"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="Attributes" Command="{Binding SelectAttributesTabCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource DetailTabButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsAttributesTab}" Value="True">
+                                        <Setter Property="Foreground" Value="#E8B949"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                        <Setter Property="Background" Value="#1E181B"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- ==================== TAB 1: STATUS ==================== -->
+            <Canvas Visibility="{Binding IsStatusTab, Converter={StaticResource BoolToVis}}">
+                <TextBlock Canvas.Left="406" Canvas.Top="392" Text="ACTIVE WORKING AREAS (11)"
+                           Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold"/>
+
+                <!-- 11 Full-Color Flag Overlays directly over the grayscale flags -->
+                <Image Canvas.Left="406" Canvas.Top="416" Width="92" Height="46" Source="{Binding FlagUsaImage}"
+                       Visibility="{Binding SelectedWorker.ActiveUsa, Converter={StaticResource BoolToVis}}"/>
+                <Image Canvas.Left="510" Canvas.Top="416" Width="92" Height="46" Source="{Binding FlagCanadaImage}"
+                       Visibility="{Binding SelectedWorker.ActiveCanada, Converter={StaticResource BoolToVis}}"/>
+                <Image Canvas.Left="614" Canvas.Top="416" Width="92" Height="46" Source="{Binding FlagMexicoImage}"
+                       Visibility="{Binding SelectedWorker.ActiveMexico, Converter={StaticResource BoolToVis}}"/>
+                <Image Canvas.Left="718" Canvas.Top="416" Width="92" Height="46" Source="{Binding FlagBritishIslesImage}"
+                       Visibility="{Binding SelectedWorker.ActiveBritishIsles, Converter={StaticResource BoolToVis}}"/>
+
+                <Image Canvas.Left="406" Canvas.Top="471" Width="92" Height="46" Source="{Binding FlagJapanImage}"
+                       Visibility="{Binding SelectedWorker.ActiveJapan, Converter={StaticResource BoolToVis}}"/>
+                <Image Canvas.Left="510" Canvas.Top="471" Width="92" Height="46" Source="{Binding FlagEuropeImage}"
+                       Visibility="{Binding SelectedWorker.ActiveEurope, Converter={StaticResource BoolToVis}}"/>
+                <Image Canvas.Left="614" Canvas.Top="471" Width="92" Height="46" Source="{Binding FlagOceaniaImage}"
+                       Visibility="{Binding SelectedWorker.ActiveOceania, Converter={StaticResource BoolToVis}}"/>
+                <Image Canvas.Left="718" Canvas.Top="471" Width="92" Height="46" Source="{Binding FlagIndiaImage}"
+                       Visibility="{Binding SelectedWorker.ActiveIndia, Converter={StaticResource BoolToVis}}"/>
+
+                <Image Canvas.Left="406" Canvas.Top="528" Width="92" Height="46" Source="{Binding FlagSouthAmericaImage}"
+                       Visibility="{Binding SelectedWorker.ActiveSouthAmerica, Converter={StaticResource BoolToVis}}"/>
+                <Image Canvas.Left="510" Canvas.Top="528" Width="92" Height="46" Source="{Binding FlagAfricaImage}"
+                       Visibility="{Binding SelectedWorker.ActiveAfrica, Converter={StaticResource BoolToVis}}"/>
+                <Image Canvas.Left="614" Canvas.Top="528" Width="92" Height="46" Source="{Binding FlagContinentalAsiaImage}"
+                       Visibility="{Binding SelectedWorker.ActiveContinentalAsia, Converter={StaticResource BoolToVis}}"/>
+
+                <!-- Worker Roles -->
+                <TextBlock Canvas.Left="406" Canvas.Top="602" Text="WORKER ROLES"
+                           Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold"/>
+
+                <UniformGrid Canvas.Left="406" Canvas.Top="624" Width="408" Columns="4">
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RolePillStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsWrestler}" Value="True">
+                                        <Setter Property="Background" Value="#6E111B"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="WRESTLER" Foreground="#E6EAF0" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RolePillStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsOccasional}" Value="True">
+                                        <Setter Property="Background" Value="#6E111B"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="OCCASIONAL" Foreground="#E6EAF0" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RolePillStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsManager}" Value="True">
+                                        <Setter Property="Background" Value="#6E111B"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="MANAGER" Foreground="#E6EAF0" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RolePillStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsReferee}" Value="True">
+                                        <Setter Property="Background" Value="#6E111B"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="REFEREE" Foreground="#E6EAF0" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RolePillStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsPlayByPlay}" Value="True">
+                                        <Setter Property="Background" Value="#6E111B"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="PLAY-BY-PLAY" Foreground="#E6EAF0" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RolePillStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsColour}" Value="True">
+                                        <Setter Property="Background" Value="#6E111B"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="COLOUR" Foreground="#E6EAF0" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RolePillStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsPersonality}" Value="True">
+                                        <Setter Property="Background" Value="#6E111B"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="PERSONALITY" Foreground="#E6EAF0" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource RolePillStyle}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsRoadAgent}" Value="True">
+                                        <Setter Property="Background" Value="#6E111B"/>
+                                        <Setter Property="BorderBrush" Value="#D62839"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="ROAD AGENT" Foreground="#E6EAF0" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Booking Reputation / Booking Skill -->
+                <Grid Canvas.Left="406" Canvas.Top="724" Width="400">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource DetailCardBorder}" Padding="14,10">
+                        <StackPanel>
+                            <TextBlock Text="BOOKING REPUTATION" Foreground="#8A92A0" FontSize="10.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedWorker.BookingReputation, Mode=OneWay}"
+                                       Foreground="#5BC0F8" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource DetailCardBorder}" Padding="14,10">
+                        <StackPanel>
+                            <TextBlock Text="BOOKING SKILL" Foreground="#8A92A0" FontSize="10.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedWorker.BookingSkill, Mode=OneWay}"
+                                       Foreground="#5BC0F8" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Middle Column: Availability / Employment / Honours -->
+                <StackPanel Canvas.Left="854" Canvas.Top="392" Width="378">
+                    <TextBlock Text="AVAILABILITY" Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <Border Style="{StaticResource DetailCardBorder}" Padding="14,12" Margin="0,0,0,18">
+                        <TextBlock Text="{Binding SelectedWorker.AvailabilityText, Mode=OneWay}"
+                                   Foreground="#E6EAF0" FontSize="13" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <TextBlock Text="EMPLOYMENT STATUS" Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <Border Style="{StaticResource DetailCardBorder}" Padding="14,12" Margin="0,0,0,18">
+                        <TextBlock Text="{Binding SelectedWorker.EmploymentStatusText, Mode=OneWay}"
+                                   Foreground="#E6EAF0" FontSize="13" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <TextBlock Text="CURRENT HONOURS" Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <Border Style="{StaticResource DetailCardBorder}" Padding="14,12">
+                        <TextBlock Text="{Binding SelectedWorker.HonoursText, Mode=OneWay}"
+                                   Foreground="#E8B949" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Right Column: Avatar Access / Password -->
+                <StackPanel Canvas.Left="1272" Canvas.Top="392" Width="350">
+                    <TextBlock Text="AVATAR ACCESS" Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBlock Text="Password (optional)" Foreground="#E6EAF0" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <Border Background="#121419" BorderBrush="#2E333E" BorderThickness="1" CornerRadius="3" Height="36">
+                        <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="Transparent" Foreground="#F0F2F5" CaretBrush="#F0F2F5"
+                                 BorderThickness="0" Padding="10,7" FontSize="13"
+                                 VerticalContentAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Optional password for multiplayer saves. Leave blank for single-player games."
+                               Foreground="#8A92A0" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Canvas>
+
+            <!-- ==================== TAB 2: SKILLS & HEALTH ==================== -->
+            <Grid Canvas.Left="402" Canvas.Top="388" Width="1224" Height="462"
+                  Visibility="{Binding IsSkillsTab, Converter={StaticResource BoolToVis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="262"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="262"/>
+                    <ColumnDefinition Width="244"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Col 1: Primary & Mental + Performance + Track Progress -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="34"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource DetailCardBorder}">
+                        <StackPanel>
+                            <Border Background="#181B22" BorderBrush="#272B33" BorderThickness="0,0,0,1" Padding="8,5">
+                                <TextBlock Text="Primary &amp; Mental" Foreground="#E6B84C" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding PrimaryMentalSkills}"
+                                          ItemTemplate="{StaticResource SkillRowTemplate}"
+                                          Margin="0,4,0,6"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource DetailCardBorder}">
+                        <StackPanel>
+                            <Border Background="#181B22" BorderBrush="#272B33" BorderThickness="0,0,0,1" Padding="8,5">
+                                <TextBlock Text="Performance" Foreground="#E6B84C" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding PerformanceSkills}"
+                                          ItemTemplate="{StaticResource SkillRowTemplate}"
+                                          Margin="0,4,0,6"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Grid.Row="4" Content="Track Progress"
+                            Command="{Binding TrackProgressCommand}"
+                            Style="{StaticResource DarkActionButton}"/>
+                </Grid>
+
+                <!-- Col 2: Fundamental & Physical + Other + Compare -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="34"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource DetailCardBorder}">
+                        <StackPanel>
+                            <Border Background="#181B22" BorderBrush="#272B33" BorderThickness="0,0,0,1" Padding="8,5">
+                                <TextBlock Text="Fundamental &amp; Physical" Foreground="#E6B84C" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding FundamentalPhysicalSkills}"
+                                          ItemTemplate="{StaticResource SkillRowTemplate}"
+                                          Margin="0,4,0,6"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource DetailCardBorder}">
+                        <StackPanel>
+                            <Border Background="#181B22" BorderBrush="#272B33" BorderThickness="0,0,0,1" Padding="8,5">
+                                <TextBlock Text="Other" Foreground="#E6B84C" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding OtherSkills}"
+                                          ItemTemplate="{StaticResource SkillRowTemplate}"
+                                          Margin="0,4,0,6"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Grid.Row="4" Content="Compare"
+                            Command="{Binding CompareCommand}"
+                            Style="{StaticResource DarkActionButton}"/>
+                </Grid>
+
+                <!-- Col 3: 4-Layer Body Health Silhouette (240x440 RGBA parts) -->
+                <Grid Grid.Column="3" Width="220" Height="404"
+                      HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Source="{Binding LegsHealthImage}" Stretch="Uniform"/>
+                    <Image Source="{Binding BodyHealthImage}" Stretch="Uniform"/>
+                    <Image Source="{Binding ArmsHealthImage}" Stretch="Uniform"/>
+                    <Image Source="{Binding HeadHealthImage}" Stretch="Uniform"/>
+                </Grid>
+
+                <!-- Col 4: Physical Condition & Health + Summary + Fatigue + Injuries -->
+                <Grid Grid.Column="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="34"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="PHYSICAL CONDITION &amp; HEALTH"
+                               Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,8"/>
+
+                    <!-- 2x2 Condition Cards -->
+                    <UniformGrid Grid.Row="1" Columns="2" Margin="0,0,0,14">
+                        <Border Style="{StaticResource DetailCardBorder}" Margin="0,0,8,8" Height="34">
+                            <Grid>
+                                <Border Width="4" HorizontalAlignment="Left" Background="{Binding HeadConditionBrush}" CornerRadius="2,0,0,2"/>
+                                <TextBlock Text="HEAD" Foreground="#E6EAF0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBlock Text="{Binding HeadConditionText, Mode=OneWay}" Foreground="{Binding HeadConditionBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource DetailCardBorder}" Margin="0,0,0,8" Height="34">
+                            <Grid>
+                                <Border Width="4" HorizontalAlignment="Left" Background="{Binding BodyConditionBrush}" CornerRadius="2,0,0,2"/>
+                                <TextBlock Text="BODY" Foreground="#E6EAF0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBlock Text="{Binding BodyConditionText, Mode=OneWay}" Foreground="{Binding BodyConditionBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource DetailCardBorder}" Margin="0,0,8,0" Height="34">
+                            <Grid>
+                                <Border Width="4" HorizontalAlignment="Left" Background="{Binding ArmsConditionBrush}" CornerRadius="2,0,0,2"/>
+                                <TextBlock Text="ARMS" Foreground="#E6EAF0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBlock Text="{Binding ArmsConditionText, Mode=OneWay}" Foreground="{Binding ArmsConditionBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource DetailCardBorder}" Height="34">
+                            <Grid>
+                                <Border Width="4" HorizontalAlignment="Left" Background="{Binding LegsConditionBrush}" CornerRadius="2,0,0,2"/>
+                                <TextBlock Text="LEGS" Foreground="#E6EAF0" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBlock Text="{Binding LegsConditionText, Mode=OneWay}" Foreground="{Binding LegsConditionBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+                            </Grid>
+                        </Border>
+                    </UniformGrid>
+
+                    <!-- Health Summary -->
+                    <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                        <TextBlock Text="HEALTH SUMMARY" Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <Border Style="{StaticResource DetailCardBorder}" Padding="12,10">
+                            <TextBlock Text="{Binding HealthSummaryText, Mode=OneWay}"
+                                       Foreground="#D5DCE6" FontSize="12.2" LineHeight="18" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Fatigue -->
+                    <StackPanel Grid.Row="3" Margin="0,0,0,12">
+                        <TextBlock Text="FATIGUE" Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <Border Style="{StaticResource DetailCardBorder}" Padding="12,10">
+                            <TextBlock Text="{Binding FatigueText, Mode=OneWay}"
+                                       Foreground="#D5DCE6" FontSize="12.2" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Current Injuries -->
+                    <StackPanel Grid.Row="4" Margin="0,0,0,10">
+                        <TextBlock Text="CURRENT INJURIES" Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <Border Style="{StaticResource DetailCardBorder}" Padding="12,10">
+                            <TextBlock Text="{Binding CurrentInjuriesText, Mode=OneWay}"
+                                       Foreground="#D5DCE6" FontSize="12.2" TextWrapping="Wrap"/>
+                        </Border>
+                    </StackPanel>
+
+                    <Button Grid.Row="6" Content="View Injury History"
+                            Command="{Binding ViewInjuryHistoryCommand}"
+                            Style="{StaticResource DarkActionButton}"/>
+                </Grid>
+            </Grid>
+
+            <!-- ==================== TAB 3: POPULARITY (4 COLUMNS, 11 AREAS, 72 REGIONS) ==================== -->
+            <Grid Canvas.Left="402" Canvas.Top="388" Width="1224" Height="466"
+                  Visibility="{Binding IsPopularityTab, Converter={StaticResource BoolToVis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <ItemsControl Grid.Column="0" ItemsSource="{Binding PopCol1Areas}" ItemTemplate="{StaticResource PopularityAreaCardTemplate}"/>
+                <ItemsControl Grid.Column="2" ItemsSource="{Binding PopCol2Areas}" ItemTemplate="{StaticResource PopularityAreaCardTemplate}"/>
+                <ItemsControl Grid.Column="4" ItemsSource="{Binding PopCol3Areas}" ItemTemplate="{StaticResource PopularityAreaCardTemplate}"/>
+                <ItemsControl Grid.Column="6" ItemsSource="{Binding PopCol4Areas}" ItemTemplate="{StaticResource PopularityAreaCardTemplate}"/>
+            </Grid>
+
+            <!-- ==================== TAB 4: ATTRIBUTES ==================== -->
+            <Border Canvas.Left="402" Canvas.Top="388" Width="1224" Height="462"
+                    Style="{StaticResource DetailCardBorder}" Padding="18"
+                    Visibility="{Binding IsAttributesTab, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <TextBlock Text="No visible attributes recorded for this worker."
+                               Foreground="#8A92A0" FontSize="13.5"
+                               HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasAttributes}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding SelectedAttributes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#191C23" BorderBrush="#313745" BorderThickness="1"
+                                            CornerRadius="4" Padding="14,8" Margin="0,0,10,10">
+                                        <TextBlock Text="{Binding Mode=OneWay}"
+                                                   Foreground="#E8B949" FontSize="13" FontWeight="SemiBold"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- ==================== BOTTOM FOOTER BAR ==================== -->
+            <Button Canvas.Left="28" Canvas.Top="876" Width="122" Height="40"
+                    Content="Search" Command="{Binding SearchCommand}"
+                    Style="{StaticResource DarkActionButton}"/>
+
+            <Button Canvas.Left="162" Canvas.Top="876" Width="148" Height="40"
+                    Content="{Binding AvatarsToggleButtonText, Mode=OneWay}"
+                    Command="{Binding ToggleAvatarsOnlyCommand}"
+                    Style="{StaticResource DarkActionButton}"/>
+
+            <Button Canvas.Left="322" Canvas.Top="876" Width="140" Height="40"
+                    Content="Preferences" Command="{Binding PreferencesCommand}"
+                    Style="{StaticResource DarkActionButton}"/>
+
+            <Button Canvas.Left="1264" Canvas.Top="876" Width="132" Height="40"
+                    Content="Back" Command="{Binding BackCommand}"
+                    Style="{StaticResource DarkActionButton}"/>
+
+            <Button Canvas.Left="1406" Canvas.Top="876" Width="238" Height="40"
+                    Content="Play As This Character" Command="{Binding PlayAsCharacterCommand}"
+                    Style="{StaticResource PrimaryCrimsonButton}"/>
+        </Canvas>
+    </Viewbox>
+</UserControl>

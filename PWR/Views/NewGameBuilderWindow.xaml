@@ -1,0 +1,131 @@
+﻿<Window x:Class="PWR.Views.NewGameBuilderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="clr-namespace:PWR.Services"
+        Width="760"
+        Height="520"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        FontFamily="{StaticResource BodyFont}">
+    <Canvas Width="760" Height="520" ClipToBounds="True">
+        <Image Source="{x:Static services:SkinAssets.NewGameBuilderBackground}"
+               Width="760"
+               Height="520"
+               Stretch="Fill"
+               IsHitTestVisible="False"/>
+
+        <!-- Drag Header -->
+        <Border Canvas.Left="0" Canvas.Top="0" Width="760" Height="96" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown"/>
+
+        <!-- Header Title -->
+        <TextBlock x:Name="HeaderTitleText"
+                   Canvas.Left="28"
+                   Canvas.Top="115"
+                   Width="704"
+                   Height="36"
+                   Text="BUILDING NEW GAME WORLD"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Foreground="#F5F5F8"
+                   TextAlignment="Center"
+                   Padding="0,6,0,0"/>
+
+        <!-- Building Progress Section (above the baked-in hammer/wrench icon) -->
+        <StackPanel x:Name="BuildingPanel" Canvas.Left="54" Canvas.Top="174" Width="652">
+            <Grid Margin="0,0,0,10">
+                <TextBlock x:Name="PhaseTitleText"
+                           Text="Initializing World Database..."
+                           Foreground="#F5F5F8"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Left"/>
+                <TextBlock x:Name="PercentText"
+                           Text="0%"
+                           Foreground="#DF1623"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Right"/>
+            </Grid>
+
+            <Border Height="22"
+                    Background="#0B0C10"
+                    BorderBrush="#2C2F3A"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="1">
+                <Border x:Name="ProgressFill"
+                        HorizontalAlignment="Left"
+                        Width="0"
+                        Background="#DF1623"
+                        CornerRadius="3"/>
+            </Border>
+
+            <TextBlock x:Name="CurrentStepText"
+                       Text="Current Step: Preparing save directory..."
+                       Foreground="#B6BAC8"
+                       FontSize="13.5"
+                       Margin="0,12,0,0"
+                       TextTrimming="CharacterEllipsis"/>
+
+            <Border Height="1" Background="#252833" Margin="0,18,0,0"/>
+        </StackPanel>
+
+        <!-- Creation Complete Overlay (shown at 100%) -->
+        <StackPanel x:Name="CompletePanel"
+                    Canvas.Left="54"
+                    Canvas.Top="178"
+                    Width="652"
+                    Visibility="Collapsed">
+            <TextBlock Text="Creation Complete"
+                       Foreground="#F5F5F8"
+                       FontSize="19"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"/>
+            <TextBlock x:Name="CompleteSummaryText"
+                       Foreground="#B6BAC8"
+                       FontSize="13"
+                       HorizontalAlignment="Center"
+                       Margin="0,6,0,14"/>
+            <ComboBox x:Name="PlayerCountCombo"
+                      Width="260"
+                      Height="34"
+                      FontSize="13.5"
+                      HorizontalAlignment="Center"
+                      SelectedIndex="0">
+                <ComboBoxItem Content="1 Player Game" Tag="1"/>
+                <ComboBoxItem Content="2 Player Game" Tag="2"/>
+                <ComboBoxItem Content="3 Player Game" Tag="3"/>
+                <ComboBoxItem Content="4 Player Game" Tag="4"/>
+            </ComboBox>
+        </StackPanel>
+
+        <!-- Footer Status / Continue Button -->
+        <TextBlock x:Name="FooterStatusText"
+                   Canvas.Left="36"
+                   Canvas.Top="466"
+                   Width="688"
+                   Text="Please wait — inactive areas are being removed and your new save file is being prepared."
+                   Foreground="#8F93A2"
+                   FontSize="13"
+                   TextAlignment="Center"/>
+
+        <Button x:Name="ContinueButton"
+                Canvas.Left="280"
+                Canvas.Top="456"
+                Width="200"
+                Height="40"
+                Content="Continue"
+                FontSize="14"
+                FontWeight="SemiBold"
+                Background="#B71C24"
+                BorderBrush="#DF2E38"
+                Style="{StaticResource PwrBoxButton}"
+                Visibility="Collapsed"
+                Click="Continue_Click"/>
+    </Canvas>
+</Window>
