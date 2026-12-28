@@ -788,14 +788,14 @@ public sealed class MainViewModel : ViewModelBase
             {
                 CurrentPage = new AvatarSelectionViewModel(
                     session,
-                    (selectedAvatar, password) =>
+                    onBack: () => CurrentPage = _home,
+                    onAvatarChosen: (chosenSession, selectedAvatar, password) =>
                     {
                         CurrentPage = new MenuPageViewModel(
                             $"COMPANY SELECTION — {selectedAvatar.Name}",
-                            $"Playing as {selectedAvatar.Name} in save \"{session.SaveName}\". Starting Company Selection is next.",
+                            $"Playing as {selectedAvatar.Name} in save \"{chosenSession.SaveName}\". Starting Company Selection is next.",
                             HomeCommand);
-                    },
-                    () => CurrentPage = _home);
+                    });
             }
             catch (Exception ex)
             {

@@ -112,7 +112,10 @@ namespace PWR.ViewModels
 
         public ObservableCollection<string> SelectedAttributes { get; } = new();
 
-        public ICommand SelectTabCommand { get; }
+        public ICommand SelectStatusTabCommand { get; }
+        public ICommand SelectSkillsTabCommand { get; }
+        public ICommand SelectPopularityTabCommand { get; }
+        public ICommand SelectAttributesTabCommand { get; }
         public ICommand ToggleAvatarsOnlyCommand { get; }
         public ICommand SearchCommand { get; }
         public ICommand PreferencesCommand { get; }
@@ -131,17 +134,17 @@ namespace PWR.ViewModels
             _onBack = onBack;
             _onAvatarChosen = onAvatarChosen;
 
-            _allWorkers = AvatarSelectionService.LoadWorkers(session.SaveMdbPath, session.DatabaseFolderName);
+            var databaseFolderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(session.SourceDatabaseFolder));
+            _allWorkers = AvatarSelectionService.LoadWorkers(session.SaveDatabasePath, databaseFolderName);
 
             // If DB has no flagged user characters, automatically show all workers
             if (!_allWorkers.Any(w => w.IsUserCharacter))
                 _avatarsOnly = false;
 
-            SelectTabCommand = new RelayCommand(param =>
-            {
-                if (param is string tab && !string.IsNullOrWhiteSpace(tab))
-                    ActiveTab = tab;
-            });
+            SelectStatusTabCommand = new RelayCommand(() => ActiveTab = "Status");
+            SelectSkillsTabCommand = new RelayCommand(() => ActiveTab = "Skills");
+            SelectPopularityTabCommand = new RelayCommand(() => ActiveTab = "Popularity");
+            SelectAttributesTabCommand = new RelayCommand(() => ActiveTab = "Attributes");
 
             ToggleAvatarsOnlyCommand = new RelayCommand(() =>
             {
@@ -542,7 +545,7 @@ namespace PWR.ViewModels
         private static ImageSource? LoadPortrait(string? path)
         {
             if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-                return SkinAssets.LogoImage;
+                return SkinAssets.Placeholder;
 
             try
             {
@@ -556,7 +559,7 @@ namespace PWR.ViewModels
             }
             catch
             {
-                return SkinAssets.LogoImage;
+                return SkinAssets.Placeholder;
             }
         }
 
