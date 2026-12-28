@@ -726,7 +726,7 @@ public sealed class MainViewModel : ViewModelBase
                 var loadPage = CurrentPage;
                 try
                 {
-                    var snapshot = InsiderNewsService.Load(selectedSave.SaveDatabasePath);
+                    var snapshot = InsiderNewsService.Load(selectedSave.SaveDatabasePath, selectedSave.DatabaseFolderName);
                     CurrentPage = new GameShellViewModel(selectedSave.SaveName, snapshot,
                         () => CurrentPage = loadPage, loadedSave: selectedSave);
                 }
@@ -809,7 +809,8 @@ public sealed class MainViewModel : ViewModelBase
                                 {
                                     try
                                     {
-                                        var snapshot = InsiderNewsService.Load(chosenSession.SaveDatabasePath);
+                                        var snapshot = InsiderNewsService.Load(chosenSession.SaveDatabasePath,
+                                            System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(chosenSession.SourceDatabaseFolder)));
                                         CurrentPage = new GameShellViewModel(chosenSession.SaveName, snapshot,
                                             () => CurrentPage = companyPage, session: chosenSession,
                                             avatar: selectedAvatar, startingChoice: companyPage.PendingChoice);

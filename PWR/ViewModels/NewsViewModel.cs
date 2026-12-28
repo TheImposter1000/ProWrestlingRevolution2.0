@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using PWR.Services;
 using PWR.Views;
 
@@ -28,7 +26,8 @@ public class NewsViewModel : ViewModelBase
             OnPropertyChanged(nameof(ShowPortraitPlaceholder));
         }
     }
-    public bool CanOpenProfile => _avatar is not null && SelectedStory?.PortraitName == _avatar.Name.ToUpperInvariant();
+    public bool CanOpenProfile => SelectedStory?.FeaturedWorker is not null ||
+        (_avatar is not null && SelectedStory?.PortraitName == _avatar.Name.ToUpperInvariant());
     public bool ShowPortraitPlaceholder => SelectedStory?.Portrait is null;
     public ICommand SelectNewsCommand { get; }
     public ICommand OpenProfileCommand { get; }
@@ -44,7 +43,7 @@ public class NewsViewModel : ViewModelBase
                 Body = stories[0].Body + $"\n\nYour selected character is {avatar.Name}. Click the portrait to view their recorded profile.",
                 PortraitName = avatar.Name.ToUpperInvariant(),
                 Caption = avatar.PrimaryCompany.ToUpperInvariant(),
-                Portrait = LoadPortrait(avatar.PictureFullPath)
+                Portrait = InsiderNewsService.LoadPortrait(avatar.PictureFullPath)
             };
         }
         Headlines = stories.Select((story, index) => story with { Number = index + 1 }).ToArray();
@@ -53,25 +52,17 @@ public class NewsViewModel : ViewModelBase
         SelectNewsCommand = new RelayCommand(() => SelectedStory = Headlines.FirstOrDefault());
         OpenProfileCommand = new RelayCommand(() =>
         {
+            if (SelectedStory?.FeaturedWorker is { } worker)
+            {
+                PwrMessageBox.ShowMessage(worker.ProfileText, worker.Name);
+                return;
+            }
             if (!CanOpenProfile || _avatar is null) return;
             PwrMessageBox.ShowMessage(_avatar.ListSubtitle + "\n\n" + _avatar.Bio, _avatar.Name);
         });
     }
 
-    private static ImageSource? LoadPortrait(string file)
-    {
-        if (string.IsNullOrWhiteSpace(file) || !File.Exists(file)) return null;
-        try
-        {
-            using var stream = File.OpenRead(file);
-            var image = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            image.Freeze();
-            return image;
-        }
-        catch (IOException) { return null; }
-        catch (NotSupportedException) { return null; }
-        catch (FileFormatException) { return null; }
-    }
+
 }
 
 /// <summary>Reusable gameplay frame. The first available content page is PWR Insider.

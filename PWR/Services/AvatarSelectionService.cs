@@ -469,7 +469,7 @@ namespace PWR.Services
             return fallback;
         }
 
-        private static string ResolveWorkerPicturePath(string pictureName, string dbFolder)
+        internal static string ResolveWorkerPicturePath(string pictureName, string dbFolder)
         {
             if (string.IsNullOrWhiteSpace(pictureName))
                 return string.Empty;
