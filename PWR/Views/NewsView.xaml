@@ -69,22 +69,16 @@
         <!-- Featured story -->
         <TextBlock Canvas.Left="35" Canvas.Top="133" Text="FEATURED STORY" Style="{StaticResource InsiderHeading}"/>
         <Button Canvas.Left="35" Canvas.Top="179" Width="155" Height="155" Style="{StaticResource InsiderHotspot}"
-                Command="{Binding OpenProfileCommand}" IsEnabled="{Binding CanOpenProfile}" ToolTip="View recorded worker profile">
+                Command="{Binding OpenProfileCommand}" IsEnabled="{Binding CanOpenProfile}" ToolTip="View worker profile">
             <Grid ClipToBounds="True">
-                <Image Source="{Binding SelectedStory.Portrait}" Stretch="UniformToFill" Margin="2"/>
+                <Image Source="{Binding StoryImage}" Stretch="UniformToFill" Margin="2"/>
                 <Canvas Visibility="{Binding ShowPortraitPlaceholder, Converter={StaticResource BoolToVisibility}}">
                     <Ellipse Canvas.Left="53" Canvas.Top="31" Width="50" Height="50" Fill="#4B4C4F"/>
                     <Border Canvas.Left="31" Canvas.Top="84" Width="93" Height="43"
                             CornerRadius="46,46,0,0" Background="#4B4C4F"/>
                 </Canvas>
-                <Border VerticalAlignment="Bottom" Height="27" Background="#B0111213" Margin="1">
-                    <TextBlock Text="{Binding SelectedStory.PortraitName}" Foreground="#BCBCC0" FontSize="11"
-                               TextAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                </Border>
             </Grid>
         </Button>
-        <TextBlock Canvas.Left="35" Canvas.Top="342" Width="155" Text="{Binding SelectedStory.Caption}" FontSize="11"
-                   TextAlignment="Center" Foreground="#BCBCC0" TextTrimming="CharacterEllipsis"/>
         <TextBlock Canvas.Left="210" Canvas.Top="177" Width="460" Text="{Binding SelectedStory.Title}" FontSize="16"
                    FontWeight="Bold" Foreground="#EBC75C" TextWrapping="Wrap"/>
         <ScrollViewer Canvas.Left="210" Canvas.Top="207" Width="460" Height="240" HorizontalScrollBarVisibility="Disabled"

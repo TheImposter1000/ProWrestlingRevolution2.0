@@ -10,7 +10,6 @@ namespace PWR.ViewModels;
 
 public class NewsViewModel : ViewModelBase
 {
-    private readonly AvatarWorkerData? _avatar;
     private InsiderStory? _selectedStory;
     public ImageSource? WebsiteBackground => SkinAssets.InsiderWebsiteBackground;
     public IReadOnlyList<InsiderStory> Headlines { get; }
@@ -23,30 +22,19 @@ public class NewsViewModel : ViewModelBase
         {
             if (!Set(ref _selectedStory, value)) return;
             OnPropertyChanged(nameof(CanOpenProfile));
+            OnPropertyChanged(nameof(StoryImage));
             OnPropertyChanged(nameof(ShowPortraitPlaceholder));
         }
     }
-    public bool CanOpenProfile => SelectedStory?.FeaturedWorker is not null ||
-        (_avatar is not null && SelectedStory?.PortraitName == _avatar.Name.ToUpperInvariant());
-    public bool ShowPortraitPlaceholder => SelectedStory?.Portrait is null;
+    public bool CanOpenProfile => SelectedStory?.FeaturedWorker is not null;
+    public ImageSource? StoryImage => SelectedStory?.Portrait ?? SkinAssets.Placeholder;
+    public bool ShowPortraitPlaceholder => StoryImage is null;
     public ICommand SelectNewsCommand { get; }
     public ICommand OpenProfileCommand { get; }
 
-    public NewsViewModel(InsiderSnapshot snapshot, AvatarWorkerData? avatar = null)
+    public NewsViewModel(InsiderSnapshot snapshot)
     {
-        _avatar = avatar;
-        var stories = snapshot.Stories.ToArray();
-        if (avatar is not null && stories.Length > 0)
-        {
-            stories[0] = stories[0] with
-            {
-                Body = stories[0].Body + $"\n\nYour selected character is {avatar.Name}. Click the portrait to view their recorded profile.",
-                PortraitName = avatar.Name.ToUpperInvariant(),
-                Caption = avatar.PrimaryCompany.ToUpperInvariant(),
-                Portrait = InsiderNewsService.LoadPortrait(avatar.PictureFullPath)
-            };
-        }
-        Headlines = stories.Select((story, index) => story with { Number = index + 1 }).ToArray();
+        Headlines = snapshot.Stories.Select((story, index) => story with { Number = index + 1 }).ToArray();
         Results = snapshot.Results;
         SelectedStory = Headlines.FirstOrDefault();
         SelectNewsCommand = new RelayCommand(() => SelectedStory = Headlines.FirstOrDefault());
@@ -55,10 +43,7 @@ public class NewsViewModel : ViewModelBase
             if (SelectedStory?.FeaturedWorker is { } worker)
             {
                 PwrMessageBox.ShowMessage(worker.ProfileText, worker.Name);
-                return;
             }
-            if (!CanOpenProfile || _avatar is null) return;
-            PwrMessageBox.ShowMessage(_avatar.ListSubtitle + "\n\n" + _avatar.Bio, _avatar.Name);
         });
     }
 
@@ -94,7 +79,7 @@ public class GameShellViewModel : ViewModelBase
         LoadedSave = loadedSave;
         Avatar = avatar;
         StartingChoice = startingChoice;
-        News = new NewsViewModel(snapshot, avatar);
+        News = new NewsViewModel(snapshot);
         BackCommand = new RelayCommand(back);
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
             "PWR Insider displays recorded show history. News generation, management, saved player assignment and advancement are not connected yet. The current game date is read from the save. No save changes are made here.", "PWR Insider"));

@@ -10,22 +10,18 @@ using System.Windows.Media.Imaging;
 
 namespace PWR.Services;
 
-public sealed record InsiderStory(string Title, string Body, string PortraitName = "",
-    string Caption = "", ImageSource? Portrait = null)
+public sealed record InsiderStory(string Title, string Body, ImageSource? Portrait = null)
 {
     public int Number { get; init; }
     public InsiderFeaturedWorker? FeaturedWorker { get; init; }
     public string HeadlineText => $"{Number}. {Title}";
 }
-public sealed record InsiderEra(DateTime? Date, string DatabaseTitle, string Description,
-    int? ActiveWorkers, int? ActiveCompanies);
+public sealed record InsiderEra(DateTime? Date, int? ActiveWorkers, int? ActiveCompanies,
+    int? RisingMarkets = null, int? FallingMarkets = null);
 public sealed record InsiderPower500Entry(int RankingYear, int RankingPosition, int WorkerUid);
 public sealed record InsiderFeaturedWorker(int WorkerUid, string Name, string Biography,
     IReadOnlyList<string> CompanyNames, IReadOnlyList<string> TitleNames, ImageSource? Portrait = null)
 {
-    public string Caption => CompanyNames.Count > 0
-        ? string.Join(" / ", CompanyNames).ToUpperInvariant()
-        : "POWER 500 #1";
     public string ProfileText => string.Join("\n\n", new[]
     {
         CompanyNames.Count > 0 ? "Company affiliations: " + string.Join(", ", CompanyNames) : "",
@@ -104,8 +100,17 @@ public static class InsiderNewsService
         var activeCompanies = companies.Count(r => !Bool(r, "CompanyClosed") &&
             (Date(r, "CompanyOpens") is not DateTime opens || opens.Date <= date?.Date) &&
             (Date(r, "CompanyClosed") is not DateTime closes || closes.Date > date?.Date));
-        var era = new InsiderEra(date, Text(info, "DatabaseTitle"), Text(info, "Description"),
-            workerCountKnown ? activeWorkers : null, companyCountKnown ? activeCompanies : null);
+        // The industry article uses actual in-world conditions, not the database's
+        // editor-facing name or a pasted metadata description.
+        var markets = Read("tblGameAreaStatus")
+            .Where(row => Bool(row, "ActiveArea") && Int(row, "WrestlingIndustry") is >= 1 and <= 100 &&
+                (Value(row, "IndustryRising") is bool || Int(row, "IndustryRising") is 0 or 1 or -1))
+            .ToArray();
+        var risingMarkets = markets.Count(row => Bool(row, "IndustryRising"));
+        var era = new InsiderEra(date,
+            workerCountKnown ? activeWorkers : null, companyCountKnown ? activeCompanies : null,
+            markets.Length > 0 ? risingMarkets : null,
+            markets.Length > 0 ? markets.Length - risingMarkets : null);
         var rankings = Read("tblPower500")
             .Select(row => new InsiderPower500Entry(Int(row, "RankingYear") ?? 0,
                 Int(row, "RankingPosition") ?? 0, Int(row, "WorkerUID") ?? 0)).ToArray();
@@ -153,21 +158,29 @@ public static class InsiderNewsService
         IEnumerable<InsiderPower500Entry> rankings, Func<int, InsiderFeaturedWorker?> findWorker)
     {
         var welcome = new InsiderStory("Your #1 Wrestling Resource",
-            "Welcome to PWR Insider, your source for professional wrestling news, show results, rankings, championship histories and industry developments. Follow the promotions and personalities shaping the wrestling world as events unfold.");
+            "Welcome to PWR Insider. From the biggest stories in professional wrestling to the latest results around the world, we're here to keep you up to date with the people and promotions shaping the industry.\n\nFollow our coverage of breaking news, major events, championship histories and the annual Power 500.");
 
-        var eraText = era.Date is DateTime date
-            ? $"As the calendar reaches {date.ToString("MMMM yyyy", CultureInfo.InvariantCulture)}, PWR Insider takes a look at the state of professional wrestling."
-            : "PWR Insider takes a look at the state of professional wrestling.";
-        if (!string.IsNullOrWhiteSpace(era.DatabaseTitle))
-            eraText += $" This era is represented by {era.DatabaseTitle}.";
-        if (era.ActiveWorkers is int workerCount && era.ActiveCompanies is int companyCount)
-            eraText += $" The industry currently features {workerCount:N0} active workers across {companyCount:N0} active promotions.";
-        else if (era.ActiveWorkers is int workersKnown)
-            eraText += $" The industry currently features {workersKnown:N0} active workers.";
-        else if (era.ActiveCompanies is int companiesKnown)
-            eraText += $" The industry currently features {companiesKnown:N0} active promotions.";
-        if (!string.IsNullOrWhiteSpace(era.Description))
-            eraText += "\n\n" + era.Description.Trim();
+        var dateText = era.Date is DateTime date
+            ? "As of " + date.ToString("MMMM yyyy", CultureInfo.InvariantCulture) + ", "
+            : "Currently, ";
+        var eraText = (era.ActiveWorkers, era.ActiveCompanies) switch
+        {
+            (int workers, int companies) => $"{dateText}professional wrestling has {workers:N0} active workers and {companies:N0} active promotions around the world.",
+            (int workers, null) => $"{dateText}there are {workers:N0} active workers in professional wrestling.",
+            (null, int companies) => $"{dateText}{companies:N0} promotions are active around the world.",
+            _ => era.Date is DateTime currentDate
+                ? $"PWR Insider takes a look at the wrestling landscape in {currentDate.ToString("MMMM yyyy", CultureInfo.InvariantCulture)}."
+                : "PWR Insider takes a look at the state of professional wrestling around the world."
+        };
+        if (era.RisingMarkets is int rising && era.FallingMarkets is int falling)
+        {
+            if (rising > 0 && falling > 0)
+                eraText += $"\n\nIndustry conditions are improving in {MarketCount(rising)}, while {MarketCount(falling)} {(falling == 1 ? "is" : "are")} experiencing a downturn.";
+            else if (rising > 0)
+                eraText += $"\n\nThe wrestling industry is gaining ground in {MarketCount(rising)}.";
+            else if (falling > 0)
+                eraText += $"\n\nThe industry faces declining conditions in {MarketCount(falling)}.";
+        }
         var state = new InsiderStory("The State of the Wrestling Industry", eraText);
 
         // The editor stores an edition year, not a publication date. Never select
@@ -183,26 +196,45 @@ public static class InsiderNewsService
         if (year is int edition && leaders.Length == 1 && leaders[0] > 0 &&
             findWorker(leaders[0]) is { } leader && !string.IsNullOrWhiteSpace(leader.Name))
         {
-            var text = $"{leader.Name} takes the spotlight as the number one ranked wrestler in the {edition} Power 500, the latest edition recorded for the current era.";
-            if (leader.CompanyNames.Count > 0)
-                text += $" Their listed company affiliations include {string.Join(", ", leader.CompanyNames)}.";
-            if (leader.TitleNames.Count > 0)
-                text += $" They currently hold {string.Join(", ", leader.TitleNames)}.";
-            if (!string.IsNullOrWhiteSpace(leader.Biography))
-                text += "\n\n" + leader.Biography.Trim();
-            face = new InsiderStory("The Face of Wrestling", text, leader.Name.ToUpperInvariant(), leader.Caption, leader.Portrait)
+            var text = $"{leader.Name} has been named the number one wrestler in the {edition} Power 500.";
+            if (leader.CompanyNames.Count == 1)
+            {
+                text += leader.TitleNames.Count > 0
+                    ? $" The {leader.CompanyNames[0]} standout currently holds the {JoinNames(leader.TitleNames)}."
+                    : $" The wrestler competes for {leader.CompanyNames[0]}.";
+            }
+            else if (leader.CompanyNames.Count > 1)
+            {
+                text += $" The wrestler competes for {JoinNames(leader.CompanyNames)}.";
+                if (leader.TitleNames.Count > 0)
+                    text += $" The wrestler also holds the {JoinNames(leader.TitleNames)}.";
+            }
+            else if (leader.TitleNames.Count > 0)
+                text += $" The top-ranked wrestler currently holds the {JoinNames(leader.TitleNames)}.";
+            // A biography belongs in the worker profile, not pasted into a news report.
+            face = new InsiderStory("The Face of Wrestling", text, leader.Portrait)
                 { FeaturedWorker = leader };
         }
         else
         {
             var text = year is int recordedYear
-                ? $"The {recordedYear} Power 500 is on record, but its number one wrestler could not be verified. PWR Insider will feature the recorded leader once that ranking is available."
-                : "No Power 500 edition is available for the current era. PWR Insider will feature the number one ranked wrestler once an official edition is recorded.";
+                ? $"The number one position in the {recordedYear} Power 500 has not yet been confirmed. We will bring you the news when the top spot is announced."
+                : "The latest Power 500 rankings are not yet available. We will bring you the results as soon as the standings are announced.";
             face = new InsiderStory("The Face of Wrestling", text);
         }
 
         return [welcome, state, face];
     }
+
+    private static string MarketCount(int count) => count == 1 ? "one region" : $"{count:N0} regions";
+
+    private static string JoinNames(IReadOnlyList<string> values) => values.Count switch
+    {
+        0 => "",
+        1 => values[0],
+        2 => values[0] + " and " + values[1],
+        _ => string.Join(", ", values.Take(values.Count - 1)) + " and " + values[^1]
+    };
 
     internal static ImageSource? LoadPortrait(string file)
     {

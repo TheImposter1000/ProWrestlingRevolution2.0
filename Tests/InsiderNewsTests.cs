@@ -19,7 +19,7 @@ public sealed class InsiderNewsTests
         Assert.AreEqual("DNA Ignition", news.Results[0].Name);
         Assert.AreEqual("DNA King of Kings", news.Results[5].Name);
         Assert.AreEqual("1. Your #1 Wrestling Resource", news.Headlines[0].HeadlineText);
-        Assert.AreEqual("AJ CASSIDY", news.SelectedStory?.PortraitName);
+        Assert.IsFalse(news.CanOpenProfile);
         news.SelectedStory = news.Headlines[2];
         Assert.AreEqual("The Face of Wrestling", news.SelectedStory.Title);
         Assert.AreEqual("AJ Cassidy", news.SelectedStory.FeaturedWorker?.Name);
@@ -43,7 +43,7 @@ public sealed class InsiderNewsTests
     [TestMethod]
     public void StarterNewsUsesCurrentEraAndLatestRecordedPower500NumberOne()
     {
-        var era = new InsiderEra(new DateTime(2022, 8, 1), "Summer 2022", "The approved era overview.", 4460, 94);
+        var era = new InsiderEra(new DateTime(2022, 8, 1), 4460, 94, 6, 3);
         var entries = new InsiderPower500Entry[]
         {
             new(2021, 1, 11),
@@ -56,7 +56,7 @@ public sealed class InsiderNewsTests
         CollectionAssert.AreEqual(new[] { "Your #1 Wrestling Resource", "The State of the Wrestling Industry", "The Face of Wrestling" },
             stories.Select(story => story.Title).ToArray());
         StringAssert.Contains(stories[1].Body, "August 2022");
-        StringAssert.Contains(stories[1].Body, "The approved era overview.");
+        StringAssert.Contains(stories[1].Body, "conditions are improving in 6 regions");
         StringAssert.Contains(stories[1].Body, "94 active promotions");
         Assert.AreEqual(22, stories[2].FeaturedWorker?.WorkerUid);
         StringAssert.Contains(stories[2].Body, "2022 Power 500");
@@ -64,9 +64,25 @@ public sealed class InsiderNewsTests
     }
 
     [TestMethod]
+    public void SpotlightUsesEditorialCopyAndKeepsBiographyInWorkerProfile()
+    {
+        var worker = new InsiderFeaturedWorker(22, "Brock Larkin",
+            "His raw profile contains test text that must not be in the article.", ["Crownline Pro Wrestling"], ["CPW Tag Team Championship"]);
+        var stories = InsiderNewsService.BuildStartingStories(
+            new InsiderEra(new DateTime(2027, 1, 1), 223, 3),
+            [new InsiderPower500Entry(2026, 1, 22)], uid => uid == 22 ? worker : null);
+
+        Assert.AreEqual("Brock Larkin has been named the number one wrestler in the 2026 Power 500. The Crownline Pro Wrestling standout currently holds the CPW Tag Team Championship.", stories[2].Body);
+        Assert.IsFalse(stories[2].Body.Contains("raw profile", StringComparison.OrdinalIgnoreCase));
+        StringAssert.Contains(stories[2].FeaturedWorker!.ProfileText, "raw profile");
+        Assert.IsFalse(stories[1].Body.Contains("database", StringComparison.OrdinalIgnoreCase));
+        Assert.IsFalse(stories[0].Body.Contains("selected character", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [TestMethod]
     public void LatestEditionWithoutNumberOneNeverSubstitutesAnotherWorker()
     {
-        var era = new InsiderEra(new DateTime(2022, 8, 1), "", "", null, null);
+        var era = new InsiderEra(new DateTime(2022, 8, 1), null, null);
         var entries = new InsiderPower500Entry[] { new(2021, 1, 11), new(2022, 2, 33), new(2023, 1, 44) };
         var lookedUp = false;
         var stories = InsiderNewsService.BuildStartingStories(era, entries, _ =>
@@ -78,18 +94,18 @@ public sealed class InsiderNewsTests
         Assert.AreEqual(3, stories.Count);
         Assert.IsNull(stories[2].FeaturedWorker);
         StringAssert.Contains(stories[2].Body, "2022 Power 500");
-        StringAssert.Contains(stories[2].Body, "could not be verified");
+        StringAssert.Contains(stories[2].Body, "has not yet been confirmed");
     }
 
     [TestMethod]
     public void NoPower500EditionDoesNotManufactureAFeature()
     {
         var stories = InsiderNewsService.BuildStartingStories(
-            new InsiderEra(new DateTime(2010, 1, 1), "", "", null, null),
+            new InsiderEra(new DateTime(2010, 1, 1), null, null),
             [new InsiderPower500Entry(2011, 1, 1)], _ => throw new InvalidOperationException("Future ranking used"));
         Assert.AreEqual(3, stories.Count);
         Assert.IsNull(stories[2].FeaturedWorker);
-        StringAssert.Contains(stories[2].Body, "No Power 500 edition");
+        StringAssert.Contains(stories[2].Body, "rankings are not yet available");
     }
 
     [TestMethod]
@@ -130,8 +146,9 @@ public sealed class InsiderNewsTests
         Assert.AreSame(session, shell.Session);
         Assert.AreEqual(choice, shell.StartingChoice);
         Assert.AreSame(shell.News, shell.CurrentSection);
-        Assert.AreEqual("SELECTED AVATAR", shell.News.SelectedStory?.PortraitName);
-        Assert.IsTrue(shell.News.CanOpenProfile);
+        Assert.AreSame(avatar, shell.Avatar);
+        Assert.IsFalse(shell.News.CanOpenProfile);
+        Assert.IsFalse(shell.News.SelectedStory!.Body.Contains(avatar.Name, StringComparison.OrdinalIgnoreCase));
         Assert.IsFalse(back);
         shell.BackCommand.Execute(null);
         Assert.IsTrue(back);

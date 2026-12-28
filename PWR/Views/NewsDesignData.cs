@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using PWR.Services;
 using PWR.ViewModels;
 
@@ -12,13 +11,11 @@ public class NewsDesignData : NewsViewModel
     public static InsiderSnapshot Preview()
     {
         // Design-only illustrative world and edition. Runtime data comes from the save.
-        var era = new InsiderEra(new DateTime(2022, 8, 1), "August 2022",
-            "The industry features established national promotions and ambitious new companies.", 4460, 94);
+        var era = new InsiderEra(new DateTime(2022, 8, 1), 4460, 94, 6, 3);
         var sampleLeader = new InsiderFeaturedWorker(1, "AJ Cassidy",
             "Design preview of the featured Power 500 worker.", ["DNA"], []);
         var stories = InsiderNewsService.BuildStartingStories(era,
-            [new InsiderPower500Entry(2021, 1, 1)], uid => uid == 1 ? sampleLeader : null).ToArray();
-        stories[0] = stories[0] with { PortraitName = "AJ CASSIDY", Caption = "DNA SUPERSTAR" };
+            [new InsiderPower500Entry(2021, 1, 1)], uid => uid == 1 ? sampleLeader : null);
         return new InsiderSnapshot(
             "Monday 01 August 2022 (Afternoon)",
             stories,
