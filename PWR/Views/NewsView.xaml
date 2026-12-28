@@ -151,14 +151,14 @@
         <Border Canvas.Left="1148" Canvas.Top="122" Width="5" Height="42" Background="#C51B25" IsHitTestVisible="False"/>
         <Button Canvas.Left="1148" Canvas.Top="122" Width="166" Height="42" Command="{Binding SelectNewsCommand}"
                 Style="{StaticResource InsiderHotspot}" ToolTip="News"/>
-        <Button Canvas.Left="1148" Canvas.Top="165" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="Diary is not connected yet"/>
-        <Button Canvas.Left="1148" Canvas.Top="209" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="Ranking is not connected yet"/>
-        <Button Canvas.Left="1148" Canvas.Top="253" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="Power 500 is not connected yet"/>
-        <Button Canvas.Left="1148" Canvas.Top="297" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="Hall of Immortals is not connected yet"/>
-        <Button Canvas.Left="1148" Canvas.Top="341" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="Hall of Fame is not connected yet"/>
-        <Button Canvas.Left="1148" Canvas.Top="385" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="Annual Awards is not connected yet"/>
-        <Button Canvas.Left="1148" Canvas.Top="429" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="Most Popular is not connected yet"/>
-        <Button Canvas.Left="1148" Canvas.Top="473" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="Records is not connected yet"/>
-        <Button Canvas.Left="1148" Canvas.Top="517" Width="166" Height="44" IsEnabled="False" Style="{StaticResource InsiderHotspot}" ToolTip="On This Day is not connected yet"/>
+        <Button Canvas.Left="1148" Canvas.Top="165" Width="166" Height="44" Command="{Binding SelectDiaryCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Diary"/>
+        <Button Canvas.Left="1148" Canvas.Top="209" Width="166" Height="44" Command="{Binding SelectRankingCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Ranking"/>
+        <Button Canvas.Left="1148" Canvas.Top="253" Width="166" Height="44" Command="{Binding SelectPower500Command}" Style="{StaticResource InsiderHotspot}" ToolTip="Power 500"/>
+        <Button Canvas.Left="1148" Canvas.Top="297" Width="166" Height="44" Command="{Binding SelectHallOfImmortalsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Hall of Immortals"/>
+        <Button Canvas.Left="1148" Canvas.Top="341" Width="166" Height="44" Command="{Binding SelectHallOfFameCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Hall of Fame"/>
+        <Button Canvas.Left="1148" Canvas.Top="385" Width="166" Height="44" Command="{Binding SelectAnnualAwardsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Annual Awards"/>
+        <Button Canvas.Left="1148" Canvas.Top="429" Width="166" Height="44" Command="{Binding SelectMostPopularCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Most Popular"/>
+        <Button Canvas.Left="1148" Canvas.Top="473" Width="166" Height="44" Command="{Binding SelectRecordsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Records"/>
+        <Button Canvas.Left="1148" Canvas.Top="517" Width="166" Height="44" Command="{Binding SelectOnThisDayCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="On This Day"/>
     </Canvas>
 </UserControl>

@@ -1,0 +1,34 @@
+<UserControl x:Class="PWR.Views.InsiderPower500Page" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:local="clr-namespace:PWR.Views"
+    mc:Ignorable="d" d:DesignWidth="1314" d:DesignHeight="649" d:DataContext="{d:DesignInstance Type=local:InsiderPower500PageDesignData, IsDesignTimeCreatable=True}" FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/PWR;component/Resources/InsiderWebsiteStyles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></UserControl.Resources>
+    <Canvas Width="1314" Height="649" Background="#171719" ClipToBounds="True">
+        <Image Width="1314" Height="649" Source="{Binding Background}" Stretch="Fill" IsHitTestVisible="False"/>
+        <ComboBox Canvas.Left="28" Canvas.Top="27" Width="245" Height="30" Style="{StaticResource PwrFieldCombo}" ItemsSource="{Binding RankingYears}" SelectedItem="{Binding RankingYear, Mode=TwoWay}" ToolTip="Select Power 500 year"/>
+        <TextBox Canvas.Left="28" Canvas.Top="68" Width="245" Height="30" Style="{StaticResource PwrTextField}" Text="{Binding RankSearch, UpdateSourceTrigger=PropertyChanged}" ToolTip="Search by wrestler or exact rank"/>
+        <ListBox Canvas.Left="27" Canvas.Top="105" Width="247" Height="504" Style="{StaticResource ArchiveList}" ItemContainerStyle="{StaticResource ArchiveSelectable}" ItemsSource="{Binding RankingEntries}" SelectedItem="{Binding SelectedRank, Mode=TwoWay}">
+            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding ListText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Worker.Name}"/></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <Image Canvas.Left="300" Canvas.Top="24" Width="152" Height="152" Source="{Binding RankPortrait}" Stretch="UniformToFill" Visibility="{Binding HasSelectedRank, Converter={StaticResource ArchiveVisible}}"/>
+        <TextBlock Canvas.Left="474" Canvas.Top="29" Width="810" Text="{Binding RankTitle}" Style="{StaticResource ArchiveGold}" FontSize="16"/>
+        <TextBlock Canvas.Left="474" Canvas.Top="55" Width="810" Text="{Binding Review.Placement}" Style="{StaticResource ArchiveText}"/>
+        <StackPanel Canvas.Left="474" Canvas.Top="81" Width="805" Visibility="{Binding HasSelectedRank, Converter={StaticResource ArchiveVisible}}">
+            <Grid Margin="0,0,0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="153"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Total record" Style="{StaticResource ArchiveGold}"/><TextBlock Grid.Column="1" Text="{Binding Review.Record}" Style="{StaticResource ArchiveText}"/></Grid>
+            <Grid Margin="0,0,0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="153"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Average match rating" Style="{StaticResource ArchiveGold}"/><TextBlock Grid.Column="1" Text="{Binding Review.Average}" Style="{StaticResource ArchiveText}"/></Grid>
+            <Grid Margin="0,0,0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="153"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Highest rating" Style="{StaticResource ArchiveGold}"/><TextBlock Grid.Column="1" Text="{Binding Review.High}" Style="{StaticResource ArchiveText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="153"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="Lowest rating" Style="{StaticResource ArchiveGold}"/><TextBlock Grid.Column="1" Text="{Binding Review.Low}" Style="{StaticResource ArchiveText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/></Grid>
+        </StackPanel>
+        <TextBlock Canvas.Left="316" Canvas.Top="204" Width="950" Text="{Binding RankingHeading}" Style="{StaticResource ArchiveHeading}"/>
+        <Grid Canvas.Left="315" Canvas.Top="238" Width="967"><Grid.ColumnDefinitions><ColumnDefinition Width="460"/><ColumnDefinition Width="85"/><ColumnDefinition Width="285"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <TextBlock Text="MATCH" Style="{StaticResource ArchiveGold}"/><TextBlock Grid.Column="1" Text="RATING" Style="{StaticResource ArchiveGold}"/><TextBlock Grid.Column="2" Text="SHOW" Style="{StaticResource ArchiveGold}"/><TextBlock Grid.Column="3" Text="DATE" Style="{StaticResource ArchiveGold}"/>
+        </Grid>
+        <ListBox Canvas.Left="311" Canvas.Top="263" Width="975" Height="342" Style="{StaticResource ArchiveList}" ItemContainerStyle="{StaticResource ArchiveReadOnlyRow}" ItemsSource="{Binding Review.Matches}">
+            <ListBox.ItemTemplate><DataTemplate><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="460"/><ColumnDefinition Width="85"/><ColumnDefinition Width="285"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" Style="{StaticResource ArchiveText}" Margin="0,0,8,0"/><TextBlock Grid.Column="1" Text="{Binding RatingText}" Style="{StaticResource ArchiveGold}"/>
+                <TextBlock Grid.Column="2" Text="{Binding Show}" Style="{StaticResource ArchiveText}" Margin="0,0,8,0"/><TextBlock Grid.Column="3" Text="{Binding DateText}" Style="{StaticResource ArchiveText}"/>
+            </Grid></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Canvas.Left="316" Canvas.Top="275" Width="940" Text="{Binding RankMatchEmptyText}" Style="{StaticResource ArchiveText}"/>
+        <Button Canvas.Left="1178" Canvas.Top="622" Width="116" Height="25" Content="BACK" Command="{Binding BackCommand}" Style="{StaticResource PwrBoxButton}" FontSize="12"/>
+    </Canvas>
+</UserControl>

@@ -24,6 +24,7 @@
     <!-- The designer can load the supplied worker artwork even when its host
          has a different working directory from the installed game. -->
     <Resource Include="../Skins/Backgrounds/Worker_Editor.png;../Skins/Backgrounds/Skill_Editor.png;../Skins/Backgrounds/Popularity_Editor.png;../Skins/Backgrounds/BusinessSkills_Editor.png;../Skins/Backgrounds/History_Editor.png;../Skins/Backgrounds/AlterEgo_Editor.png;../Skins/Backgrounds/Attributes_Editor.png;../Skins/Backgrounds/Selection Screen.png;../Skins/Backgrounds/Generic_Screen #4.png;../Skins/Backgrounds/Avatar_Selection_Blank.png;../Skins/Backgrounds/New_Game_Avatar_Selection_Status.png;../Skins/Backgrounds/New_Game_Company.png;../Skins/Backgrounds/Website_Modern.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Backgrounds/Website_News.png;../Skins/Backgrounds/Website_Diary.png;../Skins/Backgrounds/Website_Awards.png;../Skins/Backgrounds/Website_OnThisDay.png;../Skins/Backgrounds/Website_Power_500.png;../Skins/Backgrounds/Website_HOF_Singles.png;../Skins/Backgrounds/Website_HOF_Tag.png;../Skins/Backgrounds/HOI_Singles.png;../Skins/Backgrounds/HOI_Tag.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
     <Resource Include="../Skins/TopBars/Main_Game_On.png" Link="Skins/TopBars/%(Filename)%(Extension)" />
     <Resource Include="../Skins/SideBars/AM_Mode.png;../Skins/SideBars/PM_Mode.png" Link="Skins/SideBars/%(Filename)%(Extension)" />
     <Resource Include="../Skins/LowerBars/Information.png" Link="Skins/LowerBars/%(Filename)%(Extension)" />

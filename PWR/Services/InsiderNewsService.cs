@@ -13,6 +13,10 @@ namespace PWR.Services;
 public sealed record InsiderStory(string Title, string Body, ImageSource? Portrait = null)
 {
     public int Number { get; init; }
+    public DateTime? PublishedDate { get; init; }
+    public ImageSource? RelatedCompanyImage { get; init; }
+    public string RelatedCompanyName { get; init; } = "";
+    public string PublishedText => PublishedDate?.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture) ?? "";
     public InsiderFeaturedWorker? FeaturedWorker { get; init; }
     public string HeadlineText => $"{Number}. {Title}";
 }
@@ -31,11 +35,14 @@ public sealed record InsiderFeaturedWorker(int WorkerUid, string Name, string Bi
 // One record per completed show. Identity and date distinguish repeat editions in the results list.
 public sealed record InsiderResult(string Name, DateTime? ShowDate = null, int? ShowHistoryUid = null);
 public sealed record InsiderSnapshot(string DateText, IReadOnlyList<InsiderStory> Stories,
-    IReadOnlyList<InsiderResult> Results);
+    IReadOnlyList<InsiderResult> Results)
+{
+    public InsiderWebsiteArchive Archive { get; init; } = InsiderWebsiteArchive.Empty;
+}
 
 /// <summary>Read-only news projection of verified save records and completed award snapshots.
 /// No phase-code assumptions, award scoring, game advancement or database writes.</summary>
-public static class InsiderNewsService
+public static partial class InsiderNewsService
 {
     private sealed class Row : Dictionary<string, object?>
     {
@@ -223,12 +230,13 @@ public static class InsiderNewsService
             articles.AddRange(InsiderAwardNews.AnnualStories(start, current, editions));
             articles.AddRange(InsiderAwardNews.MidyearStories(start, current, midyearReports ?? []));
             void Add(DateTime? when, string origin, string title, string body,
-                InsiderFeaturedWorker? worker = null, ImageSource? image = null)
+                InsiderFeaturedWorker? worker = null, ImageSource? image = null,
+                ImageSource? companyImage = null, string companyName = "")
             {
                 if (when is not DateTime day || day.Date < start.Date || day.Date > current.Date ||
                     string.IsNullOrWhiteSpace(origin) || string.IsNullOrWhiteSpace(body)) return;
                 articles.Add(new(day.Date, origin, new InsiderStory(title, body, image ?? worker?.Portrait)
-                    { FeaturedWorker = worker }));
+                    { FeaturedWorker = worker, RelatedCompanyImage = companyImage, RelatedCompanyName = companyName }));
             }
 
             bool InSave(DateTime? when) => when is DateTime day && day.Date >= start.Date && day.Date <= current.Date;
@@ -264,7 +272,8 @@ public static class InsiderNewsService
                 var company = CompanyName(employer);
                 if (company.Length == 0 || FindWorker(uid) is not { } worker) continue;
                 Add(begins, $"contract:{uid}:{employer}:{begins:yyyyMMdd}", $"New Contract for {worker.Name}",
-                    $"{worker.Name} has begun a new contract with {company}. What will the next chapter of this partnership bring?", worker);
+                    $"{worker.Name} has begun a new contract with {company}. What will the next chapter of this partnership bring?", worker,
+                    companyImage: CompanyLogo(employer), companyName: company);
             }
 
             foreach (var row in Read("tblTitleLineage").Where(r => InSave(Date(r, "ReignBegan"))))
@@ -352,7 +361,8 @@ public static class InsiderNewsService
             return new InsiderResult(name, Date(r, "ShowDate"), Int(r, "UID"));
         }), date);
         var dateText = date?.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture) ?? "Game date unavailable";
-        return new InsiderSnapshot(dateText, stories, results);
+        return new InsiderSnapshot(dateText, stories, results)
+            { Archive = ReadWebsiteArchive(date, Read, editions, FindWorker, pictureFolder) };
     }
 
     // The same global worker fields used by the End of Year Awards editor.
@@ -381,7 +391,7 @@ public static class InsiderNewsService
             .OrderByDescending(article => article.Published)
             .ThenBy(article => article.Origin, StringComparer.Ordinal)
             .DistinctBy(article => article.Origin, StringComparer.Ordinal)
-            .Select(article => article.Story).Concat(starter).ToArray();
+            .Select(article => article.Story with { PublishedDate = article.Published }).Concat(starter).ToArray();
 
     /// <summary>The three approved starter articles; no ranking generation or MDB writes.</summary>
     public static IReadOnlyList<InsiderStory> BuildStartingStories(InsiderEra era,
