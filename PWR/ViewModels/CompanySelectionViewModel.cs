@@ -18,6 +18,7 @@ public class CompanySelectionViewModel : ViewModelBase
     private const int RosterPageSize = 18;
     private readonly IReadOnlyList<CompanySelectionData> _allCompanies;
     private readonly string _avatarPassword;
+    private readonly Action<CompanySelectionViewModel>? _onChoice;
     private IReadOnlyList<CompanySelectionData> _companies = [];
     private CompanySelectionData? _selectedCompany;
     private string _filterText = "";
@@ -72,16 +73,19 @@ public class CompanySelectionViewModel : ViewModelBase
     public ICommand PlayAsBookerCommand { get; }
     public ICommand BackCommand { get; }
 
-    public CompanySelectionViewModel(NewGameSession session, AvatarWorkerData avatar, string password, Action back)
-        : this(session, avatar, password, back, CompanySelectionService.Load(session)) { }
+    public CompanySelectionViewModel(NewGameSession session, AvatarWorkerData avatar, string password, Action back,
+        Action<CompanySelectionViewModel>? onChoice = null)
+        : this(session, avatar, password, back, CompanySelectionService.Load(session), onChoice) { }
 
     protected CompanySelectionViewModel(NewGameSession session, AvatarWorkerData avatar, string password,
-        Action back, IReadOnlyList<CompanySelectionData> companies)
+        Action back, IReadOnlyList<CompanySelectionData> companies,
+        Action<CompanySelectionViewModel>? onChoice = null)
     {
         Session = session;
         Avatar = avatar;
         _avatarPassword = password; // retained with the session, never displayed or logged
         _allCompanies = companies;
+        _onChoice = onChoice;
         SearchCommand = new RelayCommand(ApplyFilter);
         OrderCommand = new RelayCommand(() =>
         {
@@ -148,6 +152,12 @@ public class CompanySelectionViewModel : ViewModelBase
     {
         if (role != StartingCompanyRole.Unemployed && SelectedCompany is null) return;
         PendingChoice = new(role == StartingCompanyRole.Unemployed ? null : SelectedCompany!.CompanyUid, role);
+        // Navigate to the read-only Insider view without applying an unapproved player assignment.
+        if (_onChoice is not null)
+        {
+            _onChoice(this);
+            return;
+        }
         string description = role == StartingCompanyRole.Unemployed ? "Start as unemployed"
             : $"Play as {role.ToString().ToLowerInvariant()} of {SelectedCompany!.Name}";
         // Player assignment rules, permissions and save conversion are not implemented yet.
