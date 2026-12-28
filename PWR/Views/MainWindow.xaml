@@ -484,6 +484,9 @@
         <DataTemplate DataType="{x:Type vm:AvatarSelectionViewModel}">
             <views:AvatarSelectionView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanySelectionViewModel}">
+            <views:CompanySelectionView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:LoadGameViewModel}">
             <views:LoadGameView/>
         </DataTemplate>

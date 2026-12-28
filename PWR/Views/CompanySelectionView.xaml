@@ -1,0 +1,263 @@
+<UserControl x:Class="PWR.Views.CompanySelectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             mc:Ignorable="d"
+             d:DesignWidth="1672" d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=local:CompanySelectionDesignData, IsDesignTimeCreatable=True}"
+             Background="#191A1B"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <Style x:Key="CompanyHeading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#F1F1F1"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="CompanyButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style x:Key="CompanyPrimaryButton" TargetType="Button" BasedOn="{StaticResource CompanyButton}">
+            <Setter Property="Background" Value="#9E171D"/>
+            <Setter Property="BorderBrush" Value="#E02B31"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#C31E25"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#761015"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CompanyArrow" TargetType="Button">
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="Foreground" Value="#F4F4F4"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#E85055"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CompanyListItem" TargetType="ListBoxItem">
+            <Setter Property="Height" Value="29"/>
+            <Setter Property="Foreground" Value="#C4C5C6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Selection" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+                            <Grid>
+                                <Border x:Name="Marker" Width="4" HorizontalAlignment="Left" Background="Transparent"/>
+                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Selection" Property="Background" Value="#292A2D"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Selection" Property="Background" Value="#3A1417"/>
+                                <Setter TargetName="Selection" Property="BorderBrush" Value="#AD3036"/>
+                                <Setter TargetName="Marker" Property="Background" Value="#E62931"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="ProfileLine">
+            <Grid Height="29">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="85"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" Foreground="#939496" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#F0F0F0" FontSize="14"
+                           FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="PersonnelLine">
+            <Grid Height="27">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="115"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" Foreground="#E3E3E3" FontSize="13" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}"/>
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#D4D4D4" FontSize="12"
+                           FontWeight="Bold" TextAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="StatusLine">
+            <Grid Height="27">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="108"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" Foreground="#939496" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1" Text="{Binding Value}" Foreground="#F0F0F0" FontSize="12" FontWeight="Bold"
+                           TextAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- The supplied background is 1600 × 900. The Viewbox preserves its
+         proportions at the game's 1672 × 941 resolution and in Design view. -->
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1600" Height="900">
+            <Image x:Name="ScreenBackground" Canvas.Left="0" Canvas.Top="0" Width="1600" Height="900"
+                   Source="{Binding BackgroundImage}" d:Source="/PWR;component/Skins/Backgrounds/New_Game_Company.png"
+                   Stretch="Fill" IsHitTestVisible="False"/>
+
+            <!-- Companies -->
+            <TextBlock Canvas.Left="28" Canvas.Top="27" Width="323" Height="38" Text="COMPANIES" Style="{StaticResource CompanyHeading}"/>
+            <Grid Canvas.Left="46" Canvas.Top="80" Width="204" Height="34">
+                <TextBox x:Name="CompanyFilter" Style="{StaticResource PwrTextField}" FontSize="13"
+                         Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
+                <TextBlock Text="Filter company..." Foreground="#88898D" Margin="9,0" FontSize="12"
+                           VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding FilterText}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+            <Button Canvas.Left="258" Canvas.Top="80" Width="75" Height="34" Content="Search"
+                    Style="{StaticResource CompanyButton}" Command="{Binding SearchCommand}"/>
+            <ListBox x:Name="CompanyList" Canvas.Left="46" Canvas.Top="123" Width="288" Height="637"
+                     Background="Transparent" BorderThickness="0" Padding="0" FontSize="13"
+                     ItemsSource="{Binding Companies}" SelectedItem="{Binding SelectedCompany, Mode=TwoWay}"
+                     ItemContainerStyle="{StaticResource CompanyListItem}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Canvas.Left="46" Canvas.Top="782" Width="286" Text="{Binding CountText}" d:Text="Showing 48 active companies"
+                       Foreground="#96979A" FontSize="12"/>
+
+            <!-- Company profile -->
+            <TextBlock Canvas.Left="366" Canvas.Top="27" Width="1208" Height="38" Text="COMPANY PROFILE" Style="{StaticResource CompanyHeading}"/>
+            <Image x:Name="CompanyLogo" Canvas.Left="398" Canvas.Top="91" Width="131" Height="132"
+                   Source="{Binding SelectedCompany.Logo}" Stretch="Uniform"/>
+            <Border Canvas.Left="398" Canvas.Top="91" Width="131" Height="132" CornerRadius="4"
+                    Background="#611519" Visibility="Collapsed" d:Visibility="Visible" IsHitTestVisible="False">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="DNA" FontSize="32" FontWeight="Bold" Foreground="White" TextAlignment="Center"/>
+                    <TextBlock Text="WRESTLING" FontSize="12" FontWeight="Bold" Foreground="#E7B8B8" TextAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <TextBlock Canvas.Left="557" Canvas.Top="80" Width="670" Height="27" Text="{Binding SelectedCompany.ProfileTitle}"
+                       FontWeight="Bold" FontSize="20" Foreground="#F5CD68" TextTrimming="CharacterEllipsis"
+                       ToolTip="{Binding SelectedCompany.ProfileTitle}"/>
+            <ScrollViewer Canvas.Left="557" Canvas.Top="111" Width="665" Height="105" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <TextBlock Text="{Binding SelectedCompany.Biography}" Foreground="#ECECEC" FontSize="13.5"
+                           TextWrapping="Wrap" LineHeight="20" LineStackingStrategy="BlockLineHeight"/>
+            </ScrollViewer>
+            <Button Canvas.Left="557" Canvas.Top="226" Width="134" Height="33" Content="Tour Company"
+                    Style="{StaticResource CompanyButton}" Command="{Binding TourCompanyCommand}" IsEnabled="{Binding HasCompany}"/>
+            <Button Canvas.Left="702" Canvas.Top="226" Width="115" Height="33" Content="Roster"
+                    Style="{StaticResource CompanyButton}" Command="{Binding RosterCommand}" IsEnabled="{Binding HasCompany}"/>
+            <Button Canvas.Left="829" Canvas.Top="226" Width="114" Height="33" Content="Product"
+                    Style="{StaticResource CompanyButton}" Command="{Binding ProductCommand}" IsEnabled="{Binding HasCompany}"/>
+            <Border Canvas.Left="1240" Canvas.Top="80" Width="1" Height="178" Background="#343537"/>
+            <ItemsControl Canvas.Left="1258" Canvas.Top="77" Width="298" Height="174"
+                          ItemsSource="{Binding SelectedCompany.Profile}" ItemTemplate="{StaticResource ProfileLine}"/>
+
+            <!-- Key personnel and current status -->
+            <TextBlock Canvas.Left="366" Canvas.Top="290" Width="359" Height="37" Text="KEY PERSONNEL" Style="{StaticResource CompanyHeading}"/>
+            <ItemsControl Canvas.Left="396" Canvas.Top="340" Width="299" Height="216"
+                          ItemsSource="{Binding SelectedCompany.Personnel}" ItemTemplate="{StaticResource PersonnelLine}"/>
+            <TextBlock Canvas.Left="366" Canvas.Top="592" Width="359" Height="37" Text="CURRENT STATUS" Style="{StaticResource CompanyHeading}"/>
+            <ItemsControl Canvas.Left="396" Canvas.Top="642" Width="299" Height="162"
+                          ItemsSource="{Binding SelectedCompany.Status}" ItemTemplate="{StaticResource StatusLine}"/>
+
+            <!-- Roster -->
+            <TextBlock Canvas.Left="740" Canvas.Top="290" Width="409" Height="37" Text="ROSTER" Style="{StaticResource CompanyHeading}"/>
+            <Button Canvas.Left="753" Canvas.Top="291" Width="35" Height="35" Content="◀"
+                    Style="{StaticResource CompanyArrow}" Command="{Binding PreviousRosterCommand}" IsEnabled="{Binding CanPreviousRosterPage}"/>
+            <Button Canvas.Left="1100" Canvas.Top="291" Width="35" Height="35" Content="▶"
+                    Style="{StaticResource CompanyArrow}" Command="{Binding NextRosterCommand}" IsEnabled="{Binding CanNextRosterPage}"/>
+            <ItemsControl Canvas.Left="770" Canvas.Top="340" Width="350" Height="455" ItemsSource="{Binding RosterPage}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Height="25" FontSize="13" Foreground="#E3E3E3" Padding="0,4,0,0"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Current TV shows -->
+            <TextBlock Canvas.Left="1163" Canvas.Top="290" Width="411" Height="37" Text="CURRENT TV SHOWS" Style="{StaticResource CompanyHeading}"/>
+            <ScrollViewer Canvas.Left="1183" Canvas.Top="341" Width="370" Height="462"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding SelectedCompany.Shows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Height="54" Margin="0,0,0,10" Background="#222224" BorderBrush="#363638" BorderThickness="1" CornerRadius="4">
+                                <Grid>
+                                    <Border Width="5" Margin="0,2,0,2" HorizontalAlignment="Left" Background="#D71B26"/>
+                                    <StackPanel Margin="15,8,8,5">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14" Foreground="#F3F3F3"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                                        <TextBlock Text="{Binding Details}" FontSize="12" Foreground="#A0A0A3" Margin="0,4,0,0"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Details}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Button Canvas.Left="27" Canvas.Top="832" Width="114" Height="36" Content="Search"
+                    Style="{StaticResource CompanyButton}" Command="{Binding SearchCommand}" Click="SearchFooter_Click"/>
+            <Button Canvas.Left="154" Canvas.Top="832" Width="153" Height="36" Content="{Binding OrderText}"
+                    Style="{StaticResource CompanyButton}" Command="{Binding OrderCommand}"/>
+            <Button Canvas.Left="977" Canvas.Top="832" Width="190" Height="36" Content="Start As Unemployed"
+                    Foreground="#F07076" Style="{StaticResource CompanyButton}" Command="{Binding StartUnemployedCommand}"/>
+            <Button Canvas.Left="1180" Canvas.Top="832" Width="186" Height="36" Content="Play As Owner"
+                    Style="{StaticResource CompanyButton}" Command="{Binding PlayAsOwnerCommand}" IsEnabled="{Binding HasCompany}"/>
+            <Button Canvas.Left="1378" Canvas.Top="832" Width="195" Height="36" Content="Play As Booker"
+                    Style="{StaticResource CompanyPrimaryButton}" Command="{Binding PlayAsBookerCommand}" IsEnabled="{Binding HasCompany}"/>
+        </Canvas>
+    </Viewbox>
+</UserControl>
