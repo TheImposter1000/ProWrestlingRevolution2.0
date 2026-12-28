@@ -23,7 +23,10 @@
     <Resource Include="../Skins/Buttons/PWR_Radio_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
     <!-- The designer can load the supplied worker artwork even when its host
          has a different working directory from the installed game. -->
-    <Resource Include="../Skins/Backgrounds/Worker_Editor.png;../Skins/Backgrounds/Skill_Editor.png;../Skins/Backgrounds/Popularity_Editor.png;../Skins/Backgrounds/BusinessSkills_Editor.png;../Skins/Backgrounds/History_Editor.png;../Skins/Backgrounds/AlterEgo_Editor.png;../Skins/Backgrounds/Attributes_Editor.png;../Skins/Backgrounds/Selection Screen.png;../Skins/Backgrounds/Generic_Screen #4.png;../Skins/Backgrounds/Avatar_Selection_Blank.png;../Skins/Backgrounds/New_Game_Avatar_Selection_Status.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Backgrounds/Worker_Editor.png;../Skins/Backgrounds/Skill_Editor.png;../Skins/Backgrounds/Popularity_Editor.png;../Skins/Backgrounds/BusinessSkills_Editor.png;../Skins/Backgrounds/History_Editor.png;../Skins/Backgrounds/AlterEgo_Editor.png;../Skins/Backgrounds/Attributes_Editor.png;../Skins/Backgrounds/Selection Screen.png;../Skins/Backgrounds/Generic_Screen #4.png;../Skins/Backgrounds/Avatar_Selection_Blank.png;../Skins/Backgrounds/New_Game_Avatar_Selection_Status.png;../Skins/Backgrounds/New_Game_Company.png;../Skins/Backgrounds/Website_Modern.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/TopBars/Main_Game_On.png" Link="Skins/TopBars/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/SideBars/AM_Mode.png;../Skins/SideBars/PM_Mode.png" Link="Skins/SideBars/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/LowerBars/Information.png" Link="Skins/LowerBars/%(Filename)%(Extension)" />
     <Resource Include="../Skins/Graphics/Placeholder.png;../Skins/Graphics/Flag_*.png;../Skins/Graphics/PWR_Health_*.png" Link="Skins/Graphics/%(Filename)%(Extension)" />
     <Resource Include="../Skins/Buttons/PWR_Button_Medium_*.png;../Skins/Buttons/PWR_*Glyph.png;../Skins/Buttons/PWR_Slider_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
     <Resource Include="../System/Fonts/Brunson.ttf" Link="Fonts/Brunson.ttf" />

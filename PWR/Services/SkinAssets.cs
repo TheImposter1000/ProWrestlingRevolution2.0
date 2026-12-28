@@ -213,6 +213,11 @@ public static class SkinAssets
     public static BitmapSource? TitleLineageEditorBackground => Load("Backgrounds", "TitleLineage_Editor.png");
     public static BitmapSource? LoadGameBackground => Load("Backgrounds", "Load_Game.png");
     public static BitmapSource? NewGameCompanyBackground => Load("Backgrounds", "New_Game_Company.png");
+    public static BitmapSource? InsiderWebsiteBackground => Load("Backgrounds", "Website_Modern.png");
+    public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
+    public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
+    public static BitmapSource? GameplayPmBackground => Load("SideBars", "PM_Mode.png");
+    public static BitmapSource? GameplayInformationBackground => Load("LowerBars", "Information.png");
     public static BitmapSource? GenericPopup1Background =>
         Load("Backgrounds", "Generic_Popup#1.png")
         ?? Load("Backgrounds", "Generic_Popup #1.png");

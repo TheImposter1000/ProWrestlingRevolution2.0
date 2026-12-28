@@ -49,7 +49,7 @@ public sealed class MainViewModel : ViewModelBase
                     or CompanyDivisionsViewModel or CompanyScheduleViewModel
                     or CompanyHiringRulesViewModel or CompanyProductionViewModel
                     or CompanyEstimatedRosterViewModel;
-                IsFullScreenPage = value is EditorViewModel or DatabaseDetailsViewModel or DatabaseSelectorViewModel or SkinSelectorViewModel or AchievementsViewModel or AvatarSelectionViewModel or LoadGameViewModel || IsWorkerPage;
+                IsFullScreenPage = value is EditorViewModel or DatabaseDetailsViewModel or DatabaseSelectorViewModel or SkinSelectorViewModel or AchievementsViewModel or AvatarSelectionViewModel or CompanySelectionViewModel or GameShellViewModel or LoadGameViewModel || IsWorkerPage;
             }
         }
     }
@@ -723,10 +723,18 @@ public sealed class MainViewModel : ViewModelBase
         var loadGame = new LoadGameViewModel(
             selectedSave =>
             {
-                CurrentPage = new MenuPageViewModel(
-                    $"NEWS — {selectedSave.SaveName}",
-                    $"Loaded save '{selectedSave.SaveName}' ({selectedSave.DatabaseTitle}). News screen is next.",
-                    HomeCommand);
+                var loadPage = CurrentPage;
+                try
+                {
+                    var snapshot = InsiderNewsService.Load(selectedSave.SaveDatabasePath);
+                    CurrentPage = new GameShellViewModel(selectedSave.SaveName, snapshot,
+                        () => CurrentPage = loadPage, loadedSave: selectedSave);
+                }
+                catch (Exception ex)
+                {
+                    log.Write("Unable to open PWR Insider", ex);
+                    PwrMessageBox.ShowError("Unable to open PWR Insider.\n\n" + ex.Message, "Load Game");
+                }
             },
             () => CurrentPage = _home,
             log);
@@ -791,10 +799,33 @@ public sealed class MainViewModel : ViewModelBase
                     onBack: () => CurrentPage = _home,
                     onAvatarChosen: (chosenSession, selectedAvatar, password) =>
                     {
-                        CurrentPage = new MenuPageViewModel(
-                            $"COMPANY SELECTION — {selectedAvatar.Name}",
-                            $"Playing as {selectedAvatar.Name} in save \"{chosenSession.SaveName}\". Starting Company Selection is next.",
-                            HomeCommand);
+                        var avatarPage = CurrentPage;
+                        try
+                        {
+                            CurrentPage = new CompanySelectionViewModel(
+                                chosenSession, selectedAvatar, password,
+                                () => CurrentPage = avatarPage,
+                                companyPage =>
+                                {
+                                    try
+                                    {
+                                        var snapshot = InsiderNewsService.Load(chosenSession.SaveDatabasePath);
+                                        CurrentPage = new GameShellViewModel(chosenSession.SaveName, snapshot,
+                                            () => CurrentPage = companyPage, session: chosenSession,
+                                            avatar: selectedAvatar, startingChoice: companyPage.PendingChoice);
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        log.Write("Unable to open PWR Insider", ex);
+                                        PwrMessageBox.ShowError("Unable to open PWR Insider.\n\n" + ex.Message, "New Game");
+                                    }
+                                });
+                        }
+                        catch (Exception ex)
+                        {
+                            log.Write("Unable to open Company Selection", ex);
+                            PwrMessageBox.ShowError("Unable to open Company Selection.\n\n" + ex.Message, "New Game");
+                        }
                     });
             }
             catch (Exception ex)
