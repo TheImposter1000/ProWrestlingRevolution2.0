@@ -66,7 +66,7 @@ public class InsiderWebsitePageViewModel : ViewModelBase
     }
     public IReadOnlyList<InsiderRankedWorker> RankingEntries => _archive.Rankings.Where(r => r.Year == RankingYear &&
         (RankSearch.Length == 0 || r.Worker.Name.Contains(RankSearch, StringComparison.OrdinalIgnoreCase) ||
-         r.Position.ToString().Equals(RankSearch, StringComparison.OrdinalIgnoreCase))).ToArray();
+         r.Position.ToString().Equals(RankSearch, StringComparison.OrdinalIgnoreCase))).OrderBy(r => r.Position).ToArray();
     public InsiderRankedWorker? SelectedRank
     {
         get => _selectedRank;
