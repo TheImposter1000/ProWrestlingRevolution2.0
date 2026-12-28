@@ -13,9 +13,9 @@ public class NewsDesignData : NewsViewModel
         // Design-only illustrative world and edition. Runtime data comes from the save.
         var era = new InsiderEra(new DateTime(2022, 8, 1), 4460, 94, 6, 3);
         var sampleLeader = new InsiderFeaturedWorker(1, "AJ Cassidy",
-            "Design preview of the featured Power 500 worker.", ["DNA"], []);
+            "Design preview of the featured Annual Awards winner.", ["DNA"], []);
         var stories = InsiderNewsService.BuildStartingStories(era,
-            [new InsiderPower500Entry(2021, 1, 1)], uid => uid == 1 ? sampleLeader : null);
+            [new InsiderAwardEdition(2021, [new(InsiderAwardCategory.MaleWrestler, "worker:1", sampleLeader.Name, Worker: sampleLeader)])]);
         return new InsiderSnapshot(
             "Monday 01 August 2022 (Afternoon)",
             stories,

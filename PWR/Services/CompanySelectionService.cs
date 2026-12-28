@@ -200,7 +200,7 @@ public static class CompanySelectionService
     private static string Lookup(IReadOnlyList<WorkerOption> options, int? code) =>
         code.HasValue ? options.FirstOrDefault(o => o.Code == code)?.Label ?? "—" : "—";
 
-    private static ImageSource? FindLogo(string name, string folder)
+    internal static ImageSource? FindLogo(string name, string folder)
     {
         if (!string.IsNullOrWhiteSpace(name))
         {

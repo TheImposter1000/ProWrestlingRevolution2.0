@@ -82,6 +82,6 @@ public class GameShellViewModel : ViewModelBase
         News = new NewsViewModel(snapshot);
         BackCommand = new RelayCommand(back);
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
-            "PWR Insider displays recorded show history. News generation, management, saved player assignment and advancement are not connected yet. The current game date is read from the save. No save changes are made here.", "PWR Insider"));
+            "PWR Insider displays news from recorded save history and Annual Awards. Live award scoring, midyear contender snapshots and game advancement are not connected yet. No save changes are made here.", "PWR Insider"));
     }
 }
