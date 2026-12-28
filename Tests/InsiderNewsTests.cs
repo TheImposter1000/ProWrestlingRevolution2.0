@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PWR.Services;
@@ -14,7 +15,9 @@ public sealed class InsiderNewsTests
     {
         var news = new NewsDesignData();
         Assert.AreEqual(6, news.Headlines.Count);
-        Assert.AreEqual(3, news.Results.Count);
+        Assert.AreEqual(6, news.Results.Count);
+        Assert.AreEqual("DNA Ignition", news.Results[0].Name);
+        Assert.AreEqual("DNA King of Kings", news.Results[5].Name);
         Assert.AreEqual("1. Your #1 Wrestling Resource", news.Headlines[0].HeadlineText);
         Assert.AreEqual("AJ CASSIDY", news.SelectedStory?.PortraitName);
         news.SelectedStory = news.Headlines[2];
@@ -33,6 +36,31 @@ public sealed class InsiderNewsTests
         Assert.AreEqual(0, vm.Results.Count);
         Assert.IsFalse(vm.HasResults);
         Assert.IsFalse(vm.CanOpenProfile);
+    }
+
+    [TestMethod]
+    public void ResultsAreCompletedShowOccurrencesInDescendingDateOrder()
+    {
+        var date = new DateTime(2022, 8, 2);
+        var shows = new InsiderResult[]
+        {
+            new("DNA Ignition", date.AddDays(-7), 1),
+            new("DNA XGEN Elite", date.AddDays(-4), 2),
+            new("DNA Ignition", date, 3),
+            new("Tokyo Rumble", date.AddDays(-2), 4),
+            new("Friday Night Clash", date.AddDays(-5), 5),
+            new("SummerSonic", date.AddDays(-3), 6),
+            new("Unplayed show", date.AddDays(1), 7),
+            new("Undated show", null, 8),
+            new("", date, 9)
+        };
+
+        var results = InsiderNewsService.CompletedShows(shows, date);
+        Assert.AreEqual(6, results.Count);
+        CollectionAssert.AreEqual(new[] { 3, 4, 6, 2, 5, 1 },
+            results.Select(show => show.ShowHistoryUid!.Value).ToArray());
+        Assert.AreEqual(2, results.Count(show => show.Name == "DNA Ignition"));
+        Assert.IsTrue(results.All(show => show.ShowDate <= date));
     }
 
     [STATestMethod]

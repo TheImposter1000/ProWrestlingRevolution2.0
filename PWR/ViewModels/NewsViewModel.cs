@@ -89,7 +89,6 @@ public class GameShellViewModel : ViewModelBase
     public ViewModelBase CurrentSection => News;
     public ImageSource? TopBackground => SkinAssets.GameplayTopBackground;
     public ImageSource? AmBackground => SkinAssets.GameplayAmBackground;
-    public ImageSource? PmBackground => SkinAssets.GameplayPmBackground;
     public ImageSource? InformationBackground => SkinAssets.GameplayInformationBackground;
     public ICommand BackCommand { get; }
     public ICommand NewsCommand => News.SelectNewsCommand;

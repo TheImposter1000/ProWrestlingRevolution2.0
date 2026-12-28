@@ -14,7 +14,8 @@ public sealed record InsiderStory(string Title, string Body, string PortraitName
     public int Number { get; init; }
     public string HeadlineText => $"{Number}. {Title}";
 }
-public sealed record InsiderResult(string Name, string Description, string Rating);
+// One record per completed show. Identity and date are retained for a future show report, not displayed in the news list.
+public sealed record InsiderResult(string Name, DateTime? ShowDate = null, int? ShowHistoryUid = null);
 public sealed record InsiderSnapshot(string DateText, IReadOnlyList<InsiderStory> Stories,
     IReadOnlyList<InsiderResult> Results);
 
@@ -88,44 +89,25 @@ public static class InsiderNewsService
         // design-time only. The save's news/ticker mapping is not approved.
         var stories = new[] { new InsiderStory("Your #1 Wrestling Resource", body) };
 
-        var names = workers.Where(r => Int(r, "WorkerUID") is > 0)
-            .GroupBy(r => Int(r, "WorkerUID")!.Value)
-            .ToDictionary(g => g.Key, g => Text(g.First(), "Name"));
-        var matches = Read("tblMatchHistory").Where(r => Int(r, "ShowHistory") is > 0)
-            .ToLookup(r => Int(r, "ShowHistory")!.Value);
-        string Worker(int? uid) => uid is int id && id > 0 && names.TryGetValue(id, out var name) ? name : "";
-        var results = Read("tblShowHistory")
-            .Where(r => Date(r, "ShowDate") is DateTime played && (date is null || played.Date <= date.Value.Date))
-            .Where(r => Text(r, "ShowName").Length > 0 || Text(r, "RecordName").Length > 0)
-            .OrderByDescending(r => Date(r, "ShowDate"))
-            .ThenByDescending(r => Int(r, "UID"))
-            .Take(3)
-            .Select(r =>
-            {
-                var name = Text(r, "ShowName");
-                if (name.Length == 0) name = Text(r, "RecordName");
-                if (Int(r, "ShowType") == 2) name += " (TV)";
-                var final = matches[Int(r, "UID") ?? 0]
-                    .Where(m => Int(m, "MatchPlacement") == 2)
-                    .OrderByDescending(m => Int(m, "MatchOrder")).FirstOrDefault();
-                var detail = "Show held " + Date(r, "ShowDate")!.Value.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
-                if (final is not null)
-                {
-                    var winner = Worker(Int(final, "Victor"));
-                    var loser = Worker(Int(final, "Defeated"));
-                    var record = Text(final, "RecordName");
-                    if (winner.Length > 0 && loser.Length > 0 &&
-                        Int(final, "MatchResult") is int resultCode && (resultCode is >= 1 and <= 6 or >= 11 and <= 15))
-                        detail = $"Final match: {winner} def. {loser}";
-                    else if (record.Length > 0) detail = "Final match: " + record;
-                }
-                var rating = Int(r, "OverallRating") is int score && score is >= 0 and <= 100
-                    ? score.ToString(CultureInfo.InvariantCulture) : "—";
-                return new InsiderResult(name, detail, rating);
-            }).ToArray();
+        var results = CompletedShows(Read("tblShowHistory").Select(r =>
+        {
+            var name = Text(r, "ShowName");
+            if (name.Length == 0) name = Text(r, "RecordName");
+            return new InsiderResult(name, Date(r, "ShowDate"), Int(r, "UID"));
+        }), date);
         var dateText = date?.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture) ?? "Game date unavailable";
         return new InsiderSnapshot(dateText, stories, results);
     }
+
+    // Keep every completed show occurrence in date order for the scrollable list.
+    // Do not join match history, manufacture match summaries, or limit the list to three shows.
+    public static IReadOnlyList<InsiderResult> CompletedShows(IEnumerable<InsiderResult> shows, DateTime? currentGameDate) =>
+        shows.Where(show => !string.IsNullOrWhiteSpace(show.Name) &&
+                            show.ShowDate is DateTime played &&
+                            (currentGameDate is null || played.Date <= currentGameDate.Value.Date))
+             .OrderByDescending(show => show.ShowDate)
+             .ThenByDescending(show => show.ShowHistoryUid)
+             .ToArray();
 
     private static bool Has(Row? row, string key) => row is not null && row.ContainsKey(key);
     private static object? Value(Row? row, string key) => row is not null && row.TryGetValue(key, out var value) ? value : null;

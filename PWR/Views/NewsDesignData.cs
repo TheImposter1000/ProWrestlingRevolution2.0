@@ -20,9 +20,12 @@ public class NewsDesignData : NewsViewModel
             new("Global Industry Outlook: August 2022", "Design view example: industry outlook headline.")
         ],
         [
-            new("DNA Ignition (TV)", "Main Event: AJ Cassidy def. Aaron Andrews", "84"),
-            new("PWL Tokyo Rumble", "Main Event: Koji Takahashi def. Kenji Sato", "88"),
-            new("AHW Friday Night Clash", "Main Event: Colby Potter def. Marcus Vance", "79")
+            new("DNA Ignition"),
+            new("PWL Tokyo Rumble"),
+            new("AHW Friday Night Clash"),
+            new("DNA XGEN Elite"),
+            new("DNA SummerSonic"),
+            new("DNA King of Kings")
         ]);
 }
 

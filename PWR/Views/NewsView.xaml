@@ -108,29 +108,39 @@
 
         <!-- Latest recorded results -->
         <TextBlock Canvas.Left="35" Canvas.Top="489" Text="RESULTS" Style="{StaticResource InsiderHeading}"/>
-        <ItemsControl Canvas.Left="35" Canvas.Top="520" Width="629" Height="96" ItemsSource="{Binding Results}">
-            <ItemsControl.ItemTemplate>
+        <ListBox Canvas.Left="35" Canvas.Top="519" Width="629" Height="108"
+                 ItemsSource="{Binding Results}" Background="Transparent" BorderThickness="0" Padding="0"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Height" Value="21"/>
+                    <Setter Property="Padding" Value="0,0,6,0"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Foreground" Value="#EEEEEF"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="ShowRow" Background="Transparent" CornerRadius="2">
+                                    <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="ShowRow" Property="Background" Value="#361719"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Grid Height="30">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="194"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="38"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Name}" Foreground="#EEEEEF" FontSize="13.5" FontWeight="Bold"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
-                        <TextBlock Grid.Column="1" Text="{Binding Description}" Foreground="#C2C3C5" FontSize="13"
-                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"
-                                   ToolTip="{Binding Description}"/>
-                        <Border Grid.Column="2" Height="21" Width="36" VerticalAlignment="Center"
-                                Background="#351417" BorderBrush="#B72E35" BorderThickness="1" CornerRadius="3">
-                            <TextBlock Text="{Binding Rating}" Foreground="#FFFFFF" FontSize="11" TextAlignment="Center"
-                                       VerticalAlignment="Center"/>
-                        </Border>
-                    </Grid>
+                    <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
                 </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+            </ListBox.ItemTemplate>
+        </ListBox>
         <TextBlock Canvas.Left="35" Canvas.Top="531" Height="22" Text="No recorded show results yet." Foreground="#B7B7B9" FontSize="13">
             <TextBlock.Style>
                 <Style TargetType="TextBlock">
