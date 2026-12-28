@@ -10,7 +10,6 @@ namespace PWR.ViewModels;
 
 public class NewsViewModel : ViewModelBase
 {
-    private readonly AvatarWorkerData? _avatar;
     private InsiderStory? _selectedStory;
     public ImageSource? WebsiteBackground => SkinAssets.InsiderWebsiteBackground;
     public IReadOnlyList<InsiderStory> Headlines { get; }
@@ -23,42 +22,55 @@ public class NewsViewModel : ViewModelBase
         {
             if (!Set(ref _selectedStory, value)) return;
             OnPropertyChanged(nameof(CanOpenProfile));
+            OnPropertyChanged(nameof(StoryImage));
             OnPropertyChanged(nameof(ShowPortraitPlaceholder));
+            OnPropertyChanged(nameof(HasStoryImage));
+            OnPropertyChanged(nameof(HasRelatedCompanyImage));
         }
     }
-    public bool CanOpenProfile => SelectedStory?.FeaturedWorker is not null ||
-        (_avatar is not null && SelectedStory?.PortraitName == _avatar.Name.ToUpperInvariant());
-    public bool ShowPortraitPlaceholder => SelectedStory?.Portrait is null;
+    public bool CanOpenProfile => SelectedStory?.FeaturedWorker is not null;
+    public ImageSource? StoryImage => SelectedStory?.Portrait ?? SkinAssets.Placeholder;
+    public bool ShowPortraitPlaceholder => StoryImage is null;
+    public bool HasStoryImage => SelectedStory?.Portrait is not null || SelectedStory?.FeaturedWorker is not null;
+    public bool HasRelatedCompanyImage => SelectedStory?.RelatedCompanyImage is not null;
     public ICommand SelectNewsCommand { get; }
+    public ICommand SelectDiaryCommand { get; }
+    public ICommand SelectRankingCommand { get; }
+    public ICommand SelectPower500Command { get; }
+    public ICommand SelectHallOfImmortalsCommand { get; }
+    public ICommand SelectHallOfFameCommand { get; }
+    public ICommand SelectAnnualAwardsCommand { get; }
+    public ICommand SelectMostPopularCommand { get; }
+    public ICommand SelectRecordsCommand { get; }
+    public ICommand SelectOnThisDayCommand { get; }
     public ICommand OpenProfileCommand { get; }
 
-    public NewsViewModel(InsiderSnapshot snapshot, AvatarWorkerData? avatar = null)
+    public NewsViewModel(InsiderSnapshot snapshot, Action<InsiderSection>? openSection = null)
     {
-        _avatar = avatar;
-        var stories = snapshot.Stories.ToArray();
-        if (avatar is not null && stories.Length > 0)
-        {
-            stories[0] = stories[0] with
-            {
-                Body = stories[0].Body + $"\n\nYour selected character is {avatar.Name}. Click the portrait to view their recorded profile.",
-                PortraitName = avatar.Name.ToUpperInvariant(),
-                Caption = avatar.PrimaryCompany.ToUpperInvariant(),
-                Portrait = InsiderNewsService.LoadPortrait(avatar.PictureFullPath)
-            };
-        }
-        Headlines = stories.Select((story, index) => story with { Number = index + 1 }).ToArray();
+        Headlines = snapshot.Stories.Select((story, index) => story with { Number = index + 1 }).ToArray();
         Results = snapshot.Results;
         SelectedStory = Headlines.FirstOrDefault();
-        SelectNewsCommand = new RelayCommand(() => SelectedStory = Headlines.FirstOrDefault());
+        ICommand Navigate(InsiderSection section) => new RelayCommand(() =>
+        {
+            if (openSection is not null) openSection(section);
+            else if (section == InsiderSection.News) SelectedStory = Headlines.FirstOrDefault();
+        });
+        SelectNewsCommand = Navigate(InsiderSection.News);
+        SelectDiaryCommand = Navigate(InsiderSection.Diary);
+        SelectRankingCommand = Navigate(InsiderSection.Ranking);
+        SelectPower500Command = Navigate(InsiderSection.Power500);
+        SelectHallOfImmortalsCommand = Navigate(InsiderSection.HallOfImmortals);
+        SelectHallOfFameCommand = Navigate(InsiderSection.HallOfFame);
+        SelectAnnualAwardsCommand = Navigate(InsiderSection.AnnualAwards);
+        SelectMostPopularCommand = Navigate(InsiderSection.MostPopular);
+        SelectRecordsCommand = Navigate(InsiderSection.Records);
+        SelectOnThisDayCommand = Navigate(InsiderSection.OnThisDay);
         OpenProfileCommand = new RelayCommand(() =>
         {
             if (SelectedStory?.FeaturedWorker is { } worker)
             {
                 PwrMessageBox.ShowMessage(worker.ProfileText, worker.Name);
-                return;
             }
-            if (!CanOpenProfile || _avatar is null) return;
-            PwrMessageBox.ShowMessage(_avatar.ListSubtitle + "\n\n" + _avatar.Bio, _avatar.Name);
         });
     }
 
@@ -77,12 +89,13 @@ public class GameShellViewModel : ViewModelBase
     public AvatarWorkerData? Avatar { get; }
     public StartingCompanyChoice? StartingChoice { get; }
     public NewsViewModel News { get; }
-    public ViewModelBase CurrentSection => News;
+    private ViewModelBase _currentSection = null!;
+    public ViewModelBase CurrentSection { get => _currentSection; private set => Set(ref _currentSection, value); }
     public ImageSource? TopBackground => SkinAssets.GameplayTopBackground;
     public ImageSource? AmBackground => SkinAssets.GameplayAmBackground;
     public ImageSource? InformationBackground => SkinAssets.GameplayInformationBackground;
     public ICommand BackCommand { get; }
-    public ICommand NewsCommand => News.SelectNewsCommand;
+    public ICommand NewsCommand { get; }
     public ICommand HelpCommand { get; }
     public GameShellViewModel(string saveName, InsiderSnapshot snapshot, Action back,
         NewGameSession? session = null, SavedGameInfo? loadedSave = null,
@@ -94,9 +107,13 @@ public class GameShellViewModel : ViewModelBase
         LoadedSave = loadedSave;
         Avatar = avatar;
         StartingChoice = startingChoice;
-        News = new NewsViewModel(snapshot, avatar);
-        BackCommand = new RelayCommand(back);
+        void Home() => CurrentSection = News;
+        News = new NewsViewModel(snapshot, section =>
+            CurrentSection = new InsiderWebsitePageViewModel(section, News, snapshot.Archive, Home));
+        CurrentSection = News;
+        NewsCommand = new RelayCommand(Home);
+        BackCommand = new RelayCommand(() => { if (CurrentSection != News) Home(); else back(); });
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
-            "PWR Insider displays recorded show history. News generation, management, saved player assignment and advancement are not connected yet. The current game date is read from the save. No save changes are made here.", "PWR Insider"));
+            "PWR Insider displays the save's recorded news, schedule, Power 500, Annual Awards, inductions and historical anniversaries. Ranking, Most Popular and Records await their approved designs. Live award scoring and advancement are not connected yet. No save changes are made here.", "PWR Insider"));
     }
 }

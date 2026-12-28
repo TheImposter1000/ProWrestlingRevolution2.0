@@ -10,6 +10,7 @@
              FontFamily="{StaticResource BodyFont}" Background="#101012">
     <UserControl.Resources>
         <DataTemplate DataType="{x:Type vm:NewsViewModel}"><local:NewsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:InsiderWebsitePageViewModel}"><local:InsiderWebsiteView/></DataTemplate>
         <Style x:Key="FrameHotspot" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
