@@ -204,22 +204,15 @@
             <TextBlock Canvas.Left="28" Canvas.Top="34" Width="338"
                        Text="SELECT CHARACTER"
                        Foreground="#F0F2F5"
-                       FontFamily="{StaticResource HeaderFont}"
-                       FontSize="17" FontWeight="Bold"
+                       FontFamily="Brunson"
+                       FontSize="17"
                        TextAlignment="Center"/>
 
             <TextBlock Canvas.Left="384" Canvas.Top="34" Width="1260"
                        Text="WORKER PROFILE"
                        Foreground="#F0F2F5"
                        FontFamily="{StaticResource HeaderFont}"
-                       FontSize="17" FontWeight="Bold"
-                       TextAlignment="Center"/>
-
-            <TextBlock Canvas.Left="384" Canvas.Top="299" Width="1260"
-                       Text="WORKER DETAILS"
-                       Foreground="#F0F2F5"
-                       FontFamily="{StaticResource HeaderFont}"
-                       FontSize="17" FontWeight="Bold"
+                       FontSize="17"
                        TextAlignment="Center"/>
 
             <!-- ==================== LEFT PANEL: CHARACTER LIST ==================== -->
@@ -359,12 +352,11 @@
             </Grid>
 
             <!-- ==================== WORKER DETAILS TAB BAR ==================== -->
-            <Border Canvas.Left="402" Canvas.Top="342" Width="1224" Height="34"
-                    Background="#14161B" BorderBrush="#262A33" BorderThickness="0,0,0,1">
-                <StackPanel Orientation="Horizontal">
-                    <Button Content="Status" Command="{Binding SelectStatusTabCommand}">
+            <Border Canvas.Left="392" Canvas.Top="299" Width="501" Height="34" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="0,0,0,4">
+                <StackPanel Orientation="Horizontal" Margin="0,-5,0,0">
+                    <Button Content="Status" Command="{Binding SelectStatusTabCommand}" BorderBrush="{x:Null}" Background="{x:Null}" Height="28" FontWeight="Bold" BorderThickness="0,0,0,0">
                         <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource DetailTabButton}">
+                            <Style TargetType="{x:Type Button}" BasedOn="{StaticResource DetailTabButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsStatusTab}" Value="True">
                                         <Setter Property="Foreground" Value="#E8B949"/>
@@ -375,9 +367,9 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Skills" Command="{Binding SelectSkillsTabCommand}">
+                    <Button Content="Skills" Command="{Binding SelectSkillsTabCommand}" Height="24" Click="Button_Click" Background="{x:Null}" BorderBrush="{x:Null}" FontWeight="Bold" BorderThickness="0,0,0,0">
                         <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource DetailTabButton}">
+                            <Style TargetType="{x:Type Button}" BasedOn="{StaticResource DetailTabButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsSkillsTab}" Value="True">
                                         <Setter Property="Foreground" Value="#E8B949"/>
@@ -388,9 +380,9 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Popularity" Command="{Binding SelectPopularityTabCommand}">
+                    <Button Content="Popularity" Command="{Binding SelectPopularityTabCommand}" Height="28" Background="{x:Null}" BorderBrush="{x:Null}" FontWeight="Bold" BorderThickness="0,0,0,0">
                         <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource DetailTabButton}">
+                            <Style TargetType="{x:Type Button}" BasedOn="{StaticResource DetailTabButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsPopularityTab}" Value="True">
                                         <Setter Property="Foreground" Value="#E8B949"/>
@@ -401,9 +393,9 @@
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Attributes" Command="{Binding SelectAttributesTabCommand}">
+                    <Button Content="Attributes" Command="{Binding SelectAttributesTabCommand}" Height="28" BorderBrush="{x:Null}" Background="{x:Null}" FontWeight="Bold" BorderThickness="0,0,0,0">
                         <Button.Style>
-                            <Style TargetType="Button" BasedOn="{StaticResource DetailTabButton}">
+                            <Style TargetType="{x:Type Button}" BasedOn="{StaticResource DetailTabButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsAttributesTab}" Value="True">
                                         <Setter Property="Foreground" Value="#E8B949"/>
@@ -419,8 +411,8 @@
 
             <!-- ==================== TAB 1: STATUS ==================== -->
             <Canvas Visibility="{Binding IsStatusTab, Converter={StaticResource BoolToVis}}">
-                <TextBlock Canvas.Left="406" Canvas.Top="392" Text="ACTIVE WORKING AREAS (11)"
-                           Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold"/>
+                <TextBlock Canvas.Left="406" Canvas.Top="395" Text="ACTIVE WORKING AREAS (11)"
+                           Foreground="#8A92A0" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Top"/>
 
                 <!-- 11 Full-Color Flag Overlays directly over the grayscale flags -->
                 <Image Canvas.Left="406" Canvas.Top="416" Width="92" Height="46" Source="{Binding FlagUsaImage}"
@@ -812,9 +804,9 @@
             </Grid>
 
             <!-- ==================== TAB 4: ATTRIBUTES ==================== -->
-            <Border Canvas.Left="402" Canvas.Top="388" Width="1224" Height="462"
+            <Border Canvas.Left="402" Canvas.Top="535" Width="1224" Height="315"
                     Style="{StaticResource DetailCardBorder}" Padding="18"
-                    Visibility="{Binding IsAttributesTab, Converter={StaticResource BoolToVis}}">
+                    Visibility="{Binding IsAttributesTab, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Top">
                 <Grid>
                     <TextBlock Text="No visible attributes recorded for this worker."
                                Foreground="#8A92A0" FontSize="13.5"

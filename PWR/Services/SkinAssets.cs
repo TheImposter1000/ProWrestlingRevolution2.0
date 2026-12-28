@@ -212,6 +212,7 @@ public static class SkinAssets
     public static BitmapSource? GeneralScreenBackground => Load("Backgrounds", "GeneralScreen.png");
     public static BitmapSource? TitleLineageEditorBackground => Load("Backgrounds", "TitleLineage_Editor.png");
     public static BitmapSource? LoadGameBackground => Load("Backgrounds", "Load_Game.png");
+    public static BitmapSource? NewGameCompanyBackground => Load("Backgrounds", "New_Game_Company.png");
     public static BitmapSource? GenericPopup1Background =>
         Load("Backgrounds", "Generic_Popup#1.png")
         ?? Load("Backgrounds", "Generic_Popup #1.png");

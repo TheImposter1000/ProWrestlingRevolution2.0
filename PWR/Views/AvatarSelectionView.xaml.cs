@@ -15,4 +15,9 @@ public partial class AvatarSelectionView : UserControl
         WorkerSearchBox.Focus();
         WorkerSearchBox.SelectAll();
     }
+
+    private void Button_Click(object sender, RoutedEventArgs e)
+    {
+
+    }
 }
