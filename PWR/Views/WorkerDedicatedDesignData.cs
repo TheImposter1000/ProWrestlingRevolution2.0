@@ -6,6 +6,8 @@ using PWR.Editor;
 using PWR.Database;
 using System.Windows.Media.Imaging;
 using PWR.ViewModels;
+using PWR.Services;
+using PWR.Gameplay.Attributes;
 
 namespace PWR.Views;
 
@@ -13,6 +15,7 @@ namespace PWR.Views;
 public abstract class WorkerDedicatedDesignData
 {
     public bool Available => true;
+    public string NavigationButtonLabel => "WORKER SECTIONS";
     public string Status => "Designer preview. Ratings are loaded from the selected Access database when editing a worker.";
     public IReadOnlyDictionary<string, WorkerGeneralField> FieldMap { get; protected set; }
         = new Dictionary<string, WorkerGeneralField>();
@@ -35,7 +38,7 @@ public sealed class WorkerSkillsDesignData : WorkerDedicatedDesignData
         {
             var field = new WorkerGeneralField(name, Format(name));
             if (options.TryGetValue(name, out var dropdown))
-                field.Load((byte)dropdown.DefaultCode, typeof(byte), codedOptions:
+                field.Load((byte)(dropdown.Options.Any(o => o.Code == 3) ? 3 : dropdown.DefaultCode), typeof(byte), codedOptions:
                     dropdown.Options.Select(o => new WorkerOption(o.Code, o.Label)).ToArray());
             else
                 field.Load(65, typeof(int));
@@ -92,57 +95,71 @@ public sealed class WorkerBusinessSkillsDesignData : WorkerDedicatedDesignData
     }
 }
 
-public sealed class WorkerHistoryDesignData : WorkerDedicatedDesignData
+public class WorkerHistoryDesignData : WorkerDedicatedDesignData
 {
     public ICommand AddCommand { get; } = new RelayCommand(() => { });
     public ICommand DeleteCommand { get; } = new RelayCommand(() => { });
-    public string Header => "JOB HISTORY";
-    public IReadOnlyList<WorkerSectionRow> Records { get; } =
-    [
-        new(1, new Dictionary<string, object?>(), "Designer preview: history record")
-    ];
+    public ICommand HistoryOpenCommand { get; } = new RelayCommand(() => { });
+    public ICommand HistoryNewCommand { get; } = new RelayCommand(() => { });
+    public ICommand HistorySelectionCommand { get; } = new RelayCommand(() => { });
+    public ICommand AutoNameHistoryCommand { get; } = new RelayCommand(() => { });
+    public string Header { get; }
+    public IReadOnlyList<WorkerSectionRow> Records { get; }
     public WorkerSectionRow? SelectedRecord { get; set; }
+    public bool CanDelete => SelectedRecord is not null;
     public IReadOnlyList<WorkerGeneralField> Fields { get; }
 
-    public WorkerHistoryDesignData()
+    public WorkerHistoryDesignData() : this(false) { }
+
+    protected WorkerHistoryDesignData(bool business)
     {
-        var employment = new WorkerGeneralField("EmploymentType", "Employment Type");
-        employment.Load((byte)1, typeof(byte),
-            codedOptions: DatabaseClassificationCatalog.WorkerDevelopment.JobHistory.Options.Select(option =>
-                new WorkerOption(option.Code, option.Label)).ToArray());
+        Header = business ? "BUSINESS HISTORY" : "JOB HISTORY";
+        var catalog = business ? DatabaseClassificationCatalog.WorkerDevelopment.BusinessHistory
+            : DatabaseClassificationCatalog.WorkerDevelopment.JobHistory;
+        var options = catalog.Options.Select(option => new WorkerOption(option.Code, option.Label)).ToArray();
+        var employment = PreviewField("EmploymentType", "Employment Type", 1, typeof(byte), options);
+        Records =
+        [
+            new(1, new Dictionary<string, object?>(), $"Dynamic National Alliance | {options[0].Label}"),
+            new(2, new Dictionary<string, object?>(), "Crownline Pro Wrestling")
+        ];
+        SelectedRecord = Records[0];
         Fields =
         [
-            PreviewText("RecordName", "Record Name"),
-            PreviewText("Company", "Company"),
+            PreviewField("RecordName", "Record Name", Records[0].Label, typeof(string)),
+            PreviewField("Company", "Company", 1, typeof(int),
+                [new WorkerOption(1, "Dynamic National Alliance"), new WorkerOption(2, "Crownline Pro Wrestling")]),
             employment,
-            PreviewDate("StartDate", "Start Date"),
-            PreviewDate("EndDate", "End Date")
+            PreviewField("StartDate", "Start Date", new DateTime(2008, 1, 1), typeof(DateTime)),
+            PreviewField("EndDate", "End Date", new DateTime(2010, 1, 1), typeof(DateTime))
         ];
+        FieldMap = Fields.ToDictionary(field => field.Column, StringComparer.OrdinalIgnoreCase);
     }
 
-    private static WorkerGeneralField PreviewText(string column, string label)
+    private static WorkerGeneralField PreviewField(string column, string label,
+        object value, Type type, IReadOnlyList<WorkerOption>? options = null)
     {
         var entry = new WorkerGeneralField(column, label);
-        entry.Load(null, typeof(string));
+        entry.Load(value, type, codedOptions: options);
         return entry;
     }
+}
 
-    private static WorkerGeneralField PreviewDate(string column, string label)
-    {
-        var entry = new WorkerGeneralField(column, label);
-        entry.Load(null, typeof(DateTime));
-        return entry;
-    }
+// The same History XAML is used at runtime for both history sections.
+public sealed class WorkerBusinessHistoryDesignData : WorkerHistoryDesignData
+{
+    public WorkerBusinessHistoryDesignData() : base(true) { }
 }
 
 public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
 {
     public IReadOnlyList<WorkerSectionRow> Records { get; } =
     [
-        new(1, new Dictionary<string, object?>(), "Designer preview: alter ego")
+        new(1, new Dictionary<string, object?>(), "The Visionary"),
+        new(2, new Dictionary<string, object?>(), "The Masked Challenger")
     ];
     public WorkerSectionRow? SelectedRecord { get; set; }
-    public BitmapSource? AlterEgoPortrait => null;
+    public BitmapSource? AlterEgoPortrait => SkinAssets.Placeholder;
     public ICommand AddCommand { get; } = new RelayCommand(() => { });
     public ICommand DeleteCommand { get; } = new RelayCommand(() => { });
     public ICommand SelectPortraitCommand { get; } = new RelayCommand(() => { });
@@ -163,6 +180,7 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
 
     public WorkerAlterEgosDesignData()
     {
+        SelectedRecord = Records[0];
         // Real fields bind to the selected MDB at runtime. These placeholders
         // only let the WPF designer display every installed FieldPack control.
         AlterEgoIdentityFields =
@@ -177,9 +195,9 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
             PreviewCoded("CompanyRestriction", "Company Restriction",
                 [new WorkerOption(1, "In"), new WorkerOption(2, "All But In")]),
             PreviewNullableCoded("Company", "Company",
-                [new WorkerOption(null, "No Restrictions")]),
+                [new WorkerOption(null, "No Restrictions"), new WorkerOption(1, "Dynamic National Alliance")]),
             PreviewNumber("Usage", "Usage"),
-            PreviewNullableCoded("Moveset", "Move Set", []),
+            PreviewNullableCoded("Moveset", "Move Set", [new WorkerOption(1, "Standard Moveset"), new WorkerOption(2, "Technical Moveset")]),
             PreviewText("Gimmick", "Gimmick"),
             PreviewCoded("GimmickBasis", "Gimmick Basis", DatabaseClassificationCatalog.WorkerProfile.GimmickBasis),
             PreviewCoded("Mask", "Mask", DatabaseClassificationCatalog.WorkerProfile.Mask),
@@ -197,21 +215,33 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
         string column, string label, IReadOnlyList<WorkerOption> options)
     {
         var entry = new WorkerGeneralField(column, label);
-        entry.Load(null, typeof(int), codedOptions: options);
+        entry.Load(options.FirstOrDefault()?.Code, typeof(int), codedOptions: options);
         return entry;
     }
 
     private static WorkerGeneralField PreviewText(string column, string label)
     {
         var entry = new WorkerGeneralField(column, label);
-        entry.Load(null, typeof(string));
+        entry.Load(column switch
+        {
+            "RecordName" => "The Visionary",
+            "Name" => "The Visionary",
+            "ShortName" => "Visionary",
+            "Picture" => "preview.png",
+            "Gimmick" => "The Visionary",
+            "Biography" => "An alternate identity used for special appearances. This is designer-only sample text.",
+            _ => ""
+        }, typeof(string));
         return entry;
     }
 
     private static WorkerGeneralField PreviewNumber(string column, string label)
     {
         var entry = new WorkerGeneralField(column, label);
-        entry.Load(null, typeof(int));
+        entry.Load(column switch
+        {
+            "Usage" => 75, "MinAgeToUse" => 25, "MaxAgeToUse" => 45, _ => 0
+        }, typeof(int));
         return entry;
     }
 
@@ -219,7 +249,7 @@ public sealed class WorkerAlterEgosDesignData : WorkerDedicatedDesignData
         IReadOnlyList<WorkerOption> options)
     {
         var entry = new WorkerGeneralField(column, label);
-        entry.Load((byte)1, typeof(byte), codedOptions: options);
+        entry.Load(options.FirstOrDefault()?.Code, typeof(int), codedOptions: options);
         return entry;
     }
 }
@@ -1282,16 +1312,16 @@ public sealed class WorkerRelationshipDesignData
 {
     public bool IsExistingRecord => true;
     public string ScreenSubtitle => "EDITING WORKER RELATIONSHIP";
-    public string RecordName { get; set; } = "Sam Strong & Alicia Strong";
+    public string RecordName { get; set; } = "Dorian Vale & Marissa Keene";
     public int Worker1Uid { get; set; } = 1;
     public int Worker2Uid { get; set; } = 2;
-    public int FamilyRelationship { get; set; } = 2;
+    public int FamilyRelationship { get; set; } = 0;
     public int PersonalRelationship { get; set; } = 1;
     public int ProfessionalRelationship { get; set; } = 1;
     public int RomanticRelationship { get; set; }
     public bool MentorProtege { get; set; } = true;
 
-    public IReadOnlyList<WorkerOption> Workers { get; } = [new(0, "None"), new(1, "Sam Strong"), new(2, "Alicia Strong")];
+    public IReadOnlyList<WorkerOption> Workers { get; } = [new(0, "None"), new(1, "Dorian Vale"), new(2, "Marissa Keene")];
     public IReadOnlyList<WorkerOption> FamilyOptions { get; } = WorkerRelationshipEditorViewModel.DefaultFamilyOptions;
     public IReadOnlyList<WorkerOption> PersonalOptions { get; } = WorkerRelationshipEditorViewModel.DefaultPersonalOptions;
     public IReadOnlyList<WorkerOption> ProfessionalOptions { get; } = WorkerRelationshipEditorViewModel.DefaultProfessionalOptions;

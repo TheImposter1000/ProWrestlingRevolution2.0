@@ -24,7 +24,7 @@ namespace PWR.ViewModels
         public List<AvatarStatRow> Regions { get; set; } = new();
     }
 
-    public sealed class AvatarSelectionViewModel : ViewModelBase
+    public class AvatarSelectionViewModel : ViewModelBase
     {
         private static readonly Brush CyanBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x5B, 0xC0, 0xF8)));
         private static readonly Brush GreenBrush = Freeze(new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80)));
@@ -129,13 +129,21 @@ namespace PWR.ViewModels
             NewGameSession session,
             Action onBack,
             Action<NewGameSession, AvatarWorkerData, string> onAvatarChosen)
+            : this(session, onBack, onAvatarChosen, LoadSessionWorkers(session))
+        {
+        }
+
+        // The designer supplies an in-memory roster; the running game still reads the save MDB.
+        protected AvatarSelectionViewModel(
+            NewGameSession session,
+            Action onBack,
+            Action<NewGameSession, AvatarWorkerData, string> onAvatarChosen,
+            List<AvatarWorkerData> workers)
         {
             _session = session;
             _onBack = onBack;
             _onAvatarChosen = onAvatarChosen;
-
-            var databaseFolderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(session.SourceDatabaseFolder));
-            _allWorkers = AvatarSelectionService.LoadWorkers(session.SaveDatabasePath, databaseFolderName);
+            _allWorkers = workers;
 
             // If DB has no flagged user characters, automatically show all workers
             if (!_allWorkers.Any(w => w.IsUserCharacter))
@@ -190,6 +198,12 @@ namespace PWR.ViewModels
             });
 
             ApplyFilter();
+        }
+
+        private static List<AvatarWorkerData> LoadSessionWorkers(NewGameSession session)
+        {
+            var databaseFolderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(session.SourceDatabaseFolder));
+            return AvatarSelectionService.LoadWorkers(session.SaveDatabasePath, databaseFolderName);
         }
 
         public ImageSource? CurrentBackground =>

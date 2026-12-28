@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using PWR.ViewModels;
 using PWR.Editor;
+using System.Windows.Media.Imaging;
 
 namespace PWR.Views;
 
@@ -92,12 +93,15 @@ public sealed class WorkerGeneralDesignData
             new WorkerEditorNavigationItem(section.Key, section.Label,
                 new RelayCommand(() => { }))).ToArray();
 
-    public string Caption => "NEW WORKER";
+    public string Caption => "EDITING WORKER";
     public string PictureName { get; set; } = "worker_portrait.png";
     public string Biography { get; set; } = "Sample worker biography. This text is displayed only in Visual Studio's designer so the biography area can be positioned and styled.";
-    public string BiographyCount => "132 / 5,000";
+    public string BiographyCount => $"{Biography.Length:N0} / 5,000";
     public string Error => "";
-    public object? Portrait => null;
+    public BitmapSource? Portrait => SkinAssets.Placeholder;
+    public ICommand SuggestNameCommand { get; } = new RelayCommand(() => { });
+    public ICommand SaveCommand { get; } = new RelayCommand(() => { });
+    public ICommand BackCommand { get; } = new RelayCommand(() => { });
 
     public IReadOnlyList<WorkerGeneralField> Personal { get; } = Make(WorkerGeneralLayout.Personal);
     public IReadOnlyList<WorkerGeneralField> Background { get; } = Make(WorkerGeneralLayout.Background);
@@ -123,51 +127,71 @@ public sealed class WorkerGeneralDesignData
         _hometownBinding = new WorkerHometownBinding(Background[4], Background[5]);
     }
 
-    private static readonly HashSet<string> DateColumns = new(StringComparer.OrdinalIgnoreCase)
-        { "Born", "Debut", "Death" };
-    private static readonly HashSet<string> NumberColumns = new(StringComparer.OrdinalIgnoreCase)
-        { "Head", "Body", "Arms", "Legs",
-          "WorkerHeight", "WorkerWeight", "WorkerMinWeight", "WorkerMaxWeight",
-          "LoyalStrength", "Age_Matures", "Age_Declines", "Age_Relevant", "Age_Retirement" };
-
-
     private static WorkerGeneralField[] Make(IReadOnlyList<(string Column, string Label)> definitions, bool flags = false)
     {
         return definitions.Select(d =>
         {
             var field = new WorkerGeneralField(d.Column, d.Label, flags);
-            var type = flags ? typeof(bool) : DateColumns.Contains(d.Column) ? typeof(DateTime)
-                : d.Column == "Hometown" ? typeof(byte)
-                : (NumberColumns.Contains(d.Column) || d.Column == "BasedIn") || d.Column.StartsWith("Speak_", StringComparison.OrdinalIgnoreCase)
-                    || d.Column.StartsWith("Speaks_", StringComparison.OrdinalIgnoreCase)
-                    ? typeof(int) : typeof(string);
-            object? value = flags ? d.Column is "Wrestler" or "Active" or "USA"
-                : d.Column == "BasedIn" ? 16
-                : d.Column == "Hometown" ? (byte)8 // San Diego in the South West hometown codebook.
-                : type == typeof(DateTime) ? d.Column == "Born" ? new DateTime(1990, 5, 12) : null
-                : type == typeof(int)
-                    ? d.Column.StartsWith("Speak", StringComparison.OrdinalIgnoreCase) ? 4 : 75
-                : d.Column switch
+            if (flags || d.Column == "OrganicBio")
+            {
+                field.Load(d.Column is "Wrestler" or "Personality" or "User" or "USA" or "Canada" or "OrganicBio", typeof(bool));
+            }
+            else if (d.Column is "Born" or "Debut" or "Death")
+            {
+                field.Load(d.Column switch
+                {
+                    "Born" => new DateTime(1990, 5, 12),
+                    "Debut" => new DateTime(2008, 6, 1),
+                    _ => (DateTime?)null
+                }, typeof(DateTime));
+            }
+            else if (d.Column == "Hometown")
+            {
+                field.Load((byte)8, typeof(byte));
+            }
+            else if (d.Column is "Loyalty" or "Moveset")
+            {
+                field.Load(1, typeof(int), codedOptions:
+                    [new WorkerOption(null, "None"), new WorkerOption(1, d.Column == "Loyalty" ? "Dynamic National Alliance" : "Standard Moveset")]);
+            }
+            else if (DatabaseClassificationCatalog.WorkerProfile.ByDatabaseField.TryGetValue(d.Column, out var choices))
+            {
+                int? sampleCode = d.Column switch
+                {
+                    "BasedIn" => 16,
+                    "WorkerHeight" => 70,
+                    "Nationality" => 4,
+                    "BodyType" => 102,
+                    "Speak_English" => 5,
+                    "Speak_Spanish" => 3,
+                    _ when d.Column.StartsWith("Speak", StringComparison.OrdinalIgnoreCase) => 0,
+                    _ => 1
+                };
+                if (!choices.Any(option => option.Code == sampleCode))
+                    sampleCode = choices.FirstOrDefault()?.Code;
+                field.Load(sampleCode, typeof(int), codedOptions: choices);
+            }
+            else if (d.Column is "HeadCondition" or "BodyCondition" or "ArmsCondition" or "LegsCondition"
+                or "WorkerWeight" or "WorkerMinWeight" or "WorkerMaxWeight" or "LoyalStrength")
+            {
+                field.Load(d.Column switch
+                {
+                    "WorkerWeight" => 223, "WorkerMinWeight" => 200, "WorkerMaxWeight" => 245,
+                    "HeadCondition" => 96, "BodyCondition" => 83, "ArmsCondition" => 92,
+                    "LegsCondition" => 68, _ => 75
+                }, typeof(int));
+            }
+            else
+            {
+                field.Load(d.Column switch
                 {
                     "Name" => "Sample Wrestler",
                     "Short Name" => "Sample",
-                    "Gender" => "Male",
-                    "Nationality" => "American",
-                    "Pronouns" => "He/Him",
-                    "BasedIn" => "USA",
-                    "Hometown" => "San Diego, CA",
-                    "Race" => "White",
-                    "Sexuality" => "Straight",
-                    "Hair" => "Brown",
-                    "CompetesAgainst" => "Men",
-                    "Relationship" => "Single",
-                    "BodyType" => "Athletic",
-                    "Style" => "Regular",
                     "FaceGimmicks" => "Fan Favorite",
                     "HeelGimmicks" => "The Villain",
-                    _ => ""
-                };
-            field.Load(value, type);
+                    _ => "Sample"
+                }, typeof(string));
+            }
             return field;
         }).ToArray();
     }

@@ -435,18 +435,6 @@
             <ItemsControl Canvas.Left="297" Canvas.Top="843" Width="798" Height="68"
                           ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageField}"
                           ItemsPanel="{StaticResource FourColumns}" HorizontalAlignment="Left" VerticalAlignment="Center">
-                <d:ItemsControl.ItemsSource>
-                    <x:Array Type="{x:Type local:WorkerGeneralDesignField}">
-                        <local:WorkerGeneralDesignField Column="Speak_English" Label="English" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Japanese" Label="Japanese" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_French" Label="French" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Spanish" Label="Spanish" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Mediterranean" Label="Mediterranean" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Germanic" Label="Germanic" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speak_Slavic" Label="Slavic" Text="4" IsNumber="True" SelectedCode="4"/>
-                        <local:WorkerGeneralDesignField Column="Speaks_Hindi" Label="Hindi" Text="4" IsNumber="True" SelectedCode="4"/>
-                    </x:Array>
-                </d:ItemsControl.ItemsSource>
             </ItemsControl>
 
             <!-- Bottom right: remaining tblWorker columns in a scrollable panel. -->

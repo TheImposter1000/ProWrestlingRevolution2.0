@@ -6,6 +6,7 @@ using System.Windows.Media.Imaging;
 using PWR.Database;
 using PWR.Editor;
 using PWR.ViewModels;
+using PWR.Services;
 
 namespace PWR.Views;
 
@@ -19,7 +20,15 @@ public sealed class WorkerContractsDesignData
     public bool Available => true;
     public string Status => "Contract details are loaded from tblContract.";
     public string ContractCompanyName => "Dynamic National Alliance";
-    public BitmapSource? ContractCompanyLogo => null;
+    public BitmapSource? ContractCompanyLogo => SkinAssets.Placeholder;
+    public BitmapSource? ContractWorkerPortrait => SkinAssets.Placeholder;
+    public string NavigationButtonLabel => "WORKER SECTIONS";
+    public string ContractSelectionColumnHeader => "COMPANY";
+    public IReadOnlyList<WorkerOption> EmployeeOptions { get; } =
+        [new WorkerOption(1, "Paxton Grey"), new WorkerOption(2, "Dorian Vale")];
+    public int? SelectedEmployeeUid { get; set; } = 1;
+    public bool CanChangeEmployee => true;
+    public bool CanChangeEmployer => true;
     public bool HasUnmappedContractFields => false;
     public IReadOnlyList<WorkerGeneralField> ContractUnmappedFields => [];
     public IReadOnlyList<WorkerContractListItem> ContractOptions { get; }
@@ -49,10 +58,16 @@ public sealed class WorkerContractsDesignData
                     ["ContractType"] = (byte)1,
                     ["ContractBegins"] = new DateTime(2010, 1, 1),
                     ["ExpiresIn"] = 24
-                }, "Contract 1")
+                }, "Contract 1"),
+            new WorkerSectionRow(2, new Dictionary<string, object?>
+            {
+                ["Employee"] = 1, ["Employer"] = 8,
+                ["ContractType"] = (byte)2, ["ContractBegins"] = new DateTime(2009, 6, 1),
+                ["ExpiresIn"] = 12
+            }, "Contract 2")
         };
         ContractOptions = WorkerContractPresentation.Selection(previews,
-            [new WorkerOption(7, "Dynamic National Alliance")]);
+            [new WorkerOption(7, "Dynamic National Alliance"), new WorkerOption(8, "Crownline Pro Wrestling")]);
         SelectedContract = ContractOptions[0];
     }
 
@@ -102,34 +117,31 @@ public sealed class WorkerContractsDesignData
             field.Load(text, typeof(string));
             return field;
         }
-        if (column == "Employer")
+        if (column is "Employer" or "Manager" or "Moveset" or "Brand" or "Division")
         {
-            field.Load(7, typeof(int),
-                codedOptions: [new WorkerOption(7, "Dynamic National Alliance")]);
+            IReadOnlyList<WorkerOption> choices = column switch
+            {
+                "Employer" => [new WorkerOption(7, "Dynamic National Alliance"), new WorkerOption(8, "Crownline Pro Wrestling")],
+                "Manager" => [new WorkerOption(0, "None"), new WorkerOption(1, "Sample Manager")],
+                "Moveset" => [new WorkerOption(0, "None"), new WorkerOption(1, "Standard Moveset")],
+                "Brand" => [new WorkerOption(0, "None"), new WorkerOption(1, "Elite")],
+                _ => [new WorkerOption(0, "None"), new WorkerOption(1, "Men's Division")]
+            };
+            field.Load(column == "Employer" ? 7 : 1, typeof(int), codedOptions: choices);
             return field;
         }
-        if (column == "GimmickBasis")
+        if (WorkerContractPresentation.CodedOptions.TryGetValue(column, out var options))
         {
-            field.Load((byte)1, typeof(byte),
-                codedOptions: DatabaseClassificationCatalog.WorkerProfile.GimmickBasis);
-            return field;
-        }
-        if (column == "GimmickRating")
-        {
-            field.Load((byte)4, typeof(byte), codedOptions:
-                [new WorkerOption(4, "Very Good")]);
-            return field;
-        }
-        if (column == "GimmickStatus")
-        {
-            field.Load((byte)2, typeof(byte), codedOptions:
-                [new WorkerOption(2, "Established")]);
-            return field;
-        }
-        if (column == "Mask")
-        {
-            field.Load((byte)0, typeof(byte),
-                codedOptions: DatabaseClassificationCatalog.WorkerProfile.Mask);
+            int? code = column switch
+            {
+                "ExpiresIn" => 24, "AppearancesLeft" => 10,
+                "GimmickRating" => 4, "GimmickStatus" => 2,
+                "Mask" => 0, "Pay" => 2, "Momentum" => 6,
+                _ => 1
+            };
+            if (!options.Any(option => option.Code == code))
+                code = options.FirstOrDefault()?.Code;
+            field.Load(code, typeof(int), codedOptions: options);
             return field;
         }
         var amount = column switch

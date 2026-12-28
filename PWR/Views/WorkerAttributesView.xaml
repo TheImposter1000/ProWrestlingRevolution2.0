@@ -6,7 +6,7 @@
  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
  xmlns:local="clr-namespace:PWR.Views"
  mc:Ignorable="d"
- d:DataContext="{d:DesignInstance Type=local:WorkerSectionDesignData, IsDesignTimeCreatable=True}"
+ d:DataContext="{d:DesignInstance Type=local:WorkerAttributesDesignData, IsDesignTimeCreatable=True}"
  Width="1672" Height="941" Background="#0B0C11"
  Foreground="#F1F2F3" FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>

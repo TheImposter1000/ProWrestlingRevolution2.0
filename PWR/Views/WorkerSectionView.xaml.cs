@@ -36,6 +36,7 @@ public sealed class WorkerSectionDesignData
         new(2, new Dictionary<string, object?>(), "Second Record")
     ];
     public WorkerSectionRow? SelectedRecord { get; set; }
+    public WorkerSectionDesignData() => SelectedRecord = Records[0];
     public IReadOnlyList<WorkerGeneralField> Fields { get; } = MakeFields();
     public ICommand SaveCommand { get; } = new RelayCommand(() => { });
     public ICommand AddCommand { get; } = new RelayCommand(() => { });

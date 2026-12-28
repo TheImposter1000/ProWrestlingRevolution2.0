@@ -9,6 +9,7 @@
              d:DataContext="{d:DesignInstance Type=local:WorkerHistoryDesignData, IsDesignTimeCreatable=True}"
              Width="1672" Height="941" Background="#0B0C10" Foreground="White"
              FontFamily="{StaticResource BodyFont}">
+    <!-- Use WorkerBusinessHistoryDesignData in d:DesignInstance to preview business history. -->
     <UserControl.Resources>
         <Style x:Key="HistoryListRow" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="#E8E9EC"/>

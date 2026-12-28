@@ -64,7 +64,7 @@ public sealed class WorkerNameGroupItem : ViewModelBase
 /// </summary>
 public sealed class WorkerNameEditorViewModel : ViewModelBase
 {
-    private static readonly (string Column, string Label, string Nationalities)[] GroupDefinitions =
+    internal static readonly (string Column, string Label, string Nationalities)[] GroupDefinitions =
     [
         ("AmericanCanadian", "American & Canadian", "American, Canadian"),
         ("Japanese", "Japanese", "Japanese"),

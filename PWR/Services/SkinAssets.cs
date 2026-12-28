@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.ComponentModel;
+using System.Windows;
 using System.Windows.Media.Imaging;
 
 namespace PWR.Services;
@@ -265,6 +267,29 @@ public static class SkinAssets
             catch (Exception ex)
             {
                 new DiagnosticLog().Write("Unable to load embedded FieldPack graphic: " + name, ex);
+            }
+        }
+
+        // Visual Studio's XAML designer runs in its own host process. Prefer the
+        // built-in worker preview resources there instead of relying on the host's
+        // startup directory; normal runtime skin selection is unchanged.
+        if (DesignerProperties.IsInDesignModeProperty.GetMetadata(typeof(DependencyObject)).DefaultValue is true)
+        {
+            try
+            {
+                var uri = new Uri("pack://application:,,,/PWR;component/Skins/"
+                    + Uri.EscapeDataString(folder) + "/" + Uri.EscapeDataString(name), UriKind.Absolute);
+                var embedded = new BitmapImage();
+                embedded.BeginInit();
+                embedded.UriSource = uri;
+                embedded.CacheOption = BitmapCacheOption.OnLoad;
+                embedded.EndInit();
+                embedded.Freeze();
+                return embedded;
+            }
+            catch
+            {
+                // Unembedded or custom resources may still be available on disk.
             }
         }
 
