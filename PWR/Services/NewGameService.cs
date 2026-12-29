@@ -41,11 +41,11 @@ public static class NewGameService
         (1, "USA"),
         (2, "Canada"),
         (3, "Mexico"),
-        (4, "Japan"),
-        (5, "British Isles"),
-        (6, "Europe"),
-        (7, "Oceania"),
-        (8, "India"),
+        (4, "British Isles"),
+        (5, "Europe"),
+        (6, "Japan"),
+        (7, "India"),
+        (8, "Oceania"),
         (9, "South America"),
         (10, "Africa"),
         (11, "Continental Asia")
@@ -190,6 +190,66 @@ public static class NewGameService
         var destinationPath = Path.Combine(saveFolder, "PWRsave.mdb");
         File.Copy(sourceDatabasePath, destinationPath, overwrite: false);
         return destinationPath;
+    }
+
+    // Initialize only the copied save, never the editable source database.
+    public static void InitializeSave(string savePath, IReadOnlyList<int> activeAreaIds)
+    {
+        var selected = activeAreaIds.ToHashSet();
+        if (selected.Count == 0 || selected.Any(id => id < 1 || id > 11))
+            throw new ArgumentException("Select valid active game areas.", nameof(activeAreaIds));
+
+        var builder = new OleDbConnectionStringBuilder
+        {
+            Provider = "Microsoft.ACE.OLEDB.12.0",
+            DataSource = AccessDatabaseService.ValidateMdbPath(savePath)
+        };
+        using var conn = new OleDbConnection(builder.ConnectionString);
+        conn.Open();
+        var details = DatabaseDetailsStorage.Read(conn);
+        int month = Convert.ToInt32(details.Values["GameStartMonth"], CultureInfo.InvariantCulture);
+        int year = Convert.ToInt32(details.Values["GameStartYear"], CultureInfo.InvariantCulture);
+        var date = new DateTime(year, month, 1);
+        using var tx = conn.BeginTransaction();
+        try
+        {
+            using (var count = new OleDbCommand("SELECT COUNT(*) FROM [tblGameInfo]", conn, tx))
+            {
+                var rows = Convert.ToInt32(count.ExecuteScalar(), CultureInfo.InvariantCulture);
+                if (rows > 1)
+                    throw new InvalidOperationException("tblGameInfo must contain at most one row.");
+                using var cmd = new OleDbCommand(rows == 0
+                    ? "INSERT INTO [tblGameInfo] ([GameStartDate], [CurrentGameDate]) VALUES (?, ?)"
+                    : "UPDATE [tblGameInfo] SET [GameStartDate] = ?, [CurrentGameDate] = ?", conn, tx);
+                cmd.Parameters.Add("?", OleDbType.Date).Value = date;
+                cmd.Parameters.Add("?", OleDbType.Date).Value = date;
+                if (cmd.ExecuteNonQuery() != 1)
+                    throw new InvalidOperationException("Could not initialize tblGameInfo.");
+            }
+
+            Type flagType;
+            using (var cmd = new OleDbCommand("SELECT [ActiveArea] FROM [tblGameAreaStatus] WHERE 1=0", conn, tx))
+            using (var reader = cmd.ExecuteReader())
+                flagType = reader.GetFieldType(0);
+
+            foreach (var (id, name) in GameAreas)
+            {
+                using var cmd = new OleDbCommand("UPDATE [tblGameAreaStatus] SET [ActiveArea] = ? WHERE [AreaUID] = ?", conn, tx);
+                if (flagType == typeof(bool))
+                    cmd.Parameters.Add("?", OleDbType.Boolean).Value = selected.Contains(id);
+                else
+                    cmd.Parameters.Add("?", OleDbType.Integer).Value = selected.Contains(id) ? 1 : 0;
+                cmd.Parameters.Add("?", OleDbType.Integer).Value = id;
+                if (cmd.ExecuteNonQuery() != 1)
+                    throw new InvalidOperationException($"Expected one game area row for {name} (UID {id}).");
+            }
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
     }
 
     private static bool TableExists(OleDbConnection conn, string tableName)

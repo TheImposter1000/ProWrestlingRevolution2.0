@@ -47,7 +47,7 @@ public partial class NewGameBuilderWindow : Window
                 NewGameService.CreateSaveCopy(_dbInfo.DatabasePath, _dbInfo.DatabaseFolder, _setup.SaveName));
 
             SetProgress(80, "Preparing Game World...", $"Current Step: Configuring {_setup.ActiveAreaIds.Count} active game area(s)...");
-            await Task.Delay(180);
+            await Task.Run(() => NewGameService.InitializeSave(_createdSaveDbPath!, _setup.ActiveAreaIds));
 
             SetProgress(100, "Creation Complete", "Current Step: Save file PWRsave.mdb ready.");
             await Task.Delay(150);
