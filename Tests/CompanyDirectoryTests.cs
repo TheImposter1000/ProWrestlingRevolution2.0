@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.IO;
+using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PWR.Services;
 using PWR.ViewModels;
@@ -10,6 +12,21 @@ namespace PWR.Tests;
 [TestClass]
 public sealed class CompanyDirectoryTests
 {
+    [TestMethod]
+    public void SharedXamlRetainsEnabledCompaniesHotspotAndDirectoryTemplate()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "GameShellView.xaml"));
+        XNamespace wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        var button = shell.Descendants(wpf + "Button").Single(b =>
+            (string?)b.Attribute("Canvas.Left") == "17" && (string?)b.Attribute("Canvas.Top") == "328");
+        Assert.AreEqual("{Binding CompaniesCommand}", (string?)button.Attribute("Command"));
+        Assert.AreNotEqual("False", (string?)button.Attribute("IsEnabled"));
+        Assert.AreEqual("{StaticResource FrameHotspot}", (string?)button.Attribute("Style"));
+        var template = shell.Descendants(wpf + "DataTemplate").Single(t =>
+            (string?)t.Attribute("DataType") == "{x:Type vm:CompanyDirectoryViewModel}");
+        Assert.IsTrue(template.Elements().Any(e => e.Name.LocalName == "CompanyDirectoryView"));
+    }
+
     [STATestMethod]
     public void CompanyIconOpensNativeDirectoryWithoutChangingOfficeOrInsider()
     {
