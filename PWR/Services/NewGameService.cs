@@ -213,18 +213,25 @@ public static class NewGameService
         using var tx = conn.BeginTransaction();
         try
         {
-            using (var count = new OleDbCommand("SELECT COUNT(*) FROM [tblInfo]", conn, tx))
+            // The default metadata already stores GameStartMonth and GameStartYear.
+            // Only initialize runtime date columns if the installed schema has them.
+            var dateColumns = new List<string>();
+            using (var inspect = new OleDbCommand("SELECT * FROM [tblInfo] WHERE 1=0", conn, tx))
+            using (var reader = inspect.ExecuteReader())
             {
-                var rows = Convert.ToInt32(count.ExecuteScalar(), CultureInfo.InvariantCulture);
-                if (rows > 1)
-                    throw new InvalidOperationException("tblInfo must contain at most one row.");
-                using var cmd = new OleDbCommand(rows == 0
-                    ? "INSERT INTO [tblInfo] ([GameStartDate], [CurrentGameDate]) VALUES (?, ?)"
-                    : "UPDATE [tblInfo] SET [GameStartDate] = ?, [CurrentGameDate] = ?", conn, tx);
-                cmd.Parameters.Add("?", OleDbType.Date).Value = date;
-                cmd.Parameters.Add("?", OleDbType.Date).Value = date;
+                for (int i = 0; i < reader.FieldCount; i++)
+                    if (reader.GetName(i).Equals("GameStartDate", StringComparison.OrdinalIgnoreCase) ||
+                        reader.GetName(i).Equals("CurrentGameDate", StringComparison.OrdinalIgnoreCase))
+                        dateColumns.Add(reader.GetName(i));
+            }
+            if (dateColumns.Count > 0)
+            {
+                using var cmd = new OleDbCommand("UPDATE [tblInfo] SET " +
+                    string.Join(", ", dateColumns.Select(column => "[" + column + "] = ?")), conn, tx);
+                foreach (var column in dateColumns)
+                    cmd.Parameters.Add("?", OleDbType.Date).Value = date;
                 if (cmd.ExecuteNonQuery() != 1)
-                    throw new InvalidOperationException("Could not initialize tblInfo.");
+                    throw new InvalidOperationException("Expected one metadata row in tblInfo.");
             }
 
             Type flagType;
