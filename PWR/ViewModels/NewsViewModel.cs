@@ -176,7 +176,7 @@ public class GameShellViewModel : ViewModelBase
             case "Booking Team":
                 ActiveOverlay = new OfficeBookingTeamViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
                 break;
-            case "Brand Split":
+            case "Brands":
                 ActiveOverlay = new OfficeBrandSplitViewModel(SaveDatabasePath, companyUid,
                     Office.Data.CompanyName, Office.Data.Initials, Close);
                 break;
