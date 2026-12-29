@@ -85,7 +85,7 @@
             <ItemsControl ItemsSource="{Binding CurrentRows}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border BorderBrush="#26262C" BorderThickness="0,0,0,1" Padding="18,9">
+                        <Border BorderThickness="0" Padding="18,10,18,9">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="400"/>
