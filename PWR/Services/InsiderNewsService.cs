@@ -16,6 +16,7 @@ public sealed record InsiderStory(string Title, string Body, ImageSource? Portra
     public DateTime? PublishedDate { get; init; }
     public ImageSource? RelatedCompanyImage { get; init; }
     public string RelatedCompanyName { get; init; } = "";
+    public int? RelatedCompanyUid { get; init; }
     public string PublishedText => PublishedDate?.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture) ?? "";
     public InsiderFeaturedWorker? FeaturedWorker { get; init; }
     public string HeadlineText => $"{Number}. {Title}";
@@ -39,6 +40,7 @@ public sealed record InsiderSnapshot(string DateText, IReadOnlyList<InsiderStory
 {
     public InsiderWebsiteArchive Archive { get; init; } = InsiderWebsiteArchive.Empty;
     public OfficeDashboardSnapshot Office { get; init; } = OfficeDashboardSnapshot.NoCompany();
+    public CompanyDirectorySnapshot Companies { get; init; } = CompanyDirectorySnapshot.Empty;
 }
 
 /// <summary>Read-only news projection of verified save records and completed award snapshots.
@@ -189,15 +191,15 @@ public static partial class InsiderNewsService
             {
                 var uid = Int(row, field) ?? 0;
                 var name = CompanyName(uid);
-                if (name.Length > 0) awards.Add(new(category, $"company:{uid}", name, CompanyLogo(uid)));
+                if (name.Length > 0) awards.Add(new InsiderAwardResult(category, $"company:{uid}", name, CompanyLogo(uid)) { CompanyUid = uid });
             }
             var cardCompany = Int(row, "CardOfTheYearCompany") ?? 0;
             var cardEvent = Int(row, "CardOfTheYearEvent") ?? 0;
             var cardName = EventName(cardEvent);
             var cardCompanyName = CompanyName(cardCompany);
             if (cardName.Length > 0 && cardCompanyName.Length > 0)
-                awards.Add(new(InsiderAwardCategory.Card, $"card:{year}:{cardCompany}:{cardEvent}",
-                    $"{cardCompanyName}'s {cardName}", CompanyLogo(cardCompany)));
+                awards.Add(new InsiderAwardResult(InsiderAwardCategory.Card, $"card:{year}:{cardCompany}:{cardEvent}",
+                    $"{cardCompanyName}'s {cardName}", CompanyLogo(cardCompany)) { CompanyUid = cardCompany });
 
             var matchCompany = Int(row, "MatchOfTheYearCompany") ?? 0;
             var matchEvent = Int(row, "MatchOfTheYearCard") ?? 0;
@@ -216,8 +218,8 @@ public static partial class InsiderNewsService
                     : JoinNames(competitors.Select(p => WorkerName(p.Uid)).ToArray());
                 var key = $"match:{year}:{matchCompany}:{matchEvent}:" +
                     string.Join(",", competitors.Select(p => $"{p.Uid}:{p.Side}"));
-                awards.Add(new(InsiderAwardCategory.Match, key,
-                    $"{matchup} at {CompanyName(matchCompany)}'s {EventName(matchEvent)}", CompanyLogo(matchCompany)));
+                awards.Add(new InsiderAwardResult(InsiderAwardCategory.Match, key,
+                    $"{matchup} at {CompanyName(matchCompany)}'s {EventName(matchEvent)}", CompanyLogo(matchCompany)) { CompanyUid = matchCompany });
             }
             return new InsiderAwardEdition(year, awards);
         }).ToArray();
@@ -233,12 +235,12 @@ public static partial class InsiderNewsService
             articles.AddRange(InsiderAwardNews.MidyearStories(start, current, midyearReports ?? []));
             void Add(DateTime? when, string origin, string title, string body,
                 InsiderFeaturedWorker? worker = null, ImageSource? image = null,
-                ImageSource? companyImage = null, string companyName = "")
+                ImageSource? companyImage = null, string companyName = "", int? companyUid = null)
             {
                 if (when is not DateTime day || day.Date < start.Date || day.Date > current.Date ||
                     string.IsNullOrWhiteSpace(origin) || string.IsNullOrWhiteSpace(body)) return;
                 articles.Add(new(day.Date, origin, new InsiderStory(title, body, image ?? worker?.Portrait)
-                    { FeaturedWorker = worker, RelatedCompanyImage = companyImage, RelatedCompanyName = companyName }));
+                    { FeaturedWorker = worker, RelatedCompanyImage = companyImage, RelatedCompanyName = companyName, RelatedCompanyUid = companyUid }));
             }
 
             bool InSave(DateTime? when) => when is DateTime day && day.Date >= start.Date && day.Date <= current.Date;
@@ -263,7 +265,7 @@ public static partial class InsiderNewsService
                 if (rating is > 0 and <= 100) body += $" The show received an overall rating of {rating.Value:0.##}.";
                 body += " Explore the results for the full show history.";
                 Add(Date(row, "ShowDate"), $"show:{uid}", sellout ? $"{name} Sells Out" : $"{name} Results",
-                    body, image: company > 0 ? CompanyLogo(company) : null);
+                    body, image: company > 0 ? CompanyLogo(company) : null, companyUid: company > 0 ? company : null);
             }
 
             foreach (var row in Read("tblContract").Where(r => InSave(Date(r, "ContractBegins"))))
@@ -275,14 +277,15 @@ public static partial class InsiderNewsService
                 if (company.Length == 0 || FindWorker(uid) is not { } worker) continue;
                 Add(begins, $"contract:{uid}:{employer}:{begins:yyyyMMdd}", $"New Contract for {worker.Name}",
                     $"{worker.Name} has begun a new contract with {company}. What will the next chapter of this partnership bring?", worker,
-                    companyImage: CompanyLogo(employer), companyName: company);
+                    companyImage: CompanyLogo(employer), companyName: company, companyUid: employer);
             }
 
             foreach (var row in Read("tblTitleLineage").Where(r => InSave(Date(r, "ReignBegan"))))
             {
                 if (Int(row, "Belt") is not int belt || belt <= 0 ||
                     Int(row, "OrderNumber") is not int order || order <= 0) continue;
-                var title = Text(FindRow("tblTitleBelt", "UID", belt), "TitleName");
+                var beltRow = FindRow("tblTitleBelt", "UID", belt);
+                var title = Text(beltRow, "TitleName");
                 if (title.Length == 0) continue;
                 var holders = Enumerable.Range(1, 3).Select(i =>
                 {
@@ -294,7 +297,8 @@ public static partial class InsiderNewsService
                 var names = JoinNames(holders.Select(h => h.Name).ToArray());
                 var featured = holders.Length == 1 ? FindWorker(holders[0].Uid) : null;
                 Add(Date(row, "ReignBegan"), $"title:{belt}:{order}", $"{title}: New Reign",
-                    $"{names} {(holders.Length == 1 ? "has" : "have")} begun a new reign as {title} champion{(holders.Length == 1 ? "" : "s")}. What comes next for the championship?", featured);
+                    $"{names} {(holders.Length == 1 ? "has" : "have")} begun a new reign as {title} champion{(holders.Length == 1 ? "" : "s")}. What comes next for the championship?", featured,
+                    companyUid: Int(beltRow, "FedUID"));
             }
 
             foreach (var row in Read("tblInjuryHistory").Where(r => InSave(Date(r, "InjuryDate"))))
@@ -313,10 +317,10 @@ public static partial class InsiderNewsService
                 var name = Text(row, "Name");
                 if (name.Length == 0) continue;
                 Add(Date(row, "CompanyOpens"), $"company-open:{id}", $"{name} Opens Its Doors",
-                    $"{name} has opened for business. A new promotion has entered the wrestling landscape.", image: CompanyLogo(id));
+                    $"{name} has opened for business. A new promotion has entered the wrestling landscape.", image: CompanyLogo(id), companyUid: id);
                 // Only a real closure date is evidence of when a company closed.
                 Add(Date(row, "CompanyClosed"), $"company-close:{id}", $"{name} Closes",
-                    $"{name} has closed its doors, bringing its time in the professional wrestling industry to an end.", image: CompanyLogo(id));
+                    $"{name} has closed its doors, bringing its time in the professional wrestling industry to an end.", image: CompanyLogo(id), companyUid: id);
             }
 
             foreach (var row in workers.Where(r => InSave(Date(r, "Debut"))))
@@ -339,7 +343,8 @@ public static partial class InsiderNewsService
                     CompanyName(Int(row, "FedUID") ?? 0) is { Length: > 0 } promotion ? $"{promotion} Hall of Fame" : "";
                 if (name.Length == 0 || hall.Length == 0) continue;
                 Add(Date(row, "Inducted"), $"{table}:{id}", $"{name}: {hall} Induction",
-                    $"{name} {(type == 2 ? "have" : "has")} been inducted into the {hall}, recognising a contribution to professional wrestling.", featured);
+                    $"{name} {(type == 2 ? "have" : "has")} been inducted into the {hall}, recognising a contribution to professional wrestling.", featured,
+                    companyUid: table == "tblHallOfFame" ? Int(row, "FedUID") : null);
             }
 
             foreach (var row in Read("tblOnThisDay"))
@@ -381,7 +386,11 @@ public static partial class InsiderNewsService
             Archive = archive,
             Office = assignment is { Context: null }
                 ? OfficeDashboardSnapshot.NoCompany(assignment.UnavailableReason)
-                : ReadOfficeDashboard(officeContext, date, Read, archive, pictureFolder)
+                : ReadOfficeDashboard(officeContext, date, Read, archive, pictureFolder),
+            Companies = ReadCompanyDirectory(date, Read, schema, stories, pictureFolder,
+                officeContext?.CompanyUid, officeContext?.SinglePlayer == true ||
+                    (restorePlayerAssignment && Read("tblPlayerInfo").Count == 1 &&
+                     Int(Read("tblPlayerInfo")[0], "Role") == (int)SavedPlayerRole.Unemployed))
         };
     }
 

@@ -91,6 +91,7 @@ public class GameShellViewModel : ViewModelBase
     public StartingCompanyChoice? StartingChoice { get; }
     public NewsViewModel News { get; }
     public OfficeViewModel Office { get; }
+    public CompanyDirectoryViewModel Companies { get; }
     private GamePhase? _phase;
     public bool IsPm => _phase == GamePhase.PM;
     public bool IsAmLayout => !IsPm;
@@ -102,6 +103,7 @@ public class GameShellViewModel : ViewModelBase
     public ICommand BackCommand { get; }
     public ICommand NewsCommand { get; }
     public ICommand OfficeCommand { get; }
+    public ICommand CompaniesCommand { get; }
     public ICommand HelpCommand { get; }
     public GameShellViewModel(string saveName, InsiderSnapshot snapshot, Action back,
         NewGameSession? session = null, SavedGameInfo? loadedSave = null,
@@ -116,6 +118,8 @@ public class GameShellViewModel : ViewModelBase
         _phase = phase;
         Office = new OfficeViewModel(snapshot.Office, phase);
         OfficeCommand = new RelayCommand(() => CurrentSection = Office);
+        Companies = new CompanyDirectoryViewModel(snapshot.Companies);
+        CompaniesCommand = new RelayCommand(() => CurrentSection = Companies);
         void Home() => CurrentSection = News;
         News = new NewsViewModel(snapshot, section =>
             CurrentSection = new InsiderWebsitePageViewModel(section, News, snapshot.Archive, Home));

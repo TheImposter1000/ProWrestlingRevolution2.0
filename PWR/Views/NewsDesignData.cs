@@ -42,7 +42,7 @@ public class NewsDesignData : NewsViewModel
                 new("DNA XGEN Elite"),
                 new("DNA SummerSonic"),
                 new("DNA King of Kings")
-            ]) { Archive = archive };
+            ]) { Archive = archive, Companies = CompanyDirectoryDesignData.Preview() };
     }
 }
 
