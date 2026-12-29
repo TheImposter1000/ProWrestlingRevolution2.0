@@ -1,0 +1,118 @@
+﻿<UserControl x:Class="PWR.Views.OfficeCreativeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=vm:OfficeCreativeDesignData, IsDesignTimeCreatable=True}"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <Style x:Key="ModalCloseXButton" TargetType="Button">
+            <Setter Property="Background" Value="#B81D24"/>
+            <Setter Property="BorderBrush" Value="#E03840"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#E02830"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CreativeTabItem" TargetType="ListBoxItem">
+            <Setter Property="Width" Value="247"/>
+            <Setter Property="Height" Value="54"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Foreground" Value="#E6E6EA"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Btn" Background="#22242A" BorderBrush="#3D3F47" BorderThickness="1" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Btn" Property="Background" Value="#2D3038"/>
+                                <Setter TargetName="Btn" Property="BorderBrush" Value="#5C5F6B"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Btn" Property="Background" Value="#B81D24"/>
+                                <Setter TargetName="Btn" Property="BorderBrush" Value="#E03840"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" Background="#121316" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
+        <Image Width="1672" Height="941" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
+
+        <!-- Top Title Bar -->
+        <TextBlock Canvas.Left="24" Canvas.Top="12" Text="CREATIVE MEETING" FontSize="15" FontWeight="Bold" Foreground="#F2F2F3"/>
+        <Button Canvas.Left="1628" Canvas.Top="6" Width="32" Height="30" Content="✕"
+                Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close Creative Meeting"/>
+
+        <!-- Company Logo -->
+        <Image Canvas.Left="36" Canvas.Top="68" Width="231" Height="231" Source="{Binding CompanyLogo}"
+               Stretch="Uniform" IsHitTestVisible="False"/>
+
+        <!-- 9 Creative Category Buttons -->
+        <ListBox Canvas.Left="28" Canvas.Top="326" Width="247" Height="590"
+                 Background="Transparent" BorderThickness="0" Padding="0"
+                 ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
+                 ItemContainerStyle="{StaticResource CreativeTabItem}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Label}" TextAlignment="Center"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- Category Description -->
+        <TextBlock Canvas.Left="296" Canvas.Top="66" Width="1340" Height="96" Text="{Binding CategoryDescription}"
+                   FontSize="15" FontWeight="SemiBold" Foreground="#F0F0F2" TextWrapping="Wrap" LineHeight="24"/>
+
+        <!-- 5 Ranked Worker Rows (aligned directly over the 5 skin boxes) -->
+        <ItemsControl Canvas.Left="296" Canvas.Top="176" Width="1348" Height="740" ItemsSource="{Binding Entries}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Width="1348" Height="148">
+                        <Image Width="121" Height="121" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="15,13,0,0"
+                               Source="{Binding Portrait}" Stretch="Uniform"/>
+                        <StackPanel Margin="162,16,28,12">
+                            <TextBlock HorizontalAlignment="Center" FontSize="20" FontWeight="Bold" Foreground="#EBC75C" Margin="0,0,0,8">
+                                <Run Text="#"/>
+                                <Run Text="{Binding Rank, Mode=OneWay}"/>
+                                <Run Text=". "/>
+                                <Run Text="{Binding Name, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock Text="{Binding Blurb}" FontSize="14" Foreground="#E4E4E8"
+                                       TextWrapping="Wrap" LineHeight="22"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Canvas>
+</UserControl>

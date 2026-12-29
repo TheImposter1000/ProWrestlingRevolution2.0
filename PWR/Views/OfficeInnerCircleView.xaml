@@ -1,0 +1,230 @@
+﻿<UserControl x:Class="PWR.Views.OfficeInnerCircleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=vm:OfficeInnerCircleDesignData, IsDesignTimeCreatable=True}"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="ModalCloseXButton" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="#C41E28" BorderBrush="#E8404A" BorderThickness="1" CornerRadius="4">
+                            <TextBlock Text="✕" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E02834"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CellButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="18,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#24D62630"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DarkBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="#F0F0F2"/>
+            <Setter Property="Background" Value="#25252B"/>
+            <Setter Property="BorderBrush" Value="#46464F"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#34343D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" Background="#121215" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
+        <Image Width="1672" Height="941" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
+
+        <TextBlock Canvas.Left="28" Canvas.Top="12" Text="INNER CIRCLE" Foreground="#F2F2F5" FontSize="15" FontWeight="Bold"/>
+        <Button Canvas.Left="1392" Canvas.Top="10" Width="154" Height="28" Content="BACK TO OFFICE"
+                Style="{StaticResource DarkBtn}" Command="{Binding CloseCommand}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        <Button Canvas.Left="1632" Canvas.Top="8" Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close"/>
+
+        <Image Canvas.Left="38" Canvas.Top="70" Width="238" Height="238" Source="{Binding CompanyLogo}" Stretch="Uniform"/>
+
+        <TextBlock Canvas.Left="320" Canvas.Top="70" Text="INNER CIRCLE OVERVIEW" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        <TextBlock Canvas.Left="320" Canvas.Top="116" Width="1300" Foreground="#E4E4EC" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="24"
+                   Text="Your inner circle consists of a number of optional roles that you can hand out to people on the roster. Receiving one of these roles will often positively affect that worker's morale and can sometimes lead to them becoming loyal to you over time. Removing someone from a position will usually result in a morale penalty so you should choose carefully. To get an explanation of a specific role, please click on the job title. To assign or remove someone from a position, please click the name area to the right of the job title."/>
+
+        <TextBlock Canvas.Left="42" Canvas.Top="346" Text="{Binding SectionTitle}" Foreground="#EBC75C" FontSize="14" FontWeight="Bold"/>
+
+        <!-- Row 1: Locker Room Leaders & Chief Enforcers (y=390..618) -->
+        <Button Canvas.Left="28" Canvas.Top="390" Width="326" Height="228" Style="{StaticResource CellButton}" VerticalContentAlignment="Top"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="LockerRoomLeaders">
+            <TextBlock Text="Locker Room Leaders" Foreground="#EBC75C" FontSize="14" FontWeight="Bold" Margin="0,12,0,0"/>
+        </Button>
+        <Button Canvas.Left="354" Canvas.Top="390" Width="482" Height="228" Style="{StaticResource CellButton}" VerticalContentAlignment="Top"
+                Command="{Binding EditRoleCommand}" CommandParameter="LockerRoomLeaders">
+            <ItemsControl ItemsSource="{Binding LockerRoomLeaders}" Margin="0,10,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold" Margin="0,0,0,12"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Button>
+
+        <Button Canvas.Left="836" Canvas.Top="390" Width="326" Height="228" Style="{StaticResource CellButton}" VerticalContentAlignment="Top"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="ChiefEnforcers">
+            <TextBlock Text="Chief Enforcers" Foreground="#EBC75C" FontSize="14" FontWeight="Bold" Margin="0,12,0,0"/>
+        </Button>
+        <Button Canvas.Left="1162" Canvas.Top="390" Width="481" Height="228" Style="{StaticResource CellButton}" VerticalContentAlignment="Top"
+                Command="{Binding EditRoleCommand}" CommandParameter="ChiefEnforcers">
+            <ItemsControl ItemsSource="{Binding ChiefEnforcers}" Margin="0,10,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold" Margin="0,0,0,12"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Button>
+
+        <!-- Row 2 (y=618..676) -->
+        <Button Canvas.Left="28" Canvas.Top="618" Width="326" Height="58" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="HeadOfTalentRelations">
+            <TextBlock Text="Head of Talent Relations" Foreground="#C8C8D2" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="354" Canvas.Top="618" Width="482" Height="58" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="HeadOfTalentRelations">
+            <TextBlock Text="{Binding HeadOfTalentRelations}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="836" Canvas.Top="618" Width="326" Height="58" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="MoraleOfficer">
+            <TextBlock Text="Morale Officer" Foreground="#C8C8D2" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="1162" Canvas.Top="618" Width="481" Height="58" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="MoraleOfficer">
+            <TextBlock Text="{Binding MoraleOfficer}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+
+        <!-- Row 3 (y=676..736) -->
+        <Button Canvas.Left="28" Canvas.Top="676" Width="326" Height="60" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="SeniorProducer">
+            <TextBlock Text="Senior Producer" Foreground="#C8C8D2" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="354" Canvas.Top="676" Width="482" Height="60" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="SeniorProducer">
+            <TextBlock Text="{Binding SeniorProducer}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="836" Canvas.Top="676" Width="326" Height="60" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="SeniorReferee">
+            <TextBlock Text="Senior Referee" Foreground="#C8C8D2" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="1162" Canvas.Top="676" Width="481" Height="60" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="SeniorReferee">
+            <TextBlock Text="{Binding SeniorReferee}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+
+        <!-- Row 4 (y=736..795) -->
+        <Button Canvas.Left="28" Canvas.Top="736" Width="326" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="HeadMensTrainer">
+            <TextBlock Text="Head Men's Trainer" Foreground="#C8C8D2" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="354" Canvas.Top="736" Width="482" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="HeadMensTrainer">
+            <TextBlock Text="{Binding HeadMensTrainer}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="836" Canvas.Top="736" Width="326" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="HeadWomensTrainer">
+            <TextBlock Text="Head Women's Trainer" Foreground="#C8C8D2" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="1162" Canvas.Top="736" Width="481" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="HeadWomensTrainer">
+            <TextBlock Text="{Binding HeadWomensTrainer}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+
+        <!-- Row 5 (y=795..854) -->
+        <Button Canvas.Left="28" Canvas.Top="795" Width="326" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="TravelOrganiser">
+            <TextBlock Text="Travel Organiser" Foreground="#C8C8D2" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="354" Canvas.Top="795" Width="482" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="TravelOrganiser">
+            <TextBlock Text="{Binding TravelOrganiser}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="836" Canvas.Top="795" Width="326" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="Stooge">
+            <TextBlock Text="Stooge" Foreground="#C8C8D2" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="1162" Canvas.Top="795" Width="481" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="Stooge">
+            <TextBlock Text="{Binding Stooge}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+
+        <!-- Row 6 (y=854..913) -->
+        <Button Canvas.Left="28" Canvas.Top="854" Width="326" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding ExplainRoleCommand}" CommandParameter="HeadOfTalentDevelopment">
+            <TextBlock Text="Head of Talent Development" Foreground="#EBC75C" FontSize="14" FontWeight="Bold"/>
+        </Button>
+        <Button Canvas.Left="354" Canvas.Top="854" Width="1289" Height="59" Style="{StaticResource CellButton}"
+                Command="{Binding EditRoleCommand}" CommandParameter="HeadOfTalentDevelopment">
+            <TextBlock Text="{Binding HeadOfTalentDevelopment}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
+        </Button>
+
+        <!-- Inline Assign Picker Modal -->
+        <Grid Width="1672" Height="941" Background="#B0000000" Visibility="{Binding IsPickerOpen, Converter={StaticResource BoolToVis}}">
+            <Border Width="480" Background="#1A1A20" BorderBrush="#D8202A" BorderThickness="1" CornerRadius="6" Padding="20"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="{Binding EditingRoleTitle}" Foreground="#EBC75C" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                    <ListBox Height="280" ItemsSource="{Binding PickerRoster}" SelectedItem="{Binding SelectedPickerWorker}"
+                             DisplayMemberPath="Name" Background="#121216" Foreground="#F2F2F5" BorderBrush="#3A3A44" FontSize="14"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                        <Button Width="110" Height="34" Content="CLEAR ROLE" Style="{StaticResource DarkBtn}" Command="{Binding ClearRoleCommand}" Margin="0,0,8,0"/>
+                        <Button Width="100" Height="34" Content="CANCEL" Style="{StaticResource DarkBtn}" Command="{Binding CancelPickerCommand}" Margin="0,0,8,0"/>
+                        <Button Width="130" Height="34" Content="ASSIGN / TOGGLE" Background="#B81D27" BorderBrush="#E03B45" Style="{StaticResource DarkBtn}" Command="{Binding ConfirmAssignCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Canvas>
+</UserControl>

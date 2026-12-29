@@ -23,7 +23,7 @@ public sealed record InsiderMatchParticipant(int WorkerUid, int Side);
 public sealed record InsiderHistoricalMatch(int Uid, DateTime Date, string Name, string Show, double? Rating,
     int? Result, int? WinningSide, IReadOnlyList<InsiderMatchParticipant> Participants)
 {
-    public string DateText => Date.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+    public string DateText => Date.ToString("dd MMMM yyyy", CultureInfo.InvariantCulture);
     public string RatingText => Rating?.ToString("0.##", CultureInfo.InvariantCulture) ?? "Not recorded";
 }
 public sealed record InsiderHallEntry(int Uid, string Name, string Hall, DateTime Inducted,
@@ -33,6 +33,118 @@ public sealed record InsiderHallEntry(int Uid, string Name, string Hall, DateTim
     public string ClassText => $"Class of {Inducted.Year}";
     public string InductionText => $"{Name}  •  Inducted Class of {Inducted.Year}";
 }
+
+public sealed record InsiderRegionPopularity(string Name, int Score)
+{
+    public double BarWidth => Math.Clamp(Score, 0, 100) * 0.56;
+}
+
+public sealed record InsiderAreaPopularity(string Key, string Title, IReadOnlyList<InsiderRegionPopularity> Regions)
+{
+    public int Average => Regions.Count == 0 ? 0 : (int)Math.Round(Regions.Average(r => r.Score));
+}
+
+public sealed record InsiderPopularWorker(
+    int WorkerUid,
+    string Name,
+    string CompanyName,
+    string Push,
+    int? Age,
+    string Biography,
+    int Momentum,
+    string MomentumLabel,
+    string PortraitFile,
+    bool IsActive,
+    bool IsMainEventer,
+    bool IsFreeAgent,
+    IReadOnlyList<InsiderAreaPopularity> Areas)
+{
+    public int AvgWorldPop => Areas.Count == 0 ? 0 : (int)Math.Round(Areas.SelectMany(a => a.Regions).DefaultIfEmpty().Average(r => r?.Score ?? 0));
+    public string Subtitle
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(CompanyName)) parts.Add(CompanyName);
+            if (!string.IsNullOrWhiteSpace(Push)) parts.Add(Push);
+            if (Age is > 0) parts.Add($"{Age} Years Old");
+            return string.Join("  •  ", parts);
+        }
+    }
+    public string StrongestAreaText
+    {
+        get
+        {
+            var best = Areas.OrderByDescending(a => a.Average).FirstOrDefault();
+            return best is null ? "-" : $"{ShortAreaName(best.Key)} ({best.Average} Avg)";
+        }
+    }
+    public string MomentumDisplay => string.IsNullOrWhiteSpace(MomentumLabel) ? $"{Momentum}" : $"{MomentumLabel} ({Momentum})";
+    public int AreaAverage(string areaKey) => string.Equals(areaKey, "Worldwide", StringComparison.OrdinalIgnoreCase)
+        ? AvgWorldPop
+        : Areas.FirstOrDefault(a => string.Equals(a.Key, areaKey, StringComparison.OrdinalIgnoreCase))?.Average ?? 0;
+    public IReadOnlyList<InsiderRegionPopularity> RegionsFor(string areaKey) =>
+        Areas.FirstOrDefault(a => string.Equals(a.Key, areaKey, StringComparison.OrdinalIgnoreCase))?.Regions ?? [];
+
+    internal static string ShortAreaName(string key) => key switch
+    {
+        "United States" => "USA",
+        "British Isles" => "UK",
+        _ => key
+    };
+}
+
+public sealed record InsiderCompanyRankingEntry(
+    int WorldRank,
+    int CompanyUid,
+    string Name,
+    string Initials,
+    string Size,
+    int SizeCode,
+    int Prestige,
+    string PrestigeLabel,
+    int Momentum,
+    string MomentumLabel,
+    string BasedIn,
+    string HomeAreaKey,
+    string Biography,
+    string LogoName,
+    string PictureFolder,
+    IReadOnlyList<InsiderAreaPopularity> Areas)
+{
+    public string DisplayName => string.IsNullOrWhiteSpace(Initials) || Name.Contains($"({Initials})", StringComparison.OrdinalIgnoreCase)
+        ? Name.ToUpperInvariant()
+        : $"{Name.ToUpperInvariant()} ({Initials.ToUpperInvariant()})";
+    public string ListLabel => string.IsNullOrWhiteSpace(Initials) ? Name : Initials;
+    public int AvgWorldPop => Areas.Count == 0 ? 0 : (int)Math.Round(Areas.SelectMany(a => a.Regions).DefaultIfEmpty().Average(r => r?.Score ?? 0));
+    public string Subtitle
+    {
+        get
+        {
+            var parts = new List<string> { $"Ranked #{WorldRank} in the World" };
+            if (!string.IsNullOrWhiteSpace(Size)) parts.Add($"{Size} Size");
+            if (!string.IsNullOrWhiteSpace(BasedIn)) parts.Add($"Based in {BasedIn}");
+            return string.Join("  •  ", parts);
+        }
+    }
+    public string SizePrestigeDisplay => string.IsNullOrWhiteSpace(Size) ? PrestigeLabel : $"{Size} / {PrestigeLabel}";
+    public string MomentumDisplay => string.IsNullOrWhiteSpace(MomentumLabel) ? $"{Momentum}" : MomentumLabel;
+    public string HomeAreaDisplay
+    {
+        get
+        {
+            var area = Areas.FirstOrDefault(a => string.Equals(a.Key, HomeAreaKey, StringComparison.OrdinalIgnoreCase))
+                ?? Areas.OrderByDescending(a => a.Average).FirstOrDefault();
+            return area is null ? "-" : $"{InsiderPopularWorker.ShortAreaName(area.Key)} ({area.Average} Avg)";
+        }
+    }
+    public int AreaAverage(string areaKey) => string.Equals(areaKey, "Worldwide", StringComparison.OrdinalIgnoreCase)
+        ? AvgWorldPop
+        : Areas.FirstOrDefault(a => string.Equals(a.Key, areaKey, StringComparison.OrdinalIgnoreCase))?.Average ?? 0;
+    public IReadOnlyList<InsiderRegionPopularity> RegionsFor(string areaKey) =>
+        Areas.FirstOrDefault(a => string.Equals(a.Key, areaKey, StringComparison.OrdinalIgnoreCase))?.Regions ?? [];
+}
+
 public sealed record InsiderWebsiteArchive(DateTime? GameDate,
     IReadOnlyList<InsiderAwardEdition> Awards,
     IReadOnlyList<InsiderRankedWorker> Rankings,
@@ -41,8 +153,11 @@ public sealed record InsiderWebsiteArchive(DateTime? GameDate,
     IReadOnlyList<InsiderArchiveRow> Diary,
     IReadOnlyList<InsiderAnniversary> Anniversaries)
 {
+    public IReadOnlyList<InsiderPopularWorker> PopularWorkers { get; init; } = [];
+    public IReadOnlyList<InsiderCompanyRankingEntry> CompanyRankings { get; init; } = [];
     public static InsiderWebsiteArchive Empty { get; } = new(null, [], [], [], [], [], []);
 }
+
 public sealed record InsiderYearReview(string Placement, string Record, string Average, string High, string Low,
     IReadOnlyList<InsiderHistoricalMatch> Matches);
 
@@ -51,7 +166,6 @@ public static class InsiderWebsiteProjection
     public static IReadOnlyList<InsiderRankedWorker> Rankings(IEnumerable<InsiderRankedWorker> source, DateTime? date)
     {
         if (date is not DateTime current) return [];
-        // Completed editions only. Conflicting rank or worker identities are not fabricated.
         var rows = source.Where(r => r.Year >= 1900 && r.Year < current.Year && r.Position is >= 1 and <= 500 && r.Worker.WorkerUid > 0)
             .DistinctBy(r => (r.Year, r.Position, r.Worker.WorkerUid)).ToArray();
         return rows.GroupBy(r => (r.Year, r.Position)).Where(g => g.Count() == 1).Select(g => g.Single())
@@ -68,7 +182,7 @@ public static class InsiderWebsiteProjection
             placement += previous.Position == ranked.Position ? $", unchanged from {ranked.Year - 1}" :
                 $", {(previous.Position > ranked.Position ? "up" : "down")} from #{previous.Position} in {ranked.Year - 1}";
         var matches = history.Where(m => m.Date.Year == ranked.Year && (asOf is null || m.Date.Date <= asOf.Value.Date) &&
-                m.Participants.Any(p => p.WorkerUid == ranked.Worker.WorkerUid))
+            m.Participants.Any(p => p.WorkerUid == ranked.Worker.WorkerUid))
             .DistinctBy(m => m.Uid).OrderByDescending(m => m.Date).ThenByDescending(m => m.Uid).ToArray();
         if (matches.Length == 0)
             return new(placement, "No recorded matches for this year", "Not recorded", "Not recorded", "Not recorded", matches);
@@ -77,9 +191,8 @@ public static class InsiderWebsiteProjection
         {
             var sides = match.Participants.Where(p => p.WorkerUid == ranked.Worker.WorkerUid)
                 .Select(p => p.Side).Distinct().ToArray();
-            // Existing ShowHistoryResult codes: 7 time-limit draw; 8/9 double finishes; 10 no contest.
             if (match.Result == 7 && match.WinningSide == 0) draws++;
-            else if (sides.Length == 1 && sides[0] is >= 1 and <= 4 && match.WinningSide is >= 1 and <= 4 &&
+            else if (sides.Length == 1 && sides[0] >= 1 && sides[0] <= 4 && match.WinningSide >= 1 && match.WinningSide <= 4 &&
                 match.Result is >= 1 and <= 15 && match.Result is not (7 or 8 or 9 or 10))
             {
                 if (sides[0] == match.WinningSide) wins++; else losses++;

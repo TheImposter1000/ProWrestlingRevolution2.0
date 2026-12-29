@@ -62,7 +62,6 @@ public static class SkinAssets
     public static BitmapSource? NewGameBuilderBackground => Load("Backgrounds", "New_Game_Builder.png");
     public static BitmapSource? NewGameAvatarSelectionStatusBackground => Load("Backgrounds", "New_Game_Avatar_Selection_Status.png");
     public static BitmapSource? AvatarSelectionBlankBackground => Load("Backgrounds", "Avatar_Selection_Blank.png");
-
     public static BitmapSource? FlagUSA => Load("Graphics", "Flag_USA.png") ?? Load("Flags", "Flag_USA.png");
     public static BitmapSource? FlagCanada => Load("Graphics", "Flag_Canada.png") ?? Load("Flags", "Flag_Canada.png");
     public static BitmapSource? FlagMexico => Load("Graphics", "Flag_Mexico.png") ?? Load("Flags", "Flag_Mexico.png");
@@ -206,7 +205,7 @@ public static class SkinAssets
     public static BitmapSource? FreePicturesEditorBackground => Load("Backgrounds", "FreePictures_Editor.png");
     public static BitmapSource? ShowHistoryEditorBackground => Load("Backgrounds", "ShowHistory_Editor.png");
     public static BitmapSource? TributeShowsEditorBackground => Load("Backgrounds", "TributeShows_Editor.png");
-    public static BitmapSource? GenericScreen2Background => Load("Backgrounds", "Generic_Screen #2.png");
+    public static BitmapSource? GenericScreen2Background => Load("Backgrounds", "Generic Screen #2.png");
     public static BitmapSource? GenericScreen3Background => Load("Backgrounds", "Generic_Screen #3.png");
     public static BitmapSource? GenericScreen4Background => Load("Backgrounds", "Generic_Screen #4.png");
     public static BitmapSource? GeneralScreenBackground => Load("Backgrounds", "GeneralScreen.png");
@@ -223,6 +222,28 @@ public static class SkinAssets
     public static BitmapSource? GameplayOfficeBackground => Load("Backgrounds", "Office_Main.png");
     public static BitmapSource? GameplayCompaniesBackground => Load("Backgrounds", "Companies.png");
     public static BitmapSource? GameplayOfficePmBackground => Load("Backgrounds", "Office_Main_PM.png");
+    public static BitmapSource? OfficeBookingTeamBackground =>
+        Load("Backgrounds", "Office_Booking_Team.png") ?? Load("Backgrounds", "Office_Booking_Team.jpg");
+    public static BitmapSource? OfficeBookingTeamSelectionBackground =>
+        Load("Backgrounds", "Office_Booking_Team_Selection.png") ?? Load("Backgrounds", "Office_Booking_Team_Selection.jpg");
+    public static BitmapSource? OfficeBrandSplitBackground =>
+        Load("Backgrounds", "Office_Brand_Split.png") ?? Load("Backgrounds", "Office_Brand_Split.jpg");
+    public static BitmapSource? OfficeChemistryBackground =>
+        Load("Backgrounds", "Office_Chemistry.png") ?? Load("Backgrounds", "Office_Chemistry.jpg");
+    public static BitmapSource? OfficeCreativeBackground =>
+        Load("Backgrounds", "Office_Creative.png") ?? Load("Backgrounds", "Office_Creative.jpg");
+    public static BitmapSource? OfficeAwardsBackground =>
+        Load("Backgrounds", "Company_Profile_Annual_Awards.png") ?? Load("Backgrounds", "Company_Profile_Annual_Awards.jpg");
+    public static BitmapSource? OfficeFigureheadBackground =>
+        Load("Backgrounds", "Office_Figurehead.png") ?? Load("Backgrounds", "Office_Figurehead.jpg");
+    public static BitmapSource? OfficeInnerCircleBackground =>
+        Load("Backgrounds", "Office_Inner_Circle.png") ?? Load("Backgrounds", "Office_Inner_Circle.jpg");
+    public static BitmapSource? OfficeInnerCircleSelectionBackground =>
+        Load("Backgrounds", "Office_Inner_Circle_Selection.png") ?? Load("Backgrounds", "Office_Inner_Circle_Selection.jpg");
+    public static BitmapSource? OfficeRosterBackground =>
+        Load("Backgrounds", "Office_Roster_Status.png") ?? Load("Backgrounds", "Office_Roster_Status.jpg");
+    public static BitmapSource? OfficeStablesBackground =>
+        Load("Backgrounds", "Company_Profile_Stables.png") ?? Load("Backgrounds", "Company_Profile_Stables.jpg");
     public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
     public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
     public static BitmapSource? GameplayPmBackground => Load("SideBars", "PM_Mode.png");

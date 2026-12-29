@@ -4,57 +4,105 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:PWR.Views"
+             xmlns:res="clr-namespace:PWR.Resources"
              mc:Ignorable="d" d:DesignWidth="1592" d:DesignHeight="797"
              d:DataContext="{d:DesignInstance Type=local:CompanyDirectoryDesignData, IsDesignTimeCreatable=True}"
              FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
+        <res:StatisticalColourConverter x:Key="StatColor"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style x:Key="DirectoryHeading" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#EBC75C"/><Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#EBC75C"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
         <Style x:Key="DirectoryButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
-            <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/><Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
         </Style>
         <Style x:Key="DirectoryArrow" TargetType="Button">
-            <Setter Property="Foreground" Value="#F1F1F1"/><Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="#F1F1F1"/>
+            <Setter Property="FontSize" Value="16"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-                <Border Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-                <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#EBC75C"/></Trigger>
-                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.35"/></Trigger>
-                </ControlTemplate.Triggers>
-            </ControlTemplate></Setter.Value></Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#EBC75C"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="DirectoryListItem" TargetType="ListBoxItem">
-            <Setter Property="MinHeight" Value="25"/><Setter Property="Height" Value="25"/>
-            <Setter Property="Foreground" Value="#C8C9CB"/><Setter Property="FontSize" Value="13"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="8,0"/>
-            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-                <Border x:Name="SelectedBorder" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="3">
-                    <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
-                </Border>
-                <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="SelectedBorder" Property="Background" Value="#28292C"/></Trigger>
-                    <Trigger Property="IsSelected" Value="True">
-                        <Setter TargetName="SelectedBorder" Property="Background" Value="#3B1719"/>
-                        <Setter TargetName="SelectedBorder" Property="BorderBrush" Value="#B82B33"/>
-                        <Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="Bold"/>
-                    </Trigger>
-                </ControlTemplate.Triggers>
-            </ControlTemplate></Setter.Value></Setter>
+            <Setter Property="MinHeight" Value="25"/>
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="Foreground" Value="#C8C9CB"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="SelectedBorder" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="3">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SelectedBorder" Property="Background" Value="#28292C"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="SelectedBorder" Property="Background" Value="#3B1719"/>
+                                <Setter TargetName="SelectedBorder" Property="BorderBrush" Value="#B82933"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="DirectoryFallbackPanel" TargetType="Border">
-            <Setter Property="Background" Value="#1B1C1E"/><Setter Property="BorderBrush" Value="#37383A"/>
+            <Setter Property="Background" Value="#1B1C1E"/>
+            <Setter Property="BorderBrush" Value="#37383A"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
         <DataTemplate x:Key="DirectoryTextRow">
             <TextBlock Text="{Binding}" Foreground="#E4E4E6" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,10"/>
         </DataTemplate>
+        <DataTemplate x:Key="DirectoryPersonnelRow">
+            <Grid Height="28">
+                <TextBlock Text="{Binding}" Foreground="#E4E4E6" FontSize="14"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding}"/>
+            </Grid>
+        </DataTemplate>
         <DataTemplate x:Key="DirectoryRosterRow">
             <TextBlock Text="{Binding}" Foreground="#E4E4E6" FontSize="13" Height="24"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding}"/>
+        </DataTemplate>
+        <DataTemplate x:Key="DirectoryHomeAreaRow">
+            <Grid Height="27" Margin="0,0,6,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding Name}" Foreground="#E4E4E6" FontSize="14"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Grid.Column="1" Text="{Binding Score}" FontSize="14" FontWeight="Bold"
+                           Foreground="{Binding Score, Converter={StaticResource StatColor}}"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,2,0"/>
+            </Grid>
         </DataTemplate>
         <DataTemplate x:Key="DirectoryProfileRow">
             <TextBlock Text="{Binding}" FontSize="13" FontWeight="Bold" Foreground="#F0F0F1"
@@ -67,12 +115,16 @@
         <Image Width="1592" Height="797" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
         <!-- A plain native fallback keeps the page editable and readable before the user installs the PNG. -->
         <Canvas Width="1592" Height="797" IsHitTestVisible="False">
-            <Canvas.Style><Style TargetType="Canvas">
-                <Setter Property="Visibility" Value="Collapsed"/>
-                <Style.Triggers><DataTrigger Binding="{Binding HasBackground}" Value="False">
-                    <Setter Property="Visibility" Value="Visible"/>
-                </DataTrigger></Style.Triggers>
-            </Style></Canvas.Style>
+            <Canvas.Style>
+                <Style TargetType="Canvas">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasBackground}" Value="False">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Canvas.Style>
             <Border Canvas.Left="20" Canvas.Top="62" Width="320" Height="668" Style="{StaticResource DirectoryFallbackPanel}"/>
             <Border Canvas.Left="356" Canvas.Top="54" Width="156" Height="156" Style="{StaticResource DirectoryFallbackPanel}"/>
             <Border Canvas.Left="356" Canvas.Top="274" Width="336" Height="286" Style="{StaticResource DirectoryFallbackPanel}"/>
@@ -87,12 +139,21 @@
         <Grid Canvas.Left="20" Canvas.Top="20" Width="226" Height="32">
             <TextBox x:Name="CompanyFilter" Style="{StaticResource PwrTextField}" FontSize="13" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
                      VerticalContentAlignment="Center" AutomationProperties.Name="Filter companies">
-                <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding SearchCommand}"/></TextBox.InputBindings>
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
+                </TextBox.InputBindings>
             </TextBox>
             <TextBlock Text="Filter companies..." FontSize="12" Foreground="#88898D" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False">
-                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers><DataTrigger Binding="{Binding FilterText}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                </Style></TextBlock.Style>
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding FilterText}" Value="">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
             </TextBlock>
         </Grid>
         <Button Canvas.Left="254" Canvas.Top="20" Width="86" Height="32" Content="Search" Style="{StaticResource DirectoryButton}" Command="{Binding SearchCommand}"/>
@@ -103,7 +164,11 @@
                  ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                  SelectionChanged="CompanyList_SelectionChanged">
-            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/></DataTemplate></ListBox.ItemTemplate>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
         </ListBox>
         <Button Canvas.Left="20" Canvas.Top="741" Width="154" Height="36" Content="Search" Style="{StaticResource DirectoryButton}" Command="{Binding SearchCommand}"/>
         <Button Canvas.Left="186" Canvas.Top="741" Width="154" Height="36" Content="{Binding OrderText}" Style="{StaticResource DirectoryButton}" Command="{Binding OrderCommand}"/>
@@ -118,28 +183,43 @@
         <ItemsControl Canvas.Left="1270" Canvas.Top="57" Width="288" Height="150" ItemsSource="{Binding ProfileLines}"
                       ItemTemplate="{StaticResource DirectoryProfileRow}"/>
         <ItemsControl Canvas.Left="356" Canvas.Top="226" Width="1216" Height="36" ItemsSource="{Binding DetailButtons}">
-            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate><DataTemplate>
-                <Button Width="144" Height="36" Margin="0,0,9,0" Content="{Binding}" Style="{StaticResource DirectoryButton}"
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Width="144" Height="36" Margin="0,0,9,0" Content="{Binding}" Style="{StaticResource DirectoryButton}"
                         IsEnabled="False" d:IsEnabled="True" ToolTip="This detail screen awaits its approved design."/>
-            </DataTemplate></ItemsControl.ItemTemplate>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
         </ItemsControl>
 
         <TextBlock Canvas.Left="374" Canvas.Top="284" Width="301" Height="24" Text="KEY PERSONNEL" Style="{StaticResource DirectoryHeading}"/>
-        <ScrollViewer Canvas.Left="374" Canvas.Top="328" Width="302" Height="218" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding PersonnelLines}" ItemTemplate="{StaticResource DirectoryTextRow}"/>
+        <ScrollViewer Canvas.Left="374" Canvas.Top="324" Width="302" Height="224" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding PersonnelLines}" ItemTemplate="{StaticResource DirectoryPersonnelRow}"/>
         </ScrollViewer>
         <TextBlock Canvas.Left="374" Canvas.Top="582" Width="301" Height="24" Text="CURRENT STATUS" Style="{StaticResource DirectoryHeading}"/>
         <ScrollViewer Canvas.Left="374" Canvas.Top="621" Width="302" Height="145" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding StatusLines}" ItemTemplate="{StaticResource DirectoryRosterRow}"/>
         </ScrollViewer>
+
         <Button Canvas.Left="716" Canvas.Top="278" Width="25" Height="31" Content="◀" Style="{StaticResource DirectoryArrow}"
-                Command="{Binding PreviousRosterCommand}" IsEnabled="{Binding CanPreviousRosterPage}" d:IsEnabled="True" ToolTip="Previous roster page"/>
-        <TextBlock Canvas.Left="747" Canvas.Top="284" Width="322" Height="24" Text="ROSTER" TextAlignment="Center" Style="{StaticResource DirectoryHeading}"/>
+                Command="{Binding PreviousRosterCommand}" IsEnabled="{Binding CanPreviousRosterPage}" d:IsEnabled="True" ToolTip="Switch between Roster and Popularity in Home Area"/>
+        <TextBlock Canvas.Left="747" Canvas.Top="284" Width="322" Height="24" Text="{Binding CenterPanelTitle}" TextAlignment="Center" Style="{StaticResource DirectoryHeading}"/>
         <Button Canvas.Left="1075" Canvas.Top="278" Width="25" Height="31" Content="▶" Style="{StaticResource DirectoryArrow}"
-                Command="{Binding NextRosterCommand}" IsEnabled="{Binding CanNextRosterPage}" d:IsEnabled="True" ToolTip="Next roster page"/>
-        <ItemsControl Canvas.Left="725" Canvas.Top="324" Width="368" Height="432" ItemsSource="{Binding RosterPage}"
-                      ItemTemplate="{StaticResource DirectoryRosterRow}"/>
+                Command="{Binding NextRosterCommand}" IsEnabled="{Binding CanNextRosterPage}" d:IsEnabled="True" ToolTip="Switch between Roster and Popularity in Home Area"/>
+        <ScrollViewer Canvas.Left="725" Canvas.Top="324" Width="368" Height="432"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Visibility="{Binding IsShowingRoster, Converter={StaticResource BoolToVis}}">
+            <ItemsControl ItemsSource="{Binding RosterEntries}" ItemTemplate="{StaticResource DirectoryRosterRow}"/>
+        </ScrollViewer>
+        <ScrollViewer Canvas.Left="725" Canvas.Top="324" Width="368" Height="432"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Visibility="{Binding IsShowingHomeAreaPopularity, Converter={StaticResource BoolToVis}}">
+            <ItemsControl ItemsSource="{Binding HomeAreaPopularity}" ItemTemplate="{StaticResource DirectoryHomeAreaRow}"/>
+        </ScrollViewer>
 
         <TextBlock Canvas.Left="1142" Canvas.Top="284" Width="412" Height="24" Text="RECENT NEWS HEADLINES" Style="{StaticResource DirectoryHeading}"/>
         <ScrollViewer Canvas.Left="1142" Canvas.Top="328" Width="412" Height="111" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

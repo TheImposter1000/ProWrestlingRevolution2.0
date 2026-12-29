@@ -45,6 +45,39 @@
         <DataTemplate DataType="{x:Type vm:InsiderWebsitePageViewModel}">
             <local:InsiderWebsiteView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeBookingTeamViewModel}">
+            <local:OfficeBookingTeamView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeBrandSplitViewModel}">
+            <local:OfficeBrandSplitView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeChemistryViewModel}">
+            <local:OfficeChemistryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeCreativeViewModel}">
+            <local:OfficeCreativeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyDivisionsViewModel}">
+            <local:CompanyDivisionsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeAwardsViewModel}">
+            <local:OfficeAwardsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeFigureheadViewModel}">
+            <local:OfficeFigureheadView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeInnerCircleViewModel}">
+            <local:OfficeInnerCircleView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyProductViewModel}">
+            <local:CompanyProductView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeRosterViewModel}">
+            <local:OfficeRosterView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeStablesViewModel}">
+            <local:OfficeStablesView/>
+        </DataTemplate>
         <Style x:Key="FrameHotspot" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -75,19 +108,19 @@
     <!-- Native framework: MainWindow supplies the only uniform fit-to-window transform. -->
     <Canvas Width="1672" Height="941" ClipToBounds="True" Background="#101012" UseLayoutRounding="True" SnapsToDevicePixels="True">
         <Image Canvas.Left="80" Canvas.Top="0" Width="1592" Height="64" Source="{Binding TopBackground}"
-                   d:Source="/PWR;component/Skins/TopBars/Main_Game_On.png" Stretch="Fill" IsHitTestVisible="False"/>
+               d:Source="/PWR;component/Skins/TopBars/Main_Game_On.png" Stretch="Fill" IsHitTestVisible="False"/>
         <Image Canvas.Left="0" Canvas.Top="0" Width="80" Height="941" Source="{Binding AmBackground}"
-                   d:Source="/PWR;component/Skins/SideBars/AM_Mode.png" Stretch="Fill" IsHitTestVisible="False"/>
+               d:Source="/PWR;component/Skins/SideBars/AM_Mode.png" Stretch="Fill" IsHitTestVisible="False"/>
         <Image Canvas.Left="80" Canvas.Top="861" Width="1592" Height="80" Source="{Binding InformationBackground}"
-                   d:Source="/PWR;component/Skins/LowerBars/Information.png" Stretch="Fill" IsHitTestVisible="False"/>
+               d:Source="/PWR;component/Skins/LowerBars/Information.png" Stretch="Fill" IsHitTestVisible="False"/>
         <ContentControl Canvas.Left="80" Canvas.Top="64" Width="1592" Height="797"
-                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding CurrentSection}"/>
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding CurrentSection}"/>
 
         <!-- Date and application name are separate editable XAML controls over the supplied top strip. -->
         <TextBlock Canvas.Left="133" Canvas.Top="22" Width="300" Height="26" Text="{Binding DateText}" Foreground="#111113" VerticalAlignment="Top" TextTrimming="CharacterEllipsis"
-                       ToolTip="{Binding DateText}" HorizontalAlignment="Center" FontFamily="Archivo" FontWeight="Bold" FontSize="16"/>
+                   ToolTip="{Binding DateText}" HorizontalAlignment="Center" FontFamily="Archivo" FontWeight="Bold" FontSize="16"/>
         <TextBlock Canvas.Left="706" Canvas.Top="21" Width="340" Height="26" Text="{Binding GameTitle}"
-                       FontSize="18" FontWeight="Bold" Foreground="#111113" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                   FontSize="18" FontWeight="Bold" Foreground="#111113" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Top"/>
         <Border Canvas.Left="1080" Canvas.Top="0" Width="410" Height="64" Background="Transparent" MouseLeftButtonDown="DragArea_MouseLeftButtonDown"/>
         <Button Canvas.Left="1512" Canvas.Top="14" Width="36" Height="36" Style="{StaticResource FrameHotspot}" Command="{Binding HelpCommand}" ToolTip="Help"/>
         <Button Canvas.Left="1561" Canvas.Top="14" Width="36" Height="36" Style="{StaticResource FrameHotspot}" Click="Minimize_Click" ToolTip="Minimize"/>
@@ -112,17 +145,17 @@
         <Button Canvas.Left="17" Canvas.Top="806" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Save is not connected yet"/>
         <Button x:Name="MainMenuButton" Canvas.Left="17" Canvas.Top="860" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Command="{Binding ReturnToMainMenuCommand}" ToolTip="Return to Main Menu"/>
 
-        <!-- Management footer -->
-        <Button Canvas.Left="190" Canvas.Top="867" Width="100" Height="30" Content="Roster" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Roster is not connected yet"/>
-        <Button Canvas.Left="298" Canvas.Top="867" Width="100" Height="30" Content="Product" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Product is not connected yet"/>
+        <!-- Native management footer -->
+        <Button Canvas.Left="190" Canvas.Top="867" Width="100" Height="30" Content="Roster" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Roster" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Roster"/>
+        <Button Canvas.Left="298" Canvas.Top="867" Width="100" Height="30" Content="Product" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Product" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Product"/>
         <Button Canvas.Left="406" Canvas.Top="867" Width="100" Height="30" Content="Storylines" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Storylines is not connected yet"/>
         <Button Canvas.Left="514" Canvas.Top="867" Width="100" Height="30" Content="Titles" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Titles is not connected yet"/>
         <Button Canvas.Left="622" Canvas.Top="867" Width="100" Height="30" Content="Teams" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Teams is not connected yet"/>
-        <Button Canvas.Left="730" Canvas.Top="867" Width="100" Height="30" Content="Stables" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Stables is not connected yet"/>
-        <Button Canvas.Left="838" Canvas.Top="867" Width="100" Height="30" Content="Creative" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Creative is not connected yet"/>
+        <Button Canvas.Left="730" Canvas.Top="867" Width="100" Height="30" Content="Stables" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Stables" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Stables"/>
+        <Button Canvas.Left="838" Canvas.Top="867" Width="100" Height="30" Content="Creative" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Creative" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Creative Meeting"/>
         <Button Canvas.Left="946" Canvas.Top="867" Width="100" Height="30" Content="Show History" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Show History is not connected yet"/>
         <Button Canvas.Left="1054" Canvas.Top="867" Width="100" Height="30" Content="Commentary" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Commentary is not connected yet"/>
-        <Button Canvas.Left="190" Canvas.Top="905" Width="100" Height="30" Content="Chemistry" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Chemistry is not connected yet"/>
+        <Button Canvas.Left="190" Canvas.Top="905" Width="100" Height="30" Content="Chemistry" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Chemistry" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Chemistry"/>
         <Button Canvas.Left="298" Canvas.Top="905" Width="100" Height="30" Content="Finance" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Finance is not connected yet"/>
         <Button Canvas.Left="406" Canvas.Top="905" Width="100" Height="30" Content="Contracts" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Contracts is not connected yet"/>
         <Button Canvas.Left="514" Canvas.Top="905" Width="100" Height="30" Content="Events &amp; TV" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Events &amp; TV is not connected yet"/>
@@ -138,5 +171,11 @@
         <Button Canvas.Left="1335" Canvas.Top="880" Width="40" Height="42" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Not connected yet"/>
         <Button Canvas.Left="1390" Canvas.Top="880" Width="40" Height="42" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Not connected yet"/>
         <Button Canvas.Left="1449" Canvas.Top="880" Width="40" Height="42" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Mail is not connected yet"/>
+
+        <!-- Full-screen Office modal overlay -->
+        <ContentControl Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
+                        Visibility="{Binding HasActiveOverlay, Converter={StaticResource PhaseVisibility}}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                        Content="{Binding ActiveOverlay}"/>
     </Canvas>
 </UserControl>

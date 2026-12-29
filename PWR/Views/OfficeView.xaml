@@ -14,6 +14,7 @@
             <Setter Property="Width" Value="136"/>
             <Setter Property="Height" Value="36"/>
             <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
             <Setter Property="Foreground" Value="#F5F5F5"/>
             <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -73,7 +74,11 @@
         <!-- AM/PM PNGs are installed skin resources. Their labels and panel frames are not redrawn. -->
         <Image Width="1592" Height="797" Source="{Binding Background}" Stretch="Fill" IsHitTestVisible="False"/>
         <ItemsControl Canvas.Left="0" Canvas.Top="0" Width="1592" Height="797" ItemsSource="{Binding VisibleSlots}">
-            <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Canvas/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
             <ItemsControl.ItemContainerStyle>
                 <Style TargetType="ContentPresenter">
                     <Setter Property="Canvas.Left" Value="{Binding X}"/>
@@ -84,7 +89,9 @@
                 <DataTemplate>
                     <Button Width="{Binding Width}" Height="{Binding Height}" Style="{StaticResource OfficeBakedButton}"
                             AutomationProperties.Name="{Binding Label}" ToolTip="{Binding ToolTip}"
-                            IsEnabled="{Binding IsConnected}"/>
+                            IsEnabled="{Binding IsConnected}"
+                            Command="{Binding DataContext.OpenSlotCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding Label}"/>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -99,25 +106,42 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" Margin="0,0,0,5">
-                            <TextBlock.Style><Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="#E8E8EA"/>
-                                <Style.Triggers><DataTrigger Binding="{Binding Important}" Value="True">
-                                    <Setter Property="Foreground" Value="#EBC75C"/><Setter Property="FontWeight" Value="Bold"/>
-                                </DataTrigger></Style.Triggers>
-                            </Style></TextBlock.Style>
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#E8E8EA"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Important}" Value="True">
+                                            <Setter Property="Foreground" Value="#EBC75C"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
                         </TextBlock>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
 
-        <ListBox x:Name="OfficeQuickTabs" Canvas.Left="20" Canvas.Top="202" Width="876" Height="36"
+        <ListBox x:Name="OfficeQuickTabs" Canvas.Left="20" Canvas.Top="202" Width="876" Height="38"
                  Background="Transparent" BorderThickness="0" Padding="0"
                  ItemsSource="{Binding Tabs}" SelectedValuePath="Key" SelectedValue="{Binding SelectedTab, Mode=TwoWay}"
-                 ItemContainerStyle="{StaticResource OfficeQuickTabItem}"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
-            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
-            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextAlignment="Center"/></DataTemplate></ListBox.ItemTemplate>
+                 ItemContainerStyle="{StaticResource OfficeQuickTabItem}">
+            <ListBox.Template>
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter/>
+                </ControlTemplate>
+            </ListBox.Template>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Label}" TextAlignment="Center"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
         </ListBox>
 
         <TextBlock Canvas.Left="38" Canvas.Top="261" Width="830" Height="24" Text="{Binding PanelHeading}"
@@ -128,12 +152,17 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" Margin="0,7,0,6">
-                            <TextBlock.Style><Style TargetType="TextBlock">
-                                <Setter Property="Foreground" Value="#E8E8EA"/>
-                                <Style.Triggers><DataTrigger Binding="{Binding Important}" Value="True">
-                                    <Setter Property="Foreground" Value="#E3444C"/><Setter Property="FontWeight" Value="Bold"/>
-                                </DataTrigger></Style.Triggers>
-                            </Style></TextBlock.Style>
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#E8E8EA"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Important}" Value="True">
+                                            <Setter Property="Foreground" Value="#E3444C"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
                         </TextBlock>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

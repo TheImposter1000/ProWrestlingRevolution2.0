@@ -27,7 +27,8 @@
     <Resource Include="../Skins/Backgrounds/Website_Magazine.png" Link="Skins/Backgrounds/Website_Magazine.png" Condition="Exists('../Skins/Backgrounds/Website_Magazine.png')" />
     <Resource Include="../Skins/Backgrounds/Website_Modern.png" Link="Skins/Backgrounds/Website_Modern.png" Condition="Exists('../Skins/Backgrounds/Website_Modern.png')" />
     <Resource Include="../Skins/Backgrounds/Website_News.png;../Skins/Backgrounds/Website_Diary.png;../Skins/Backgrounds/Website_Awards.png;../Skins/Backgrounds/Website_OnThisDay.png;../Skins/Backgrounds/Website_Power_500.png;../Skins/Backgrounds/Website_HOF_Singles.png;../Skins/Backgrounds/Website_HOF_Tag.png;../Skins/Backgrounds/HOI_Singles.png;../Skins/Backgrounds/HOI_Tag.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Backgrounds/Office_Main.png;../Skins/Backgrounds/Office_Main_PM.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+	  <Resource Include="../Skins/Backgrounds/Website_Most_Popular.png;../Skins/Backgrounds/Website_Ranking.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+	<Resource Include="../Skins/Backgrounds/Office_Main.png;../Skins/Backgrounds/Office_Main_PM.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
     <Resource Include="../Skins/Backgrounds/Companies.png" Link="Skins/Backgrounds/Companies.png" Condition="Exists('../Skins/Backgrounds/Companies.png')" />
     <Resource Include="../Skins/TopBars/Main_Game_On.png" Link="Skins/TopBars/%(Filename)%(Extension)" />
     <Resource Include="../Skins/SideBars/AM_Mode.png;../Skins/SideBars/PM_Mode.png" Link="Skins/SideBars/%(Filename)%(Extension)" />

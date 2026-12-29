@@ -1,0 +1,345 @@
+﻿<UserControl x:Class="PWR.Views.OfficeBookingTeamView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=vm:OfficeBookingTeamDesignData, IsDesignTimeCreatable=True}"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="ModalCloseXButton" TargetType="Button">
+            <Setter Property="Background" Value="#B81D24"/>
+            <Setter Property="BorderBrush" Value="#E03840"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#E02830"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PopupHotspotButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="6"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#30E02830"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RedActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#B81D24"/>
+            <Setter Property="BorderBrush" Value="#D6323A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#D6262E"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DarkActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#212227"/>
+            <Setter Property="BorderBrush" Value="#3C3E46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#C8C9CE"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#2D2F36"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" Background="#121316" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
+        <Image Width="1672" Height="941" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
+
+        <!-- Top Title Bar -->
+        <TextBlock Canvas.Left="24" Canvas.Top="12" Text="BOOKING TEAM" FontSize="15" FontWeight="Bold" Foreground="#F2F2F3"/>
+        <Button Canvas.Left="1628" Canvas.Top="6" Width="32" Height="30" Content="✕"
+                Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close Booking Team"/>
+
+        <!-- Left Member Portraits (dynamically displays 1 to 6 boxes based on actual team size) -->
+        <ItemsControl Canvas.Left="28" Canvas.Top="60" Width="134" Height="868" ItemsSource="{Binding TeamMembers}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Width="134" Margin="0,0,0,8" Background="#1A1B1F" BorderBrush="#3A3B40" BorderThickness="1">
+                        <StackPanel>
+                            <Image Width="110" Height="110" Margin="0,3,0,2" Source="{Binding Portrait}" Stretch="Uniform"/>
+                            <Border Height="23" Padding="4,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#1E1F24"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsHeadBooker}" Value="True">
+                                                <Setter Property="Background" Value="#B81D24"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding Name}" Foreground="White" FontSize="11" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Booking Team Overview -->
+        <TextBlock Canvas.Left="204" Canvas.Top="72" Width="1410" Height="24" Text="BOOKING TEAM OVERVIEW"
+                   FontSize="15" FontWeight="Bold" Foreground="#F2F2F3"/>
+        <TextBlock Canvas.Left="204" Canvas.Top="116" Width="1410" Height="82" Text="{Binding OverviewText}"
+                   FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEF" TextWrapping="Wrap" LineHeight="24"/>
+
+        <!-- Booking Team Dynamics -->
+        <TextBlock Canvas.Left="204" Canvas.Top="238" Width="1410" Height="24" Text="BOOKING TEAM DYNAMICS"
+                   FontSize="15" FontWeight="Bold" Foreground="#F2F2F3"/>
+        <ScrollViewer Canvas.Left="196" Canvas.Top="276" Width="1434" Height="334"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Dynamics}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="12,8" Margin="0,0,0,2">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                            <Setter Property="Background" Value="#3E1619"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding Text}" FontSize="14" TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#D8D9DE"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                                <Setter Property="Foreground" Value="#F0C858"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Button Canvas.Left="1414" Canvas.Top="638" Width="228" Height="38" Content="ALTER BOOKING TEAM"
+                Style="{StaticResource RedActionButton}" Command="{Binding AlterTeamCommand}"/>
+
+        <!-- Creative Energy (CE) -->
+        <TextBlock Canvas.Left="204" Canvas.Top="700" Width="1410" Height="24" Text="CREATIVE ENERGY (CE)"
+                   FontSize="15" FontWeight="Bold" Foreground="#F2F2F3"/>
+        <TextBlock Canvas.Left="204" Canvas.Top="744" Width="1410" Height="82" Text="{Binding CreativeEnergyText}"
+                   FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEF" TextWrapping="Wrap" LineHeight="24"/>
+
+        <!-- Bottom Action Bar -->
+        <Button Canvas.Left="184" Canvas.Top="862" Width="180" Height="38" Content="BACK TO OFFICE"
+                Style="{StaticResource DarkActionButton}" Command="{Binding CloseCommand}"/>
+        <Button Canvas.Left="1170" Canvas.Top="862" Width="228" Height="38" Content="STORED CREATIVE IDEAS"
+                Style="{StaticResource DarkActionButton}" Command="{Binding StoredIdeasCommand}"/>
+        <Button Canvas.Left="1414" Canvas.Top="862" Width="228" Height="38" Content="SPEND CREATIVE ENERGY"
+                Style="{StaticResource DarkActionButton}" Command="{Binding SpendEnergyCommand}"/>
+
+        <!-- Booking Team Selection Popup (900x680 over Office_Booking_Team_Selection.png) -->
+        <Grid Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941" Background="#B8000000"
+              Visibility="{Binding IsAlterOpen, Converter={StaticResource BoolToVis}}">
+            <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
+                <Image Width="900" Height="680" Source="{Binding SelectionBackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
+
+                <!-- Close hotspot aligned over skin's baked X button -->
+                <Button Canvas.Left="822" Canvas.Top="29" Width="51" Height="50"
+                        Style="{StaticResource PopupHotspotButton}" Command="{Binding CancelAlterTeamCommand}" ToolTip="Close"/>
+
+                <!-- Top Overview Banner -->
+                <TextBlock Canvas.Left="40" Canvas.Top="118" Width="820" Height="54"
+                           Text="{Binding OverviewText}" Foreground="#F2F2F5" FontSize="13.5" FontWeight="SemiBold"
+                           TextWrapping="Wrap" LineHeight="21"/>
+
+                <!-- Left Eligible Roster List -->
+                <ListBox Canvas.Left="28" Canvas.Top="200" Width="278" Height="400"
+                         ItemsSource="{Binding FilteredEligibleRoster}" SelectedItem="{Binding SelectedCandidate}"
+                         Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Foreground" Value="#DCDCE4"/>
+                            <Setter Property="FontSize" Value="13.5"/>
+                            <Setter Property="Padding" Value="14,7"/>
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#25252D"/>
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#3E1418"/>
+                                                <Setter TargetName="Bd" Property="BorderBrush" Value="#E02830"/>
+                                                <Setter Property="Foreground" Value="#F0C858"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Selected Worker Portrait (clean portrait only, no redundant red name bar) -->
+                <Image Canvas.Left="330" Canvas.Top="198" Width="147" Height="147"
+                       Source="{Binding SelectedCandidate.Portrait}" Stretch="Uniform"/>
+
+                <!-- Selected Worker Details -->
+                <StackPanel Canvas.Left="498" Canvas.Top="194" Width="374">
+                    <TextBlock Text="{Binding SelectedCandidate.Name}" Foreground="#F0C858" FontSize="17" FontWeight="Bold"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,0,8"/>
+                    <TextBlock FontSize="13.5" FontWeight="Bold" Foreground="#3AD673" Margin="0,0,0,5">
+                        <Run Text="Booking Skill  "/>
+                        <Run Text="{Binding SelectedCandidate.BookingSkill, Mode=OneWay}"/>
+                    </TextBlock>
+                    <TextBlock Text="{Binding SelectedCandidate.PersonalityText}" Foreground="#E2E2EA" FontSize="13" Margin="0,0,0,5"/>
+                    <TextBlock Text="{Binding SelectedCandidate.AgeText}" Foreground="#D2D2DC" FontSize="13" Margin="0,0,0,5"/>
+                    <TextBlock Text="{Binding SelectedCandidate.FanPerceptionText}" Foreground="#D2D2DC" FontSize="13" Margin="0,0,0,5" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding SelectedCandidate.MoraleText}" Foreground="#3AD673" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                    <TextBlock Text="{Binding SelectedCandidate.AvailabilityText}" Foreground="#C8C8D2" FontSize="13"/>
+                </StackPanel>
+
+                <!-- Notes Header + Box -->
+                <TextBlock Canvas.Left="326" Canvas.Top="360" Text="Notes" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
+                <ScrollViewer Canvas.Left="332" Canvas.Top="390" Width="538" Height="210"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding SelectedCandidateNotes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,8" Margin="0,0,0,6" BorderThickness="3,0,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderBrush" Value="Transparent"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                                    <Setter Property="Background" Value="#3E1619"/>
+                                                    <Setter Property="BorderBrush" Value="#E02830"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding Text}" FontSize="13.5" TextWrapping="Wrap">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#D8D9DE"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                                        <Setter Property="Foreground" Value="#F0C858"/>
+                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Bottom Search & Add/Remove Action -->
+                <TextBox Canvas.Left="24" Canvas.Top="618" Width="196" Height="38"
+                         Text="{Binding CandidateSearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Background="#18181D" Foreground="#F2F2F5" CaretBrush="#F2F2F5" BorderBrush="#40404A"
+                         Padding="10,8" FontSize="13"/>
+                <Button Canvas.Left="228" Canvas.Top="618" Width="82" Height="38" Content="SEARCH"
+                        Style="{StaticResource DarkActionButton}" Command="{Binding SearchCandidateCommand}"/>
+
+                <Button Canvas.Left="650" Canvas.Top="618" Width="226" Height="38"
+                        Content="{Binding CandidateActionLabel}" Command="{Binding ToggleCandidateTeamCommand}"
+                        IsEnabled="{Binding HasSelectedCandidate}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource RedActionButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelectedCandidateOnTeam}" Value="True">
+                                    <Setter Property="Background" Value="#212227"/>
+                                    <Setter Property="BorderBrush" Value="#5A3036"/>
+                                    <Setter Property="Foreground" Value="#E8454D"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Canvas>
+        </Grid>
+    </Canvas>
+</UserControl>

@@ -14,7 +14,7 @@ public sealed record CompanyRecentResult(int CompanyUid, int ShowUid, string Nam
         {
             var type = ShowType switch { 2 => " (TV)", 3 => " (TV special)", _ => "" };
             var rating = Rating is > 0 and <= 100 ? $" (Rating: {Rating.Value.ToString("0.##", CultureInfo.InvariantCulture)})" : "";
-            return Name + type + " — " + Date.ToString("ddd dd MMM yyyy", CultureInfo.InvariantCulture) + rating;
+            return Name + type + " - " + Date.ToString("ddd dd MMM yyyy", CultureInfo.InvariantCulture) + rating;
         }
     }
 }
@@ -22,6 +22,7 @@ public sealed record CompanyRecentResult(int CompanyUid, int ShowUid, string Nam
 public sealed record CompanyDirectoryEntry(CompanySelectionData Company, bool? UserControlled,
     IReadOnlyList<InsiderStory> News, IReadOnlyList<CompanyRecentResult> Results)
 {
+    public IReadOnlyList<InsiderRegionPopularity> HomeAreaPopularity { get; init; } = [];
     public int CompanyUid => Company.CompanyUid;
     public string Name => Company.Name;
     public string Title => Name + (string.IsNullOrWhiteSpace(Company.Initials) ? "" : $" ({Company.Initials})")
@@ -37,7 +38,7 @@ public static class CompanyDirectoryProjection
 {
     public static bool IsOpen(DateTime? opened, DateTime? closed, bool closedFlag, DateTime? asOf) =>
         asOf is DateTime today && !closedFlag && (opened is null || opened.Value.Date <= today.Date)
-            && (closed is null || closed.Value.Date > today.Date);
+        && (closed is null || closed.Value.Date > today.Date);
 
     public static IReadOnlyList<InsiderStory> RecentNews(IEnumerable<InsiderStory> news, int companyUid, DateTime? asOf) =>
         companyUid <= 0 || asOf is not DateTime date ? [] : news

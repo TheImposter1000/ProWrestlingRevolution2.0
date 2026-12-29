@@ -11,6 +11,30 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
+        <Style x:Key="EditorOnlySectionStyle" TargetType="FrameworkElement">
+            <Setter Property="Visibility" Value="Visible" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Navigation.Count}" Value="0">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Navigation}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="EditorOnlyBoxButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Visibility" Value="Visible" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Navigation.Count}" Value="0">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Navigation}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="ProductPanelTitle" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
             <Setter Property="FontSize" Value="19" />
@@ -68,77 +92,119 @@
             <!-- ==================== TOP-LEFT: PRODUCT SETTINGS ==================== -->
             <Grid Canvas.Left="48" Canvas.Top="86" Width="856" Height="168">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="136" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="26" />
-                    <ColumnDefinition Width="154" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="40" />
-                    <RowDefinition Height="40" />
-                    <RowDefinition Height="40" />
-                    <RowDefinition Height="40" />
-                </Grid.RowDefinitions>
 
-                <!-- Row 0 -->
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Style Name" Style="{StaticResource ProductLabel}" />
-                <TextBox Grid.Row="0" Grid.Column="1" Height="30"
-                         Style="{StaticResource PwrTextField}"
-                         Text="{Binding StyleName.Text, UpdateSourceTrigger=PropertyChanged}" />
+                <!-- Left Column (Style Name hidden in-game; shown in Database Editor) -->
+                <StackPanel Grid.Column="0">
+                    <Grid Height="40" Style="{StaticResource EditorOnlySectionStyle}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="136" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Style Name" Style="{StaticResource ProductLabel}" />
+                        <TextBox Grid.Column="1" Height="30"
+                                 Style="{StaticResource PwrTextField}"
+                                 Text="{Binding StyleName.Text, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
 
-                <TextBlock Grid.Row="0" Grid.Column="3" Text="Crowd Expressiveness" Style="{StaticResource ProductLabel}" />
-                <ComboBox Grid.Row="0" Grid.Column="4" Height="30"
-                          Style="{StaticResource PwrFieldCombo}"
-                          ItemsSource="{Binding CrowdExpressiveness.Options}"
-                          DisplayMemberPath="Label"
-                          SelectedValuePath="Code"
-                          SelectedValue="{Binding CrowdExpressiveness.SelectedCode}" />
+                    <Grid Height="40">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="136" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Gender Setting" Style="{StaticResource ProductLabel}" />
+                        <ComboBox Grid.Column="1" Height="30"
+                                  Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding GenderSetting.Options}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding GenderSetting.SelectedCode}" />
+                    </Grid>
 
-                <!-- Row 1 -->
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Gender Setting" Style="{StaticResource ProductLabel}" />
-                <ComboBox Grid.Row="1" Grid.Column="1" Height="30"
-                          Style="{StaticResource PwrFieldCombo}"
-                          ItemsSource="{Binding GenderSetting.Options}"
-                          DisplayMemberPath="Label"
-                          SelectedValuePath="Code"
-                          SelectedValue="{Binding GenderSetting.SelectedCode}" />
+                    <Grid Height="40">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="136" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Face / Heel Divide" Style="{StaticResource ProductLabel}" />
+                        <CheckBox Grid.Column="1"
+                                  Style="{StaticResource PwrCheckBox}"
+                                  Content="Enabled"
+                                  IsChecked="{Binding FaceHeelDivide.Checked}" />
+                    </Grid>
 
-                <TextBlock Grid.Row="1" Grid.Column="3" Text="Crowd Temperament" Style="{StaticResource ProductLabel}" />
-                <ComboBox Grid.Row="1" Grid.Column="4" Height="30"
-                          Style="{StaticResource PwrFieldCombo}"
-                          ItemsSource="{Binding CrowdTemperament.Options}"
-                          DisplayMemberPath="Label"
-                          SelectedValuePath="Code"
-                          SelectedValue="{Binding CrowdTemperament.SelectedCode}" />
+                    <Grid Height="40">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="136" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Product Presets" Style="{StaticResource ProductLabel}" />
+                        <ComboBox Grid.Column="1" Height="30"
+                                  Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding ProductPreset.Options}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding ProductPreset.SelectedCode}" />
+                    </Grid>
+                </StackPanel>
 
-                <!-- Row 2 -->
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="Face / Heel Divide" Style="{StaticResource ProductLabel}" />
-                <CheckBox Grid.Row="2" Grid.Column="1"
-                          Style="{StaticResource PwrCheckBox}"
-                          Content="Enabled"
-                          IsChecked="{Binding FaceHeelDivide.Checked}" />
+                <!-- Right Column -->
+                <StackPanel Grid.Column="2">
+                    <Grid Height="40">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="154" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Crowd Expressiveness" Style="{StaticResource ProductLabel}" />
+                        <ComboBox Grid.Column="1" Height="30"
+                                  Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding CrowdExpressiveness.Options}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding CrowdExpressiveness.SelectedCode}" />
+                    </Grid>
 
-                <TextBlock Grid.Row="2" Grid.Column="3" Text="Stables" Style="{StaticResource ProductLabel}" />
-                <CheckBox Grid.Row="2" Grid.Column="4"
-                          Style="{StaticResource PwrCheckBox}"
-                          Content="Enabled"
-                          IsChecked="{Binding Stables.Checked}" />
+                    <Grid Height="40">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="154" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Crowd Temperament" Style="{StaticResource ProductLabel}" />
+                        <ComboBox Grid.Column="1" Height="30"
+                                  Style="{StaticResource PwrFieldCombo}"
+                                  ItemsSource="{Binding CrowdTemperament.Options}"
+                                  DisplayMemberPath="Label"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding CrowdTemperament.SelectedCode}" />
+                    </Grid>
 
-                <!-- Row 3 -->
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="Product Presets" Style="{StaticResource ProductLabel}" />
-                <ComboBox Grid.Row="3" Grid.Column="1" Height="30"
-                          Style="{StaticResource PwrFieldCombo}"
-                          ItemsSource="{Binding ProductPreset.Options}"
-                          DisplayMemberPath="Label"
-                          SelectedValuePath="Code"
-                          SelectedValue="{Binding ProductPreset.SelectedCode}" />
+                    <Grid Height="40">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="154" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Stables" Style="{StaticResource ProductLabel}" />
+                        <CheckBox Grid.Column="1"
+                                  Style="{StaticResource PwrCheckBox}"
+                                  Content="Enabled"
+                                  IsChecked="{Binding Stables.Checked}" />
+                    </Grid>
 
-                <TextBlock Grid.Row="3" Grid.Column="3" Text="Managers" Style="{StaticResource ProductLabel}" />
-                <CheckBox Grid.Row="3" Grid.Column="4"
-                          Style="{StaticResource PwrCheckBox}"
-                          Content="Enabled"
-                          IsChecked="{Binding Managers.Checked}" />
+                    <Grid Height="40">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="154" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Managers" Style="{StaticResource ProductLabel}" />
+                        <CheckBox Grid.Column="1"
+                                  Style="{StaticResource PwrCheckBox}"
+                                  Content="Enabled"
+                                  IsChecked="{Binding Managers.Checked}" />
+                    </Grid>
+                </StackPanel>
             </Grid>
 
             <!-- ==================== BOTTOM-LEFT: PRODUCT APPEAL ==================== -->
@@ -552,7 +618,7 @@
                     Height="36"
                     Content="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
                     FontSize="13"
-                    Style="{StaticResource PwrBoxButton}"
+                    Style="{StaticResource EditorOnlyBoxButton}"
                     Click="CompanySections_Click" HorizontalAlignment="Left" VerticalAlignment="Center" />
 
             <Popup x:Name="CompanySectionsPopup"

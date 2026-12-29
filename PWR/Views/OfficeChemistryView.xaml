@@ -1,0 +1,213 @@
+﻿<UserControl x:Class="PWR.Views.OfficeChemistryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=vm:OfficeChemistryDesignData, IsDesignTimeCreatable=True}"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="ChemActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#22242A"/>
+            <Setter Property="BorderBrush" Value="#3D3F47"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#ECECF0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bg" Property="Background" Value="#2E3038"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ChemTabItem" TargetType="ListBoxItem">
+            <Setter Property="Width" Value="186"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Foreground" Value="#E6E6EA"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Btn" Background="#22242A" BorderBrush="#3D3F47" BorderThickness="1" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Btn" Property="Background" Value="#2D3038"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Btn" Property="Background" Value="#B81D24"/>
+                                <Setter TargetName="Btn" Property="BorderBrush" Value="#E03840"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ChemRowItem" TargetType="ListBoxItem">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Foreground" Value="#E0E1E6"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="RowBg" Background="Transparent" BorderBrush="#262830" BorderThickness="0,0,0,1">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#25272F"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#42161A"/>
+                                <Setter TargetName="RowBg" Property="BorderBrush" Value="#B81D24"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" Background="#121316" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
+        <Image Width="1672" Height="941" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
+
+        <!-- Top Title Bar -->
+        <TextBlock Canvas.Left="24" Canvas.Top="12" Text="CHEMISTRY" FontSize="15" FontWeight="Bold" Foreground="#F2F2F3"/>
+        <Button Canvas.Left="1630" Canvas.Top="8" Width="32" Height="30" Background="Transparent" BorderThickness="0"
+                Cursor="Hand" Command="{Binding CloseCommand}" ToolTip="Close Chemistry"/>
+
+        <!-- Top Category Tabs + Back Button -->
+        <ListBox Canvas.Left="28" Canvas.Top="62" Width="1000" Height="42"
+                 Background="Transparent" BorderThickness="0" Padding="0"
+                 ItemsSource="{Binding Tabs}" SelectedValuePath="Key" SelectedValue="{Binding SelectedType, Mode=TwoWay}"
+                 ItemContainerStyle="{StaticResource ChemTabItem}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Label}"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Canvas.Left="1474" Canvas.Top="62" Width="168" Height="38" Content="BACK TO OFFICE"
+                Style="{StaticResource ChemActionButton}" Command="{Binding CloseCommand}"/>
+
+        <!-- Filter & Search Bar -->
+        <ComboBox Canvas.Left="28" Canvas.Top="114" Width="245" Height="34" FontSize="13"
+                  ItemsSource="{Binding QualityOptions}" SelectedItem="{Binding SelectedQuality, Mode=TwoWay}"/>
+        <ComboBox Canvas.Left="285" Canvas.Top="114" Width="270" Height="34" FontSize="13"
+                  ItemsSource="{Binding WorkerOptions}" SelectedItem="{Binding SelectedWorker, Mode=TwoWay}"/>
+        <ComboBox Canvas.Left="567" Canvas.Top="114" Width="225" Height="34" FontSize="13"
+                  ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort, Mode=TwoWay}"/>
+        <Grid Canvas.Left="804" Canvas.Top="114" Width="320" Height="34">
+            <TextBox Style="{StaticResource PwrTextField}" FontSize="13" VerticalContentAlignment="Center"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
+                <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
+                </TextBox.InputBindings>
+            </TextBox>
+            <TextBlock Text="Search worker or chemistry note..." FontSize="12" Foreground="#88898D" Margin="10,0"
+                       VerticalAlignment="Center" IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SearchText}" Value="">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+        <Button Canvas.Left="1136" Canvas.Top="114" Width="138" Height="34" Content="SEARCH"
+                Style="{StaticResource ChemActionButton}" Command="{Binding SearchCommand}"/>
+        <Button Canvas.Left="1286" Canvas.Top="114" Width="138" Height="34" Content="RESET"
+                Style="{StaticResource ChemActionButton}" Command="{Binding ResetCommand}"/>
+
+        <!-- Main Chemistry Table (aligned directly over skin box) -->
+        <TextBlock Canvas.Left="46" Canvas.Top="186" Width="1560" Height="24" Text="{Binding TableHeader}"
+                   FontSize="14" FontWeight="Bold" Foreground="#F2F2F3"/>
+        <Grid Canvas.Left="46" Canvas.Top="228" Width="1580" Height="22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="170"/>
+                <ColumnDefinition Width="360"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="170"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="TYPE" FontSize="11" FontWeight="Bold" Foreground="#8C8F9A"/>
+            <TextBlock Grid.Column="1" Text="PARTICIPANTS" FontSize="11" FontWeight="Bold" Foreground="#8C8F9A"/>
+            <TextBlock Grid.Column="2" Text="CHEMISTRY NOTE" FontSize="11" FontWeight="Bold" Foreground="#8C8F9A"/>
+            <TextBlock Grid.Column="3" Text="EFFECT" FontSize="11" FontWeight="Bold" Foreground="#8C8F9A"/>
+        </Grid>
+
+        <ListBox Canvas.Left="32" Canvas.Top="256" Width="1608" Height="644" Background="Transparent" BorderThickness="0" Padding="0"
+                 ItemsSource="{Binding FilteredEntries}" SelectedItem="{Binding SelectedEntry, Mode=TwoWay}"
+                 ItemContainerStyle="{StaticResource ChemRowItem}"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="170"/>
+                            <ColumnDefinition Width="360"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="170"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{Binding TypeLabel}" Foreground="#A6A9B4" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Participants}" Foreground="#F0F0F2" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Note}" Foreground="#D2D4DC"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0"/>
+                        <TextBlock Grid.Column="3" Text="{Binding EffectLabel}" FontWeight="Bold" VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#58C468"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding EffectRank}" Value="4">
+                                            <Setter Property="Foreground" Value="#F0C858"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding EffectRank}" Value="2">
+                                            <Setter Property="Foreground" Value="#E04848"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding EffectRank}" Value="1">
+                                            <Setter Property="Foreground" Value="#FF3B3B"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <TextBlock Canvas.Left="46" Canvas.Top="280" Text="No roster chemistry notes match the current filters."
+                   FontSize="14" Foreground="#9A9DA8" Visibility="{Binding HasNoEntries, Converter={StaticResource BoolToVis}}"/>
+    </Canvas>
+</UserControl>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -74,12 +75,9 @@ public class NewsViewModel : ViewModelBase
             }
         });
     }
-
-
 }
 
-/// <summary>Reusable gameplay frame. The first available content page is PWR Insider.
-/// The selection and snapshot are read-only until the approved save world is connected.</summary>
+/// <summary>Reusable gameplay frame. Hosts PWR Insider, Office, Companies, and full-screen Office overlays.</summary>
 public class GameShellViewModel : ViewModelBase
 {
     public string SaveName { get; }
@@ -92,11 +90,23 @@ public class GameShellViewModel : ViewModelBase
     public NewsViewModel News { get; }
     public OfficeViewModel Office { get; }
     public CompanyDirectoryViewModel Companies { get; }
+    public bool HasCompany => Office.Data.HasCompany;
     private GamePhase? _phase;
     public bool IsPm => _phase == GamePhase.PM;
     public bool IsAmLayout => !IsPm;
     private ViewModelBase _currentSection = null!;
     public ViewModelBase CurrentSection { get => _currentSection; private set => Set(ref _currentSection, value); }
+    private ViewModelBase? _activeOverlay;
+    public ViewModelBase? ActiveOverlay
+    {
+        get => _activeOverlay;
+        private set
+        {
+            if (!Set(ref _activeOverlay, value)) return;
+            OnPropertyChanged(nameof(HasActiveOverlay));
+        }
+    }
+    public bool HasActiveOverlay => ActiveOverlay is not null;
     public ImageSource? TopBackground => SkinAssets.GameplayTopBackground;
     public ImageSource? AmBackground => IsPm ? SkinAssets.GameplayPmBackground : SkinAssets.GameplayAmBackground;
     public ImageSource? InformationBackground => SkinAssets.GameplayInformationBackground;
@@ -105,7 +115,17 @@ public class GameShellViewModel : ViewModelBase
     public ICommand NewsCommand { get; }
     public ICommand OfficeCommand { get; }
     public ICommand CompaniesCommand { get; }
+    public ICommand OpenOfficeSectionCommand { get; }
+    public ICommand OpenCreativeCommand { get; }
+    public ICommand OpenChemistryCommand { get; }
     public ICommand HelpCommand { get; }
+
+    private string? SaveDatabasePath => Session?.SaveDatabasePath ?? LoadedSave?.SaveDatabasePath;
+    private string? PictureFolder => LoadedSave?.DatabaseFolderName
+        ?? (Session?.SourceDatabaseFolder is { Length: > 0 } folder
+            ? Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))
+            : null);
+
     public GameShellViewModel(string saveName, InsiderSnapshot snapshot, Action back, Action returnToMainMenu,
         NewGameSession? session = null, SavedGameInfo? loadedSave = null,
         AvatarWorkerData? avatar = null, StartingCompanyChoice? startingChoice = null, GamePhase? phase = null)
@@ -117,23 +137,83 @@ public class GameShellViewModel : ViewModelBase
         Avatar = avatar;
         StartingChoice = startingChoice;
         _phase = phase;
-        Office = new OfficeViewModel(snapshot.Office, phase);
-        OfficeCommand = new RelayCommand(() => CurrentSection = Office);
+        Office = new OfficeViewModel(snapshot.Office, phase, OpenOfficeSection);
+        OfficeCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Office; });
         Companies = new CompanyDirectoryViewModel(snapshot.Companies);
-        CompaniesCommand = new RelayCommand(() => CurrentSection = Companies);
-        void Home() => CurrentSection = News;
-        News = new NewsViewModel(snapshot, section =>
-            CurrentSection = new InsiderWebsitePageViewModel(section, News, snapshot.Archive, Home));
+        CompaniesCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Companies; });
+        OpenOfficeSectionCommand = new ParameterRelayCommand<string>(label =>
+        {
+            if (!string.IsNullOrWhiteSpace(label)) OpenOfficeSection(label);
+        });
+        OpenCreativeCommand = new RelayCommand(() => OpenOfficeSection("Creative"));
+        OpenChemistryCommand = new RelayCommand(() => OpenOfficeSection("Chemistry"));
+        void Home() { ActiveOverlay = null; CurrentSection = News; }
+        void OpenSection(InsiderSection section)
+        {
+            ActiveOverlay = null;
+            CurrentSection = new InsiderWebsitePageViewModel(section, News, snapshot.Archive, Home);
+        }
+        News = new NewsViewModel(snapshot, OpenSection);
         CurrentSection = News;
-        NewsCommand = new RelayCommand(Home);
-        BackCommand = new RelayCommand(() => { if (CurrentSection != News) Home(); else back(); });
+        BackCommand = new RelayCommand(() =>
+        {
+            if (HasActiveOverlay) { ActiveOverlay = null; return; }
+            if (CurrentSection != News) Home();
+            else back();
+        });
         ReturnToMainMenuCommand = new RelayCommand(returnToMainMenu);
+        NewsCommand = new RelayCommand(Home);
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
-            "PWR Insider displays the save's recorded news, schedule, Power 500, Annual Awards, inductions and historical anniversaries. Ranking, Most Popular and Records await their approved designs. Live award scoring and advancement are not connected yet. No save changes are made here.", "PWR Insider"));
+            "PWR Insider displays recorded news, schedule, Power 500, Annual Awards, inductions and historical anniversaries.", "PWR Insider"));
     }
-    // Called only when the world adapter supplies a verified logical phase.
-    // No automatic advancement or raw save phase-code interpretation.
-    public void ApplyGamePhase(GamePhase phase)
+
+    private void OpenOfficeSection(string label)
+    {
+        if (!Office.Data.HasCompany || Office.Data.CompanyUid is not int companyUid) return;
+        void Close() => ActiveOverlay = null;
+        switch (label)
+        {
+            case "Booking Team":
+                ActiveOverlay = new OfficeBookingTeamViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                break;
+            case "Brand Split":
+                ActiveOverlay = new OfficeBrandSplitViewModel(SaveDatabasePath, companyUid,
+                    Office.Data.CompanyName, Office.Data.Initials, Close);
+                break;
+            case "Chemistry":
+                ActiveOverlay = new OfficeChemistryViewModel(SaveDatabasePath, companyUid, Close);
+                break;
+            case "Creative":
+                ActiveOverlay = new OfficeCreativeViewModel(SaveDatabasePath, companyUid,
+                    Office.Data.CompanyName, Office.Data.Initials, Office.Data.Logo, PictureFolder, Close);
+                break;
+            case "Divisions":
+                if (!string.IsNullOrWhiteSpace(SaveDatabasePath))
+                    ActiveOverlay = new CompanyDivisionsViewModel(SaveDatabasePath!, companyUid, Close);
+                break;
+            case "End of Year Awards":
+                ActiveOverlay = new OfficeAwardsViewModel(SaveDatabasePath, companyUid, Close);
+                break;
+            case "Figurehead":
+                ActiveOverlay = new OfficeFigureheadViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                break;
+            case "Inner Circle":
+                ActiveOverlay = new OfficeInnerCircleViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                break;
+            case "Product":
+                if (!string.IsNullOrWhiteSpace(SaveDatabasePath))
+                    ActiveOverlay = new CompanyProductViewModel(SaveDatabasePath!, companyUid, Close);
+                break;
+            case "Roster":
+                ActiveOverlay = new OfficeRosterViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                break;
+            case "Stables":
+                ActiveOverlay = new OfficeStablesViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                break;
+        }
+    }
+
+    public void ApplyPhase(GamePhase phase)
     {
         if (!Enum.IsDefined(phase)) throw new ArgumentOutOfRangeException(nameof(phase));
         if (_phase == phase) return;
@@ -144,4 +224,5 @@ public class GameShellViewModel : ViewModelBase
         OnPropertyChanged(nameof(AmBackground));
     }
 
+    public void ApplyGamePhase(GamePhase phase) => ApplyPhase(phase);
 }

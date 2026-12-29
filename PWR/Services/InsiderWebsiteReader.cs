@@ -172,7 +172,11 @@ public static partial class InsiderNewsService
         return new(current, InsiderWebsiteProjection.AwardEditions(editions, date), rankings, matches,
             halls.OrderBy(h => h.Name).ThenBy(h => h.Inducted).ToArray(),
             scheduled.OrderBy(r => r.Date).ThenBy(r => r.Name).ToArray(),
-            anniversaries.OrderByDescending(a => a.Date).ThenBy(a => a.Name).ToArray());
+            anniversaries.OrderByDescending(a => a.Date).ThenBy(a => a.Name).ToArray())
+        {
+            PopularWorkers = ReadPopularWorkers(current, read, pictureFolder),
+            CompanyRankings = ReadCompanyRankings(read, pictureFolder)
+        };
     }
 
     // Values are the editor's recorded credentials, not invented career statistics.

@@ -27,21 +27,24 @@ public static partial class InsiderNewsService
             summary.Add(new(context.IsSavedAssignment
                 ? $"You ({context.PlayerName}) are the current {context.Role.ToLowerInvariant()} of {shortName}."
                 : $"You ({context.PlayerName}) have selected the {context.Role.ToLowerInvariant()} role for {shortName}."));
+
+        var standings = CalculateCompanyStandings(read);
+        var standing = standings.GetValueOrDefault(companyUid);
         var size = DatabaseClassificationCatalog.CompanySize.FirstOrDefault(o => o.Code == Int(company, "CompanySize"))?.Label;
-        var rank = Int(company, "Ranking");
+        if (string.IsNullOrWhiteSpace(size)) size = standing?.SizeLabel;
+        var rank = Int(company, "Ranking") is int recordedRank && recordedRank > 0 ? recordedRank : standing?.WorldRank;
         if (!string.IsNullOrWhiteSpace(size) || rank is > 0)
             summary.Add(new(string.Join(" ", new[] {
                 string.IsNullOrWhiteSpace(size) ? "" : $"{shortName} are considered to be {size} in size.",
-                rank is > 0 ? $"They are ranked #{rank} in the world." : ""
+                rank is int r && r > 0 ? $"They are ranked as {OrdinalRank(r)} in the world." : ""
             }.Where(s => s.Length > 0))));
+
         if (decimal.TryParse(Text(company, "Money"), NumberStyles.Number, CultureInfo.InvariantCulture, out var money))
             summary.Add(new($"You have {money.ToString("$#,##0;-$#,##0;$0", CultureInfo.InvariantCulture)} available."));
-        var prestige = Int(company, "Prestige");
-        var momentum = Int(company, "Momentum");
-        var scores = new List<string>();
-        if (prestige is >= 0 and <= 100) scores.Add($"prestige of {prestige}/100");
-        if (momentum is >= 0 and <= 100) scores.Add($"momentum of {momentum}/100");
-        if (scores.Count > 0) summary.Add(new($"{shortName} have {string.Join(" and ", scores)}."));
+
+        var standingLine = BuildPrestigeMomentumSentence(shortName, Int(company, "Prestige"), Int(company, "Momentum"));
+        if (standingLine.Length > 0) summary.Add(new(standingLine));
+
         var schedule = OfficeDashboardProjection.CompanySchedule(archive.Diary, companyUid, current);
         summary.Add(OfficeDashboardProjection.NextShow(schedule, current, false));
         summary.Add(OfficeDashboardProjection.NextShow(schedule, current, true));
@@ -84,5 +87,54 @@ public static partial class InsiderNewsService
                 .Select(r => new OfficeLine(Text(r, "NotificationText"), Bool(r, "Important"))));
         }
         return new(companyUid, name, initials, logo, summary, notices, diary, rosterLines, birthdays);
+    }
+
+    private static string BuildPrestigeMomentumSentence(string shortName, int? prestige, int? momentum)
+    {
+        var p = prestige is >= 0 and <= 100 ? DescribeCompanyPrestigeClause(prestige.Value) : null;
+        var m = momentum is >= 0 and <= 100 ? DescribeCompanyMomentumClause(momentum.Value) : null;
+        if (p is not null && m is not null)
+        {
+            var second = p.StartsWith("has ", StringComparison.Ordinal) && m.StartsWith("has ", StringComparison.Ordinal)
+                ? m[4..]
+                : m;
+            return $"{shortName} {p} and {second}.";
+        }
+        if (p is not null) return $"{shortName} {p}.";
+        if (m is not null) return $"{shortName} {m}.";
+        return "";
+    }
+
+    private static string DescribeCompanyPrestigeClause(int prestige) => prestige switch
+    {
+        <= 10 => "is not prestigious",
+        <= 25 => "has very low prestige",
+        <= 45 => "has minor prestige",
+        <= 65 => "is prestigious",
+        <= 84 => "is very prestigious",
+        _ => "is extremely prestigious"
+    };
+
+    private static string DescribeCompanyMomentumClause(int momentum) => momentum switch
+    {
+        <= 10 => "has no momentum",
+        <= 25 => "has very little momentum",
+        <= 45 => "has low momentum",
+        <= 65 => "has solid momentum",
+        <= 84 => "has a lot of momentum",
+        _ => "has huge momentum"
+    };
+
+    private static string OrdinalRank(int rank)
+    {
+        int rem100 = rank % 100;
+        if (rem100 is 11 or 12 or 13) return $"{rank}th";
+        return (rank % 10) switch
+        {
+            1 => $"{rank}st",
+            2 => $"{rank}nd",
+            3 => $"{rank}rd",
+            _ => $"{rank}th"
+        };
     }
 }

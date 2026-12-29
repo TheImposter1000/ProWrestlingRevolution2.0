@@ -10,7 +10,7 @@ namespace PWR.ViewModels;
 
 public enum StartingCompanyRole { Unemployed, Owner, Booker }
 
-/// <summary>Selection only; not a persisted ownership or booking appointment.</summary>
+/// <summary>Confirmed starting company role choice for the new game session.</summary>
 public sealed record StartingCompanyChoice(int? CompanyUid, StartingCompanyRole Role);
 
 public class CompanySelectionViewModel : ViewModelBase
@@ -116,7 +116,7 @@ public class CompanySelectionViewModel : ViewModelBase
         ProductCommand = new RelayCommand(() =>
         {
             if (SelectedCompany is not { } company) return;
-            PwrMessageBox.ShowMessage(company.Product == "—" ? "No product preset recorded." :
+            PwrMessageBox.ShowMessage(company.Product == "-" ? "No product preset recorded." :
                 company.Product, company.Name + " Product");
         });
         StartUnemployedCommand = new RelayCommand(() => Choose(StartingCompanyRole.Unemployed));
@@ -151,16 +151,39 @@ public class CompanySelectionViewModel : ViewModelBase
     private void Choose(StartingCompanyRole role)
     {
         if (role != StartingCompanyRole.Unemployed && SelectedCompany is null) return;
-        PendingChoice = new(role == StartingCompanyRole.Unemployed ? null : SelectedCompany!.CompanyUid, role);
-        // Navigate to the read-only Insider view without applying an unapproved player assignment.
+        int? companyUid = role == StartingCompanyRole.Unemployed ? null : SelectedCompany!.CompanyUid;
+        PendingChoice = new(companyUid, role);
+
+        var savedRole = role switch
+        {
+            StartingCompanyRole.Owner => SavedPlayerRole.Owner,
+            StartingCompanyRole.Booker => SavedPlayerRole.HeadBooker,
+            _ => SavedPlayerRole.Unemployed
+        };
+
+        try
+        {
+            PlayerAssignmentService.SavePlayerAssignment(
+                Session.SaveDatabasePath,
+                Avatar,
+                savedRole,
+                companyUid,
+                _avatarPassword);
+        }
+        catch (Exception ex)
+        {
+            PwrMessageBox.ShowError($"Unable to save your player assignment to the save file.\n\n{ex.Message}", "New Game");
+            return;
+        }
+
         if (_onChoice is not null)
         {
             _onChoice(this);
             return;
         }
+
         string description = role == StartingCompanyRole.Unemployed ? "Start as unemployed"
             : $"Play as {role.ToString().ToLowerInvariant()} of {SelectedCompany!.Name}";
-        // Player assignment rules, permissions and save conversion are not implemented yet.
-        PwrMessageBox.ShowMessage($"{Avatar.Name}: {description}.\n\nThe choice is selected for this session. Player assignment and starting gameplay are not yet connected; no ownership or contracts have been changed.", "New Game");
+        PwrMessageBox.ShowMessage($"{Avatar.Name}: {description}.", "New Game");
     }
 }

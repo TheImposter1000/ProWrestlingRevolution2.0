@@ -1,0 +1,115 @@
+﻿<UserControl x:Class="PWR.Views.OfficeAwardsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
+             d:DataContext="{d:DesignInstance Type=vm:OfficeAwardsDesignData, IsDesignTimeCreatable=True}"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <Style x:Key="ModalCloseXButton" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="#C41E28" BorderBrush="#E8404A" BorderThickness="1" CornerRadius="4">
+                            <TextBlock Text="✕" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E02834"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DarkBtn" TargetType="Button">
+            <Setter Property="Foreground" Value="#F0F0F2"/>
+            <Setter Property="Background" Value="#25252B"/>
+            <Setter Property="BorderBrush" Value="#46464F"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#34343D"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Canvas Width="1672" Height="941" Background="#121215" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
+        <Image Width="1672" Height="941" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
+
+        <TextBlock Canvas.Left="28" Canvas.Top="12" Text="END OF YEAR AWARDS" Foreground="#F2F2F5" FontSize="15" FontWeight="Bold"/>
+        <Button Canvas.Left="1632" Canvas.Top="8" Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close"/>
+
+        <ComboBox Canvas.Left="28" Canvas.Top="64" Width="204" Height="36"
+                  ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}"
+                  DisplayMemberPath="Year" Background="#1D1D22" Foreground="#F2F2F5" BorderBrush="#46464F"
+                  FontSize="14" FontWeight="SemiBold" VerticalContentAlignment="Center" Padding="10,0" SelectionChanged="ComboBox_SelectionChanged"/>
+
+        <Button Canvas.Left="244" Canvas.Top="64" Width="152" Height="36" Content="PREVIOUS YEAR"
+                Style="{StaticResource DarkBtn}" Command="{Binding PreviousYearCommand}" IsEnabled="{Binding CanPreviousYear}"/>
+        <Button Canvas.Left="408" Canvas.Top="64" Width="152" Height="36" Content="NEXT YEAR"
+                Style="{StaticResource DarkBtn}" Command="{Binding NextYearCommand}" IsEnabled="{Binding CanNextYear}"/>
+        <Button Canvas.Left="1484" Canvas.Top="64" Width="160" Height="36" Content="BACK TO OFFICE"
+                Style="{StaticResource DarkBtn}" Command="{Binding CloseCommand}"/>
+
+        <TextBlock Canvas.Left="28" Canvas.Top="124" Width="1500" Text="{Binding HeaderTitle}"
+                   Foreground="#EBC75C" FontSize="15" FontWeight="Bold"/>
+
+        <ScrollViewer Canvas.Left="30" Canvas.Top="178" Width="1612" Height="730"
+                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding CurrentRows}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="#26262C" BorderThickness="0,0,0,1" Padding="18,9">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="400"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="{Binding Category}" Foreground="#D8D8DF" FontSize="14" FontWeight="Bold"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Winner}" FontSize="14" TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#F0F0F5"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHighlight}" Value="True">
+                                                    <Setter Property="Foreground" Value="#EBC75C"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Canvas>
+</UserControl>
