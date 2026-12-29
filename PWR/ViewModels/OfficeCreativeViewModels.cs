@@ -575,13 +575,30 @@ public class OfficeChemistryViewModel : ViewModelBase
     public string CompanyName => _snapshot.CompanyName;
     public IReadOnlyList<string> Categories { get; }
 
+    public record ChemistryTab(string Key, string Label);
+    public IReadOnlyList<ChemistryTab> Tabs => Categories.Select(c => new ChemistryTab(c,c)).ToArray();
+    public string SelectedType { get => SelectedCategory; set => SelectedCategory = value; }
+    public IReadOnlyList<string> QualityOptions => new[] { "All" }.Concat(PWR.Editor.DatabaseClassificationCatalog.ChemistryLevel.Select(o => o.Label)).ToArray();
+    public IReadOnlyList<string> WorkerOptions => new[] { "All" }.Concat(_snapshot.Entries.SelectMany(e => new[] { e.Worker1Name, e.Worker2Name }).Distinct().OrderBy(n => n)).ToArray();
+    public string[] SortOptions => ["Participants", "Type", "Quality"];
+    private string _quality = "All", _worker = "All", _sort = "Participants";
+    public string SelectedQuality { get => _quality; set { if (Set(ref _quality,value)) Refresh(); } }
+    public string SelectedWorker { get => _worker; set { if (Set(ref _worker,value)) Refresh(); } }
+    public string SelectedSort { get => _sort; set { if (Set(ref _sort,value)) Refresh(); } }
+    private ChemistryEntry? _selectedEntry;
+    public ChemistryEntry? SelectedEntry { get => _selectedEntry; set => Set(ref _selectedEntry,value); }
+    public string TableHeader => $"ROSTER CHEMISTRY ({FilteredEntries.Count})";
+    public bool HasNoEntries => FilteredEntries.Count == 0;
+    public ICommand SearchCommand { get; }
+    public ICommand ResetCommand { get; }
+    private void Refresh() { OnPropertyChanged(nameof(FilteredEntries)); OnPropertyChanged(nameof(TableHeader)); OnPropertyChanged(nameof(HasNoEntries)); }
     public string SelectedCategory
     {
         get => _selectedCategory;
         set
         {
             if (Set(ref _selectedCategory, value))
-                OnPropertyChanged(nameof(FilteredEntries));
+                Refresh();
         }
     }
 
@@ -591,7 +608,7 @@ public class OfficeChemistryViewModel : ViewModelBase
         set
         {
             if (Set(ref _searchText, value ?? string.Empty))
-                OnPropertyChanged(nameof(FilteredEntries));
+                Refresh();
         }
     }
 
@@ -600,8 +617,11 @@ public class OfficeChemistryViewModel : ViewModelBase
             .Where(e => SelectedCategory == "All" || e.Category.Equals(SelectedCategory, StringComparison.OrdinalIgnoreCase))
             .Where(e => string.IsNullOrWhiteSpace(SearchText)
                         || e.Worker1Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
-                        || e.Worker2Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+                        || e.Worker2Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase) || e.Note.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+            .Where(e => SelectedQuality == "All" || e.RatingLabel == SelectedQuality)
+            .Where(e => SelectedWorker == "All" || e.Worker1Name == SelectedWorker || e.Worker2Name == SelectedWorker)
+            .OrderBy(e => SelectedSort == "Type" ? e.Category : SelectedSort == "Quality" ? e.RatingLabel : e.Worker1Name)
+            .ThenBy(e => e.Worker2Name).ToList();
 
     public ICommand CloseCommand { get; }
 
@@ -614,8 +634,10 @@ public class OfficeChemistryViewModel : ViewModelBase
     {
         _snapshot = OfficeCreativeService.LoadChemistry(databasePath, companyUid);
         var cats = new List<string> { "All" };
-        cats.AddRange(_snapshot.Entries.Select(e => e.Category).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(c => c));
+        cats.AddRange(PWR.Editor.DatabaseClassificationCatalog.ChemistryType.Select(o => o.Label));
         Categories = cats;
+        SearchCommand = new RelayCommand(Refresh);
+        ResetCommand = new RelayCommand(() => { SelectedCategory = "All"; OnPropertyChanged(nameof(SelectedType)); SelectedQuality = "All"; SelectedWorker = "All"; SelectedSort = "Participants"; SearchText = ""; Refresh(); });
         CloseCommand = new RelayCommand(close);
     }
 }

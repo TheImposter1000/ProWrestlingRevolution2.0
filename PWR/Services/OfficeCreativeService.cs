@@ -93,7 +93,16 @@ public record ChemistryEntry(
     string Worker2Name,
     string Category,
     string RatingLabel,
-    bool IsPositive);
+    bool IsPositive)
+{
+    public string TypeLabel => Category;
+    public string Participants => Worker1Name + " / " + Worker2Name;
+    public string Note => Category + ": " + RatingLabel;
+    public string EffectLabel => RatingLabel;
+    public int EffectRank => RatingLabel switch { "Great" => 4, "Good" => 4, "Neutral" => 2, "Poor" => 1, "Awful" => 1, _ => 2 };
+}
+
+
 
 public record ChemistrySnapshot(
     string CompanyName,
@@ -704,20 +713,18 @@ public static class OfficeCreativeService
         {
             foreach (var row in ReadTable(conn, chemTable))
             {
-                var w1 = FirstInt(row, "Worker1", "Worker1UID", "Worker_1", "WorkerA");
-                var w2 = FirstInt(row, "Worker2", "Worker2UID", "Worker_2", "WorkerB");
+                var w1 = FirstInt(row, "Worker 1");
+                var w2 = FirstInt(row, "Worker 2");
                 if (w1 <= 0 || w2 <= 0) continue;
-                if (companyWorkerUids.Count > 0 && !companyWorkerUids.Contains(w1) && !companyWorkerUids.Contains(w2))
+                if (!companyWorkerUids.Contains(w1) || !companyWorkerUids.Contains(w2))
                     continue;
 
                 var n1 = workers.TryGetValue(w1, out var wr1) ? Text(wr1, "Name") : $"Worker #{w1}";
                 var n2 = workers.TryGetValue(w2, out var wr2) ? Text(wr2, "Name") : $"Worker #{w2}";
-                var category = Text(row, "Type", "Category", "ChemType") is { Length: > 0 } cat ? cat : "Opponents";
-                var rating = Text(row, "Rating", "Level", "Description", "Result") is { Length: > 0 } rat ? rat : "Good";
-                var isPositive = !rating.Contains("Awful", StringComparison.OrdinalIgnoreCase)
-                                 && !rating.Contains("Poor", StringComparison.OrdinalIgnoreCase)
-                                 && !rating.Contains("Bad", StringComparison.OrdinalIgnoreCase)
-                                 && !rating.Contains("Zero", StringComparison.OrdinalIgnoreCase);
+                var category = PWR.Editor.DatabaseClassificationCatalog.ChemistryType.FirstOrDefault(o => o.Code == FirstInt(row, "Chemistry Type"))?.Label;
+                var rating = PWR.Editor.DatabaseClassificationCatalog.ChemistryLevel.FirstOrDefault(o => o.Code == FirstInt(row, "Chemistry"))?.Label;
+                if (category is null || rating is null) continue;
+                var isPositive = rating is "Great" or "Good";
 
                 entries.Add(new ChemistryEntry(w1, n1, w2, n2, category, rating, isPositive));
             }
