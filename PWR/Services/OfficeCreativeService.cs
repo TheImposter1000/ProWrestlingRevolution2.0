@@ -800,19 +800,24 @@ public static class OfficeCreativeService
         }
 
         var years = new List<OfficeYearAwardsSnapshot>();
-        var awardTable = FirstTable(tables, "tblCompanyAward", "tblCompanyAwards", "tblEndOfYearAward", "tblEndOfYearAwards", "tblAwards", "tblAward");
+        var awardTable = FirstTable(tables, "tblEndOfYearCompanyAwards");
 
         if (awardTable is not null)
         {
             foreach (var row in ReadTable(conn, awardTable))
             {
                 var fed = FirstInt(row, "FedUID", "CompanyUID", "Fed_UID", "Company_UID", "PromotionUID");
-                if (fed > 0 && fed != companyUid) continue;
+                if (fed != companyUid) continue;
 
-                var year = FirstInt(row, "Year", "AwardYear", "Award_Year");
-                if (year <= 0) year = ResolveGameDate(conn, tables).Year;
+                var year = FirstInt(row, "AwardsYear");
+                if (year <= 0) continue;
 
-                var matchWinner = ResolveField(row, ["MatchOfTheYear", "Match_Of_The_Year", "MOTY"], _ => "-");
+                string JoinWorkers(IEnumerable<string> columns)
+                {
+                    var names = columns.Select(col => ResolveField(row, [col], ResolveWorker)).Where(name => name != "-").ToArray();
+                    return names.Length == 0 ? "-" : string.Join(" / ", names);
+                }
+                var matchWinner = JoinWorkers(Enumerable.Range(1, 6).Select(i => $"MatchOfTheYearCompetitor{i}"));
                 var matchCard = ResolveField(row, ["MatchOfTheYearCard", "Match_Of_The_Year_Card", "MOTYCard", "MOTYEvent"], ResolveEvent);
                 var matchDisplay = matchWinner != "-" && matchCard != "-" && !matchWinner.Contains(matchCard, StringComparison.OrdinalIgnoreCase)
                     ? $"{matchWinner} — {matchCard}"
@@ -820,24 +825,24 @@ public static class OfficeCreativeService
 
                 var rows = new List<OfficeAwardRow>
                 {
-                    new("Wrestler of the Year", ResolveField(row, ["WrestlerOfTheYear", "WOTY", "MaleWrestler"], ResolveWorker), true),
-                    new("Female Wrestler of the Year", ResolveField(row, ["FemaleWrestlerOfTheYear", "FemaleWOTY", "FemaleWrestler"], ResolveWorker), true),
-                    new("Tag Team of the Year", ResolveField(row, ["TagTeamOfTheYear", "TeamOfTheYear", "TTOTY"], ResolveTeam), true),
-                    new("Female Tag Team of the Year", ResolveField(row, ["FemaleTagTeamOfTheYear", "FemaleTeamOfTheYear"], ResolveTeam), false),
+                    new("Wrestler of the Year", ResolveField(row, ["MaleOverallWrestler", "WrestlerOfTheYear", "WOTY", "MaleWrestler"], ResolveWorker), true),
+                    new("Female Wrestler of the Year", ResolveField(row, ["FemaleOverallWrestler", "FemaleWrestlerOfTheYear", "FemaleWOTY", "FemaleWrestler"], ResolveWorker), true),
+                    new("Tag Team of the Year", JoinWorkers(["MaleTagTeam1", "MaleTagTeam2"]), true),
+                    new("Female Tag Team of the Year", JoinWorkers(["FemaleTagTeam1", "FemaleTagTeam2"]), false),
                     new("Match of the Year", matchDisplay, true),
                     new("Event of the Year", ResolveField(row, ["CardOfTheYearEvent", "EventOfTheYear", "CardOfTheYear", "ShowOfTheYear"], ResolveEvent), true),
-                    new("Young Wrestler of the Year (Male)", ResolveField(row, ["YoungWrestlerMale", "YoungWrestlerOfTheYearMale", "YoungWrestler"], ResolveWorker), false),
-                    new("Young Wrestler of the Year (Female)", ResolveField(row, ["YoungWrestlerFemale", "YoungWrestlerOfTheYearFemale"], ResolveWorker), false),
-                    new("Veteran of the Year (Male)", ResolveField(row, ["VeteranMale", "VeteranOfTheYearMale", "Veteran"], ResolveWorker), false),
-                    new("Veteran of the Year (Female)", ResolveField(row, ["VeteranFemale", "VeteranOfTheYearFemale"], ResolveWorker), false),
-                    new("Manager of the Year (Male)", ResolveField(row, ["ManagerMale", "ManagerOfTheYearMale", "Manager"], ResolveWorker), false),
-                    new("Manager of the Year (Female)", ResolveField(row, ["ManagerFemale", "ManagerOfTheYearFemale"], ResolveWorker), false),
-                    new("Announcer of the Year (Male)", ResolveField(row, ["AnnouncerMale", "AnnouncerOfTheYearMale", "Announcer"], ResolveWorker), false),
-                    new("Announcer of the Year (Female)", ResolveField(row, ["AnnouncerFemale", "AnnouncerOfTheYearFemale"], ResolveWorker), false),
-                    new("Colour Commentator of the Year (Male)", ResolveField(row, ["ColourMale", "ColorMale", "ColourCommentatorMale"], ResolveWorker), false),
-                    new("Colour Commentator of the Year (Female)", ResolveField(row, ["ColourFemale", "ColorFemale", "ColourCommentatorFemale"], ResolveWorker), false),
-                    new("Referee of the Year (Male)", ResolveField(row, ["RefereeMale", "RefereeOfTheYearMale", "Referee"], ResolveWorker), false),
-                    new("Referee of the Year (Female)", ResolveField(row, ["RefereeFemale", "RefereeOfTheYearFemale"], ResolveWorker), false)
+                    new("Young Wrestler of the Year (Male)", ResolveField(row, ["MaleYoungWrestler", "YoungWrestlerMale", "YoungWrestlerOfTheYearMale", "YoungWrestler"], ResolveWorker), false),
+                    new("Young Wrestler of the Year (Female)", ResolveField(row, ["FemaleYoungWrestler", "YoungWrestlerFemale", "YoungWrestlerOfTheYearFemale"], ResolveWorker), false),
+                    new("Veteran of the Year (Male)", ResolveField(row, ["MaleVeteranWrestler", "VeteranMale", "VeteranOfTheYearMale", "Veteran"], ResolveWorker), false),
+                    new("Veteran of the Year (Female)", ResolveField(row, ["FemaleVeteranWrestler", "VeteranFemale", "VeteranOfTheYearFemale"], ResolveWorker), false),
+                    new("Manager of the Year (Male)", ResolveField(row, ["MaleManager", "ManagerMale", "ManagerOfTheYearMale", "Manager"], ResolveWorker), false),
+                    new("Manager of the Year (Female)", ResolveField(row, ["FemaleManager", "ManagerFemale", "ManagerOfTheYearFemale"], ResolveWorker), false),
+                    new("Announcer of the Year (Male)", ResolveField(row, ["MalePlayByPlay", "AnnouncerMale", "AnnouncerOfTheYearMale", "Announcer"], ResolveWorker), false),
+                    new("Announcer of the Year (Female)", ResolveField(row, ["FemalePlayByPlay", "AnnouncerFemale", "AnnouncerOfTheYearFemale"], ResolveWorker), false),
+                    new("Colour Commentator of the Year (Male)", ResolveField(row, ["MaleColourCommentator", "ColourMale", "ColorMale", "ColourCommentatorMale"], ResolveWorker), false),
+                    new("Colour Commentator of the Year (Female)", ResolveField(row, ["FemaleColourCommentator", "ColourFemale", "ColorFemale", "ColourCommentatorFemale"], ResolveWorker), false),
+                    new("Referee of the Year (Male)", ResolveField(row, ["MaleReferee", "RefereeMale", "RefereeOfTheYearMale", "Referee"], ResolveWorker), false),
+                    new("Referee of the Year (Female)", ResolveField(row, ["FemaleReferee", "RefereeFemale", "RefereeOfTheYearFemale"], ResolveWorker), false)
                 };
 
                 years.Add(new OfficeYearAwardsSnapshot(year, company.Name, rows));
