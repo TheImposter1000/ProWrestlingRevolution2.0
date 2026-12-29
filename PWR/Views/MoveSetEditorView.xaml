@@ -28,7 +28,7 @@
         <Style x:Key="SubHeaderLabel" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Foreground" Value="#D64045"/>
         </Style>
 
@@ -87,7 +87,7 @@
             <TextBlock Text="MOVESET — DETAILS &amp; ADD MOVE"
                        FontFamily="{StaticResource HeaderFont}"
                        FontSize="15"
-                       FontWeight="Bold"
+                       FontWeight="Normal"
                        Foreground="#F2F2F5"
                        VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1"
@@ -209,7 +209,7 @@
             <TextBlock Text="MOVESET ARSENAL"
                        FontFamily="{StaticResource HeaderFont}"
                        FontSize="15"
-                       FontWeight="Bold"
+                       FontWeight="Normal"
                        Foreground="#F2F2F5"
                        VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1"
@@ -262,21 +262,21 @@
                            Text="MOVE NAME"
                            FontFamily="{StaticResource HeaderFont}"
                            FontSize="11"
-                           FontWeight="Bold"
+                           FontWeight="Normal"
                            Foreground="#A6A8B4"
                            VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="1"
                            Text="MOVE TYPE"
                            FontFamily="{StaticResource HeaderFont}"
                            FontSize="11"
-                           FontWeight="Bold"
+                           FontWeight="Normal"
                            Foreground="#A6A8B4"
                            VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="2"
                            Text="FINISHER / ROLE"
                            FontFamily="{StaticResource HeaderFont}"
                            FontSize="11"
-                           FontWeight="Bold"
+                           FontWeight="Normal"
                            Foreground="#A6A8B4"
                            VerticalAlignment="Center"/>
             </Grid>

@@ -251,7 +251,7 @@
                             <TextBlock Text="WORKER NAME SEARCH"
                                        FontFamily="{StaticResource HeaderFont}"
                                        FontSize="18"
-                                       FontWeight="Bold"
+                                       FontWeight="Normal"
                                        Foreground="#F5F5F8"
                                        VerticalAlignment="Center"/>
                             <Button Content="X"
@@ -326,7 +326,7 @@
                             <TextBlock Text="Workers found..."
                                        FontFamily="{StaticResource HeaderFont}"
                                        FontSize="14"
-                                       FontWeight="Bold"
+                                       FontWeight="Normal"
                                        Foreground="#D64045"
                                        VerticalAlignment="Center"/>
                             <Border Grid.Row="1" Background="#101116" BorderBrush="#2D303A" BorderThickness="1" CornerRadius="4" Padding="4">
@@ -376,7 +376,7 @@
                             <TextBlock Text="Shows because..."
                                        FontFamily="{StaticResource HeaderFont}"
                                        FontSize="14"
-                                       FontWeight="Bold"
+                                       FontWeight="Normal"
                                        Foreground="#D64045"
                                        VerticalAlignment="Center"/>
                             <Border Grid.Row="1" Background="#101116" BorderBrush="#2D303A" BorderThickness="1" CornerRadius="4" Padding="6">
@@ -453,12 +453,12 @@
                                 <TextBlock Text="IMPORT ITEMS — "
                                            FontFamily="{StaticResource HeaderFont}"
                                            FontSize="18"
-                                           FontWeight="Bold"
+                                           FontWeight="Normal"
                                            Foreground="#F5F5F8"/>
                                 <TextBlock Text="{Binding ImportSectionTitle}"
                                            FontFamily="{StaticResource HeaderFont}"
                                            FontSize="18"
-                                           FontWeight="Bold"
+                                           FontWeight="Normal"
                                            Foreground="#D64045"/>
                             </StackPanel>
                             <Button Content="X"
@@ -581,7 +581,7 @@
                             <TextBlock Text="EXTERNAL EDITING"
                                        FontFamily="{StaticResource HeaderFont}"
                                        FontSize="18"
-                                       FontWeight="Bold"
+                                       FontWeight="Normal"
                                        Foreground="#F5F5F8"
                                        VerticalAlignment="Center"/>
                             <Button Content="X"
@@ -623,7 +623,7 @@
                                            Text="CREATE A NEW DATA SET"
                                            FontFamily="{StaticResource HeaderFont}"
                                            FontSize="15"
-                                           FontWeight="Bold"
+                                           FontWeight="Normal"
                                            Foreground="#D64045"
                                            Margin="0,0,0,10"/>
                                 <StackPanel Grid.Row="1">
@@ -682,7 +682,7 @@
                                            Text="IMPORT WORKERS FROM DATA SET"
                                            FontFamily="{StaticResource HeaderFont}"
                                            FontSize="15"
-                                           FontWeight="Bold"
+                                           FontWeight="Normal"
                                            Foreground="#D64045"
                                            Margin="0,0,0,10"/>
                                 <TextBlock Grid.Row="1"
@@ -732,7 +732,7 @@
                                            Text="IMPORT EVERYTHING FROM DATA SET"
                                            FontFamily="{StaticResource HeaderFont}"
                                            FontSize="15"
-                                           FontWeight="Bold"
+                                           FontWeight="Normal"
                                            Foreground="#D64045"
                                            Margin="0,0,0,10"/>
                                 <TextBlock Grid.Row="1"

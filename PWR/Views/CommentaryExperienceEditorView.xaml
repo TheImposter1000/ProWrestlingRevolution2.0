@@ -19,7 +19,7 @@
         <Style x:Key="CommPanelTitle" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
             <Setter Property="FontSize" Value="15" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontWeight" Value="Normal" />
             <Setter Property="Foreground" Value="#F2F4F8" />
         </Style>
 
@@ -35,7 +35,7 @@
             <Setter Property="Background" Value="#B41F24" />
             <Setter Property="BorderBrush" Value="#E0383E" />
             <Setter Property="Foreground" Value="#FFFFFF" />
-            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontWeight" Value="Normal" />
         </Style>
 
         <Style x:Key="CommDangerButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">

@@ -89,6 +89,37 @@ public sealed class WorkerSpecializedLayoutTests
     }
 
     [TestMethod]
+    public void BrunsonHeadersAndSharedButtonsUseTheirNativeFontWeight()
+    {
+        XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        XNamespace xamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
+        XElement FindStyle(XDocument doc, string key) => doc.Descendants(presentation + "Style")
+            .Single(style => (string?)style.Attribute(xamlNamespace + "Key") == key);
+        string? SetterValue(XElement style, string property) =>
+            (string?)style.Elements(presentation + "Setter")
+                .Single(setter => (string?)setter.Attribute("Property") == property).Attribute("Value");
+
+        var shared = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "PwrStyles.xaml"));
+        foreach (string name in new[] { "PageTitle", "PwrButtonBase", "PwrBoxButton", "PwrMenuButton" })
+        {
+            var style = FindStyle(shared, name);
+            Assert.AreEqual("{StaticResource HeaderFont}", SetterValue(style, "FontFamily"));
+            Assert.AreEqual("Normal", SetterValue(style, "FontWeight"), name);
+        }
+
+        foreach (string view in new[] { "WorkerSkillsView.xaml", "WorkerPopularityView.xaml" })
+        {
+            var doc = XDocument.Load(Path.Combine(AppContext.BaseDirectory, view));
+            Assert.AreEqual("Normal", SetterValue(FindStyle(doc, "PanelHeader"), "FontWeight"), view);
+            Assert.AreEqual("Normal", SetterValue(FindStyle(doc, "CrimsonActionButton"), "FontWeight"), view);
+        }
+
+        var skills = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "WorkerSkillsView.xaml"));
+        Assert.AreEqual("SemiBold", SetterValue(FindStyle(skills, "SkillLabel"), "FontWeight"),
+            "Keep the existing Archivo field label weight.");
+    }
+
+    [TestMethod]
     public void DedicatedWorkerScreensRestoreAllNavigationButtons()
     {
         var skills = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WorkerSkillsView.xaml"));

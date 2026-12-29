@@ -35,7 +35,7 @@
                 <TextBlock Text="DATABASE DATA CHECK"
                            FontFamily="{StaticResource HeaderFont}"
                            FontSize="19"
-                           FontWeight="Bold"
+                           FontWeight="Normal"
                            Foreground="#F5F5F8"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"/>
@@ -155,7 +155,7 @@
                         Width="190"
                         Height="40"
                         FontSize="14"
-                        FontWeight="SemiBold"
+                        FontWeight="Normal"
                         Background="#B71C24"
                         BorderBrush="#DF2E38"
                         Style="{StaticResource PwrBoxButton}"

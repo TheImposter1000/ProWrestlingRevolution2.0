@@ -65,7 +65,7 @@
                        Text="SAVED GAMES"
                        FontFamily="{StaticResource HeaderFont}"
                        FontSize="16"
-                       FontWeight="Bold"
+                       FontWeight="Normal"
                        Foreground="#F5F5F8"
                        TextAlignment="Center"
                        Padding="0,11,0,0"/>
@@ -228,7 +228,7 @@
                             Width="130"
                             Height="40"
                             FontSize="14"
-                            FontWeight="SemiBold"
+                            FontWeight="Normal"
                             Background="#B71C24"
                             BorderBrush="#DF2E38"
                             Margin="0,0,12,0"

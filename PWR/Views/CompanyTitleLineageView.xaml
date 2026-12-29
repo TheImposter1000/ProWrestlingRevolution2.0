@@ -16,7 +16,7 @@
         <!-- ================= TOP PANEL: TITLE LINEAGE ENTRY ================= -->
         <TextBlock Canvas.Left="46" Canvas.Top="34" Width="1580" Height="28"
                    Text="TITLE LINEAGE ENTRY" FontFamily="{StaticResource HeaderFont}"
-                   FontSize="18" FontWeight="SemiBold" Foreground="#F2F3F5"/>
+                   FontSize="18" FontWeight="Normal" Foreground="#F2F3F5"/>
 
         <!-- Left Column: Record, Belt, Order, Holders -->
         <TextBlock Canvas.Left="48" Canvas.Top="96" Width="130" Height="22"
@@ -112,7 +112,7 @@
         <!-- ================= BOTTOM PANEL: CURRENT HISTORY ================= -->
         <TextBlock Canvas.Left="46" Canvas.Top="469" Width="1580" Height="28"
                    Text="CURRENT HISTORY" FontFamily="{StaticResource HeaderFont}"
-                   FontSize="18" FontWeight="SemiBold" Foreground="#F2F3F5"/>
+                   FontSize="18" FontWeight="Normal" Foreground="#F2F3F5"/>
 
         <ListBox Canvas.Left="48" Canvas.Top="520" Width="1576" Height="314"
                  Padding="0"

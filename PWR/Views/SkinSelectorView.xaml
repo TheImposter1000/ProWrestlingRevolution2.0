@@ -64,7 +64,7 @@
         <Style x:Key="FooterActionButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
             <Setter Property="Height" Value="44"/>
             <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         </Style>
     </UserControl.Resources>
@@ -84,7 +84,7 @@
                    Text="AVAILABLE SKINS"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="19"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F5F8"
                    TextAlignment="Center"
                    Padding="0,8,0,0"/>
@@ -213,7 +213,7 @@
                    Text="SKIN PREVIEW"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="19"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F5F8"
                    TextAlignment="Center"
                    Padding="0,8,0,0"/>
@@ -265,7 +265,7 @@
                     <TextBlock Grid.Row="0" Text="PREVIEW SCREEN" Foreground="#9EA1B0" FontSize="11.5" FontWeight="Bold"/>
 
                     <UniformGrid Grid.Row="2" Rows="1" Columns="3">
-                        <Button Content="Editor" Height="34" Margin="0,0,6,0" FontSize="13" FontWeight="SemiBold"
+                        <Button Content="Editor" Height="34" Margin="0,0,6,0" FontSize="13" FontWeight="Normal"
                                 Command="{Binding ShowEditorPreviewCommand}" FocusVisualStyle="{x:Null}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
@@ -278,7 +278,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Selection" Height="34" Margin="0,0,6,0" FontSize="13" FontWeight="SemiBold"
+                        <Button Content="Selection" Height="34" Margin="0,0,6,0" FontSize="13" FontWeight="Normal"
                                 Command="{Binding ShowSelectionPreviewCommand}" FocusVisualStyle="{x:Null}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
@@ -291,7 +291,7 @@
                                 </Style>
                             </Button.Style>
                         </Button>
-                        <Button Content="Popup" Height="34" Margin="0" FontSize="13" FontWeight="SemiBold"
+                        <Button Content="Popup" Height="34" Margin="0" FontSize="13" FontWeight="Normal"
                                 Command="{Binding ShowPopupPreviewCommand}" FocusVisualStyle="{x:Null}">
                             <Button.Style>
                                 <Style TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
@@ -347,7 +347,7 @@
                    Text="SKIN DETAILS"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="19"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F5F8"
                    TextAlignment="Center"
                    Padding="0,8,0,0"/>
@@ -377,7 +377,7 @@
                                Text="{Binding SelectedSkin.Name}"
                                FontFamily="{StaticResource HeaderFont}"
                                FontSize="24"
-                               FontWeight="Bold"
+                               FontWeight="Normal"
                                Foreground="#F5F5F8"
                                TextTrimming="CharacterEllipsis"/>
                     <Border Grid.Column="1"

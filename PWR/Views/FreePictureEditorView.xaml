@@ -33,7 +33,7 @@
                    Text="FREE PICTURES EDITOR"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="17"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F7FA" />
 
         <TextBlock Canvas.Left="290"
@@ -169,7 +169,7 @@
                    Text="APPEARANCE, SIZE LIMITS &amp; AVAILABILITY"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="15"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F7FA" />
 
         <!-- Availability Window -->
@@ -298,7 +298,7 @@
                    Text="VISUAL APPEARANCE TRAITS"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="13"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#D9DEE8" />
 
         <CheckBox Canvas.Left="70"
@@ -359,7 +359,7 @@
                    Text="ELIGIBLE WORKER ROLES (7)"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="15"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F7FA" />
 
         <Button Canvas.Left="1406"

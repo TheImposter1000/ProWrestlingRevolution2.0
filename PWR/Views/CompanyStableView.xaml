@@ -89,7 +89,7 @@
             <!-- ==================== TOP BANNER: STABLE OVERVIEW ==================== -->
             <TextBlock Canvas.Left="46" Canvas.Top="36" Width="1560" Height="28"
                        Text="{Binding Panels[0].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
+                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="Normal"
                        Foreground="#F2F3F5" VerticalAlignment="Center"/>
 
             <!-- Logo Box (left square frame in PNG: x=48..202, y=87..240) -->
@@ -174,7 +174,7 @@
             <!-- ==================== BOTTOM-LEFT: TIMELINE & RULES ==================== -->
             <TextBlock Canvas.Left="46" Canvas.Top="300" Width="504" Height="28"
                        Text="{Binding Panels[1].Title}"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
+                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="Normal"
                        Foreground="#F2F3F5" VerticalAlignment="Center"/>
 
             <ItemsControl Canvas.Left="46" Canvas.Top="346" Width="504" Height="550"
@@ -184,7 +184,7 @@
             <!-- ==================== BOTTOM-RIGHT: STABLE MEMBERS (1-18) ==================== -->
             <TextBlock Canvas.Left="600" Canvas.Top="300" Width="1024" Height="28"
                        Text="STABLE MEMBERS (1-18)"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="SemiBold"
+                       FontFamily="{StaticResource HeaderFont}" FontSize="18" FontWeight="Normal"
                        Foreground="#F2F3F5" VerticalAlignment="Center"/>
 
             <ItemsControl Canvas.Left="600" Canvas.Top="346" Width="1024" Height="490"

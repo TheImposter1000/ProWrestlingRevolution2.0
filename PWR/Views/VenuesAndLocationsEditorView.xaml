@@ -32,7 +32,7 @@
                    Text="VENUES &amp; LOCATIONS EDITOR"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="17"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F7FA" />
 
         <TextBlock Canvas.Left="330"
@@ -157,7 +157,7 @@
                    Text="LOCATION, CLASSIFICATION &amp; CAPACITY"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="15"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F7FA" />
 
         <TextBlock Canvas.Left="50"
@@ -256,7 +256,7 @@
                    Text="VENUE TRAITS &amp; BOOKING RULES"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="13"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#D9DEE8" />
 
         <CheckBox Canvas.Left="70"
@@ -305,7 +305,7 @@
                 <TextBlock Text="VENUE ECONOMICS &amp; MARKET SNAPSHOT"
                            FontFamily="{StaticResource HeaderFont}"
                            FontSize="12"
-                           FontWeight="Bold"
+                           FontWeight="Normal"
                            Foreground="#B8C0CE"
                            Margin="0,0,0,8" />
                 <TextBlock Text="{Binding EconomicsSummary}"
@@ -324,7 +324,7 @@
                    Text="OWNERSHIP, MANAGEMENT &amp; LIFECYCLE"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="15"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F7FA" />
 
         <TextBlock Canvas.Left="865"
@@ -436,7 +436,7 @@
                 <TextBlock Text="LIFECYCLE &amp; OWNERSHIP NOTES"
                            FontFamily="{StaticResource HeaderFont}"
                            FontSize="12"
-                           FontWeight="Bold"
+                           FontWeight="Normal"
                            Foreground="#D9DEE8"
                            Margin="0,0,0,8" />
                 <TextBlock Text="Leave Set To Open blank for venues already active at database start, and leave Set To Close blank for venues that remain open indefinitely. Assigning an Owner Company with Company-Owned Exclusive management reserves the building for that promotion."

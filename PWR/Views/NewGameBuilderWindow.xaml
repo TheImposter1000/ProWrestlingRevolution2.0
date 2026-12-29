@@ -30,7 +30,7 @@
                    Text="BUILDING NEW GAME WORLD"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="18"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F5F8"
                    TextAlignment="Center"
                    Padding="0,6,0,0"/>
@@ -121,7 +121,7 @@
                 Height="40"
                 Content="Continue"
                 FontSize="14"
-                FontWeight="SemiBold"
+                FontWeight="Normal"
                 Background="#B71C24"
                 BorderBrush="#DF2E38"
                 Style="{StaticResource PwrBoxButton}"

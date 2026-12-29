@@ -47,7 +47,7 @@
             <TextBlock Text="MASK &amp; HAIR HISTORY"
                        FontFamily="{StaticResource HeaderFont}"
                        FontSize="16"
-                       FontWeight="Bold"
+                       FontWeight="Normal"
                        Foreground="#F2F2F5"
                        VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1"

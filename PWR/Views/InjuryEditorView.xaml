@@ -29,7 +29,7 @@
         <Style x:Key="SubHeaderLabel" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Foreground" Value="#D64045"/>
         </Style>
     </UserControl.Resources>
@@ -54,7 +54,7 @@
             <TextBlock Text="INJURY — IDENTITY &amp; CLASSIFICATION"
                        FontFamily="{StaticResource HeaderFont}"
                        FontSize="15"
-                       FontWeight="Bold"
+                       FontWeight="Normal"
                        Foreground="#F2F2F5"
                        VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1"
@@ -239,14 +239,14 @@
             <TextBlock Text="AVAILABILITY &amp; PHYSICAL DAMAGE"
                        FontFamily="{StaticResource HeaderFont}"
                        FontSize="15"
-                       FontWeight="Bold"
+                       FontWeight="Normal"
                        Foreground="#F2F2F5"
                        VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1"
                        Text="{Binding SeverityBadge}"
                        FontFamily="{StaticResource HeaderFont}"
                        FontSize="12"
-                       FontWeight="Bold"
+                       FontWeight="Normal"
                        Foreground="#D64045"
                        VerticalAlignment="Center"/>
         </Grid>

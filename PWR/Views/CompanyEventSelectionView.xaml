@@ -13,7 +13,7 @@
         <!-- Header Title -->
         <TextBlock Canvas.Left="160" Canvas.Top="21" Width="1350"
                    Text="EVENTS" TextAlignment="Center"
-                   FontFamily="{StaticResource HeaderFont}" FontSize="36" FontWeight="SemiBold"
+                   FontFamily="{StaticResource HeaderFont}" FontSize="36" FontWeight="Normal"
                    Foreground="#F2F3F5"/>
 
         <!-- Search Box -->

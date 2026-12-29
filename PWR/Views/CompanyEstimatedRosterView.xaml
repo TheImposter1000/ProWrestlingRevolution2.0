@@ -17,7 +17,7 @@
         <TextBlock Canvas.Left="174" Canvas.Top="120" Width="1440" Height="28"
                    Text="ESTIMATED ROSTER"
                    FontFamily="{StaticResource HeaderFont}"
-                   FontSize="20" FontWeight="SemiBold" Foreground="#F2F3F5"/>
+                   FontSize="20" FontWeight="Normal" Foreground="#F2F3F5"/>
 
         <!-- Top Intro Explanation -->
         <TextBlock Canvas.Left="160" Canvas.Top="173" Width="1347" Height="74"

@@ -16,7 +16,7 @@
         <Style x:Key="PanelHeader" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
             <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Foreground" Value="#F3F5F8"/>
             <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -35,7 +35,7 @@
             <Setter Property="Background" Value="#A81E2B"/>
             <Setter Property="BorderBrush" Value="#E03142"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontWeight" Value="Normal"/>
         </Style>
     </UserControl.Resources>
 

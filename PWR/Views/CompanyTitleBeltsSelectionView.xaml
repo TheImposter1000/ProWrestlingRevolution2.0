@@ -17,7 +17,7 @@
                    Text="TITLE BELTS"
                    TextAlignment="Center"
                    FontFamily="{StaticResource HeaderFont}"
-                   FontSize="36" FontWeight="SemiBold" Foreground="#F2F3F5"/>
+                   FontSize="36" FontWeight="Normal" Foreground="#F2F3F5"/>
 
         <TextBox Canvas.Left="1240" Canvas.Top="86" Width="400" Height="32"
                  Style="{StaticResource PwrTextField}"

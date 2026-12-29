@@ -19,7 +19,7 @@
             <Setter Property="Foreground" Value="#D6D6DC"/>
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Padding" Value="8,6"/>
             <Setter Property="BorderBrush" Value="#2E2E38"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>

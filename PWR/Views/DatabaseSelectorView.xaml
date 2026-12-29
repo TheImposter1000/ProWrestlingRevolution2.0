@@ -64,7 +64,7 @@
         <Style x:Key="FooterActionButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
             <Setter Property="Height" Value="44"/>
             <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         </Style>
     </UserControl.Resources>
@@ -84,7 +84,7 @@
                    Text="AVAILABLE DATABASES"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="19"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F5F8"
                    TextAlignment="Center"
                    Padding="0,8,0,0"/>
@@ -198,7 +198,7 @@
                    Text="DATABASE OVERVIEW"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="19"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F5F8"
                    TextAlignment="Center"
                    Padding="0,8,0,0"/>
@@ -231,7 +231,7 @@
                                Text="{Binding SelectedDatabase.DisplayTitle}"
                                FontFamily="{StaticResource HeaderFont}"
                                FontSize="26"
-                               FontWeight="Bold"
+                               FontWeight="Normal"
                                Foreground="#F5F5F8"
                                TextTrimming="CharacterEllipsis"/>
                     <Border Grid.Column="1"
@@ -317,7 +317,7 @@
                    Text="ACTIVE GAME AREAS &amp; CONTENT SUMMARY"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="19"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F5F8"
                    TextAlignment="Center"
                    Padding="0,8,0,0"/>

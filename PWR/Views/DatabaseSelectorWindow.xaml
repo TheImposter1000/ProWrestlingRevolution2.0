@@ -98,7 +98,7 @@
                    Text="SELECT DATABASE"
                    FontFamily="{StaticResource HeaderFont}"
                    FontSize="19"
-                   FontWeight="Bold"
+                   FontWeight="Normal"
                    Foreground="#F5F5F8"
                    TextAlignment="Center"
                    Padding="0,7,0,0"/>
@@ -194,7 +194,7 @@
                            Text="{Binding SelectedDatabase.DisplayTitle}"
                            FontFamily="{StaticResource HeaderFont}"
                            FontSize="20"
-                           FontWeight="Bold"
+                           FontWeight="Normal"
                            Foreground="#F5F5F8"
                            TextTrimming="CharacterEllipsis"/>
 
@@ -295,7 +295,7 @@
                         Width="198"
                         Height="42"
                         FontSize="14"
-                        FontWeight="SemiBold"
+                        FontWeight="Normal"
                         Background="#B71C24"
                         BorderBrush="#DF2E38"
                         IsEnabled="{Binding HasSelection}"
