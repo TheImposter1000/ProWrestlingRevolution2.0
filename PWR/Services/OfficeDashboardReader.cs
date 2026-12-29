@@ -24,7 +24,9 @@ public static partial class InsiderNewsService
         var logo = CompanySelectionService.FindLogo(Text(company, "Logo"), pictureFolder);
         var summary = new List<OfficeLine>();
         if (!string.IsNullOrWhiteSpace(context.PlayerName) && !string.IsNullOrWhiteSpace(context.Role))
-            summary.Add(new($"You ({context.PlayerName}) have selected the {context.Role.ToLowerInvariant()} role for {shortName}."));
+            summary.Add(new(context.IsSavedAssignment
+                ? $"You ({context.PlayerName}) are the current {context.Role.ToLowerInvariant()} of {shortName}."
+                : $"You ({context.PlayerName}) have selected the {context.Role.ToLowerInvariant()} role for {shortName}."));
         var size = DatabaseClassificationCatalog.CompanySize.FirstOrDefault(o => o.Code == Int(company, "CompanySize"))?.Label;
         var rank = Int(company, "Ranking");
         if (!string.IsNullOrWhiteSpace(size) || rank is > 0)

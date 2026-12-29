@@ -6,9 +6,14 @@ using System.Windows.Media;
 
 namespace PWR.Services;
 
-// A selected session scope, not a durable player assignment. A future save player
-// adapter can supply the same context once its verified ownership mapping exists.
-public sealed record OfficeReadContext(int CompanyUid, string PlayerName, string Role, bool SinglePlayer);
+// A read-only projection of either the confirmed starting choice or the existing saved player.
+public sealed record OfficeReadContext(int CompanyUid, string PlayerName, string Role, bool SinglePlayer,
+    bool IsSavedAssignment = false);
+
+// Existing tblPlayerInfo.Role byte codes confirmed for PWR; these are not Business History codes.
+public enum SavedPlayerRole : byte { Unemployed = 0, Owner = 1, HeadBooker = 2 }
+public sealed record OfficeSavedPlayer(int? WorkerUid, int? CompanyUid, int? RoleCode);
+public sealed record OfficeAssignmentResolution(OfficeReadContext? Context, string UnavailableReason);
 public sealed record OfficeLine(string Text, bool Important = false);
 public sealed record OfficeDashboardSnapshot(int? CompanyUid, string CompanyName, string Initials,
     ImageSource? Logo, IReadOnlyList<OfficeLine> Summary, IReadOnlyList<OfficeLine> Assistant,
@@ -22,6 +27,39 @@ public sealed record OfficeDashboardSnapshot(int? CompanyUid, string CompanyName
 
 public static class OfficeDashboardProjection
 {
+    public static OfficeAssignmentResolution ResolveSavedPlayer(IReadOnlyList<OfficeSavedPlayer> players,
+        IEnumerable<(int? Uid, string Name)> workers, IEnumerable<(int? Uid, string Name)> companies)
+    {
+        if (players.Count == 0)
+            return new(null, "No player assignment is recorded in this save.");
+        // Multi-player turn selection is not connected. Do not choose someone else's company.
+        if (players.Count != 1)
+            return new(null, "The active player could not be resolved from this save's player records.");
+        var player = players[0];
+        if (player.RoleCode == (int)SavedPlayerRole.Unemployed)
+            return new(null, "You are currently unemployed.");
+        var role = player.RoleCode switch
+        {
+            (int)SavedPlayerRole.Owner => "Owner",
+            (int)SavedPlayerRole.HeadBooker => "Head Booker",
+            _ => ""
+        };
+        if (role.Length == 0)
+            return new(null, "The saved player role could not be resolved.");
+        if (player.WorkerUid is not int workerUid || workerUid <= 0)
+            return new(null, "The saved player has no valid worker reference.");
+        var workerMatches = workers.Where(w => w.Uid == workerUid).ToArray();
+        if (workerMatches.Length != 1 || string.IsNullOrWhiteSpace(workerMatches[0].Name))
+            return new(null, "The saved player character could not be resolved.");
+        if (player.CompanyUid is not int companyUid || companyUid <= 0)
+            return new(null, "The saved player has no valid company reference.");
+        var companyMatches = companies.Where(c => c.Uid == companyUid).ToArray();
+        if (companyMatches.Length != 1 || string.IsNullOrWhiteSpace(companyMatches[0].Name))
+            return new(null, "The saved player company could not be resolved.");
+        return new(new OfficeReadContext(companyUid, workerMatches[0].Name, role, true,
+            IsSavedAssignment: true), "");
+    }
+
     public static IReadOnlyList<InsiderArchiveRow> CompanySchedule(IEnumerable<InsiderArchiveRow> schedule,
         int companyUid, DateTime? current) => current is not DateTime date || companyUid <= 0 ? [] :
         schedule.Where(s => s.CompanyUid == companyUid && s.Date.Date >= date.Date)

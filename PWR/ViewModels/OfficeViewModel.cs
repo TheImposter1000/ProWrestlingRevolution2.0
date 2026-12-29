@@ -56,7 +56,7 @@ public class OfficeViewModel : ViewModelBase
     {
         get
         {
-            if (!_data.HasCompany) return [new("No company is assigned to this Office session.")];
+            if (!_data.HasCompany) return Rows(_data.Summary, "No company is assigned to this Office session.");
             return SelectedTab switch
             {
                 OfficeQuickTab.Assistant => Rows(_data.Assistant, "No recorded Assistant notices."),

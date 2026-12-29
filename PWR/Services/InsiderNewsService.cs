@@ -51,7 +51,8 @@ public static partial class InsiderNewsService
     }
 
     public static InsiderSnapshot Load(string saveDatabasePath, string? databaseFolderName = null,
-        IEnumerable<InsiderMidyearReport>? midyearReports = null, OfficeReadContext? officeContext = null)
+        IEnumerable<InsiderMidyearReport>? midyearReports = null, OfficeReadContext? officeContext = null,
+        bool restorePlayerAssignment = false)
     {
         var builder = new OleDbConnectionStringBuilder
         {
@@ -363,10 +364,24 @@ public static partial class InsiderNewsService
         }), date);
         var dateText = date?.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture) ?? "Game date unavailable";
         var archive = ReadWebsiteArchive(date, Read, editions, FindWorker, pictureFolder);
+        // Load Game restores only existing tblPlayerInfo data. New Game still uses the
+        // explicit starting choice passed by its selection page, including unemployment.
+        OfficeAssignmentResolution? assignment = null;
+        if (restorePlayerAssignment && officeContext is null)
+        {
+            assignment = OfficeDashboardProjection.ResolveSavedPlayer(
+                Read("tblPlayerInfo").Select(r => new OfficeSavedPlayer(
+                    Int(r, "WorkerUID"), Int(r, "CompanyUID"), Int(r, "Role"))).ToArray(),
+                workers.Select(r => (Int(r, "WorkerUID"), Text(r, "Name"))),
+                companies.Select(r => (Int(r, "FedUID"), Text(r, "Name"))));
+            officeContext = assignment.Context;
+        }
         return new InsiderSnapshot(dateText, stories, results)
         {
             Archive = archive,
-            Office = ReadOfficeDashboard(officeContext, date, Read, archive, pictureFolder)
+            Office = assignment is { Context: null }
+                ? OfficeDashboardSnapshot.NoCompany(assignment.UnavailableReason)
+                : ReadOfficeDashboard(officeContext, date, Read, archive, pictureFolder)
         };
     }
 

@@ -74,6 +74,50 @@ public sealed class OfficeDashboardTests
         Assert.AreEqual("No upcoming event is recorded.", OfficeDashboardProjection.NextShow([], today, false).Text);
     }
 
+    [TestMethod]
+    public void LoadedSavedOwnerAndBookerUseExactWorkerAndCompanyReferences()
+    {
+        (int? Uid, string Name)[] workers = [(88, "Paxton Grey"), (99, "Other")];
+        (int? Uid, string Name)[] companies = [(1, "First"), (10, "Dynamic National Alliance")];
+        var owner = OfficeDashboardProjection.ResolveSavedPlayer([new(88, 10, 1)], workers, companies);
+        Assert.IsNotNull(owner.Context);
+        Assert.AreEqual(10, owner.Context.CompanyUid);
+        Assert.AreEqual("Paxton Grey", owner.Context.PlayerName);
+        Assert.AreEqual("Owner", owner.Context.Role);
+        Assert.IsTrue(owner.Context.SinglePlayer);
+        Assert.IsTrue(owner.Context.IsSavedAssignment);
+        Assert.AreEqual("", owner.UnavailableReason);
+
+        var booker = OfficeDashboardProjection.ResolveSavedPlayer([new(99, 10, 2)], workers, companies);
+        Assert.IsNotNull(booker.Context);
+        Assert.AreEqual("Other", booker.Context.PlayerName);
+        Assert.AreEqual("Head Booker", booker.Context.Role);
+    }
+
+    [TestMethod]
+    public void MissingUnemployedAndAmbiguousPlayersNeverSelectACompanyAutomatically()
+    {
+        (int? Uid, string Name)[] workers = [(88, "Paxton Grey")];
+        (int? Uid, string Name)[] companies = [(10, "Dynamic National Alliance")];
+        var missing = OfficeDashboardProjection.ResolveSavedPlayer([], workers, companies);
+        Assert.IsNull(missing.Context);
+        StringAssert.Contains(missing.UnavailableReason, "No player assignment");
+        var unemployed = OfficeDashboardProjection.ResolveSavedPlayer([new(88, 10, 0)], workers, companies);
+        Assert.IsNull(unemployed.Context);
+        StringAssert.Contains(unemployed.UnavailableReason, "unemployed");
+        var multi = OfficeDashboardProjection.ResolveSavedPlayer([new(88, 10, 1), new(99, 10, 2)], workers, companies);
+        Assert.IsNull(multi.Context);
+        StringAssert.Contains(multi.UnavailableReason, "active player");
+        Assert.IsNull(OfficeDashboardProjection.ResolveSavedPlayer([new(88, 10, 42)], workers, companies).Context);
+        Assert.IsNull(OfficeDashboardProjection.ResolveSavedPlayer([new(88, 10, null)], workers, companies).Context);
+        Assert.IsNull(OfficeDashboardProjection.ResolveSavedPlayer([new(null, 10, 1)], workers, companies).Context);
+        Assert.IsNull(OfficeDashboardProjection.ResolveSavedPlayer([new(88, 0, 1)], workers, companies).Context);
+        Assert.IsNull(OfficeDashboardProjection.ResolveSavedPlayer([new(99, 10, 1)], workers, companies).Context);
+        Assert.IsNull(OfficeDashboardProjection.ResolveSavedPlayer([new(88, 99, 1)], workers, companies).Context);
+        Assert.IsNull(OfficeDashboardProjection.ResolveSavedPlayer([new(88, 10, 1)], workers.Concat(workers), companies).Context);
+        Assert.IsNull(OfficeDashboardProjection.ResolveSavedPlayer([new(88, 10, 1)], workers, companies.Concat(companies)).Context);
+    }
+
     [STATestMethod]
     public void OfficeTabsUseTheirOwnRecordedRowsAndHideUnavailableData()
     {
@@ -94,6 +138,6 @@ public sealed class OfficeDashboardTests
         var unknown = new OfficeViewModel(OfficeDashboardSnapshot.NoCompany());
         Assert.IsFalse(unknown.Data.HasCompany);
         Assert.AreEqual("Company office", unknown.Title);
-        StringAssert.Contains(unknown.PanelRows.Single().Text, "No company is assigned");
+        StringAssert.Contains(unknown.PanelRows.Single().Text, "No player company assignment");
     }
 }

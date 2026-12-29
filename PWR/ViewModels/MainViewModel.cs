@@ -726,7 +726,8 @@ public sealed class MainViewModel : ViewModelBase
                 var loadPage = CurrentPage;
                 try
                 {
-                    var snapshot = InsiderNewsService.Load(selectedSave.SaveDatabasePath, selectedSave.DatabaseFolderName);
+                    var snapshot = InsiderNewsService.Load(selectedSave.SaveDatabasePath, selectedSave.DatabaseFolderName,
+                        restorePlayerAssignment: true);
                     CurrentPage = new GameShellViewModel(selectedSave.SaveName, snapshot,
                         () => CurrentPage = loadPage, loadedSave: selectedSave);
                 }
