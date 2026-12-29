@@ -4,13 +4,13 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:PWR.Views"
-             mc:Ignorable="d" d:DesignWidth="1314" d:DesignHeight="649"
+             mc:Ignorable="d" d:DesignWidth="1592" d:DesignHeight="797"
              d:DataContext="{d:DesignInstance Type=local:NewsDesignData, IsDesignTimeCreatable=True}"
              FontFamily="{StaticResource BodyFont}" Background="#191A1C">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
         <Style x:Key="InsiderHeading" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="#F4F4F4"/>
         </Style>
@@ -19,7 +19,7 @@
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Foreground" Value="#C9C9CD"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="15"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -62,13 +62,13 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Canvas Width="1314" Height="649" ClipToBounds="True">
-        <Image Canvas.Left="0" Canvas.Top="0" Width="1314" Height="649" Source="{Binding WebsiteBackground}"
-               d:Source="/PWR;component/Skins/Backgrounds/Website_Modern.png" Stretch="Fill" IsHitTestVisible="False"/>
+    <Canvas Width="1592" Height="797" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
+        <Image Canvas.Left="0" Canvas.Top="0" Width="1592" Height="797" Source="{Binding WebsiteBackground}"
+               Stretch="Fill" IsHitTestVisible="False"/>
 
         <!-- Featured story -->
-        <TextBlock Canvas.Left="35" Canvas.Top="133" Text="FEATURED STORY" Style="{StaticResource InsiderHeading}"/>
-        <Button Canvas.Left="35" Canvas.Top="179" Width="155" Height="155" Style="{StaticResource InsiderHotspot}"
+        <TextBlock Canvas.Left="42" Canvas.Top="153" Text="FEATURED STORY" Style="{StaticResource InsiderHeading}"/>
+        <Button Canvas.Left="42" Canvas.Top="206" Width="155" Height="155" Style="{StaticResource InsiderHotspot}"
                 Command="{Binding OpenProfileCommand}" IsEnabled="{Binding CanOpenProfile}" ToolTip="View worker profile">
             <Grid ClipToBounds="True">
                 <Image Source="{Binding StoryImage}" Stretch="UniformToFill" Margin="2"/>
@@ -79,17 +79,17 @@
                 </Canvas>
             </Grid>
         </Button>
-        <TextBlock Canvas.Left="210" Canvas.Top="177" Width="460" Text="{Binding SelectedStory.Title}" FontSize="16"
+        <TextBlock Canvas.Left="222" Canvas.Top="205" Width="590" Text="{Binding SelectedStory.Title}" FontSize="18"
                    FontWeight="Bold" Foreground="#EBC75C" TextWrapping="Wrap"/>
-        <ScrollViewer Canvas.Left="210" Canvas.Top="207" Width="460" Height="240" HorizontalScrollBarVisibility="Disabled"
+        <ScrollViewer Canvas.Left="222" Canvas.Top="241" Width="590" Height="309" HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto">
-            <TextBlock Text="{Binding SelectedStory.Body}" TextWrapping="Wrap" Foreground="#E3E3E5" FontSize="13.5"
-                       LineHeight="22" LineStackingStrategy="BlockLineHeight"/>
+            <TextBlock Text="{Binding SelectedStory.Body}" TextWrapping="Wrap" Foreground="#E3E3E5" FontSize="15"
+                       LineHeight="24" LineStackingStrategy="BlockLineHeight"/>
         </ScrollViewer>
 
         <!-- Top headlines -->
-        <TextBlock Canvas.Left="714" Canvas.Top="133" Text="TOP HEADLINES" Style="{StaticResource InsiderHeading}"/>
-        <ListBox Canvas.Left="711" Canvas.Top="168" Width="408" Height="449" ItemsSource="{Binding Headlines}"
+        <TextBlock Canvas.Left="866" Canvas.Top="153" Text="TOP HEADLINES" Style="{StaticResource InsiderHeading}"/>
+        <ListBox Canvas.Left="864" Canvas.Top="193" Width="488" Height="570" ItemsSource="{Binding Headlines}"
                  SelectedItem="{Binding SelectedStory, Mode=TwoWay}" ItemContainerStyle="{StaticResource HeadlineItem}"
                  Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.VerticalScrollBarVisibility="Auto"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -101,14 +101,14 @@
         </ListBox>
 
         <!-- Latest recorded results -->
-        <TextBlock Canvas.Left="35" Canvas.Top="489" Text="RESULTS" Style="{StaticResource InsiderHeading}"/>
-        <ListBox Canvas.Left="35" Canvas.Top="519" Width="629" Height="108"
+        <TextBlock Canvas.Left="42" Canvas.Top="591" Text="RESULTS" Style="{StaticResource InsiderHeading}"/>
+        <ListBox Canvas.Left="42" Canvas.Top="628" Width="773" Height="138"
                  ItemsSource="{Binding Results}" Background="Transparent" BorderThickness="0" Padding="0"
                  ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem">
-                    <Setter Property="Height" Value="21"/>
+                    <Setter Property="Height" Value="24"/>
                     <Setter Property="Padding" Value="0,0,6,0"/>
                     <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                     <Setter Property="Foreground" Value="#EEEEEF"/>
@@ -130,12 +130,12 @@
             </ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold"
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
-        <TextBlock Canvas.Left="35" Canvas.Top="531" Height="22" Text="No recorded show results yet." Foreground="#B7B7B9" FontSize="13">
+        <TextBlock Canvas.Left="42" Canvas.Top="635" Height="22" Text="No recorded show results yet." Foreground="#B7B7B9" FontSize="13">
             <TextBlock.Style>
                 <Style TargetType="TextBlock">
                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -147,18 +147,18 @@
         </TextBlock>
 
         <!-- Baked sidebar artwork; the selected section is highlighted without replacing the art. -->
-        <Border Canvas.Left="1148" Canvas.Top="122" Width="166" Height="42" Background="#681D0B0D" IsHitTestVisible="False"/>
-        <Border Canvas.Left="1148" Canvas.Top="122" Width="5" Height="42" Background="#C51B25" IsHitTestVisible="False"/>
-        <Button Canvas.Left="1148" Canvas.Top="122" Width="166" Height="42" Command="{Binding SelectNewsCommand}"
+        <Border Canvas.Left="1390" Canvas.Top="144" Width="202" Height="53" Background="#681D0B0D" IsHitTestVisible="False"/>
+        <Border Canvas.Left="1390" Canvas.Top="144" Width="5" Height="53" Background="#C51B25" IsHitTestVisible="False"/>
+        <Button Canvas.Left="1390" Canvas.Top="144" Width="202" Height="53" Command="{Binding SelectNewsCommand}"
                 Style="{StaticResource InsiderHotspot}" ToolTip="News"/>
-        <Button Canvas.Left="1148" Canvas.Top="165" Width="166" Height="44" Command="{Binding SelectDiaryCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Diary"/>
-        <Button Canvas.Left="1148" Canvas.Top="209" Width="166" Height="44" Command="{Binding SelectRankingCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Ranking"/>
-        <Button Canvas.Left="1148" Canvas.Top="253" Width="166" Height="44" Command="{Binding SelectPower500Command}" Style="{StaticResource InsiderHotspot}" ToolTip="Power 500"/>
-        <Button Canvas.Left="1148" Canvas.Top="297" Width="166" Height="44" Command="{Binding SelectHallOfImmortalsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Hall of Immortals"/>
-        <Button Canvas.Left="1148" Canvas.Top="341" Width="166" Height="44" Command="{Binding SelectHallOfFameCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Hall of Fame"/>
-        <Button Canvas.Left="1148" Canvas.Top="385" Width="166" Height="44" Command="{Binding SelectAnnualAwardsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Annual Awards"/>
-        <Button Canvas.Left="1148" Canvas.Top="429" Width="166" Height="44" Command="{Binding SelectMostPopularCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Most Popular"/>
-        <Button Canvas.Left="1148" Canvas.Top="473" Width="166" Height="44" Command="{Binding SelectRecordsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Records"/>
-        <Button Canvas.Left="1148" Canvas.Top="517" Width="166" Height="44" Command="{Binding SelectOnThisDayCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="On This Day"/>
+        <Button Canvas.Left="1390" Canvas.Top="198" Width="202" Height="55" Command="{Binding SelectDiaryCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Diary"/>
+        <Button Canvas.Left="1390" Canvas.Top="254" Width="202" Height="55" Command="{Binding SelectRankingCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Ranking"/>
+        <Button Canvas.Left="1390" Canvas.Top="310" Width="202" Height="55" Command="{Binding SelectPower500Command}" Style="{StaticResource InsiderHotspot}" ToolTip="Power 500"/>
+        <Button Canvas.Left="1390" Canvas.Top="366" Width="202" Height="55" Command="{Binding SelectHallOfImmortalsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Hall of Immortals"/>
+        <Button Canvas.Left="1390" Canvas.Top="422" Width="202" Height="55" Command="{Binding SelectHallOfFameCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Hall of Fame"/>
+        <Button Canvas.Left="1390" Canvas.Top="478" Width="202" Height="55" Command="{Binding SelectAnnualAwardsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Annual Awards"/>
+        <Button Canvas.Left="1390" Canvas.Top="534" Width="202" Height="55" Command="{Binding SelectMostPopularCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Most Popular"/>
+        <Button Canvas.Left="1390" Canvas.Top="590" Width="202" Height="55" Command="{Binding SelectRecordsCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="Records"/>
+        <Button Canvas.Left="1390" Canvas.Top="646" Width="202" Height="55" Command="{Binding SelectOnThisDayCommand}" Style="{StaticResource InsiderHotspot}" ToolTip="On This Day"/>
     </Canvas>
 </UserControl>

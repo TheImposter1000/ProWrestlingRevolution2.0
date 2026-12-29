@@ -111,7 +111,8 @@ public class InsiderWebsitePageViewModel : ViewModelBase
         {
             if (!Set(ref _selectedHall, value)) return;
             foreach (var property in new[] { nameof(Background), nameof(HallTitle), nameof(HallInduction), nameof(HallCredentialTitle),
-                nameof(HallHonors), nameof(FirstPortrait), nameof(SecondPortrait), nameof(FirstX), nameof(FirstY), nameof(PortraitSize),
+                nameof(HallHonors), nameof(FirstPortrait), nameof(SecondPortrait), nameof(FirstX), nameof(FirstY), nameof(PortraitWidth), nameof(PortraitHeight),
+                nameof(HallInductionX), nameof(HallInductionWidth),
                 nameof(SecondX), nameof(IsTag), nameof(HasSelectedHall), nameof(IsFameSelected) })
                 OnPropertyChanged(property);
         }
@@ -129,11 +130,14 @@ public class InsiderWebsitePageViewModel : ViewModelBase
         entry.Honors.Count > 0 ? entry.Honors : ["No additional credentials recorded."];
     public ImageSource? FirstPortrait => SelectedHall?.First?.Portrait ?? SkinAssets.Placeholder;
     public ImageSource? SecondPortrait => SelectedHall?.Second?.Portrait ?? SkinAssets.Placeholder;
-    // Coordinates are the interiors of the actual supplied portrait frames, not new artwork.
-    public double FirstX => Section == InsiderSection.HallOfImmortals ? IsTag ? 490 : 664 : IsTag ? 477 : 697;
-    public double FirstY => Section == InsiderSection.HallOfImmortals ? IsTag ? 117 : 94 : 111;
-    public double PortraitSize => Section == InsiderSection.HallOfImmortals ? IsTag ? 201 : 214 : 148;
-    public double SecondX => Section == InsiderSection.HallOfImmortals ? 852 : 918;
+    // Native 1592 × 797 artwork: use the actual frame interiors, not a scaled rectangle.
+    public double FirstX => Section == InsiderSection.HallOfImmortals ? IsTag ? 610 : 835 : IsTag ? 585 : 856;
+    public double FirstY => Section == InsiderSection.HallOfImmortals ? IsTag ? 152 : 131 : 137;
+    public double PortraitWidth => Section == InsiderSection.HallOfImmortals ? IsTag ? 230 : 247 : 180;
+    public double PortraitHeight => Section == InsiderSection.HallOfImmortals ? IsTag ? 214 : 229 : 180;
+    public double SecondX => Section == InsiderSection.HallOfImmortals ? 1055 : 1127;
+    public double HallInductionX => IsTag ? 520 : 755;
+    public double HallInductionWidth => IsTag ? 852 : 382;
 
     public IReadOnlyList<InsiderArchiveRow> DiaryRows => _archive.Diary;
     public IReadOnlyList<InsiderAnniversaryCategory> AnniversaryCategories { get; } = Enum.GetValues<InsiderAnniversaryCategory>();
