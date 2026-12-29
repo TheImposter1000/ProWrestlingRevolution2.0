@@ -13,7 +13,7 @@ public sealed class InsiderWebsiteTests
     [STATestMethod]
     public void EveryRightHandDestinationOpensAndReturnsToTheExistingNewsHub()
     {
-        var shell = new GameShellViewModel("Test", NewsDesignData.Preview(), () => { });
+        var shell = new GameShellViewModel("Test", NewsDesignData.Preview(), () => { }, () => { });
         var destinations = new[]
         {
             (shell.News.SelectNewsCommand, InsiderSection.News), (shell.News.SelectDiaryCommand, InsiderSection.Diary),

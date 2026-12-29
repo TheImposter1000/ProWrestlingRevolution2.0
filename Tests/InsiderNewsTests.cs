@@ -201,7 +201,7 @@ public sealed class InsiderNewsTests
         var back = false;
         var shell = new GameShellViewModel(session.SaveName,
             new InsiderSnapshot("01 January 2010", [new("Welcome", "Welcome to Insider")], []),
-            () => back = true, session: session, avatar: avatar, startingChoice: choice);
+            () => back = true, () => { }, session: session, avatar: avatar, startingChoice: choice);
         Assert.AreSame(session, shell.Session);
         Assert.AreEqual(choice, shell.StartingChoice);
         Assert.AreSame(shell.News, shell.CurrentSection);

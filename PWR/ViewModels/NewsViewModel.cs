@@ -101,11 +101,12 @@ public class GameShellViewModel : ViewModelBase
     public ImageSource? AmBackground => IsPm ? SkinAssets.GameplayPmBackground : SkinAssets.GameplayAmBackground;
     public ImageSource? InformationBackground => SkinAssets.GameplayInformationBackground;
     public ICommand BackCommand { get; }
+    public ICommand ReturnToMainMenuCommand { get; }
     public ICommand NewsCommand { get; }
     public ICommand OfficeCommand { get; }
     public ICommand CompaniesCommand { get; }
     public ICommand HelpCommand { get; }
-    public GameShellViewModel(string saveName, InsiderSnapshot snapshot, Action back,
+    public GameShellViewModel(string saveName, InsiderSnapshot snapshot, Action back, Action returnToMainMenu,
         NewGameSession? session = null, SavedGameInfo? loadedSave = null,
         AvatarWorkerData? avatar = null, StartingCompanyChoice? startingChoice = null, GamePhase? phase = null)
     {
@@ -126,6 +127,7 @@ public class GameShellViewModel : ViewModelBase
         CurrentSection = News;
         NewsCommand = new RelayCommand(Home);
         BackCommand = new RelayCommand(() => { if (CurrentSection != News) Home(); else back(); });
+        ReturnToMainMenuCommand = new RelayCommand(returnToMainMenu);
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
             "PWR Insider displays the save's recorded news, schedule, Power 500, Annual Awards, inductions and historical anniversaries. Ranking, Most Popular and Records await their approved designs. Live award scoring and advancement are not connected yet. No save changes are made here.", "PWR Insider"));
     }

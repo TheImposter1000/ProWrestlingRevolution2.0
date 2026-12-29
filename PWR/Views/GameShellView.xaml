@@ -110,7 +110,7 @@
         <Button Canvas.Left="17" Canvas.Top="698" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Search is not connected yet"/>
         <Button Canvas.Left="17" Canvas.Top="752" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Options are not connected yet"/>
         <Button Canvas.Left="17" Canvas.Top="806" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Save is not connected yet"/>
-        <Button Canvas.Left="17" Canvas.Top="860" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Command="{Binding BackCommand}" ToolTip="Return to previous screen"/>
+        <Button x:Name="MainMenuButton" Canvas.Left="17" Canvas.Top="860" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Command="{Binding ReturnToMainMenuCommand}" ToolTip="Return to Main Menu"/>
 
         <!-- Management footer -->
         <Button Canvas.Left="190" Canvas.Top="867" Width="100" Height="30" Content="Roster" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Roster is not connected yet"/>

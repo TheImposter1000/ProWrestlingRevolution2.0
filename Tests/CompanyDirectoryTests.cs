@@ -27,10 +27,58 @@ public sealed class CompanyDirectoryTests
         Assert.IsTrue(template.Elements().Any(e => e.Name.LocalName == "CompanyDirectoryView"));
     }
 
+    [TestMethod]
+    public void SidebarPwrButtonIsAnEnabledMainMenuHotspotInBothPhases()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "GameShellView.xaml"));
+        XNamespace wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var button = shell.Descendants(wpf + "Button")
+            .Single(b => (string?)b.Attribute(xaml + "Name") == "MainMenuButton");
+        Assert.AreEqual("17", (string?)button.Attribute("Canvas.Left"));
+        Assert.AreEqual("860", (string?)button.Attribute("Canvas.Top"));
+        Assert.AreEqual("{Binding ReturnToMainMenuCommand}", (string?)button.Attribute("Command"));
+        Assert.AreEqual("Return to Main Menu", (string?)button.Attribute("ToolTip"));
+        Assert.AreEqual("{StaticResource FrameHotspot}", (string?)button.Attribute("Style"));
+        Assert.AreNotEqual("False", (string?)button.Attribute("IsEnabled"));
+        Assert.IsNull(button.Attribute("Visibility"));
+    }
+
+    [STATestMethod]
+    public void MainMenuCommandLeavesTheGameDirectlyFromEverySection()
+    {
+        int menuCalls = 0, backCalls = 0;
+        var shell = new GameShellViewModel("Test", NewsDesignData.Preview(),
+            () => backCalls++, () => menuCalls++);
+        var destinations = new[] { shell.NewsCommand, shell.OfficeCommand,
+            shell.CompaniesCommand, shell.News.SelectDiaryCommand, shell.News.SelectPower500Command };
+        foreach (var destination in destinations)
+        {
+            destination.Execute(null);
+            var previousSection = shell.CurrentSection;
+            shell.ReturnToMainMenuCommand.Execute(null);
+            Assert.AreSame(previousSection, shell.CurrentSection,
+                "Returning to the main menu must not navigate back inside the game.");
+        }
+        Assert.AreEqual(destinations.Length, menuCalls);
+        Assert.AreEqual(0, backCalls);
+
+        shell.ApplyGamePhase(PWR.Simulation.GamePhase.PM);
+        shell.OfficeCommand.Execute(null);
+        shell.ReturnToMainMenuCommand.Execute(null);
+        Assert.AreEqual(destinations.Length + 1, menuCalls);
+        Assert.AreEqual(0, backCalls);
+
+        shell.BackCommand.Execute(null);
+        Assert.AreSame(shell.News, shell.CurrentSection);
+        Assert.AreEqual(destinations.Length + 1, menuCalls);
+        Assert.AreEqual(0, backCalls);
+    }
+
     [STATestMethod]
     public void CompanyIconOpensNativeDirectoryWithoutChangingOfficeOrInsider()
     {
-        var shell = new GameShellViewModel("Test", NewsDesignData.Preview(), () => { });
+        var shell = new GameShellViewModel("Test", NewsDesignData.Preview(), () => { }, () => { });
         Assert.AreSame(shell.News, shell.CurrentSection);
         shell.CompaniesCommand.Execute(null);
         Assert.AreSame(shell.Companies, shell.CurrentSection);

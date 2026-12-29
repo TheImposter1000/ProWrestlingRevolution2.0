@@ -729,7 +729,7 @@ public sealed class MainViewModel : ViewModelBase
                     var snapshot = InsiderNewsService.Load(selectedSave.SaveDatabasePath, selectedSave.DatabaseFolderName,
                         restorePlayerAssignment: true);
                     CurrentPage = new GameShellViewModel(selectedSave.SaveName, snapshot,
-                        () => CurrentPage = loadPage, loadedSave: selectedSave);
+                        () => CurrentPage = loadPage, () => CurrentPage = _home, loadedSave: selectedSave);
                 }
                 catch (Exception ex)
                 {
@@ -818,7 +818,7 @@ public sealed class MainViewModel : ViewModelBase
                                             System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(chosenSession.SourceDatabaseFolder)),
                                             officeContext: officeContext);
                                         CurrentPage = new GameShellViewModel(chosenSession.SaveName, snapshot,
-                                            () => CurrentPage = companyPage, session: chosenSession,
+                                            () => CurrentPage = companyPage, () => CurrentPage = _home, session: chosenSession,
                                             avatar: selectedAvatar, startingChoice: companyPage.PendingChoice);
                                     }
                                     catch (Exception ex)

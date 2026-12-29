@@ -15,7 +15,7 @@ public sealed class OfficeDashboardTests
     public void InsiderRemainsLandingAndOfficeBriefcaseOpensOffice()
     {
         var snapshot = NewsDesignData.Preview() with { Office = OfficeDesignData.Preview() };
-        var shell = new GameShellViewModel("Test", snapshot, () => { });
+        var shell = new GameShellViewModel("Test", snapshot, () => { }, () => { });
         Assert.AreSame(shell.News, shell.CurrentSection);
         shell.OfficeCommand.Execute(null);
         Assert.AreSame(shell.Office, shell.CurrentSection);
@@ -30,7 +30,7 @@ public sealed class OfficeDashboardTests
     [STATestMethod]
     public void ConfirmedPmUsesOnlyArtworkSlotsAllowedAtNight()
     {
-        var shell = new GameShellViewModel("Test", NewsDesignData.Preview(), () => { });
+        var shell = new GameShellViewModel("Test", NewsDesignData.Preview(), () => { }, () => { });
         var office = shell.Office;
         Assert.IsTrue(shell.IsAmLayout);
         Assert.AreEqual(51, office.VisibleSlots.Count);

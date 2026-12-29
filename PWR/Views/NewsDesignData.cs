@@ -48,7 +48,7 @@ public class NewsDesignData : NewsViewModel
 
 public sealed class GameShellDesignData : GameShellViewModel
 {
-    public GameShellDesignData() : base("Designer", NewsDesignData.Preview(), () => { }) { }
+    public GameShellDesignData() : base("Designer", NewsDesignData.Preview(), () => { }, () => { }) { }
 }
 
 // Separate design-time contexts keep each screen usable in Visual Studio's designer.
