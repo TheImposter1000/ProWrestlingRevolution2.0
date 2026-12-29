@@ -213,7 +213,12 @@ public static class SkinAssets
     public static BitmapSource? TitleLineageEditorBackground => Load("Backgrounds", "TitleLineage_Editor.png");
     public static BitmapSource? LoadGameBackground => Load("Backgrounds", "Load_Game.png");
     public static BitmapSource? NewGameCompanyBackground => Load("Backgrounds", "New_Game_Company.png");
-    public static BitmapSource? InsiderWebsiteBackground => Load("Backgrounds", "Website_Modern.png");
+    // The native magazine skin can retain either the new name or the original one in an installed skin.
+    public static BitmapSource? InsiderWebsiteBackground =>
+        LoadFromFolder(ActiveSkinFolder, "Backgrounds", "Website_Magazine.png")
+        ?? LoadFromFolder(ActiveSkinFolder, "Backgrounds", "Website_Modern.png")
+        ?? Load("Backgrounds", "Website_Magazine.png")
+        ?? Load("Backgrounds", "Website_Modern.png");
     public static BitmapSource? InsiderSectionBackground(string name) => Load("Backgrounds", name);
     public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
     public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
