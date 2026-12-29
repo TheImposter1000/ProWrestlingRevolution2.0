@@ -11,6 +11,7 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="PhaseVisibility"/>
         <DataTemplate DataType="{x:Type vm:NewsViewModel}"><local:NewsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CompanyDirectoryViewModel}"><local:CompanyDirectoryView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:OfficeViewModel}">
             <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ContentControl.Style><Style TargetType="ContentControl">
@@ -72,7 +73,7 @@
             <Button Canvas.Left="17" Canvas.Top="124" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Multi advancement is not connected yet"/>
             <Button Canvas.Left="17" Canvas.Top="220" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Gameplay control not connected yet"/>
             <Button Canvas.Left="17" Canvas.Top="274" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" Command="{Binding OfficeCommand}" ToolTip="Office"/>
-            <Button Canvas.Left="17" Canvas.Top="328" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Gameplay control not connected yet"/>
+            <Button Canvas.Left="17" Canvas.Top="328" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" Command="{Binding CompaniesCommand}" ToolTip="Companies"/>
             <Button Canvas.Left="17" Canvas.Top="382" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Gameplay control not connected yet"/>
             <Button Canvas.Left="17" Canvas.Top="436" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Gameplay control not connected yet"/>
             <Button Canvas.Left="17" Canvas.Top="490" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Gameplay control not connected yet"/>

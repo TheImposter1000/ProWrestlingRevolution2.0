@@ -18,7 +18,10 @@ public enum InsiderAwardCategory
 }
 
 public sealed record InsiderAwardResult(InsiderAwardCategory Category, string SubjectKey,
-    string Name, ImageSource? Image = null, InsiderFeaturedWorker? Worker = null);
+    string Name, ImageSource? Image = null, InsiderFeaturedWorker? Worker = null)
+{
+    public int? CompanyUid { get; init; }
+}
 public sealed record InsiderAwardEdition(int Year, IReadOnlyList<InsiderAwardResult> Awards);
 
 // A snapshot from the real awards evaluator, never an official award or an
@@ -116,7 +119,7 @@ public static class InsiderAwardNews
         var verb = winner.Category is InsiderAwardCategory.MaleTagTeam or InsiderAwardCategory.FemaleTagTeam ? "have" : "has";
         var body = $"{prefix}{winner.Name} {verb} been named {label} at the {year} PWR Insider Annual Awards. Visit the Annual Awards to discover the rest of the year's winners.";
         return new InsiderStory($"{label}: {year}", body, winner.Image ?? winner.Worker?.Portrait)
-            { FeaturedWorker = winner.Worker };
+            { FeaturedWorker = winner.Worker, RelatedCompanyUid = winner.CompanyUid };
     }
 
     public static IReadOnlyList<InsiderDatedStory> AnnualStories(DateTime startDate, DateTime asOf,
@@ -148,7 +151,7 @@ public static class InsiderAwardNews
                     return new InsiderDatedStory(new DateTime(year, 7, 1),
                         $"midyear:{year}:{leader.Category}",
                         new InsiderStory($"The Year So Far: {label}", body, leader.Image ?? leader.Worker?.Portrait)
-                        { FeaturedWorker = leader.Worker });
+                        { FeaturedWorker = leader.Worker, RelatedCompanyUid = leader.CompanyUid });
                 }))
             .Where(a => a.Published.Date > startDate.Date && a.Published.Date <= asOf.Date).ToArray();
     }

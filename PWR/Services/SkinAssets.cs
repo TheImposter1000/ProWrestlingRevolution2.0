@@ -221,6 +221,7 @@ public static class SkinAssets
         ?? Load("Backgrounds", "Website_Modern.png");
     public static BitmapSource? InsiderSectionBackground(string name) => Load("Backgrounds", name);
     public static BitmapSource? GameplayOfficeBackground => Load("Backgrounds", "Office_Main.png");
+    public static BitmapSource? GameplayCompaniesBackground => Load("Backgrounds", "Companies.png");
     public static BitmapSource? GameplayOfficePmBackground => Load("Backgrounds", "Office_Main_PM.png");
     public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
     public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
