@@ -51,13 +51,13 @@ public static class LoadGameService
     {
         var dbRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        var gameRoot = Path.GetDirectoryName(GamePaths.Skins);
-        if (!string.IsNullOrWhiteSpace(gameRoot))
-        {
-            var defaultDbRoot = Path.Combine(gameRoot, "Databases");
-            if (Directory.Exists(defaultDbRoot))
-                dbRoots.Add(defaultDbRoot);
-        }
+        // Editor databases are installed under Database/Intros, not Databases.
+        // Keep the legacy folder as a read-only compatibility location.
+        if (Directory.Exists(GamePaths.Intros))
+            dbRoots.Add(GamePaths.Intros);
+        var legacyRoot = Path.Combine(GamePaths.Root, "Databases");
+        if (Directory.Exists(legacyRoot))
+            dbRoots.Add(legacyRoot);
 
         if (!string.IsNullOrWhiteSpace(activeDatabasePath))
         {
@@ -134,7 +134,9 @@ public static class LoadGameService
         var version = "1.00";
         var author = "PWR Dev Team";
         var startMonth = 1;
-        var startYear = DateTime.Today.Year;
+        var startYear = 0;
+        DateTime? currentGameDate = null;
+        var playerSummary = "No player assignment has been recorded in this save.";
         var activeWorkers = 0;
         var totalWorkers = 0;
         var activeCompanies = 0;
@@ -203,6 +205,63 @@ public static class LoadGameService
                 break;
             }
 
+            // A saved game is authoritative: report its actual current date and player,
+            // never a fixed afternoon phase or a fabricated single-player assignment.
+            if (schema.ContainsKey("tblGameInfo"))
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "SELECT TOP 1 * FROM [tblGameInfo]";
+                using var r = cmd.ExecuteReader();
+                if (r.Read())
+                {
+                    var dateValue = ReadColumn(r, "CurrentGameDate");
+                    if (dateValue is DateTime day && day.Year >= 1900)
+                        currentGameDate = day;
+                }
+            }
+
+            if (schema.ContainsKey("tblPlayerInfo"))
+            {
+                var savedPlayers = new List<(int WorkerUid, int CompanyUid, int RoleCode, string PlayerName)>();
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = "SELECT * FROM [tblPlayerInfo]";
+                    using var r = cmd.ExecuteReader();
+                    while (r.Read())
+                    {
+                        var name = AsString(ReadColumn(r, "PlayerName")).Trim();
+                        if (name.Length == 0) name = AsString(ReadColumn(r, "Name")).Trim();
+                        savedPlayers.Add((AsInt(ReadColumn(r, "WorkerUID")),
+                            AsInt(ReadColumn(r, "CompanyUID")), AsInt(ReadColumn(r, "Role")), name));
+                    }
+                }
+                // Resolve worker and company names after closing the player reader.
+                // ACE/OleDb cannot reliably execute nested commands on an active reader.
+                var descriptions = new List<string>();
+                foreach (var saved in savedPlayers)
+                {
+                    var playerName = saved.PlayerName;
+                    if (playerName.Length == 0 && saved.WorkerUid > 0 && schema.ContainsKey("tblWorker"))
+                        playerName = FindName(conn, "tblWorker", "WorkerUID", saved.WorkerUid);
+                    if (playerName.Length == 0)
+                        playerName = saved.WorkerUid > 0 ? $"Worker #{saved.WorkerUid}" : "Unknown player";
+                    var roleText = saved.RoleCode switch
+                    {
+                        0 => "Unemployed",
+                        1 => "Owner",
+                        2 => "Head Booker",
+                        _ => "Unknown role"
+                    };
+                    var companyName = saved.CompanyUid > 0 && schema.ContainsKey("tblCompany")
+                        ? FindName(conn, "tblCompany", "FedUID", saved.CompanyUid) : "";
+                    descriptions.Add(saved.RoleCode == 0 ? $"{playerName}: Unemployed"
+                        : companyName.Length > 0 ? $"{playerName}: {roleText} of {companyName}"
+                        : $"{playerName}: {roleText} (company reference {saved.CompanyUid})");
+                }
+                if (descriptions.Count > 0)
+                    playerSummary = string.Join("; ", descriptions);
+            }
+
             if (schema.TryGetValue("tblWorker", out var wCols))
             {
                 totalWorkers = CountRows(conn, "SELECT COUNT(*) FROM [tblWorker]");
@@ -242,10 +301,14 @@ public static class LoadGameService
             readError = ex.Message;
         }
 
-        var startDate = new DateTime(startYear, startMonth, 1);
-        var shortDate = startDate.ToString("ddd dd MMM yyyy", CultureInfo.InvariantCulture);
-        var fullDate = startDate.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture);
-        var startMonthYear = startDate.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+        DateTime? startDate = startYear >= 1900 ? new DateTime(startYear, startMonth, 1) : null;
+        var displayDate = currentGameDate ?? startDate;
+        var shortDate = displayDate?.ToString("ddd dd MMM yyyy", CultureInfo.InvariantCulture) ?? "Date unavailable";
+        var fullDate = displayDate?.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture) ?? "unavailable";
+        var startMonthYear = startDate?.ToString("MMMM yyyy", CultureInfo.InvariantCulture) ?? "unavailable";
+        var gameDateDescription = currentGameDate is DateTime
+            ? $"The current game date is {fullDate}. It started in {startMonthYear}."
+            : $"No current game date is recorded. The database starts in {startMonthYear}.";
 
         var areasDisplay = activeAreas.Count > 0
             ? string.Join(", ", activeAreas)
@@ -265,10 +328,10 @@ public static class LoadGameService
             recoveryText,
             dbTitle,
             $"It is based on the {dbTitle} database, version {version}, by {author}.",
-            $"The game is currently in the afternoon of {fullDate}. It started in {startMonthYear}.",
+            gameDateDescription,
             $"{dbTitle} • {shortDate}",
             $"The game was last accessed at {lastWrite:HH:mm, dddd dd MMMM yyyy}.",
-            "This is a one player game. Ready to continue.",
+            playerSummary,
             $"There are {activeWorkers:N0} workers active and {totalWorkers:N0} in total.",
             $"There are {activeCompanies:N0} companies active and {totalCompanies:N0} in total.",
             $"The active game world is made up of {areasDisplay}.",
@@ -326,6 +389,22 @@ public static class LoadGameService
             File.Copy(file, Path.Combine(destDir, Path.GetFileName(file)), overwrite: true);
         foreach (var subDir in Directory.GetDirectories(sourceDir))
             CopyDirectory(subDir, Path.Combine(destDir, Path.GetFileName(subDir)));
+    }
+
+    private static object? ReadColumn(OleDbDataReader reader, string name)
+    {
+        for (var i = 0; i < reader.FieldCount; i++)
+            if (reader.GetName(i).Equals(name, StringComparison.OrdinalIgnoreCase))
+                return reader.IsDBNull(i) ? null : reader.GetValue(i);
+        return null;
+    }
+
+    private static string FindName(OleDbConnection conn, string table, string idColumn, int uid)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"SELECT TOP 1 [Name] FROM [{table}] WHERE [{idColumn}] = ?";
+        cmd.Parameters.Add("?", OleDbType.Integer).Value = uid;
+        return AsString(cmd.ExecuteScalar()).Trim();
     }
 
     private static int CountRows(OleDbConnection conn, string sql)

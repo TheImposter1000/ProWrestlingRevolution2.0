@@ -811,12 +811,15 @@ public sealed class MainViewModel : ViewModelBase
                                     try
                                     {
                                         var choice = companyPage.PendingChoice;
-                                        var officeContext = choice?.CompanyUid is int companyUid && companyUid > 0
-                                            ? new OfficeReadContext(companyUid, selectedAvatar.Name, choice.Role == StartingCompanyRole.Booker ? "Head Booker" : "Owner", chosenSession.PlayerCount == 1)
-                                            : null;
+                                        // Company selection has already persisted tblPlayerInfo.
+                                        // Read it back exactly as Load Game does, so the first
+                                        // gameplay screen cannot mask a broken save with a temporary context.
                                         var snapshot = InsiderNewsService.Load(chosenSession.SaveDatabasePath,
                                             System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(chosenSession.SourceDatabaseFolder)),
-                                            officeContext: officeContext);
+                                            restorePlayerAssignment: true);
+                                        if (choice?.Role is StartingCompanyRole.Owner or StartingCompanyRole.Booker &&
+                                            snapshot.Office.CompanyUid != choice.CompanyUid)
+                                            throw new InvalidOperationException("The selected company was not restored from the saved player assignment.");
                                         CurrentPage = new GameShellViewModel(chosenSession.SaveName, snapshot,
                                             () => CurrentPage = companyPage, () => CurrentPage = _home, session: chosenSession,
                                             avatar: selectedAvatar, startingChoice: companyPage.PendingChoice);
