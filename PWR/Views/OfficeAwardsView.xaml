@@ -91,7 +91,7 @@
                                     <ColumnDefinition Width="400"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding Category}" Foreground="#D8D8DF" FontSize="14" FontWeight="Bold"/>
+                                <TextBlock Grid.Column="0" Text="{Binding AwardName}" Foreground="#D8D8DF" FontSize="14" FontWeight="Bold"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Winner}" FontSize="14" TextWrapping="Wrap">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
