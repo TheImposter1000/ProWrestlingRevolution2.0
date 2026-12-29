@@ -218,6 +218,9 @@ public static class OfficeCreativeService
         var workers = ReadWorkerLookup(conn, tables);
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
         var relationships = ReadRelationships(conn, tables);
+        var businessSkills = tables.Contains("tblWorkerBusinessSkills")
+            ? ReadTable(conn, "tblWorkerBusinessSkills").GroupBy(r => FirstInt(r, "WorkerUID")).ToDictionary(g => g.Key, g => g.First())
+            : new Dictionary<int, DataRow>();
 
         BookingTeamMember BuildMember(int workerUid, DataRow? contractRow, bool isHeadBooker)
         {
@@ -225,8 +228,9 @@ public static class OfficeCreativeService
             var name = Text(contractRow, "Name") is { Length: > 0 } cname
                 ? cname
                 : Text(w, "Name") is { Length: > 0 } wname ? wname : $"Worker #{workerUid}";
-            var skill = ResolveBookingSkill(w);
-            var portrait = LoadWorkerPortrait(pictureFolder, Text(contractRow, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
+            businessSkills.TryGetValue(workerUid, out var business);
+            var skill = Math.Clamp(FirstInt(business, "BookingSkill", "Booking", "BookerSkill", "Booker"), 0, 100);
+            var portrait = LoadWorkerPortrait(pictureFolder, Text(contractRow, "Picture")) ?? LoadWorkerPortrait(pictureFolder, Text(w, "Picture"));
             var personality = ResolvePersonality(w);
             var age = ResolveAge(w, gameDate);
             var pop = AveragePop(w);
@@ -258,16 +262,6 @@ public static class OfficeCreativeService
             rosterContractsByWorker.TryGetValue(company.HeadBookerUid, out var hbContract);
             headBooker = BuildMember(company.HeadBookerUid, hbContract, true);
         }
-        else if (rosterContractsByWorker.Count > 0)
-        {
-            var top = rosterContractsByWorker
-                .Select(kvp => BuildMember(kvp.Key, kvp.Value, true))
-                .OrderByDescending(m => m.BookingSkill)
-                .ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
-                .First();
-            headBooker = top;
-        }
-
         var headUid = headBooker?.WorkerUid ?? 0;
 
         var eligibleBase = rosterContractsByWorker
@@ -1475,27 +1469,24 @@ public static class OfficeCreativeService
     private static List<RelationshipRow> ReadRelationships(OleDbConnection conn, HashSet<string> tables)
     {
         var list = new List<RelationshipRow>();
-        var table = FirstTable(tables, "tblRelationship", "tblRelationships", "tblWorkerRelationship");
-        if (table is null) return list;
-
-        foreach (var row in ReadTable(conn, table))
+        if (!tables.Contains("tblWorkerRelationship")) return list;
+        foreach (var row in ReadTable(conn, "tblWorkerRelationship"))
         {
-            var w1 = FirstInt(row, "Worker1", "Worker1UID", "Worker_1", "WorkerA");
-            var w2 = FirstInt(row, "Worker2", "Worker2UID", "Worker_2", "WorkerB");
+            var w1 = FirstInt(row, "Worker 1");
+            var w2 = FirstInt(row, "Worker 2");
             if (w1 <= 0 || w2 <= 0) continue;
-
-            var kind = Text(row, "Relationship", "Type", "Kind", "Description");
-            if (string.IsNullOrWhiteSpace(kind)) kind = "Mutual Respect";
-
-            var negative = kind.Contains("Hatred", StringComparison.OrdinalIgnoreCase)
-                           || kind.Contains("Dislike", StringComparison.OrdinalIgnoreCase)
-                           || kind.Contains("Simmering", StringComparison.OrdinalIgnoreCase)
-                           || kind.Contains("Tension", StringComparison.OrdinalIgnoreCase)
-                           || kind.Contains("Hostile", StringComparison.OrdinalIgnoreCase);
-
-            list.Add(new RelationshipRow(w1, w2, kind, !negative));
+            void Add(string field, IReadOnlyList<PWR.Editor.WorkerOption> options, int negativeFrom)
+            {
+                var code = FirstInt(row, field);
+                var label = options.FirstOrDefault(o => o.Code == code)?.Label;
+                if (code > 0 && !string.IsNullOrWhiteSpace(label))
+                    list.Add(new RelationshipRow(w1, w2, label, code < negativeFrom));
+            }
+            Add("FamilyRelationship", PWR.Editor.DatabaseClassificationCatalog.FamilyRelationship, int.MaxValue);
+            Add("PersonalRelationship", PWR.Editor.DatabaseClassificationCatalog.PersonalRelationship, 6);
+            Add("ProfessionalRelationship", PWR.Editor.DatabaseClassificationCatalog.ProfessionalRelationship, 6);
+            Add("RomanticRelationship", PWR.Editor.DatabaseClassificationCatalog.RomanticRelationship, 4);
         }
-
         return list;
     }
 
