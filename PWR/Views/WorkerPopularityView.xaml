@@ -13,6 +13,8 @@
              d:DataContext="{d:DesignInstance Type=local:WorkerPopularityDesignData, IsDesignTimeCreatable=True}">
 
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="CompanySizeVisibility"/>
+
         <Style x:Key="PanelHeader" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
             <Setter Property="FontSize" Value="15"/>
@@ -738,6 +740,31 @@
                 Content="Save"
                 IsEnabled="{Binding Available}"
                 Command="{Binding SaveCommand}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+
+        <!-- Company-only actions: shared with the worker layout, hidden for workers. -->
+        <Button x:Name="CompanySizeButton"
+                Canvas.Left="1309"
+                Canvas.Top="874"
+                Width="162"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Company Size"
+                Command="{Binding ViewSizeCriteriaCommand}"
+                IsEnabled="{Binding Available}"
+                Visibility="{Binding ShowCompanySizeActions, Converter={StaticResource CompanySizeVisibility}, FallbackValue=Collapsed}"
+                d:Visibility="Visible"/>
+
+        <Button x:Name="CalculateSizeButton"
+                Canvas.Left="1483"
+                Canvas.Top="874"
+                Width="162"
+                Height="38"
+                Style="{StaticResource PwrBoxButton}"
+                Content="Calculate Size"
+                Command="{Binding CalculateSizeCommand}"
+                IsEnabled="{Binding Available}"
+                Visibility="{Binding ShowCompanySizeActions, Converter={StaticResource CompanySizeVisibility}, FallbackValue=Collapsed}"
+                d:Visibility="Visible"/>
 
     </Canvas>
 </UserControl>

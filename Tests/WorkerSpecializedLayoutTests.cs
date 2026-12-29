@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PWR.Editor;
 using PWR.ViewModels;
@@ -42,6 +43,32 @@ public sealed class WorkerSpecializedLayoutTests
         var designer = new WorkerPopularityDesignData();
         Assert.AreEqual(72, designer.FieldMap.Count);
         Assert.AreEqual("Over72", designer.FieldMap["Over72"].Column);
+    }
+
+    [TestMethod]
+    public void CompanyPopularityRestoresBothSizeActionsOnlyForCompanies()
+    {
+        var xaml = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "WorkerPopularityView.xaml"));
+        XNamespace presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        XNamespace names = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        foreach (var (name, label, command) in new[]
+        {
+            ("CompanySizeButton", "Company Size", "ViewSizeCriteriaCommand"),
+            ("CalculateSizeButton", "Calculate Size", "CalculateSizeCommand")
+        })
+        {
+            var button = xaml.Descendants(presentation + "Button")
+                .Single(b => (string?)b.Attribute(names + "Name") == name);
+            Assert.AreEqual(label, (string?)button.Attribute("Content"));
+            Assert.AreEqual("{Binding " + command + "}", (string?)button.Attribute("Command"));
+            Assert.AreEqual("{Binding Available}", (string?)button.Attribute("IsEnabled"));
+            Assert.AreEqual("{Binding ShowCompanySizeActions, Converter={StaticResource CompanySizeVisibility}, FallbackValue=Collapsed}",
+                (string?)button.Attribute("Visibility"));
+            Assert.AreEqual("{StaticResource PwrBoxButton}", (string?)button.Attribute("Style"));
+        }
+        Assert.IsTrue(xaml.Descendants(presentation + "BooleanToVisibilityConverter")
+            .Any(c => (string?)c.Attribute(names + "Key") == "CompanySizeVisibility"));
     }
 
     [TestMethod]
