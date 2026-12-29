@@ -809,8 +809,13 @@ public sealed class MainViewModel : ViewModelBase
                                 {
                                     try
                                     {
+                                        var choice = companyPage.PendingChoice;
+                                        var officeContext = choice?.CompanyUid is int companyUid && companyUid > 0
+                                            ? new OfficeReadContext(companyUid, selectedAvatar.Name, choice.Role == StartingCompanyRole.Booker ? "Head Booker" : "Owner", chosenSession.PlayerCount == 1)
+                                            : null;
                                         var snapshot = InsiderNewsService.Load(chosenSession.SaveDatabasePath,
-                                            System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(chosenSession.SourceDatabaseFolder)));
+                                            System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(chosenSession.SourceDatabaseFolder)),
+                                            officeContext: officeContext);
                                         CurrentPage = new GameShellViewModel(chosenSession.SaveName, snapshot,
                                             () => CurrentPage = companyPage, session: chosenSession,
                                             avatar: selectedAvatar, startingChoice: companyPage.PendingChoice);

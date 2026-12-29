@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using PWR.Services;
 using PWR.Views;
+using PWR.Simulation;
 
 namespace PWR.ViewModels;
 
@@ -89,17 +90,22 @@ public class GameShellViewModel : ViewModelBase
     public AvatarWorkerData? Avatar { get; }
     public StartingCompanyChoice? StartingChoice { get; }
     public NewsViewModel News { get; }
+    public OfficeViewModel Office { get; }
+    private GamePhase? _phase;
+    public bool IsPm => _phase == GamePhase.PM;
+    public bool IsAmLayout => !IsPm;
     private ViewModelBase _currentSection = null!;
     public ViewModelBase CurrentSection { get => _currentSection; private set => Set(ref _currentSection, value); }
     public ImageSource? TopBackground => SkinAssets.GameplayTopBackground;
-    public ImageSource? AmBackground => SkinAssets.GameplayAmBackground;
+    public ImageSource? AmBackground => IsPm ? SkinAssets.GameplayPmBackground : SkinAssets.GameplayAmBackground;
     public ImageSource? InformationBackground => SkinAssets.GameplayInformationBackground;
     public ICommand BackCommand { get; }
     public ICommand NewsCommand { get; }
+    public ICommand OfficeCommand { get; }
     public ICommand HelpCommand { get; }
     public GameShellViewModel(string saveName, InsiderSnapshot snapshot, Action back,
         NewGameSession? session = null, SavedGameInfo? loadedSave = null,
-        AvatarWorkerData? avatar = null, StartingCompanyChoice? startingChoice = null)
+        AvatarWorkerData? avatar = null, StartingCompanyChoice? startingChoice = null, GamePhase? phase = null)
     {
         SaveName = saveName;
         DateText = snapshot.DateText;
@@ -107,6 +113,9 @@ public class GameShellViewModel : ViewModelBase
         LoadedSave = loadedSave;
         Avatar = avatar;
         StartingChoice = startingChoice;
+        _phase = phase;
+        Office = new OfficeViewModel(snapshot.Office, phase);
+        OfficeCommand = new RelayCommand(() => CurrentSection = Office);
         void Home() => CurrentSection = News;
         News = new NewsViewModel(snapshot, section =>
             CurrentSection = new InsiderWebsitePageViewModel(section, News, snapshot.Archive, Home));
@@ -116,4 +125,17 @@ public class GameShellViewModel : ViewModelBase
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
             "PWR Insider displays the save's recorded news, schedule, Power 500, Annual Awards, inductions and historical anniversaries. Ranking, Most Popular and Records await their approved designs. Live award scoring and advancement are not connected yet. No save changes are made here.", "PWR Insider"));
     }
+    // Called only when the world adapter supplies a verified logical phase.
+    // No automatic advancement or raw save phase-code interpretation.
+    public void ApplyGamePhase(GamePhase phase)
+    {
+        if (!Enum.IsDefined(phase)) throw new ArgumentOutOfRangeException(nameof(phase));
+        if (_phase == phase) return;
+        _phase = phase;
+        Office.ApplyPhase(phase);
+        OnPropertyChanged(nameof(IsPm));
+        OnPropertyChanged(nameof(IsAmLayout));
+        OnPropertyChanged(nameof(AmBackground));
+    }
+
 }

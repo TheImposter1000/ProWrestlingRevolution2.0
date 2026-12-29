@@ -10,6 +10,9 @@ public enum InsiderAnniversaryCategory { Birthdays, Deaths, TitleChanges, MajorE
 public sealed record InsiderArchiveRow(string Name, string Detail, DateTime Date)
 {
     public string DateText => Date.ToString("dd MMMM yyyy", CultureInfo.InvariantCulture);
+    public int CompanyUid { get; init; }
+    public bool IsEvent { get; init; }
+    public bool IsTelevision { get; init; }
 }
 public sealed record InsiderAnniversary(InsiderAnniversaryCategory Category, string Name, string Detail, DateTime Date);
 public sealed record InsiderRankedWorker(int Year, int Position, InsiderFeaturedWorker Worker, string PortraitFile = "")

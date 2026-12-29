@@ -100,10 +100,12 @@ public static partial class InsiderNewsService
             if (name.Length == 0) continue;
             var type = eventUid > 0 && tvUid > 0 ? "Television special" : eventUid > 0 ? "Event" : "Television";
             var companyName = Company(company);
-            if (companyName.Length == 0) companyName = Company(Int(evt ?? tv, "FedUID") ?? Int(evt ?? tv, "Company") ?? 0);
+            if (company <= 0) company = Int(evt ?? tv, "FedUID") ?? Int(evt ?? tv, "Company") ?? 0;
+            if (companyName.Length == 0) companyName = Company(company);
             if (Int(row, "EventNight") is int night && night > 1) name += $" (Night {night})";
             // Source schedule is authoritative; do not synthesize dates or guess unresolved status codes.
-            scheduled.Add(new(name, companyName.Length > 0 ? $"{companyName}  •  {type}" : type, day.Date));
+            scheduled.Add(new(name, companyName.Length > 0 ? $"{companyName}  •  {type}" : type, day.Date)
+                { CompanyUid = company, IsEvent = eventUid > 0, IsTelevision = tvUid > 0 });
             seenSchedule.Add((company, eventUid, tvUid, day.Date));
         }
         // Starting data may carry an explicit next occurrence but not yet have a daily schedule.
@@ -115,8 +117,10 @@ public static partial class InsiderNewsService
                 seenSchedule.Any(k => k.Event == uid && k.Date == day.Date)) continue;
             var name = Text(row, "Name");
             if (name.Length == 0) continue;
-            var company = Company(Int(row, "FedUID") ?? Int(row, "Company") ?? 0);
-            scheduled.Add(new(name, company.Length > 0 ? $"{company}  •  Event" : "Event", day.Date));
+            var companyUid = Int(row, "FedUID") ?? Int(row, "Company") ?? 0;
+            var company = Company(companyUid);
+            scheduled.Add(new(name, company.Length > 0 ? $"{company}  •  Event" : "Event", day.Date)
+                { CompanyUid = companyUid, IsEvent = true });
         }
 
         var anniversaries = new List<InsiderAnniversary>();

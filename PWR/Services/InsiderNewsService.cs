@@ -38,6 +38,7 @@ public sealed record InsiderSnapshot(string DateText, IReadOnlyList<InsiderStory
     IReadOnlyList<InsiderResult> Results)
 {
     public InsiderWebsiteArchive Archive { get; init; } = InsiderWebsiteArchive.Empty;
+    public OfficeDashboardSnapshot Office { get; init; } = OfficeDashboardSnapshot.NoCompany();
 }
 
 /// <summary>Read-only news projection of verified save records and completed award snapshots.
@@ -50,7 +51,7 @@ public static partial class InsiderNewsService
     }
 
     public static InsiderSnapshot Load(string saveDatabasePath, string? databaseFolderName = null,
-        IEnumerable<InsiderMidyearReport>? midyearReports = null)
+        IEnumerable<InsiderMidyearReport>? midyearReports = null, OfficeReadContext? officeContext = null)
     {
         var builder = new OleDbConnectionStringBuilder
         {
@@ -361,8 +362,12 @@ public static partial class InsiderNewsService
             return new InsiderResult(name, Date(r, "ShowDate"), Int(r, "UID"));
         }), date);
         var dateText = date?.ToString("dddd dd MMMM yyyy", CultureInfo.InvariantCulture) ?? "Game date unavailable";
+        var archive = ReadWebsiteArchive(date, Read, editions, FindWorker, pictureFolder);
         return new InsiderSnapshot(dateText, stories, results)
-            { Archive = ReadWebsiteArchive(date, Read, editions, FindWorker, pictureFolder) };
+        {
+            Archive = archive,
+            Office = ReadOfficeDashboard(officeContext, date, Read, archive, pictureFolder)
+        };
     }
 
     // The same global worker fields used by the End of Year Awards editor.
