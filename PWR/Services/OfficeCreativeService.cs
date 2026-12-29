@@ -219,16 +219,6 @@ public static class OfficeCreativeService
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
         var relationships = ReadRelationships(conn, tables);
 
-        var key = SessionKey(databasePath, companyUid);
-        if (overrideAssistantUids is not null)
-        {
-            SessionBookingAssistants[key] = overrideAssistantUids
-                .Where(id => id > 0 && id != company.HeadBookerUid)
-                .Distinct()
-                .Take(5)
-                .ToList();
-        }
-
         BookingTeamMember BuildMember(int workerUid, DataRow? contractRow, bool isHeadBooker)
         {
             workers.TryGetValue(workerUid, out var w);
@@ -286,15 +276,15 @@ public static class OfficeCreativeService
             .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        List<int> assistantUids;
-        if (SessionBookingAssistants.TryGetValue(key, out var savedUids))
+        var assistantUids = ReadStoredBookingAssistants(conn, tables, companyUid, headUid, eligibleBase);
+        if (overrideAssistantUids is not null)
         {
-            assistantUids = savedUids.Where(id => eligibleBase.Any(e => e.WorkerUid == id)).Take(5).ToList();
-        }
-        else
-        {
-            assistantUids = ReadStoredBookingAssistants(conn, tables, companyUid, headUid, eligibleBase);
-            SessionBookingAssistants[key] = assistantUids.ToList();
+            assistantUids = overrideAssistantUids.Where(id => eligibleBase.Any(e => e.WorkerUid == id)).Distinct().Take(5).ToList();
+            using var update = new OleDbCommand("UPDATE [tblCompanyPower] SET [BookingTeam1]=?, [BookingTeam2]=?, [BookingTeam3]=?, [BookingTeam4]=?, [BookingTeam5]=? WHERE [FedUID]=?", conn);
+            for (int i = 0; i < 5; i++)
+                update.Parameters.Add("?", OleDbType.Integer).Value = i < assistantUids.Count ? assistantUids[i] : 0;
+            update.Parameters.Add("?", OleDbType.Integer).Value = companyUid;
+            if (update.ExecuteNonQuery() != 1) throw new InvalidOperationException("Unable to save booking team.");
         }
 
         var teamUids = new HashSet<int>(assistantUids);
@@ -320,7 +310,8 @@ public static class OfficeCreativeService
         var dynamics = BuildTeamDynamics(headBooker, assistants, relationships);
 
         var totalSkill = (headBooker?.BookingSkill ?? 0) + assistants.Sum(a => a.BookingSkill);
-        var estimatedCe = Math.Max(10, (int)Math.Round(totalSkill * 0.12));
+        var participants = (headBooker is null ? 0 : 1) + assistants.Count;
+        var estimatedCe = participants == 0 ? 0 : (int)Math.Round(totalSkill * (1m + PWR.Gameplay.Management.BookingTeamRules.EfficiencyBonus(participants)));
 
         return new BookingTeamSnapshot(
             headBooker,
@@ -338,31 +329,10 @@ public static class OfficeCreativeService
         int headUid,
         IReadOnlyList<BookingTeamMember> eligible)
     {
-        var result = new List<int>();
-        var table = FirstTable(tables, "tblBookingTeam", "tblCompanyBookingTeam", "tblBookers");
-        if (table is not null)
-        {
-            var rows = ReadTable(conn, table);
-            foreach (var row in rows)
-            {
-                var fed = FirstInt(row, "FedUID", "CompanyUID", "Fed_UID", "Company_UID", "PromotionUID");
-                if (fed > 0 && fed != companyUid) continue;
-                var uid = FirstInt(row, "Employee", "WorkerUID", "Worker_UID", "Worker");
-                if (uid > 0 && uid != headUid && !result.Contains(uid))
-                    result.Add(uid);
-            }
-        }
-
-        if (result.Count == 0 && eligible.Count > 0)
-        {
-            result.AddRange(eligible
-                .OrderByDescending(e => e.BookingSkill)
-                .ThenBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
-                .Take(3)
-                .Select(e => e.WorkerUid));
-        }
-
-        return result.Take(5).ToList();
+        var power = ReadTable(conn, "tblCompanyPower").FirstOrDefault(r => FirstInt(r, "FedUID") == companyUid);
+        return Enumerable.Range(1, 5).Select(i => FirstInt(power, $"BookingTeam{i}"))
+            .Where(id => id > 0 && id != headUid && eligible.Any(e => e.WorkerUid == id))
+            .Distinct().ToList();
     }
 
     private static IReadOnlyList<BookingTeamDynamic> BuildCandidateNotes(
