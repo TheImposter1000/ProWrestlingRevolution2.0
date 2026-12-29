@@ -108,7 +108,6 @@
                        Text="INFORMATION ON THIS SAVE GAME"
                        FontFamily="{StaticResource HeaderFont}"
                        FontSize="16"
-                       FontWeight="Bold"
                        Foreground="#F5F5F8"
                        TextAlignment="Center"
                        Padding="0,11,0,0"/>
