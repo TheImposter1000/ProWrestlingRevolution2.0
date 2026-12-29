@@ -355,20 +355,59 @@ public class OfficeBrandSplitViewModel : ViewModelBase
     public IReadOnlyList<BrandInfo> Brands => _snapshot.Brands;
     public IReadOnlyList<BrandRosterWorker> Workers => _snapshot.Workers;
 
+    public sealed record BrandButton(BrandInfo Brand, bool IsSelected, int Stars)
+    {
+        public string ButtonLabel => $"{Brand.Name} ({Brand.RosterCount})";
+        public string AssignLabel => $"ASSIGN TO {Brand.Name}";
+        public string SummaryLabel => Brand.Name + ":";
+        public string SummaryValue => $"{Brand.RosterCount} Workers ({Stars} Major Stars)";
+    }
+    public IReadOnlyList<BrandButton> BrandButtons => Brands.Select(b => new BrandButton(b, b.BrandUid == SelectedBrand?.BrandUid, Workers.Count(w => w.BrandSlot == b.SlotIndex && w.IsMajorStar))).ToArray();
+    public bool IsBrandSplitActive => Brands.Count > 0;
+    public string ActiveButtonText => IsBrandSplitActive ? "BRAND SPLIT: ACTIVE" : "BRAND SPLIT: INACTIVE";
+    public string SplitStatusText => IsBrandSplitActive ? "Active" : "Inactive";
+    public string ActiveBrandsHeading => $"ACTIVE BRANDS ({Brands.Count})";
+    public int UnassignedCount => Workers.Count(w => w.BrandSlot == 0);
+    public string UnassignedButtonText => $"UNASSIGNED ROSTER ({UnassignedCount})";
+    public string UnassignedPanelHeading => $"UNASSIGNED WORKERS ({UnassignedCount})";
+    public IReadOnlyList<BrandRosterWorker> UnassignedWorkers => Workers.Where(w => w.BrandSlot == 0).ToArray();
+    public string SelectedBrandHeader => SelectedBrand is null ? "ASSIGNED ROSTER" : SelectedBrand.Name + " — ASSIGNED ROSTER";
+    public string AssignedPanelHeading => $"ASSIGNED TO {SelectedBrand?.Name ?? "BRAND"} ({AssignedWorkers.Count})";
+    public IReadOnlyList<BrandRosterWorker> AssignedWorkers => SelectedBrand is null ? Array.Empty<BrandRosterWorker>() : (SortMode == "Name" ? FilteredWorkers.OrderBy(w => w.Name) : FilteredWorkers.OrderByDescending(w => w.Popularity).ThenBy(w => w.Name)).ToArray();
+    public bool HasSelectedWorker => SelectedWorker is not null;
+    public string SelectedWorkerName => SelectedWorker?.Name ?? "";
+    public string SelectedWorkerSubtitle => SelectedWorker is null ? "" : $"{SelectedWorker.Perception} • {SelectedWorker.Alignment} • {SelectedWorker.BrandName}";
+    public string[] UnassignedFilters => ["All Unassigned Workers"];
+    public string UnassignedFilter { get; set; } = "All Unassigned Workers";
+    public string[] RoleFilters => ["All Roster Roles"];
+    public string RoleFilter { get; set; } = "All Roster Roles";
+    public string[] SortModes => ["Perception", "Name"];
+    private string _sortMode = "Perception";
+    public string SortMode { get => _sortMode; set { if (Set(ref _sortMode, value)) NotifyBrandBindings(); } }
+    public ICommand SelectBrandCommand { get; }
+    public ICommand AssignToBrandCommand { get; }
+    public ICommand RemoveFromBrandCommand { get; }
+    public ICommand RefreshCommand { get; }
+    private void NotifyBrandBindings()
+    {
+        foreach (var name in new[] { nameof(BrandButtons), nameof(ActiveButtonText), nameof(IsBrandSplitActive), nameof(SplitStatusText), nameof(ActiveBrandsHeading), nameof(UnassignedCount), nameof(UnassignedButtonText), nameof(UnassignedPanelHeading), nameof(UnassignedWorkers), nameof(SelectedBrandHeader), nameof(AssignedPanelHeading), nameof(AssignedWorkers), nameof(HasSelectedWorker), nameof(SelectedWorkerName), nameof(SelectedWorkerSubtitle) })
+            OnPropertyChanged(name);
+    }
+
     public BrandInfo? SelectedBrand
     {
         get => _selectedBrand;
         set
         {
             if (Set(ref _selectedBrand, value))
-                OnPropertyChanged(nameof(FilteredWorkers));
+                { OnPropertyChanged(nameof(FilteredWorkers)); NotifyBrandBindings(); }
         }
     }
 
     public BrandRosterWorker? SelectedWorker
     {
         get => _selectedWorker;
-        set => Set(ref _selectedWorker, value);
+        set { if (Set(ref _selectedWorker, value)) NotifyBrandBindings(); }
     }
 
     public string NewBrandName
@@ -423,6 +462,11 @@ public class OfficeBrandSplitViewModel : ViewModelBase
         CompanyName = !string.IsNullOrWhiteSpace(companyName) ? companyName : _snapshot.CompanyName;
         CompanyInitials = companyInitials ?? string.Empty;
 
+        _selectedBrand = Brands.FirstOrDefault();
+        SelectBrandCommand = new ParameterRelayCommand<BrandButton>(b => SelectedBrand = b?.Brand);
+        AssignToBrandCommand = new ParameterRelayCommand<BrandButton>(b => { if (b is not null) AssignWorkerToBrand(b.Brand); });
+        RemoveFromBrandCommand = new RelayCommand(() => AssignWorkerToBrand(null));
+        RefreshCommand = new RelayCommand(Reload);
         OpenCreateBrandCommand = new RelayCommand(() => OpenBrandDialog(false));
         OpenModifyBrandCommand = new RelayCommand(() => OpenBrandDialog(true));
         CancelBrandDialogCommand = new RelayCommand(() => IsBrandDialogOpen = false);
@@ -494,6 +538,10 @@ public class OfficeBrandSplitViewModel : ViewModelBase
     private void Reload()
     {
         _snapshot = OfficeCreativeService.LoadBrandSplit(_databasePath, _companyUid, _pictureFolder);
+        _selectedBrand = Brands.FirstOrDefault(b => b.BrandUid == _selectedBrand?.BrandUid) ?? Brands.FirstOrDefault();
+        _selectedWorker = Workers.FirstOrDefault(w => w.ContractUid == _selectedWorker?.ContractUid);
+        OnPropertyChanged(nameof(SelectedBrand));
+        OnPropertyChanged(nameof(SelectedWorker));
         OnPropertyChanged(nameof(Brands));
         OnPropertyChanged(nameof(Workers));
         OnPropertyChanged(nameof(FilteredWorkers));
