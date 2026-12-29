@@ -205,7 +205,7 @@ public static class SkinAssets
     public static BitmapSource? MatchTypesEditorBackground => Load("Backgrounds", "MatchTypes_Editor.png");
     public static BitmapSource? FreePicturesEditorBackground => Load("Backgrounds", "FreePictures_Editor.png");
     public static BitmapSource? ShowHistoryEditorBackground => Load("Backgrounds", "ShowHistory_Editor.png");
-    public static BitmapSource? TributeShowsEditorBackground => Load("Backgrounds", "TributeShows_Editor.png") ?? Load("Backgrounds", "TributeShows_Editor.jpg");
+    public static BitmapSource? TributeShowsEditorBackground => Load("Backgrounds", "TributeShows_Editor.png");
     public static BitmapSource? GenericScreen2Background => Load("Backgrounds", "Generic_Screen #2.png");
     public static BitmapSource? GenericScreen3Background => Load("Backgrounds", "Generic_Screen #3.png");
     public static BitmapSource? GenericScreen4Background => Load("Backgrounds", "Generic_Screen #4.png");
