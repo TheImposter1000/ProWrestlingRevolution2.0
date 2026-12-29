@@ -1664,6 +1664,8 @@ public static class OfficeCreativeService
 
         var candidates = new[]
         {
+            AvatarSelectionService.ResolveWorkerPicturePath(Path.GetFileName(pictureName), pictureFolder),
+            Path.Combine(GamePaths.Pictures, pictureFolder, "Workers", Path.GetFileName(pictureName)),
             Path.Combine(pictureFolder, "People", pictureName),
             Path.Combine(pictureFolder, "Workers", pictureName),
             Path.Combine(pictureFolder, pictureName)
@@ -1671,6 +1673,7 @@ public static class OfficeCreativeService
 
         foreach (var basePath in candidates)
         {
+            if (string.IsNullOrWhiteSpace(basePath)) continue;
             foreach (var path in WithImageExtensions(basePath))
             {
                 if (!File.Exists(path)) continue;

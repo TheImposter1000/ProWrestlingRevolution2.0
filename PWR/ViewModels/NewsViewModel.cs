@@ -121,7 +121,8 @@ public class GameShellViewModel : ViewModelBase
     public ICommand HelpCommand { get; }
 
     private string? SaveDatabasePath => Session?.SaveDatabasePath ?? LoadedSave?.SaveDatabasePath;
-    private string? PictureFolder => LoadedSave?.DatabaseFolderName
+    private readonly string? _configuredPictureFolder;
+    private string? PictureFolder => _configuredPictureFolder ?? LoadedSave?.DatabaseFolderName
         ?? (Session?.SourceDatabaseFolder is { Length: > 0 } folder
             ? Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))
             : null);
@@ -132,6 +133,7 @@ public class GameShellViewModel : ViewModelBase
     {
         SaveName = saveName;
         DateText = snapshot.DateText;
+        _configuredPictureFolder = string.IsNullOrWhiteSpace(snapshot.PictureFolder) ? null : snapshot.PictureFolder;
         Session = session;
         LoadedSave = loadedSave;
         Avatar = avatar;
@@ -176,7 +178,7 @@ public class GameShellViewModel : ViewModelBase
             case "Booking Team":
                 ActiveOverlay = new OfficeBookingTeamViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
                 break;
-            case "Brands":
+            case "Brand Split":
                 ActiveOverlay = new OfficeBrandSplitViewModel(SaveDatabasePath, companyUid,
                     Office.Data.CompanyName, Office.Data.Initials, Close);
                 break;

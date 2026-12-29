@@ -19,7 +19,7 @@ public class OfficeViewModel : ViewModelBase
 {
     private static readonly HashSet<string> ConnectedSlotLabels = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Booking Team", "Brands", "Chemistry", "Creative", "Divisions",
+        "Booking Team", "Brand Split", "Chemistry", "Creative", "Divisions",
         "End of Year Awards", "Figurehead", "Inner Circle", "Product", "Roster", "Stables"
     };
 
@@ -119,7 +119,7 @@ public class OfficeViewModel : ViewModelBase
                 slots.Add(new(items[i].Name, 920 + i * 128, y, 120, 35, items[i].Pm,
                     connected && ConnectedSlotLabels.Contains(items[i].Name)));
         }
-        Row(73, ("Booking Team", true), ("Brands", false), ("Chemistry", true), ("Creative", true), ("Divisions", true));
+        Row(73, ("Booking Team", true), ("Brand Split", false), ("Chemistry", true), ("Creative", true), ("Divisions", true));
         Row(115, ("End of Year Awards", true), ("Figurehead", true), ("Inner Circle", true), ("Product", true), ("Roster", true));
         Row(157, ("Stables", true), ("Storylines", true), ("Teams", true), ("Titles", true), ("Tournaments", true));
         Row(272, ("Commentary", true), ("Broadcasting", false), ("Coverage", true), ("Events & TV", false), ("Pre Booking", true));

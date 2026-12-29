@@ -38,6 +38,7 @@ public sealed record InsiderResult(string Name, DateTime? ShowDate = null, int? 
 public sealed record InsiderSnapshot(string DateText, IReadOnlyList<InsiderStory> Stories,
     IReadOnlyList<InsiderResult> Results)
 {
+    public string PictureFolder { get; init; } = "";
     public InsiderWebsiteArchive Archive { get; init; } = InsiderWebsiteArchive.Empty;
     public OfficeDashboardSnapshot Office { get; init; } = OfficeDashboardSnapshot.NoCompany();
     public CompanyDirectorySnapshot Companies { get; init; } = CompanyDirectorySnapshot.Empty;
@@ -385,6 +386,7 @@ public static partial class InsiderNewsService
         }
         return new InsiderSnapshot(dateText, stories, results)
         {
+            PictureFolder = pictureFolder,
             Archive = archive,
             Office = assignment is { Context: null }
                 ? OfficeDashboardSnapshot.NoCompany(assignment.UnavailableReason)
