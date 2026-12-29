@@ -258,7 +258,7 @@ public static class OfficeCreativeService
         }
 
         var rosterContractsByWorker = contracts
-            .GroupBy(r => FirstInt(r, "WorkerUID", "Worker_UID", "Worker"))
+            .GroupBy(r => FirstInt(r, "Employee", "WorkerUID", "Worker_UID", "Worker"))
             .Where(g => g.Key > 0)
             .ToDictionary(g => g.Key, g => g.First());
 
@@ -347,7 +347,7 @@ public static class OfficeCreativeService
             {
                 var fed = FirstInt(row, "FedUID", "CompanyUID", "Fed_UID", "Company_UID", "PromotionUID");
                 if (fed > 0 && fed != companyUid) continue;
-                var uid = FirstInt(row, "WorkerUID", "Worker_UID", "Worker");
+                var uid = FirstInt(row, "Employee", "WorkerUID", "Worker_UID", "Worker");
                 if (uid > 0 && uid != headUid && !result.Contains(uid))
                     result.Add(uid);
             }
@@ -473,7 +473,7 @@ public static class OfficeCreativeService
         var roster = new List<(int Uid, string Name, DataRow? Worker, DataRow Contract, int Pop, int Age, ImageSource? Portrait)>();
         foreach (var c in contracts)
         {
-            var uid = FirstInt(c, "WorkerUID", "Worker_UID", "Worker");
+            var uid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
             if (uid <= 0) continue;
             workers.TryGetValue(uid, out var w);
             var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
@@ -572,7 +572,7 @@ public static class OfficeCreativeService
         foreach (var c in contracts)
         {
             var contractUid = FirstInt(c, "UID", "ContractUID", "ID");
-            var workerUid = FirstInt(c, "WorkerUID", "Worker_UID", "Worker");
+            var workerUid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
             if (workerUid <= 0) continue;
             workers.TryGetValue(workerUid, out var w);
             var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
@@ -724,7 +724,7 @@ public static class OfficeCreativeService
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
 
         var companyWorkerUids = contracts
-            .Select(c => FirstInt(c, "WorkerUID", "Worker_UID", "Worker"))
+            .Select(c => FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker"))
             .Where(id => id > 0)
             .ToHashSet();
 
@@ -916,11 +916,11 @@ public static class OfficeCreativeService
         {
             using var conn = Open(databasePath);
             var tables = GetTables(conn);
-            var table = FirstTable(tables, "tblFed", "tblCompany", "tblCompanies", "tblPromotion");
+            var table = FirstTable(tables, "tblCompany", "tblFed", "tblCompanies", "tblPromotion");
             if (table is null) return false;
 
             var cols = GetColumns(conn, table);
-            var idCol = FirstColumn(cols, "UID", "FedUID", "CompanyUID", "ID");
+            var idCol = FirstColumn(cols, "FedUID", "UID", "CompanyUID", "ID");
             var figCol = FirstColumn(cols, "Figurehead", "FigureheadUID", "Figurehead_UID");
             if (idCol is null || figCol is null) return false;
 
@@ -1007,7 +1007,7 @@ public static class OfficeCreativeService
             var cols = GetColumns(conn, table);
             var fedCol = FirstColumn(cols, "FedUID", "CompanyUID", "Fed_UID", "Company_UID");
             var roleCol = FirstColumn(cols, "RoleKey", "Role", "Position");
-            var workerCol = FirstColumn(cols, "WorkerUID", "Worker_UID", "Worker");
+            var workerCol = FirstColumn(cols, "Employee", "WorkerUID", "Worker_UID", "Worker");
             if (fedCol is null || roleCol is null || workerCol is null) return true;
 
             using (var del = conn.CreateCommand())
@@ -1047,7 +1047,7 @@ public static class OfficeCreativeService
             var fed = FirstInt(row, "FedUID", "CompanyUID", "Fed_UID", "Company_UID");
             if (fed > 0 && fed != companyUid) continue;
             var role = Text(row, "RoleKey", "Role", "Position");
-            var uid = FirstInt(row, "WorkerUID", "Worker_UID", "Worker");
+            var uid = FirstInt(row, "Employee", "WorkerUID", "Worker_UID", "Worker");
             if (string.IsNullOrWhiteSpace(role) || uid <= 0) continue;
 
             if (!map.TryGetValue(role, out var list))
@@ -1081,7 +1081,7 @@ public static class OfficeCreativeService
         foreach (var c in contracts)
         {
             var contractUid = FirstInt(c, "UID", "ContractUID", "ID");
-            var workerUid = FirstInt(c, "WorkerUID", "Worker_UID", "Worker");
+            var workerUid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
             if (workerUid <= 0) continue;
             workers.TryGetValue(workerUid, out var w);
             var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
@@ -1319,7 +1319,7 @@ public static class OfficeCreativeService
 
         foreach (var c in contracts)
         {
-            var uid = FirstInt(c, "WorkerUID", "Worker_UID", "Worker");
+            var uid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
             if (uid <= 0 || !seen.Add(uid)) continue;
             workers.TryGetValue(uid, out var w);
 
@@ -1371,7 +1371,7 @@ public static class OfficeCreativeService
 
         foreach (var row in ReadTable(conn, table))
         {
-            var uid = FirstInt(row, "UID", "FedUID", "CompanyUID", "ID");
+            var uid = FirstInt(row, "FedUID", "UID", "CompanyUID", "ID");
             if (uid != companyUid) continue;
 
             var name = Text(row, "Name", "FedName", "CompanyName") is { Length: > 0 } n ? n : "Company";
@@ -1379,6 +1379,18 @@ public static class OfficeCreativeService
             var owner = FirstInt(row, "Owner", "OwnerUID");
             var figurehead = FirstInt(row, "Figurehead", "FigureheadUID", "Figurehead_UID");
             var ce = FirstInt(row, "CreativeEnergy", "Creative_Energy", "StoredCE");
+            var powerTable = FirstTable(tables, "tblCompanyPower");
+            if (powerTable is not null)
+            {
+                var power = ReadTable(conn, powerTable).FirstOrDefault(r => FirstInt(r, "FedUID") == uid);
+                if (power is not null)
+                {
+                    headBooker = FirstInt(power, "HeadBooker");
+                    owner = FirstInt(power, "Owner");
+                    var storedFigurehead = FirstInt(power, "Figurehead");
+                    if (storedFigurehead > 0) figurehead = storedFigurehead;
+                }
+            }
             return new CompanyMeta(uid, name, headBooker, owner, figurehead, ce);
         }
 
@@ -1387,12 +1399,15 @@ public static class OfficeCreativeService
 
     private static DateTime ResolveGameDate(OleDbConnection conn, HashSet<string> tables)
     {
-        var table = FirstTable(tables, "tblInfo", "tblSaveInfo", "tblInfo", "tblWorld");
+        var table = FirstTable(tables, "tblInfo", "tblDatabaseInfo", "tblDatabaseDetails", "tblSaveInfo", "tblWorld");
         if (table is not null)
         {
             var first = ReadTable(conn, table).FirstOrDefault();
-            var dt = Date(first, "CurrentDate", "GameDate", "Date", "StartDate");
+            var dt = Date(first, "CurrentGameDate", "GameStartDate", "CurrentDate", "GameDate", "Date", "StartDate");
             if (dt.HasValue) return dt.Value;
+            var month = FirstInt(first, "GameStartMonth");
+            var year = FirstInt(first, "GameStartYear");
+            if (month is >= 1 and <= 12 && year is >= 1900 and <= 2500) return new DateTime(year, month, 1);
         }
         return new DateTime(2026, 1, 1);
     }
@@ -1405,7 +1420,7 @@ public static class OfficeCreativeService
 
         foreach (var row in ReadTable(conn, table))
         {
-            var uid = FirstInt(row, "UID", "WorkerUID", "ID");
+            var uid = FirstInt(row, "WorkerUID", "UID", "ID");
             if (uid > 0 && !dict.ContainsKey(uid))
                 dict[uid] = row;
         }
@@ -1419,7 +1434,7 @@ public static class OfficeCreativeService
         if (table is null) return [];
 
         return ReadTable(conn, table)
-            .Where(r => FirstInt(r, "FedUID", "CompanyUID", "Fed_UID", "Company_UID", "PromotionUID") == companyUid)
+            .Where(r => FirstInt(r, "Employer", "FedUID", "CompanyUID", "Fed_UID", "Company_UID", "PromotionUID") == companyUid)
             .ToList();
     }
 
