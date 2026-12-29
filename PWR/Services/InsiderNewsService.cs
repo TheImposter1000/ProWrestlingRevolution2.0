@@ -94,12 +94,14 @@ public static partial class InsiderNewsService
         var info = Read("tblDatabaseInfo").FirstOrDefault()
             ?? Read("tblInfo").FirstOrDefault()
             ?? Read("tblDatabaseDetails").FirstOrDefault();
-        DateTime? startDate = Date(gameInfo, "GameStartDate") ?? Date(info, "GameStartDate");
-        if (startDate is null)
+        DateTime? startDate = Date(gameInfo, "GameStartDate");
+        foreach (var metadata in new[] { info, gameInfo, Read("tblDatabaseDetails").FirstOrDefault() })
         {
-            var month = Int(info, "GameStartMonth");
-            var year = Int(info, "GameStartYear");
-            if (month is >= 1 and <= 12 && year is >= 1900 and <= 2500)
+            if (startDate.HasValue) break;
+            startDate = Date(metadata, "GameStartDate");
+            var month = Int(metadata, "GameStartMonth");
+            var year = Int(metadata, "GameStartYear");
+            if (startDate is null && month is >= 1 and <= 12 && year is >= 1900 and <= 2500)
                 startDate = new DateTime(year.Value, month.Value, 1);
         }
         DateTime? date = Date(gameInfo, "CurrentGameDate") ?? startDate;
