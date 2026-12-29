@@ -665,6 +665,9 @@ public class OfficeAwardsViewModel : ViewModelBase
             : $"{CompanyName} — End of Year Awards ({SelectedYear.Year})";
 
     public IReadOnlyList<OfficeAwardRow> Rows => SelectedYear?.Rows ?? [];
+    public IReadOnlyList<OfficeAwardRow> CurrentRows => Rows;
+    public bool CanPreviousYear => CanGoPrevious;
+    public bool CanNextYear => CanGoNext;
     public bool CanGoPrevious => _selectedIndex < _snapshot.Years.Count - 1;
     public bool CanGoNext => _selectedIndex > 0;
 
@@ -702,6 +705,9 @@ public class OfficeAwardsViewModel : ViewModelBase
         OnPropertyChanged(nameof(SelectedYear));
         OnPropertyChanged(nameof(HeaderTitle));
         OnPropertyChanged(nameof(Rows));
+        OnPropertyChanged(nameof(CurrentRows));
+        OnPropertyChanged(nameof(CanPreviousYear));
+        OnPropertyChanged(nameof(CanNextYear));
         OnPropertyChanged(nameof(CanGoPrevious));
         OnPropertyChanged(nameof(CanGoNext));
     }
@@ -1258,13 +1264,23 @@ public class OfficeStablesViewModel : ViewModelBase
     public OfficeStableItem? SelectedStable
     {
         get => _selectedStable;
-        set => Set(ref _selectedStable, value);
+        set { if (Set(ref _selectedStable, value)) { OnPropertyChanged(nameof(HasSelectedStable)); OnPropertyChanged(nameof(ToggleActiveLabel)); } }
     }
 
+    public bool IsAddModalOpen => IsCreateOpen;
+    public ICommand OpenAddModalCommand => OpenCreateCommand;
+    public ICommand CancelAddModalCommand => CancelCreateCommand;
+    public ICommand ToggleActiveCommand => ToggleStableActiveCommand;
+    public bool HasSelectedStable => SelectedStable is not null;
+    public string ToggleActiveLabel => SelectedStable?.IsActive == true ? "DEACTIVATE STABLE" : "ACTIVATE STABLE";
+    private string _searchText = "";
+    public string SearchText { get => _searchText; set { if (Set(ref _searchText, value ?? "")) OnPropertyChanged(nameof(FilteredStables)); } }
+    public IReadOnlyList<OfficeStableItem> FilteredStables => Stables.Where(x => x.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)).ToArray();
+    public IReadOnlyList<OfficeWorkerOption> RosterWorkers => EligibleWorkers;
     public bool IsCreateOpen
     {
         get => _isCreateOpen;
-        private set => Set(ref _isCreateOpen, value);
+        private set { if (Set(ref _isCreateOpen, value)) OnPropertyChanged(nameof(IsAddModalOpen)); }
     }
 
     public string NewStableName
@@ -1352,6 +1368,8 @@ public class OfficeStablesViewModel : ViewModelBase
     {
         _snapshot = OfficeCreativeService.LoadStables(_databasePath, _companyUid, _pictureFolder);
         OnPropertyChanged(nameof(Stables));
+        OnPropertyChanged(nameof(FilteredStables));
+        OnPropertyChanged(nameof(RosterWorkers));
         SelectedStable = _snapshot.Stables.FirstOrDefault();
     }
 }
