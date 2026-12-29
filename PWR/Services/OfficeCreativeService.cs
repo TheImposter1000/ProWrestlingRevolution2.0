@@ -1387,7 +1387,7 @@ public static class OfficeCreativeService
 
     private static DateTime ResolveGameDate(OleDbConnection conn, HashSet<string> tables)
     {
-        var table = FirstTable(tables, "tblGameInfo", "tblSaveInfo", "tblInfo", "tblWorld");
+        var table = FirstTable(tables, "tblInfo", "tblSaveInfo", "tblInfo", "tblWorld");
         if (table is not null)
         {
             var first = ReadTable(conn, table).FirstOrDefault();

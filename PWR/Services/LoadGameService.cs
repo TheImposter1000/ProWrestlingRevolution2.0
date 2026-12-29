@@ -207,10 +207,10 @@ public static class LoadGameService
 
             // A saved game is authoritative: report its actual current date and player,
             // never a fixed afternoon phase or a fabricated single-player assignment.
-            if (schema.ContainsKey("tblGameInfo"))
+            if (schema.ContainsKey("tblInfo"))
             {
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT TOP 1 * FROM [tblGameInfo]";
+                cmd.CommandText = "SELECT TOP 1 * FROM [tblInfo]";
                 using var r = cmd.ExecuteReader();
                 if (r.Read())
                 {

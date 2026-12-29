@@ -213,18 +213,18 @@ public static class NewGameService
         using var tx = conn.BeginTransaction();
         try
         {
-            using (var count = new OleDbCommand("SELECT COUNT(*) FROM [tblGameInfo]", conn, tx))
+            using (var count = new OleDbCommand("SELECT COUNT(*) FROM [tblInfo]", conn, tx))
             {
                 var rows = Convert.ToInt32(count.ExecuteScalar(), CultureInfo.InvariantCulture);
                 if (rows > 1)
-                    throw new InvalidOperationException("tblGameInfo must contain at most one row.");
+                    throw new InvalidOperationException("tblInfo must contain at most one row.");
                 using var cmd = new OleDbCommand(rows == 0
-                    ? "INSERT INTO [tblGameInfo] ([GameStartDate], [CurrentGameDate]) VALUES (?, ?)"
-                    : "UPDATE [tblGameInfo] SET [GameStartDate] = ?, [CurrentGameDate] = ?", conn, tx);
+                    ? "INSERT INTO [tblInfo] ([GameStartDate], [CurrentGameDate]) VALUES (?, ?)"
+                    : "UPDATE [tblInfo] SET [GameStartDate] = ?, [CurrentGameDate] = ?", conn, tx);
                 cmd.Parameters.Add("?", OleDbType.Date).Value = date;
                 cmd.Parameters.Add("?", OleDbType.Date).Value = date;
                 if (cmd.ExecuteNonQuery() != 1)
-                    throw new InvalidOperationException("Could not initialize tblGameInfo.");
+                    throw new InvalidOperationException("Could not initialize tblInfo.");
             }
 
             Type flagType;

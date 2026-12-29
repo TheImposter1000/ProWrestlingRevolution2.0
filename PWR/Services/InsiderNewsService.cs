@@ -89,7 +89,7 @@ public static partial class InsiderNewsService
 
         // CurrentGameDate is a date, not a logical phase ordinal. GamePhase mapping
         // remains subject to PWR-GA-01; never guess whether the save is AM or PM.
-        var gameInfo = Read("tblGameInfo").FirstOrDefault();
+        var gameInfo = Read("tblInfo").FirstOrDefault();
         // These are the supported metadata tables used by the existing Database Details editor.
         var info = Read("tblDatabaseInfo").FirstOrDefault()
             ?? Read("tblInfo").FirstOrDefault()
