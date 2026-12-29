@@ -73,7 +73,7 @@
         <!-- Top Title Bar -->
         <TextBlock Canvas.Left="24" Canvas.Top="12" Text="BRAND SPLIT" FontSize="15" FontWeight="Bold" Foreground="#F2F2F3"/>
         <Button Canvas.Left="1630" Canvas.Top="8" Width="32" Height="30" Background="Transparent" BorderThickness="0"
-                Cursor="Hand" Command="{Binding CloseCommand}" ToolTip="Close Brand Split"/>
+                Cursor="Hand" Command="{Binding CloseCommand}" ToolTip="Close Brands"/>
 
         <!-- Left Sidebar Controls -->
         <Button Canvas.Left="28" Canvas.Top="62" Width="300" Height="42" Content="{Binding ActiveButtonText}"
@@ -295,7 +295,7 @@
                     <ColumnDefinition Width="120"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="Brand Split:" Foreground="#E8E8EC" FontSize="12" FontWeight="Bold"/>
+                <TextBlock Grid.Column="0" Text="Brands:" Foreground="#E8E8EC" FontSize="12" FontWeight="Bold"/>
                 <TextBlock Grid.Column="1" Text="{Binding SplitStatusText}" Foreground="#C8CAD2" FontSize="12"/>
             </Grid>
         </StackPanel>
