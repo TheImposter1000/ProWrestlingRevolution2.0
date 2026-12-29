@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using PWR.Services;
+using PWR.Views;
 
 namespace PWR.ViewModels;
 
@@ -15,6 +16,12 @@ public sealed class ParameterRelayCommand<T>(Action<T?> execute, Func<T?, bool>?
     public bool CanExecute(object? parameter) => canExecute?.Invoke(parameter is T value ? value : default) ?? true;
     public void Execute(object? parameter) => execute(parameter is T value ? value : default);
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+}
+
+internal static class OfficeBindingCommands
+{
+    // A binding exists, but the approved runtime action is not available.
+    public static ICommand Unavailable { get; } = new ParameterRelayCommand<object>(_ => { }, _ => false);
 }
 
 // =============================================================================
@@ -105,6 +112,8 @@ public class OfficeBookingTeamViewModel : ViewModelBase
     public ICommand AddAssistantCommand { get; }
     public ICommand RemoveAssistantCommand { get; }
     public ICommand SaveAlterTeamCommand { get; }
+    public ICommand StoredIdeasCommand => OfficeBindingCommands.Unavailable;
+    public ICommand SpendEnergyCommand => OfficeBindingCommands.Unavailable;
 
     public OfficeBookingTeamViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
     {
@@ -265,6 +274,14 @@ public class OfficeBookingTeamDesignData
 
     public string CreativeEnergyText =>
         "You currently have 120 stored Creative Energy (CE). Based on your current team, you can expect to be generating approximately 42 CE per meeting.";
+    public ICommand? AlterTeamCommand => null;
+    public ICommand? CancelAlterTeamCommand => null;
+    public ICommand? CloseCommand => null;
+    public ICommand? SearchCandidateCommand => null;
+    public ICommand? SpendEnergyCommand => null;
+    public ICommand? StoredIdeasCommand => null;
+    public ICommand? ToggleCandidateTeamCommand => null;
+
 }
 
 // =============================================================================
@@ -289,6 +306,23 @@ public class OfficeCreativeViewModel : ViewModelBase
     public IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline => _snapshot.TimeDecline;
     public IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems => _snapshot.HiddenGems;
 
+    public sealed record CreativeCategory(string Label, IReadOnlyList<CreativeMeetingWorkerItem> Workers);
+    public sealed record CreativeEntry(int Rank, string Name, string Blurb, ImageSource? Portrait);
+    public IReadOnlyList<CreativeCategory> Categories { get; }
+    private CreativeCategory? _selectedCategory;
+    public CreativeCategory? SelectedCategory
+    {
+        get => _selectedCategory;
+        set
+        {
+            if (!Set(ref _selectedCategory, value)) return;
+            OnPropertyChanged(nameof(Entries));
+            OnPropertyChanged(nameof(CategoryDescription));
+        }
+    }
+    public string CategoryDescription => ""; // No approved category description supplied by the existing service.
+    public IReadOnlyList<CreativeEntry> Entries => SelectedCategory?.Workers.Select((w, i) =>
+        new CreativeEntry(i + 1, w.Name, w.Subtitle + (string.IsNullOrWhiteSpace(w.MetricLabel) ? "" : " • " + w.MetricLabel), w.Portrait)).ToArray() ?? [];
     public ICommand CloseCommand { get; }
 
     public OfficeCreativeViewModel(string? databasePath, int companyUid, Action close)
@@ -314,6 +348,18 @@ public class OfficeCreativeViewModel : ViewModelBase
         CompanyName = !string.IsNullOrWhiteSpace(companyName) ? companyName : _snapshot.CompanyName;
         CompanyInitials = companyInitials ?? string.Empty;
         CompanyLogo = companyLogo;
+        Categories =
+        [
+            new("Franchise Players", FranchisePlayers),
+            new("Next Big Things", NextBigThings),
+            new("Hot Prospects", HotProspects),
+            new("Talk the Talk", TalkTheTalk),
+            new("Show Stoppers", ShowStoppers),
+            new("Ring Generals", RingGenerals),
+            new("Time Decline", TimeDecline),
+            new("Hidden Gems", HiddenGems)
+        ];
+        _selectedCategory = Categories.FirstOrDefault();
         CloseCommand = new RelayCommand(close);
     }
 }
@@ -333,6 +379,21 @@ public class OfficeCreativeDesignData
     public IReadOnlyList<CreativeMeetingWorkerItem> RingGenerals { get; } = [new(6, "Alaric Steele", "Psy 94 • Bas 91", "PSY 94", null)];
     public IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline { get; } = [new(7, "Graham Whitaker", "46 yrs • Veteran", "AGE 46", null)];
     public IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems { get; } = [new(8, "Caleb Hale", "Pop 49 • Underpushed", "PSY 83", null)];
+    public IReadOnlyList<OfficeCreativeViewModel.CreativeCategory> Categories =>
+    [
+        new("Franchise Players", FranchisePlayers), new("Next Big Things", NextBigThings),
+        new("Hot Prospects", HotProspects), new("Talk the Talk", TalkTheTalk),
+        new("Show Stoppers", ShowStoppers), new("Ring Generals", RingGenerals),
+        new("Time Decline", TimeDecline), new("Hidden Gems", HiddenGems)
+    ];
+    public OfficeCreativeViewModel.CreativeCategory? SelectedCategory { get; set; }
+    public OfficeCreativeDesignData() => SelectedCategory = Categories[0];
+    public string CategoryDescription => "";
+    public IReadOnlyList<OfficeCreativeViewModel.CreativeEntry> Entries => SelectedCategory?.Workers
+        .Select((w, i) => new OfficeCreativeViewModel.CreativeEntry(i + 1, w.Name, w.Subtitle, w.Portrait)).ToArray() ?? [];
+
+    public ICommand? CloseCommand => null;
+
 }
 
 // =============================================================================
@@ -379,8 +440,9 @@ public class OfficeBrandSplitViewModel : ViewModelBase
     public string SelectedWorkerSubtitle => SelectedWorker is null ? "" : $"{SelectedWorker.Perception} • {SelectedWorker.Alignment} • {SelectedWorker.BrandName}";
     public string[] UnassignedFilters => ["All Unassigned Workers"];
     public string UnassignedFilter { get; set; } = "All Unassigned Workers";
-    public string[] RoleFilters => ["All Roster Roles"];
-    public string RoleFilter { get; set; } = "All Roster Roles";
+    public string[] RoleFilters => new[] { "All Roster Roles" }.Concat(Workers.Select(w => w.Role).Where(r => r.Length > 0).Distinct().OrderBy(r => r)).ToArray();
+    private string _roleFilter = "All Roster Roles";
+    public string RoleFilter { get => _roleFilter; set { if (Set(ref _roleFilter, value)) { OnPropertyChanged(nameof(AssignedWorkers)); OnPropertyChanged(nameof(AssignedPanelHeading)); } } }
     public string[] SortModes => ["Perception", "Name"];
     private string _sortMode = "Perception";
     public string SortMode { get => _sortMode; set { if (Set(ref _sortMode, value)) NotifyBrandBindings(); } }
@@ -388,9 +450,13 @@ public class OfficeBrandSplitViewModel : ViewModelBase
     public ICommand AssignToBrandCommand { get; }
     public ICommand RemoveFromBrandCommand { get; }
     public ICommand RefreshCommand { get; }
+    public ICommand ToggleActiveCommand => OfficeBindingCommands.Unavailable;
+    public ICommand RunDraftCommand => OfficeBindingCommands.Unavailable;
+    public ICommand AutoAssignCommand => OfficeBindingCommands.Unavailable;
+    public ICommand ClearAllCommand { get; }
     private void NotifyBrandBindings()
     {
-        foreach (var name in new[] { nameof(BrandButtons), nameof(ActiveButtonText), nameof(IsBrandSplitActive), nameof(SplitStatusText), nameof(ActiveBrandsHeading), nameof(UnassignedCount), nameof(UnassignedButtonText), nameof(UnassignedPanelHeading), nameof(UnassignedWorkers), nameof(SelectedBrandHeader), nameof(AssignedPanelHeading), nameof(AssignedWorkers), nameof(HasSelectedWorker), nameof(SelectedWorkerName), nameof(SelectedWorkerSubtitle) })
+        foreach (var name in new[] { nameof(BrandButtons), nameof(RoleFilters), nameof(ActiveButtonText), nameof(IsBrandSplitActive), nameof(SplitStatusText), nameof(ActiveBrandsHeading), nameof(UnassignedCount), nameof(UnassignedButtonText), nameof(UnassignedPanelHeading), nameof(UnassignedWorkers), nameof(SelectedBrandHeader), nameof(AssignedPanelHeading), nameof(AssignedWorkers), nameof(HasSelectedWorker), nameof(SelectedWorkerName), nameof(SelectedWorkerSubtitle) })
             OnPropertyChanged(name);
     }
 
@@ -407,7 +473,14 @@ public class OfficeBrandSplitViewModel : ViewModelBase
     public BrandRosterWorker? SelectedWorker
     {
         get => _selectedWorker;
-        set { if (Set(ref _selectedWorker, value)) NotifyBrandBindings(); }
+        set
+        {
+            if (value is null && _selectedWorker is not null) return;
+            if (!Set(ref _selectedWorker, value)) return;
+            OnPropertyChanged(nameof(HasSelectedWorker));
+            OnPropertyChanged(nameof(SelectedWorkerName));
+            OnPropertyChanged(nameof(SelectedWorkerSubtitle));
+        }
     }
 
     public string NewBrandName
@@ -425,7 +498,7 @@ public class OfficeBrandSplitViewModel : ViewModelBase
     public IReadOnlyList<BrandRosterWorker> FilteredWorkers =>
         SelectedBrand is null
             ? _snapshot.Workers
-            : _snapshot.Workers.Where(w => w.BrandSlot == SelectedBrand.SlotIndex).ToList();
+            : _snapshot.Workers.Where(w => w.BrandSlot == SelectedBrand.SlotIndex && (RoleFilter == "All Roster Roles" || w.Role == RoleFilter)).ToList();
 
     private bool _isBrandDialogOpen;
     private bool _editingBrand;
@@ -467,6 +540,10 @@ public class OfficeBrandSplitViewModel : ViewModelBase
         AssignToBrandCommand = new ParameterRelayCommand<BrandButton>(b => { if (b is not null) AssignWorkerToBrand(b.Brand); });
         RemoveFromBrandCommand = new RelayCommand(() => AssignWorkerToBrand(null));
         RefreshCommand = new RelayCommand(Reload);
+        ClearAllCommand = new RelayCommand(() =>
+        {
+            if (OfficeCreativeService.ClearContractBrands(_databasePath, _companyUid)) Reload();
+        });
         OpenCreateBrandCommand = new RelayCommand(() => OpenBrandDialog(false));
         OpenModifyBrandCommand = new RelayCommand(() => OpenBrandDialog(true));
         CancelBrandDialogCommand = new RelayCommand(() => IsBrandDialogOpen = false);
@@ -538,13 +615,19 @@ public class OfficeBrandSplitViewModel : ViewModelBase
     private void Reload()
     {
         _snapshot = OfficeCreativeService.LoadBrandSplit(_databasePath, _companyUid, _pictureFolder);
-        _selectedBrand = Brands.FirstOrDefault(b => b.BrandUid == _selectedBrand?.BrandUid) ?? Brands.FirstOrDefault();
-        _selectedWorker = Workers.FirstOrDefault(w => w.ContractUid == _selectedWorker?.ContractUid);
-        OnPropertyChanged(nameof(SelectedBrand));
-        OnPropertyChanged(nameof(SelectedWorker));
+        var brandUid = _selectedBrand?.BrandUid;
+        var workerUid = _selectedWorker?.ContractUid;
+        _selectedBrand = Brands.FirstOrDefault(b => b.BrandUid == brandUid) ?? Brands.FirstOrDefault();
         OnPropertyChanged(nameof(Brands));
         OnPropertyChanged(nameof(Workers));
+        OnPropertyChanged(nameof(SelectedBrand));
         OnPropertyChanged(nameof(FilteredWorkers));
+        NotifyBrandBindings();
+        _selectedWorker = Workers.FirstOrDefault(w => w.ContractUid == workerUid);
+        OnPropertyChanged(nameof(SelectedWorker));
+        OnPropertyChanged(nameof(HasSelectedWorker));
+        OnPropertyChanged(nameof(SelectedWorkerName));
+        OnPropertyChanged(nameof(SelectedWorkerSubtitle));
     }
 }
 
@@ -560,6 +643,48 @@ public class OfficeBrandSplitDesignData
         new(2, 2, "Travis Hayes", 2, "Gold Brand", "Heel", "a star", 76, null)
     ];
     public string StatusMessage => "Select a worker to move between brands.";
+    public IReadOnlyList<OfficeBrandSplitViewModel.BrandButton> BrandButtons => Brands
+        .Select((b,i) => new OfficeBrandSplitViewModel.BrandButton(b, i == 0, FilteredWorkers.Count(w => w.BrandSlot == b.SlotIndex && w.IsMajorStar))).ToArray();
+    public bool IsBrandSplitActive => Brands.Count > 0;
+    public string ActiveButtonText => "BRAND SPLIT: ACTIVE";
+    public string SplitStatusText => "Active";
+    public string ActiveBrandsHeading => $"ACTIVE BRANDS ({Brands.Count})";
+    public IReadOnlyList<BrandRosterWorker> UnassignedWorkers => FilteredWorkers.Where(w => w.BrandSlot == 0).ToArray();
+    public int UnassignedCount => UnassignedWorkers.Count;
+    public string UnassignedButtonText => $"UNASSIGNED ROSTER ({UnassignedCount})";
+    public string UnassignedPanelHeading => $"UNASSIGNED WORKERS ({UnassignedCount})";
+    public string SelectedBrandHeader => Brands[0].Name + " — ASSIGNED ROSTER";
+    public IReadOnlyList<BrandRosterWorker> AssignedWorkers => FilteredWorkers.Where(w => w.BrandSlot == Brands[0].SlotIndex).ToArray();
+    public string AssignedPanelHeading => $"ASSIGNED TO {Brands[0].Name} ({AssignedWorkers.Count})";
+    public BrandRosterWorker? SelectedWorker { get; set; }
+    public bool HasSelectedWorker => SelectedWorker is not null;
+    public string SelectedWorkerName => SelectedWorker?.Name ?? "";
+    public string SelectedWorkerSubtitle => SelectedWorker?.Perception ?? "";
+    public string[] UnassignedFilters => ["All Unassigned Workers"];
+    public string UnassignedFilter { get; set; } = "All Unassigned Workers";
+    public string[] RoleFilters => ["All Roster Roles"];
+    public string RoleFilter { get; set; } = "All Roster Roles";
+    public string[] SortModes => ["Perception", "Name"];
+    public string SortMode { get; set; } = "Perception";
+    public bool IsBrandDialogOpen => false;
+    public string BrandDialogTitle => "";
+    public string BrandDialogName { get; set; } = "";
+
+    public ICommand? AssignToBrandCommand => null;
+    public ICommand? AutoAssignCommand => null;
+    public ICommand? CancelBrandDialogCommand => null;
+    public ICommand? ClearAllCommand => null;
+    public ICommand? CloseCommand => null;
+    public ICommand? DeleteBrandCommand => null;
+    public ICommand? OpenCreateBrandCommand => null;
+    public ICommand? OpenModifyBrandCommand => null;
+    public ICommand? RefreshCommand => null;
+    public ICommand? RemoveFromBrandCommand => null;
+    public ICommand? RunDraftCommand => null;
+    public ICommand? SaveBrandDialogCommand => null;
+    public ICommand? SelectBrandCommand => null;
+    public ICommand? ToggleActiveCommand => null;
+
 }
 
 // =============================================================================
@@ -598,7 +723,10 @@ public class OfficeChemistryViewModel : ViewModelBase
         set
         {
             if (Set(ref _selectedCategory, value))
+            {
+                OnPropertyChanged(nameof(SelectedType));
                 Refresh();
+            }
         }
     }
 
@@ -653,6 +781,23 @@ public class OfficeChemistryDesignData
         new(1, "Alaric Steele", 2, "Caleb Hale", "Opponents", "Great Chemistry", true),
         new(3, "Brock Larkin", 4, "Nolan Briggs", "Tag Team", "Excellent Experience", true)
     ];
+    public IReadOnlyList<OfficeChemistryViewModel.ChemistryTab> Tabs => Categories.Select(c => new OfficeChemistryViewModel.ChemistryTab(c,c)).ToArray();
+    public string SelectedType { get; set; } = "All";
+    public string[] QualityOptions => ["All"];
+    public string[] WorkerOptions => ["All"];
+    public string[] SortOptions => ["Participants"];
+    public string SelectedQuality { get; set; } = "All";
+    public string SelectedWorker { get; set; } = "All";
+    public string SelectedSort { get; set; } = "Participants";
+    public string SearchText { get; set; } = "";
+    public ChemistryEntry? SelectedEntry { get; set; }
+    public bool HasNoEntries => FilteredEntries.Count == 0;
+    public string TableHeader => $"ROSTER CHEMISTRY ({FilteredEntries.Count})";
+
+    public ICommand? CloseCommand => null;
+    public ICommand? ResetCommand => null;
+    public ICommand? SearchCommand => null;
+
 }
 
 // =============================================================================
@@ -753,6 +898,13 @@ public class OfficeAwardsDesignData
     public IReadOnlyList<OfficeAwardRow> Rows => SelectedYear.Rows;
     public bool CanGoPrevious => false;
     public bool CanGoNext => false;
+    public bool CanPreviousYear => CanGoPrevious;
+    public bool CanNextYear => CanGoNext;
+    public IReadOnlyList<OfficeAwardRow> CurrentRows => Rows;
+    public ICommand? CloseCommand => null;
+    public ICommand? NextYearCommand => null;
+    public ICommand? PreviousYearCommand => null;
+
 }
 
 // =============================================================================
@@ -765,8 +917,7 @@ public class OfficeFigureheadViewModel : ViewModelBase
     private readonly string? _pictureFolder;
     private OfficeFigureheadSnapshot _snapshot;
     private OfficeWorkerOption? _selectedCandidate;
-    private string _statusMessage = string.Empty;
-
+    private bool _showHeir;
     public ImageSource? BackgroundImage => SkinAssets.OfficeFigureheadBackground;
     public string CompanyName => _snapshot.CompanyName;
     public string FigureheadName => _snapshot.FigureheadName;
@@ -776,62 +927,83 @@ public class OfficeFigureheadViewModel : ViewModelBase
     public string MerchandiseLine => _snapshot.MerchandiseLine;
     public string MoraleLine => _snapshot.MoraleLine;
     public IReadOnlyList<OfficeWorkerOption> Candidates => _snapshot.Candidates;
-
+    public bool IsFigureheadView => !_showHeir;
+    public bool IsHeirView => _showHeir;
+    private string RoleName => _showHeir ? "Heir" : "Figurehead";
+    private int? ActiveUid => _showHeir ? _snapshot.HeirUid : _snapshot.FigureheadUid;
+    public bool HasActiveAssignment => ActiveUid is > 0;
+    public string ActiveName => _showHeir ? _snapshot.HeirName : _snapshot.FigureheadName;
+    public ImageSource? ActivePortrait => _showHeir ? _snapshot.HeirPortrait : _snapshot.FigureheadPortrait;
+    public string IntroParagraph => $"{CompanyName} {RoleName}";
+    public string CurrentStatusParagraph => HasActiveAssignment ? ActiveName : "";
+    public string RemoveButtonLabel => $"REMOVE {RoleName.ToUpperInvariant()}";
+    public string ReplaceButtonLabel => $"ASSIGN {RoleName.ToUpperInvariant()}";
+    public string PotentialBanner => $"POTENTIAL {RoleName.ToUpperInvariant()}";
+    public string EvaluationHeading => SelectedCandidate?.Name ?? "";
+    public string EvaluationSummary => SelectedCandidate?.FanPerceptionText ?? "";
+    public IReadOnlyList<BookingTeamDynamic> EvaluationLines => [];
     public OfficeWorkerOption? SelectedCandidate
     {
         get => _selectedCandidate;
-        set => Set(ref _selectedCandidate, value);
-    }
-
-    public string StatusMessage
-    {
-        get => _statusMessage;
-        private set => Set(ref _statusMessage, value);
+        set
+        {
+            if (!Set(ref _selectedCandidate, value)) return;
+            OnPropertyChanged(nameof(EvaluationHeading));
+            OnPropertyChanged(nameof(EvaluationSummary));
+            OnPropertyChanged(nameof(EvaluationLines));
+        }
     }
 
     public ICommand CloseCommand { get; }
     public ICommand AssignFigureheadCommand { get; }
     public ICommand ClearFigureheadCommand { get; }
-
+    public ICommand ShowFigureheadViewCommand { get; }
+    public ICommand ShowHeirViewCommand { get; }
+    public ICommand RemoveCommand => ClearFigureheadCommand;
+    public ICommand ReplaceCommand => AssignFigureheadCommand;
     public OfficeFigureheadViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
     {
         _databasePath = databasePath;
         _companyUid = companyUid;
         _pictureFolder = pictureFolder;
         _snapshot = OfficeCreativeService.LoadFigurehead(databasePath, companyUid, pictureFolder);
-        _selectedCandidate = _snapshot.Candidates.FirstOrDefault(c => c.WorkerUid == _snapshot.FigureheadUid)
-                             ?? _snapshot.Candidates.FirstOrDefault();
-
+        _selectedCandidate = Candidates.FirstOrDefault(c => c.WorkerUid == ActiveUid) ?? Candidates.FirstOrDefault();
         CloseCommand = new RelayCommand(close);
-        AssignFigureheadCommand = new RelayCommand(AssignFigurehead);
-        ClearFigureheadCommand = new RelayCommand(ClearFigurehead);
+        AssignFigureheadCommand = new RelayCommand(() =>
+        {
+            if (SelectedCandidate is not null && OfficeCreativeService.SaveFigurehead(_databasePath, _companyUid, SelectedCandidate.WorkerUid, _showHeir))
+                Reload();
+        });
+        ClearFigureheadCommand = new RelayCommand(() =>
+        {
+            if (HasActiveAssignment && OfficeCreativeService.SaveFigurehead(_databasePath, _companyUid, null, _showHeir))
+                Reload();
+        });
+        ShowFigureheadViewCommand = new RelayCommand(() => SelectView(false));
+        ShowHeirViewCommand = new RelayCommand(() => SelectView(true));
     }
 
-    private void AssignFigurehead()
+    private void SelectView(bool heir)
     {
-        if (SelectedCandidate is null) return;
-        OfficeCreativeService.SaveFigurehead(_databasePath, _companyUid, SelectedCandidate.WorkerUid);
-        StatusMessage = $"{SelectedCandidate.Name} appointed as company figurehead.";
-        Reload();
+        _showHeir = heir;
+        RaiseBindings();
+        SelectedCandidate = Candidates.FirstOrDefault(c => c.WorkerUid == ActiveUid) ?? Candidates.FirstOrDefault();
     }
-
-    private void ClearFigurehead()
-    {
-        OfficeCreativeService.SaveFigurehead(_databasePath, _companyUid, null);
-        StatusMessage = "Company figurehead removed.";
-        Reload();
-    }
-
     private void Reload()
     {
+        var selectedUid = SelectedCandidate?.WorkerUid;
         _snapshot = OfficeCreativeService.LoadFigurehead(_databasePath, _companyUid, _pictureFolder);
-        OnPropertyChanged(nameof(FigureheadName));
-        OnPropertyChanged(nameof(FigureheadPortrait));
-        OnPropertyChanged(nameof(SummaryText));
-        OnPropertyChanged(nameof(PopularityLine));
-        OnPropertyChanged(nameof(MerchandiseLine));
-        OnPropertyChanged(nameof(MoraleLine));
-        OnPropertyChanged(nameof(Candidates));
+        RaiseBindings();
+        SelectedCandidate = Candidates.FirstOrDefault(c => c.WorkerUid == selectedUid) ?? Candidates.FirstOrDefault();
+    }
+    private void RaiseBindings()
+    {
+        foreach (var property in new[] { nameof(FigureheadName), nameof(FigureheadPortrait), nameof(SummaryText),
+            nameof(PopularityLine), nameof(MerchandiseLine), nameof(MoraleLine), nameof(Candidates),
+            nameof(IsFigureheadView), nameof(IsHeirView), nameof(HasActiveAssignment), nameof(ActiveName),
+            nameof(ActivePortrait), nameof(IntroParagraph), nameof(CurrentStatusParagraph), nameof(RemoveButtonLabel),
+            nameof(ReplaceButtonLabel), nameof(PotentialBanner), nameof(EvaluationHeading), nameof(EvaluationSummary), nameof(EvaluationLines) })
+            OnPropertyChanged(property);
     }
 }
 
@@ -848,6 +1020,26 @@ public class OfficeFigureheadDesignData
     public IReadOnlyList<OfficeWorkerOption> Candidates { get; } = [new(1, "Aaron Andrews"), new(2, "Brock Larkin")];
     public OfficeWorkerOption SelectedCandidate => Candidates[0];
     public string StatusMessage => string.Empty;
+    public bool IsFigureheadView => true;
+    public bool IsHeirView => false;
+    public bool HasActiveAssignment => true;
+    public string ActiveName => FigureheadName;
+    public ImageSource? ActivePortrait => FigureheadPortrait;
+    public string IntroParagraph => CompanyName;
+    public string CurrentStatusParagraph => SummaryText;
+    public string RemoveButtonLabel => "REMOVE FIGUREHEAD";
+    public string ReplaceButtonLabel => "ASSIGN FIGUREHEAD";
+    public string PotentialBanner => "POTENTIAL FIGUREHEAD";
+    public string EvaluationHeading => SelectedCandidate.Name;
+    public string EvaluationSummary => "";
+    public IReadOnlyList<BookingTeamDynamic> EvaluationLines => [];
+
+    public ICommand? CloseCommand => null;
+    public ICommand? RemoveCommand => null;
+    public ICommand? ReplaceCommand => null;
+    public ICommand? ShowFigureheadViewCommand => null;
+    public ICommand? ShowHeirViewCommand => null;
+
 }
 
 // =============================================================================
@@ -870,6 +1062,26 @@ public class OfficeInnerCircleViewModel : ViewModelBase
     public ImageSource? SelectionBackgroundImage => SkinAssets.OfficeInnerCircleSelectionBackground;
     public string CompanyName => _snapshot.CompanyName;
     public IReadOnlyList<InnerCircleRoleSlot> Roles => _snapshot.Roles;
+    public ImageSource? CompanyLogo { get; }
+    public string SectionTitle => "INNER CIRCLE";
+    private IReadOnlyList<string> Names(string role) => Roles.FirstOrDefault(r => r.RoleKey == role)?.Members.Select(m => m.Name).ToArray() ?? [];
+    private string NameFor(string role) => string.Join(", ", Names(role));
+    public IReadOnlyList<string> LockerRoomLeaders => Names(nameof(LockerRoomLeaders));
+    public IReadOnlyList<string> ChiefEnforcers => Names(nameof(ChiefEnforcers));
+    public string HeadOfTalentRelations => NameFor(nameof(HeadOfTalentRelations));
+    public string MoraleOfficer => NameFor(nameof(MoraleOfficer));
+    public string SeniorProducer => NameFor(nameof(SeniorProducer));
+    public string SeniorReferee => NameFor(nameof(SeniorReferee));
+    public string HeadMensTrainer => NameFor(nameof(HeadMensTrainer));
+    public string HeadWomensTrainer => NameFor(nameof(HeadWomensTrainer));
+    public string TravelOrganiser => NameFor(nameof(TravelOrganiser));
+    public string Stooge => NameFor(nameof(Stooge));
+    public string HeadOfTalentDevelopment => NameFor(nameof(HeadOfTalentDevelopment));
+    public string EditingRoleTitle => _editingRoleTitle;
+    public IReadOnlyList<OfficeWorkerOption> PickerRoster => FilteredPickerRoster;
+    public ICommand EditRoleCommand { get; }
+    public ICommand ExplainRoleCommand { get; }
+    public ICommand ClearRoleCommand => OfficeBindingCommands.Unavailable;
 
     public bool IsPickerOpen
     {
@@ -951,18 +1163,26 @@ public class OfficeInnerCircleViewModel : ViewModelBase
     public ICommand SearchPickerCommand { get; }
     public ICommand ConfirmAssignCommand { get; }
 
-    public OfficeInnerCircleViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
+    public OfficeInnerCircleViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close, ImageSource? companyLogo = null)
     {
         _databasePath = databasePath;
         _companyUid = companyUid;
         _pictureFolder = pictureFolder;
         _snapshot = OfficeCreativeService.LoadInnerCircle(databasePath, companyUid, pictureFolder);
+        CompanyLogo = companyLogo;
+        EditRoleCommand = new ParameterRelayCommand<string>(key => OpenPicker(Roles.FirstOrDefault(r => r.RoleKey == key)));
+        ExplainRoleCommand = new ParameterRelayCommand<string>(key =>
+        {
+            var role = Roles.FirstOrDefault(r => r.RoleKey == key);
+            if (role is not null && !string.IsNullOrWhiteSpace(role.Description))
+                PwrMessageBox.ShowMessage(role.Description, role.Title);
+        }, key => Roles.Any(r => r.RoleKey == key && !string.IsNullOrWhiteSpace(r.Description)));
 
         CloseCommand = new RelayCommand(close);
         OpenRolePickerCommand = new ParameterRelayCommand<InnerCircleRoleSlot>(OpenPicker);
         CancelPickerCommand = new RelayCommand(() => IsPickerOpen = false);
         SearchPickerCommand = new RelayCommand(RefreshFilteredPickerRoster);
-        ConfirmAssignCommand = new RelayCommand(ToggleAssignSelectedWorker);
+        ConfirmAssignCommand = OfficeBindingCommands.Unavailable;
 
         RefreshFilteredPickerRoster();
     }
@@ -972,6 +1192,7 @@ public class OfficeInnerCircleViewModel : ViewModelBase
         if (slot is null) return;
         _editingRoleKey = slot.RoleKey;
         _editingRoleTitle = slot.Title;
+        OnPropertyChanged(nameof(EditingRoleTitle));
         _editingRoleMaxMembers = Math.Max(1, slot.MaxMembers);
         PickerSearchText = string.Empty;
 
@@ -996,42 +1217,10 @@ public class OfficeInnerCircleViewModel : ViewModelBase
                 .ToList();
 
         OnPropertyChanged(nameof(FilteredPickerRoster));
+        OnPropertyChanged(nameof(PickerRoster));
 
         if (SelectedPickerWorker is null || FilteredPickerRoster.All(w => w.WorkerUid != SelectedPickerWorker.WorkerUid))
             SelectedPickerWorker = FilteredPickerRoster.FirstOrDefault();
-    }
-
-    private void ToggleAssignSelectedWorker()
-    {
-        if (SelectedPickerWorker is null || string.IsNullOrWhiteSpace(_editingRoleKey)) return;
-
-        var selectedUid = SelectedPickerWorker.WorkerUid;
-        var slot = _snapshot.Roles.FirstOrDefault(r => r.RoleKey.Equals(_editingRoleKey, StringComparison.OrdinalIgnoreCase));
-        var currentIds = slot?.Members.Select(m => m.WorkerUid).ToList() ?? [];
-
-        if (currentIds.Contains(selectedUid))
-        {
-            currentIds.Remove(selectedUid);
-        }
-        else if (_editingRoleMaxMembers <= 1)
-        {
-            currentIds = [selectedUid];
-        }
-        else
-        {
-            if (currentIds.Count >= _editingRoleMaxMembers) return;
-            currentIds.Add(selectedUid);
-        }
-
-        OfficeCreativeService.SaveInnerCircleRole(_databasePath, _companyUid, _editingRoleKey, currentIds);
-        _snapshot = OfficeCreativeService.LoadInnerCircle(_databasePath, _companyUid, _pictureFolder);
-
-        OnPropertyChanged(nameof(Roles));
-        RefreshFilteredPickerRoster();
-        SelectedPickerWorker = FilteredPickerRoster.FirstOrDefault(w => w.WorkerUid == selectedUid)
-                               ?? FilteredPickerRoster.FirstOrDefault();
-        OnPropertyChanged(nameof(PickerBannerText));
-        RaisePickerSelectionProperties();
     }
 
     private void RaisePickerSelectionProperties()
@@ -1152,6 +1341,29 @@ public class OfficeInnerCircleDesignData
         new("His Driven personality is well-suited to this role.", true, true),
         new("He is considered one of the toughest people in the locker room.", true, false)
     ];
+    public ImageSource? CompanyLogo => null;
+    public string SectionTitle => "INNER CIRCLE";
+    public string EditingRoleTitle => Roles[1].Title;
+    public IReadOnlyList<OfficeWorkerOption> PickerRoster => FilteredPickerRoster;
+    public IReadOnlyList<string> LockerRoomLeaders => Roles[0].Members.Select(m => m.Name).ToArray();
+    public IReadOnlyList<string> ChiefEnforcers => Roles[1].Members.Select(m => m.Name).ToArray();
+    public string HeadOfTalentRelations => "";
+    public string MoraleOfficer => "";
+    public string SeniorProducer => "";
+    public string SeniorReferee => "";
+    public string HeadMensTrainer => "";
+    public string HeadWomensTrainer => "";
+    public string TravelOrganiser => "";
+    public string Stooge => "";
+    public string HeadOfTalentDevelopment => "";
+
+    public ICommand? CancelPickerCommand => null;
+    public ICommand? ClearRoleCommand => null;
+    public ICommand? CloseCommand => null;
+    public ICommand? ConfirmAssignCommand => null;
+    public ICommand? EditRoleCommand => null;
+    public ICommand? ExplainRoleCommand => null;
+
 }
 
 // =============================================================================
@@ -1218,31 +1430,47 @@ public class OfficeRosterViewModel : ViewModelBase
 
     public ICommand CloseCommand { get; }
     public ICommand ToggleAlignmentCommand { get; }
+    public string RosterHeader => $"{CompanyName.ToUpperInvariant()} ROSTER";
+    private string _activeTab = "CompanyStatus";
+    public bool IsCompanyStatusTab => _activeTab == "CompanyStatus";
+    public bool IsSkillsTab => _activeTab == "Skills";
+    public bool IsPopularityTab => _activeTab == "Popularity";
+    public bool IsAttributesTab => _activeTab == "Attributes";
+    public bool IsContractTab => _activeTab == "Contract";
+    public bool IsRecentNewsTab => _activeTab == "RecentNews";
+    public ICommand SelectTabCommand { get; }
+    public ICommand SearchCommand { get; }
+    public ICommand OverviewCommand { get; }
+    public ICommand ActionNoticeCommand => OfficeBindingCommands.Unavailable;
+    public ICommand HandleTurnCommand => OfficeBindingCommands.Unavailable;
 
-    public OfficeRosterViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
+    private void SelectTab(string? tab)
+    {
+        if (tab is not ("CompanyStatus" or "Skills" or "Popularity" or "Attributes" or "Contract" or "RecentNews")) return;
+        _activeTab = tab;
+        foreach (var property in new[] { nameof(IsCompanyStatusTab), nameof(IsSkillsTab), nameof(IsPopularityTab),
+            nameof(IsAttributesTab), nameof(IsContractTab), nameof(IsRecentNewsTab) }) OnPropertyChanged(property);
+    }
+
+    public OfficeRosterViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close, IReadOnlyList<InsiderStory>? news = null)
     {
         _databasePath = databasePath;
         _companyUid = companyUid;
         _pictureFolder = pictureFolder;
-        _snapshot = OfficeCreativeService.LoadRoster(databasePath, companyUid, pictureFolder);
+        _snapshot = OfficeCreativeService.LoadRoster(databasePath, companyUid, pictureFolder, news);
+        SelectTabCommand = new ParameterRelayCommand<string>(SelectTab);
+        OverviewCommand = new RelayCommand(() => SelectTab("CompanyStatus"));
+        SearchCommand = new RelayCommand(() =>
+        {
+            OnPropertyChanged(nameof(FilteredWorkers));
+            if (!FilteredWorkers.Contains(SelectedWorker!)) SelectedWorker = FilteredWorkers.FirstOrDefault();
+        });
         _selectedWorker = _snapshot.Workers.FirstOrDefault();
 
         CloseCommand = new RelayCommand(close);
-        ToggleAlignmentCommand = new RelayCommand(ToggleSelectedAlignment);
+        ToggleAlignmentCommand = OfficeBindingCommands.Unavailable;
     }
 
-    private void ToggleSelectedAlignment()
-    {
-        if (SelectedWorker is null) return;
-        var next = SelectedWorker.Alignment.Equals("Heel", StringComparison.OrdinalIgnoreCase) ? "Face" : "Heel";
-        var uid = SelectedWorker.WorkerUid;
-        if (OfficeCreativeService.ToggleWorkerAlignment(_databasePath, SelectedWorker.ContractUid, next))
-        {
-            _snapshot = OfficeCreativeService.LoadRoster(_databasePath, _companyUid, _pictureFolder);
-            OnPropertyChanged(nameof(FilteredWorkers));
-            SelectedWorker = _snapshot.Workers.FirstOrDefault(w => w.WorkerUid == uid);
-        }
-    }
 }
 
 public class OfficeRosterDesignData
@@ -1259,6 +1487,22 @@ public class OfficeRosterDesignData
         new(2, 2, "Paloma Ashford", "Face", "Wrestler", "Gold Brand", "a star", 81, 82, true, true, null)
     ];
     public OfficeRosterWorkerItem SelectedWorker => FilteredWorkers[0];
+    public string RosterHeader => $"{CompanyName.ToUpperInvariant()} ROSTER";
+    public string SearchText { get; set; } = "";
+    public bool IsCompanyStatusTab => true;
+    public bool IsSkillsTab => false;
+    public bool IsPopularityTab => false;
+    public bool IsAttributesTab => false;
+    public bool IsContractTab => false;
+    public bool IsRecentNewsTab => false;
+
+    public ICommand? ActionNoticeCommand => null;
+    public ICommand? CloseCommand => null;
+    public ICommand? HandleTurnCommand => null;
+    public ICommand? OverviewCommand => null;
+    public ICommand? SearchCommand => null;
+    public ICommand? SelectTabCommand => null;
+
 }
 
 // =============================================================================
@@ -1293,6 +1537,12 @@ public class OfficeStablesViewModel : ViewModelBase
     public ICommand OpenAddModalCommand => OpenCreateCommand;
     public ICommand CancelAddModalCommand => CancelCreateCommand;
     public ICommand ToggleActiveCommand => ToggleStableActiveCommand;
+    public ICommand ConfirmAddStableCommand => SaveCreateCommand;
+    public ICommand ModifyStableCommand { get; }
+    private string _newStableDescription = "";
+    public string NewStableDescription { get => _newStableDescription; set => Set(ref _newStableDescription, value ?? ""); }
+    private OfficeWorkerOption? _newLeader;
+    public OfficeWorkerOption? NewLeader { get => _newLeader; set => Set(ref _newLeader, value); }
     public bool HasSelectedStable => SelectedStable is not null;
     public string ToggleActiveLabel => SelectedStable?.IsActive == true ? "DEACTIVATE STABLE" : "ACTIVATE STABLE";
     private string _searchText = "";
@@ -1332,7 +1582,7 @@ public class OfficeStablesViewModel : ViewModelBase
     public ICommand ToggleStableActiveCommand { get; }
     public ICommand DeleteStableCommand { get; }
 
-    public OfficeStablesViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
+    public OfficeStablesViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close, Action<int>? modify = null)
     {
         _databasePath = databasePath;
         _companyUid = companyUid;
@@ -1342,9 +1592,15 @@ public class OfficeStablesViewModel : ViewModelBase
         _selectedCandidate = _snapshot.EligibleWorkers.FirstOrDefault();
 
         CloseCommand = new RelayCommand(close);
+        ModifyStableCommand = modify is null ? OfficeBindingCommands.Unavailable : new RelayCommand(() =>
+        {
+            if (SelectedStable is not null) modify(SelectedStable.StableUid);
+        });
         OpenCreateCommand = new RelayCommand(() =>
         {
             NewStableName = string.Empty;
+            NewStableDescription = string.Empty;
+            NewLeader = null;
             NewStableAlignment = "Heel";
             DraftMembers.Clear();
             IsCreateOpen = true;
@@ -1365,7 +1621,7 @@ public class OfficeStablesViewModel : ViewModelBase
     private void SaveNewStable()
     {
         if (string.IsNullOrWhiteSpace(NewStableName)) return;
-        if (OfficeCreativeService.CreateStable(_databasePath, _companyUid, NewStableName, NewStableAlignment, DraftMembers.Select(m => m.WorkerUid).ToList()))
+        if (OfficeCreativeService.CreateStable(_databasePath, _companyUid, NewStableName, NewStableDescription, NewLeader?.WorkerUid))
         {
             IsCreateOpen = false;
             Reload();
@@ -1386,13 +1642,14 @@ public class OfficeStablesViewModel : ViewModelBase
             Reload();
     }
 
-    private void Reload()
+    public void Reload()
     {
+        var selectedUid = SelectedStable?.StableUid;
         _snapshot = OfficeCreativeService.LoadStables(_databasePath, _companyUid, _pictureFolder);
         OnPropertyChanged(nameof(Stables));
         OnPropertyChanged(nameof(FilteredStables));
         OnPropertyChanged(nameof(RosterWorkers));
-        SelectedStable = _snapshot.Stables.FirstOrDefault();
+        SelectedStable = _snapshot.Stables.FirstOrDefault(s => s.StableUid == selectedUid) ?? _snapshot.Stables.FirstOrDefault();
     }
 }
 
@@ -1403,8 +1660,26 @@ public class OfficeStablesDesignData
     public IReadOnlyList<OfficeStableItem> Stables { get; } =
     [
         new(1, "The Sovereign", true, "Heel", "Jan 2026",
-            [new(1, "Brock Larkin", "Leader", null), new(2, "Nolan Briggs", "Member", null)])
+            [new OfficeStableMemberItem(1, "Brock Larkin", "Leader", null) { SlotIndex = 1 }, new OfficeStableMemberItem(2, "Nolan Briggs", "Member", null) { SlotIndex = 2 }])
     ];
     public OfficeStableItem SelectedStable => Stables[0];
     public bool IsCreateOpen => false;
+    public bool IsAddModalOpen => IsCreateOpen;
+    public bool HasSelectedStable => SelectedStable is not null;
+    public string ToggleActiveLabel => "DEACTIVATE STABLE";
+    public string SearchText { get; set; } = "";
+    public IReadOnlyList<OfficeStableItem> FilteredStables => Stables;
+    public string NewStableName { get; set; } = "";
+    public string NewStableDescription { get; set; } = "";
+    public OfficeWorkerOption? NewLeader { get; set; }
+    public IReadOnlyList<OfficeWorkerOption> RosterWorkers => [];
+
+    public ICommand? CancelAddModalCommand => null;
+    public ICommand? CloseCommand => null;
+    public ICommand? ConfirmAddStableCommand => null;
+    public ICommand? DeleteStableCommand => null;
+    public ICommand? ModifyStableCommand => null;
+    public ICommand? OpenAddModalCommand => null;
+    public ICommand? ToggleActiveCommand => null;
+
 }

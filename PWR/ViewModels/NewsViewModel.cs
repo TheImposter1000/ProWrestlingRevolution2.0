@@ -180,7 +180,7 @@ public class GameShellViewModel : ViewModelBase
                 break;
             case "Brand Split":
                 ActiveOverlay = new OfficeBrandSplitViewModel(SaveDatabasePath, companyUid,
-                    Office.Data.CompanyName, Office.Data.Initials, Close);
+                    Office.Data.CompanyName, Office.Data.Initials, Close, PictureFolder);
                 break;
             case "Chemistry":
                 ActiveOverlay = new OfficeChemistryViewModel(SaveDatabasePath, companyUid, Close);
@@ -200,18 +200,33 @@ public class GameShellViewModel : ViewModelBase
                 ActiveOverlay = new OfficeFigureheadViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
                 break;
             case "Inner Circle":
-                ActiveOverlay = new OfficeInnerCircleViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                ActiveOverlay = new OfficeInnerCircleViewModel(SaveDatabasePath, companyUid, PictureFolder, Close, Office.Data.Logo);
                 break;
             case "Product":
                 if (!string.IsNullOrWhiteSpace(SaveDatabasePath))
                     ActiveOverlay = new CompanyProductViewModel(SaveDatabasePath!, companyUid, Close);
                 break;
             case "Roster":
-                ActiveOverlay = new OfficeRosterViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                ActiveOverlay = new OfficeRosterViewModel(SaveDatabasePath, companyUid, PictureFolder, Close, News.Headlines);
                 break;
             case "Stables":
-                ActiveOverlay = new OfficeStablesViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+            {
+                OfficeStablesViewModel? stables = null;
+                void Modify(int stableUid)
+                {
+                    if (string.IsNullOrWhiteSpace(SaveDatabasePath) || stables is null) return;
+                    var editor = new CompanyStablesViewModel(SaveDatabasePath, companyUid, () =>
+                    {
+                        stables.Reload();
+                        ActiveOverlay = stables;
+                    });
+                    editor.OpenSolo(stableUid);
+                    ActiveOverlay = editor;
+                }
+                stables = new OfficeStablesViewModel(SaveDatabasePath, companyUid, PictureFolder, Close, Modify);
+                ActiveOverlay = stables;
                 break;
+            }
         }
     }
 

@@ -7,6 +7,9 @@ using System.IO;
 using System.Linq;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using PWR.Editor;
+using PWR.ViewModels;
+using PWR.Gameplay.Attributes;
 
 namespace PWR.Services;
 
@@ -23,9 +26,9 @@ public record BookingTeamMember(
     string AvailabilityText = "Currently available",
     IReadOnlyList<BookingTeamDynamic>? CandidateNotes = null)
 {
-    public string PersonalityText => $"Has {Personality} personality type";
+    public string PersonalityText => string.IsNullOrWhiteSpace(Personality) ? "" : $"Has {Personality} personality type";
     public string AgeText => $"{Age} years old";
-    public string FanPerceptionText => $"Is considered {FanPerception} by the fans";
+    public string FanPerceptionText => string.IsNullOrWhiteSpace(FanPerception) ? "" : $"Is considered {FanPerception} by the fans";
     public override string ToString() => Name;
 }
 
@@ -79,6 +82,7 @@ public record BrandRosterWorker(
     public bool IsMajorStar => Perception.Equals("Major Star", StringComparison.OrdinalIgnoreCase);
     public bool IsHeel => Alignment.Equals("Heel", StringComparison.OrdinalIgnoreCase);
     public string Division { get; init; } = "";
+    public string Role { get; init; } = "";
 }
 
 public record BrandSplitSnapshot(
@@ -136,9 +140,9 @@ public record OfficeWorkerOption(
     int Experience = 5,
     bool IsFemale = false)
 {
-    public string PersonalityText => $"Has {Personality} personality type";
+    public string PersonalityText => string.IsNullOrWhiteSpace(Personality) ? "" : $"Has {Personality} personality type";
     public string AgeText => $"{Age} years old";
-    public string FanPerceptionText => $"Is considered {FanPerception} by the fans";
+    public string FanPerceptionText => string.IsNullOrWhiteSpace(FanPerception) ? "" : $"Is considered {FanPerception} by the fans";
     public override string ToString() => Name;
 }
 
@@ -151,7 +155,12 @@ public record OfficeFigureheadSnapshot(
     string PopularityLine,
     string MerchandiseLine,
     string MoraleLine,
-    IReadOnlyList<OfficeWorkerOption> Candidates);
+    IReadOnlyList<OfficeWorkerOption> Candidates)
+{
+    public int? HeirUid { get; init; }
+    public string HeirName { get; init; } = "";
+    public ImageSource? HeirPortrait { get; init; }
+}
 
 public record InnerCircleMemberItem(int WorkerUid, string Name, ImageSource? Portrait);
 
@@ -179,14 +188,55 @@ public record OfficeRosterWorkerItem(
     int Morale,
     bool IsActive,
     bool IsFemale,
-    ImageSource? Portrait);
+    ImageSource? Portrait)
+{
+    public string ShortName { get; init; } = Name;
+    public string Headline { get; init; } = Name;
+    public string Bio { get; init; } = "";
+    public string RoleText => Role;
+    public string BuildText { get; init; } = "";
+    public string StyleText { get; init; } = "";
+    public string ExperienceText { get; init; } = "";
+    public string BasedInText { get; init; } = "";
+    public string PersonalityText { get; init; } = "";
+    public bool IsWrestler { get; init; }
+    public bool IsHeel => Alignment == "Heel";
+    public string PerceptionText { get; init; } = "";
+    public string PushText { get; init; } = "";
+    public string AlignmentText => Alignment;
+    public string DivisionText { get; init; } = "";
+    public string SizeClassText { get; init; } = "";
+    public string GimmickText { get; init; } = "";
+    public string MoraleText { get; init; } = "";
+    public string AvailabilityText { get; init; } = "";
+    public string EmploymentStatusText { get; init; } = "";
+    public string TitlesAndHonoursText { get; init; } = "";
+    public IReadOnlyList<OfficeRosterField> Skills { get; init; } = [];
+    public IReadOnlyList<OfficeRosterField> PopularityAreas { get; init; } = [];
+    public IReadOnlyList<OfficeRosterField> ContractDetails { get; init; } = [];
+    public IReadOnlyList<string> Attributes { get; init; } = [];
+    public IReadOnlyList<string> RecentNews { get; init; } = [];
+}
+
+public record OfficeRosterField(string Label, string Value);
 
 public record OfficeRosterSnapshot(
     string CompanyName,
     IReadOnlyList<OfficeRosterWorkerItem> Workers,
     IReadOnlyList<string> BrandNames);
 
-public record OfficeStableMemberItem(int WorkerUid, string Name, string Role, ImageSource? Portrait);
+public record OfficeStableMemberItem(int WorkerUid, string Name, string Role, ImageSource? Portrait)
+{
+    public int SlotIndex { get; init; }
+}
+
+public record OfficeStableSlot(int Index, OfficeStableMemberItem? Member)
+{
+    public bool IsOccupied => Member is not null;
+    public string EmptyWatermark => "";
+    public ImageSource? Portrait => Member?.Portrait;
+    public string Caption => Member is null ? "" : $"{Member.Name} ({Member.Role})";
+}
 
 public record OfficeStableItem(
     int StableUid,
@@ -194,7 +244,15 @@ public record OfficeStableItem(
     bool IsActive,
     string Alignment,
     string FormedText,
-    IReadOnlyList<OfficeStableMemberItem> Members);
+    IReadOnlyList<OfficeStableMemberItem> Members)
+{
+    public ImageSource? Logo { get; init; }
+    public string Description { get; init; } = "";
+    public string HeadlineText => Name;
+    public string SummaryText => Description;
+    public IReadOnlyList<OfficeStableSlot> Slots => Enumerable.Range(1, 18)
+        .Select(i => new OfficeStableSlot(i, Members.FirstOrDefault(m => m.SlotIndex == i))).ToArray();
+}
 
 public record OfficeStablesSnapshot(
     string CompanyName,
@@ -203,12 +261,14 @@ public record OfficeStablesSnapshot(
 
 public static class OfficeCreativeService
 {
-    private sealed record CompanyMeta(int Uid, string Name, int HeadBookerUid, int OwnerUid, int FigureheadUid, int StoredCe);
+    private sealed record CompanyMeta(int Uid, string Name, int HeadBookerUid, int OwnerUid, int FigureheadUid, int StoredCe)
+    {
+        public int HeirUid { get; init; }
+    }
 
     private sealed record RelationshipRow(int Worker1Uid, int Worker2Uid, string Kind, bool IsPositive);
 
     private static readonly Dictionary<string, List<int>> SessionBookingAssistants = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly Dictionary<string, Dictionary<string, List<int>>> SessionInnerCircle = new(StringComparer.OrdinalIgnoreCase);
 
     private static string SessionKey(string? databasePath, int companyUid) =>
         $"{databasePath ?? "mem"}|{companyUid}";
@@ -236,6 +296,7 @@ public static class OfficeCreativeService
             ? ReadTable(conn, "tblWorkerBusinessSkills").GroupBy(r => FirstInt(r, "WorkerUID")).ToDictionary(g => g.Key, g => g.First())
             : new Dictionary<int, DataRow>();
 
+        var attributes = ReadVisibleAttributes(conn, tables);
         BookingTeamMember BuildMember(int workerUid, DataRow? contractRow, bool isHeadBooker)
         {
             workers.TryGetValue(workerUid, out var w);
@@ -245,11 +306,10 @@ public static class OfficeCreativeService
             businessSkills.TryGetValue(workerUid, out var business);
             var skill = Math.Clamp(FirstInt(business, "BookingSkill", "Booking", "BookerSkill", "Booker"), 0, 100);
             var portrait = LoadWorkerPortrait(pictureFolder, Text(contractRow, "Picture")) ?? LoadWorkerPortrait(pictureFolder, Text(w, "Picture"));
-            var personality = ResolvePersonality(w);
+            var personality = VisiblePersonality(attributes, workerUid);
             var age = ResolveAge(w, gameDate);
-            var pop = AveragePop(w);
-            var perception = ResolveFanPerception(contractRow, pop);
-            var morale = ResolveMoraleText(contractRow);
+            var perception = Text(contractRow, "Perception");
+            var morale = Text(contractRow, "Morale", "Happiness");
             var availability = ResolveAvailabilityText(contractRow, w);
 
             return new BookingTeamMember(
@@ -337,7 +397,7 @@ public static class OfficeCreativeService
         int headUid,
         IReadOnlyList<BookingTeamMember> eligible)
     {
-        var power = ReadTable(conn, "tblCompanyPower").FirstOrDefault(r => FirstInt(r, "FedUID") == companyUid);
+        var power = tables.Contains("tblCompanyPower") ? ReadTable(conn, "tblCompanyPower").FirstOrDefault(r => FirstInt(r, "FedUID") == companyUid) : null;
         return Enumerable.Range(1, 5).Select(i => FirstInt(power, $"BookingTeam{i}"))
             .Where(id => id > 0 && id != headUid && eligible.Any(e => e.WorkerUid == id))
             .Distinct().ToList();
@@ -447,6 +507,8 @@ public static class OfficeCreativeService
         var gameDate = ResolveGameDate(conn, tables);
         var workers = ReadWorkerLookup(conn, tables);
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
+        var skills = WorkerRows(conn, tables, "tblWorkerSkills");
+        var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
 
         var roster = new List<(int Uid, string Name, DataRow? Worker, DataRow Contract, int Pop, int Age, ImageSource? Portrait)>();
         foreach (var c in contracts)
@@ -456,10 +518,12 @@ public static class OfficeCreativeService
             workers.TryGetValue(uid, out var w);
             var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
             if (string.IsNullOrWhiteSpace(name)) continue;
-            var pop = AveragePop(w);
+            popularity.TryGetValue(uid, out var popRow);
+            skills.TryGetValue(uid, out var skillRow);
+            var pop = AveragePop(popRow);
             var age = ResolveAge(w, gameDate);
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
-            roster.Add((uid, name, w, c, pop, age, portrait));
+            roster.Add((uid, name, skillRow, c, pop, age, portrait));
         }
 
         CreativeMeetingWorkerItem MakeItem((int Uid, string Name, DataRow? Worker, DataRow Contract, int Pop, int Age, ImageSource? Portrait) x, string subtitle, string metric) =>
@@ -546,6 +610,8 @@ public static class OfficeCreativeService
         var brands = ReadBrands(conn, tables, companyUid);
         var brandBySlot = brands.ToDictionary(b => b.SlotIndex, b => b.Name);
 
+        var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
+        var product = tables.Contains("tblCompanyProduct") ? ReadTable(conn, "tblCompanyProduct").FirstOrDefault(r => FirstInt(r, "FedUID") == companyUid) : null;
         var roster = new List<BrandRosterWorker>();
         foreach (var c in contracts)
         {
@@ -560,11 +626,16 @@ public static class OfficeCreativeService
             if (!brandBySlot.ContainsKey(slot)) slot = 0;
             var brandName = slot > 0 && brandBySlot.TryGetValue(slot, out var bn) ? bn : "Unassigned";
             var alignment = PWR.Editor.DatabaseClassificationCatalog.ContractAlignment.FirstOrDefault(o => o.Code == FirstInt(c, "Alignment"))?.Label ?? "";
-            var pop = AveragePop(w);
-            var perception = PWR.Editor.DatabaseClassificationCatalog.Contract.PushOptions.FirstOrDefault(o => o.Code == FirstInt(c, "Push"))?.Label ?? "";
+            popularity.TryGetValue(workerUid, out var popRow);
+            var pop = AveragePop(popRow);
+            var perception = Text(c, "Perception");
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
 
-            roster.Add(new BrandRosterWorker(contractUid, workerUid, name, slot, brandName, alignment, perception, pop, portrait) { Division = FirstInt(c, "Division") == 0 ? "None" : Text(c, "Division") });
+            roster.Add(new BrandRosterWorker(contractUid, workerUid, name, slot, brandName, alignment, perception, pop, portrait) {
+                Division = FirstInt(c, "Division") == 0 ? "None" : Text(product, $"Division{FirstInt(c, "Division")}"),
+                Role = string.Join(", ", new[] { "Wrestler", "PartTime", "RoleManager", "Personality", "PlayByPlay", "ColourCommentator", "Referee", "Producer" }
+                    .Where(f => Bool(c, f)).Select(f => WorkerContractPresentation.Labels.TryGetValue(f, out var label) ? label : f))
+            });
         }
 
         var updatedBrands = brands
@@ -601,6 +672,23 @@ public static class OfficeCreativeService
         {
             return false;
         }
+    }
+
+    public static bool ClearContractBrands(string? databasePath, int companyUid)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || companyUid <= 0) return false;
+        try
+        {
+            using var conn = Open(databasePath);
+            var columns = GetColumns(conn, "tblContract");
+            if (!columns.Contains("Brand") || !columns.Contains("Employer")) return false;
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "UPDATE [tblContract] SET [Brand] = 0 WHERE [Employer] = ? AND [Brand] <> 0";
+            cmd.Parameters.AddWithValue("@company", companyUid);
+            cmd.ExecuteNonQuery();
+            return true;
+        }
+        catch { return false; }
     }
 
     public static bool CreateBrand(string? databasePath, int companyUid, string brandName)
@@ -716,7 +804,7 @@ public static class OfficeCreativeService
                 var w1 = FirstInt(row, "Worker 1");
                 var w2 = FirstInt(row, "Worker 2");
                 if (w1 <= 0 || w2 <= 0) continue;
-                if (!companyWorkerUids.Contains(w1) || !companyWorkerUids.Contains(w2))
+                if (!companyWorkerUids.Contains(w1) && !companyWorkerUids.Contains(w2))
                     continue;
 
                 var n1 = workers.TryGetValue(w1, out var wr1) ? Text(wr1, "Name") : $"Worker #{w1}";
@@ -826,20 +914,6 @@ public static class OfficeCreativeService
             }
         }
 
-        if (years.Count == 0)
-        {
-            var currentYear = ResolveGameDate(conn, tables).Year;
-            var emptyRows = new List<OfficeAwardRow>
-            {
-                new("Wrestler of the Year", "-", true),
-                new("Female Wrestler of the Year", "-", true),
-                new("Tag Team of the Year", "-", true),
-                new("Match of the Year", "-", true),
-                new("Event of the Year", "-", true)
-            };
-            years.Add(new OfficeYearAwardsSnapshot(currentYear, company.Name, emptyRows));
-        }
-
         return new OfficeAwardsSnapshot(company.Name, years.OrderByDescending(y => y.Year).ToList());
     }
 
@@ -858,38 +932,31 @@ public static class OfficeCreativeService
         var workers = ReadWorkerLookup(conn, tables);
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
 
-        var candidates = BuildWorkerOptions(contracts, workers, gameDate, pictureFolder);
-        var current = company.FigureheadUid > 0
-            ? candidates.FirstOrDefault(c => c.WorkerUid == company.FigureheadUid)
-            : null;
-
-        if (current is null)
+        var candidates = BuildWorkerOptions(contracts, workers, gameDate, pictureFolder, conn, tables);
+        OfficeWorkerOption? Current(int uid)
         {
-            return new OfficeFigureheadSnapshot(
-                company.Name,
-                null,
-                "None Assigned",
-                null,
-                "You have not appointed a company figurehead yet. Choose a top star to represent the promotion.",
-                "Attendance & Popularity: Neutral",
-                "Merchandise Boost: None",
-                "Locker Room Impact: Neutral",
-                candidates);
+            if (uid <= 0) return null;
+            var candidate = candidates.FirstOrDefault(c => c.WorkerUid == uid);
+            if (candidate is not null) return candidate;
+            return workers.TryGetValue(uid, out var worker)
+                ? new OfficeWorkerOption(uid, Text(worker, "Name"), LoadWorkerPortrait(pictureFolder, Text(worker, "Picture")))
+                : null;
         }
 
-        return new OfficeFigureheadSnapshot(
-            company.Name,
-            current.WorkerUid,
-            current.Name,
-            current.Portrait,
-            $"{current.Name} currently serves as the public face and figurehead of {company.Name}.",
-            $"Fan Standing: {current.FanPerceptionText}",
-            "Merchandise Boost: Active for company figurehead",
-            $"Morale & Respect: {current.MoraleText} (Respect {current.Respect})",
-            candidates);
+        var figurehead = Current(company.FigureheadUid);
+        var heir = Current(company.HeirUid);
+        return new OfficeFigureheadSnapshot(company.Name,
+            company.FigureheadUid > 0 ? company.FigureheadUid : null, figurehead?.Name ?? "", figurehead?.Portrait,
+            figurehead is null ? "" : $"{figurehead.Name} represents {company.Name}.",
+            "", "", "", candidates)
+        {
+            HeirUid = company.HeirUid > 0 ? company.HeirUid : null,
+            HeirName = heir?.Name ?? "",
+            HeirPortrait = heir?.Portrait
+        };
     }
 
-    public static bool SaveFigurehead(string? databasePath, int companyUid, int? figureheadUid)
+    public static bool SaveFigurehead(string? databasePath, int companyUid, int? figureheadUid, bool heir = false)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || companyUid <= 0)
             return false;
@@ -897,25 +964,16 @@ public static class OfficeCreativeService
         try
         {
             using var conn = Open(databasePath);
-            var tables = GetTables(conn);
-            var table = FirstTable(tables, "tblCompany", "tblFed", "tblCompanies", "tblPromotion");
-            if (table is null) return false;
-
-            var cols = GetColumns(conn, table);
-            var idCol = FirstColumn(cols, "FedUID", "UID", "CompanyUID", "ID");
-            var figCol = FirstColumn(cols, "Figurehead", "FigureheadUID", "Figurehead_UID");
-            if (idCol is null || figCol is null) return false;
-
+            var cols = GetColumns(conn, "tblCompany");
+            string field = heir ? "Heir" : "TheFace";
+            if (!cols.Contains(field) || !cols.Contains("FedUID")) return false;
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = $"UPDATE [{table}] SET [{figCol}] = ? WHERE [{idCol}] = ?";
+            cmd.CommandText = $"UPDATE [tblCompany] SET [{field}] = ? WHERE [FedUID] = ?";
             cmd.Parameters.AddWithValue("@p1", figureheadUid ?? 0);
             cmd.Parameters.AddWithValue("@p2", companyUid);
-            return cmd.ExecuteNonQuery() > 0;
+            return cmd.ExecuteNonQuery() == 1;
         }
-        catch
-        {
-            return false;
-        }
+        catch { return false; }
     }
 
     // -------------------------------------------------------------------------
@@ -933,120 +991,52 @@ public static class OfficeCreativeService
         var workers = ReadWorkerLookup(conn, tables);
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
 
-        var eligible = BuildWorkerOptions(contracts, workers, gameDate, pictureFolder);
-        var byId = eligible.ToDictionary(w => w.WorkerUid, w => w);
-
-        var key = SessionKey(databasePath, companyUid);
-        if (!SessionInnerCircle.TryGetValue(key, out var roleMap))
+        var eligible = BuildWorkerOptions(contracts, workers, gameDate, pictureFolder, conn, tables);
+        var byId = eligible.GroupBy(w => w.WorkerUid).ToDictionary(g => g.Key, g => g.First());
+        var power = tables.Contains("tblCompanyPower")
+            ? ReadTable(conn, "tblCompanyPower").FirstOrDefault(r => FirstInt(r, "FedUID") == companyUid)
+            : null;
+        var roles = InnerCircleFields.Select(role =>
         {
-            roleMap = ReadStoredInnerCircle(conn, tables, companyUid);
-            SessionInnerCircle[key] = roleMap;
-        }
-
-        List<InnerCircleMemberItem> MembersFor(string roleKey)
-        {
-            if (!roleMap.TryGetValue(roleKey, out var ids)) return [];
-            return ids
-                .Where(byId.ContainsKey)
-                .Select(id => new InnerCircleMemberItem(id, byId[id].Name, byId[id].Portrait))
-                .ToList();
-        }
-
-        var roles = new List<InnerCircleRoleSlot>
-        {
-            new("LockerRoomLeaders", "Locker Room Leaders", "Respected veterans who set the backstage standard and keep morale steady.", 5, MembersFor("LockerRoomLeaders")),
-            new("ChiefEnforcers", "Chief Enforcers", "Tough, respected locker room figures who deter backstage incidents.", 3, MembersFor("ChiefEnforcers")),
-            new("HeadRoadAgent", "Head Road Agent", "Leads match layout and agent feedback across your events.", 1, MembersFor("HeadRoadAgent")),
-            new("HeadTrainer", "Head Trainer", "Guides fundamentals and in-ring polish for developing talent.", 1, MembersFor("HeadTrainer")),
-            new("HeadScout", "Head Scout", "Identifies emerging talent and evaluates outside prospects.", 1, MembersFor("HeadScout")),
-            new("HeadOfMedical", "Head of Medical", "Oversees injury recovery timelines and backstage health protocols.", 1, MembersFor("HeadOfMedical"))
-        };
-
+            var members = new List<InnerCircleMemberItem>();
+            foreach (var field in role.Fields)
+            {
+                var uid = FirstInt(power, field);
+                if (uid <= 0) continue;
+                if (byId.TryGetValue(uid, out var member))
+                    members.Add(new(uid, member.Name, member.Portrait));
+                else if (workers.TryGetValue(uid, out var worker))
+                    members.Add(new(uid, Text(worker, "Name"), LoadWorkerPortrait(pictureFolder, Text(worker, "Picture"))));
+            }
+            return new InnerCircleRoleSlot(role.Key, role.Title, role.Description, role.Fields.Length, members);
+        }).ToList();
         return new OfficeInnerCircleSnapshot(company.Name, roles, eligible);
     }
 
-    public static bool SaveInnerCircleRole(string? databasePath, int companyUid, string roleKey, IReadOnlyList<int> workerUids)
-    {
-        var key = SessionKey(databasePath, companyUid);
-        if (!SessionInnerCircle.TryGetValue(key, out var roleMap))
-        {
-            roleMap = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
-            SessionInnerCircle[key] = roleMap;
-        }
+    private sealed record InnerCircleField(string Key, string Title, string Description, string[] Fields);
 
-        roleMap[roleKey] = workerUids.Where(id => id > 0).Distinct().ToList();
+    // The same role names and slots already used by CompanyPowerViewModel.
+    private static readonly InnerCircleField[] InnerCircleFields =
+    [
+        new("LockerRoomLeaders", "Locker Room Leaders", "Respected veterans who set the backstage standard.", Enumerable.Range(1, 5).Select(i => $"LockerRoomLeader{i}").ToArray()),
+        new("ChiefEnforcers", "Chief Enforcers", "Locker room figures who deter backstage incidents.", Enumerable.Range(1, 3).Select(i => $"ChiefEnforcer{i}").ToArray()),
+        new("HeadOfTalentRelations", "Head of Talent Relations", "", ["HeadOfTalentRelations"]),
+        new("MoraleOfficer", "Morale Officer", "", ["MoraleOfficer"]),
+        new("SeniorProducer", "Senior Producer", "", ["SeniorProducer"]),
+        new("SeniorReferee", "Senior Referee", "", ["SeniorReferee"]),
+        new("HeadMensTrainer", "Head Men's Trainer", "", ["HeadMensTrainer"]),
+        new("HeadWomensTrainer", "Head Women's Trainer", "", ["HeadWomensTrainer"]),
+        new("TravelOrganiser", "Travel Organiser", "", ["TravelOrganiser"]),
+        new("Stooge", "Stooge", "", ["Stooge"]),
+        new("HeadOfTalentDevelopment", "Head of Talent Development", "", ["HeadOfTalentDevelopment"])
+    ];
 
-        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || companyUid <= 0)
-            return true;
-
-        try
-        {
-            using var conn = Open(databasePath);
-            var tables = GetTables(conn);
-            var table = FirstTable(tables, "tblInnerCircle", "tblCompanyInnerCircle");
-            if (table is null) return true;
-
-            var cols = GetColumns(conn, table);
-            var fedCol = FirstColumn(cols, "FedUID", "CompanyUID", "Fed_UID", "Company_UID");
-            var roleCol = FirstColumn(cols, "RoleKey", "Role", "Position");
-            var workerCol = FirstColumn(cols, "Employee", "WorkerUID", "Worker_UID", "Worker");
-            if (fedCol is null || roleCol is null || workerCol is null) return true;
-
-            using (var del = conn.CreateCommand())
-            {
-                del.CommandText = $"DELETE FROM [{table}] WHERE [{fedCol}] = ? AND [{roleCol}] = ?";
-                del.Parameters.AddWithValue("@p1", companyUid);
-                del.Parameters.AddWithValue("@p2", roleKey);
-                del.ExecuteNonQuery();
-            }
-
-            foreach (var uid in roleMap[roleKey])
-            {
-                using var ins = conn.CreateCommand();
-                ins.CommandText = $"INSERT INTO [{table}] ([{fedCol}], [{roleCol}], [{workerCol}]) VALUES (?, ?, ?)";
-                ins.Parameters.AddWithValue("@p1", companyUid);
-                ins.Parameters.AddWithValue("@p2", roleKey);
-                ins.Parameters.AddWithValue("@p3", uid);
-                ins.ExecuteNonQuery();
-            }
-
-            return true;
-        }
-        catch
-        {
-            return true;
-        }
-    }
-
-    private static Dictionary<string, List<int>> ReadStoredInnerCircle(OleDbConnection conn, HashSet<string> tables, int companyUid)
-    {
-        var map = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
-        var table = FirstTable(tables, "tblInnerCircle", "tblCompanyInnerCircle");
-        if (table is null) return map;
-
-        foreach (var row in ReadTable(conn, table))
-        {
-            var fed = FirstInt(row, "FedUID", "CompanyUID", "Fed_UID", "Company_UID");
-            if (fed > 0 && fed != companyUid) continue;
-            var role = Text(row, "RoleKey", "Role", "Position");
-            var uid = FirstInt(row, "Employee", "WorkerUID", "Worker_UID", "Worker");
-            if (string.IsNullOrWhiteSpace(role) || uid <= 0) continue;
-
-            if (!map.TryGetValue(role, out var list))
-            {
-                list = [];
-                map[role] = list;
-            }
-            if (!list.Contains(uid)) list.Add(uid);
-        }
-
-        return map;
-    }
-
+    // The approved appointment rules require an actual acceptance and reaction transaction.
+    // Until it is connected, do not bypass it by changing these fields in the Office.
     // -------------------------------------------------------------------------
     // ROSTER
     // -------------------------------------------------------------------------
-    public static OfficeRosterSnapshot LoadRoster(string? databasePath, int companyUid, string? pictureFolder)
+    public static OfficeRosterSnapshot LoadRoster(string? databasePath, int companyUid, string? pictureFolder, IReadOnlyList<InsiderStory>? news = null)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
             return new OfficeRosterSnapshot("Company", [], ["All Brands"]);
@@ -1058,6 +1048,15 @@ public static class OfficeCreativeService
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
         var brands = ReadBrands(conn, tables, companyUid);
         var brandBySlot = brands.ToDictionary(b => b.SlotIndex, b => b.Name);
+
+        var gameDate = ResolveGameDate(conn, tables);
+        var skills = WorkerRows(conn, tables, "tblWorkerSkills");
+        var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
+        var bios = WorkerRows(conn, tables, "tblWorkerBio");
+        var attributes = ReadVisibleAttributes(conn, tables);
+        var titles = tables.Contains("tblTitleBelt") ? ReadTable(conn, "tblTitleBelt") : [];
+        var product = tables.Contains("tblCompanyProduct")
+            ? ReadTable(conn, "tblCompanyProduct").FirstOrDefault(r => FirstInt(r, "FedUID") == companyUid) : null;
 
         var items = new List<OfficeRosterWorkerItem>();
         foreach (var c in contracts)
@@ -1071,17 +1070,67 @@ public static class OfficeCreativeService
 
             var slot = FirstInt(c, "Brand", "BrandSlot", "BrandUID", "Brand_UID");
             var brandName = slot > 0 && brandBySlot.TryGetValue(slot, out var bn) ? bn : "Unassigned";
-            var alignment = ResolveAlignment(c);
-            var role = Text(c, "Role", "Position", "Push") is { Length: > 0 } rl ? rl : "Wrestler";
-            var pop = AveragePop(w);
-            var perception = ResolveFanPerception(c, pop);
+            var alignment = Coded(c, "Alignment", DatabaseClassificationCatalog.ContractAlignment);
+            string[] roleFields = ["Wrestler", "PartTime", "RoleManager", "Personality", "PlayByPlay", "ColourCommentator", "Referee", "Producer"];
+            var role = string.Join(", ", roleFields.Where(f => Bool(c, f))
+                .Select(f => WorkerContractPresentation.Labels.TryGetValue(f, out var label) ? label : f));
+            popularity.TryGetValue(workerUid, out var popRow);
+            skills.TryGetValue(workerUid, out var skillRow);
+            bios.TryGetValue(workerUid, out var bioRow);
+            var pop = AveragePop(popRow);
+            var perception = Text(c, "Perception");
             var morale = FirstInt(c, "Morale", "Happiness");
-            if (morale <= 0) morale = 65;
             var isActive = !Bool(c, "Inactive", "OnHiatus", "Injured");
-            var isFemale = ResolveIsFemale(w);
+            var isFemale = Coded(w, "Gender", DatabaseClassificationCatalog.WorkerProfile.Gender) == "Female";
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
-
-            items.Add(new OfficeRosterWorkerItem(contractUid, workerUid, name, alignment, role, brandName, perception, pop, morale, isActive, isFemale, portrait));
+            var push = Coded(c, "Push", DatabaseClassificationCatalog.Contract.PushOptions);
+            var division = FirstInt(c, "Division");
+            var divName = division == 0 ? "None" : Text(product, $"Division{division}");
+            var shortName = Text(c, "ShortName");
+            if (shortName.Length == 0) shortName = Text(w, "Short Name");
+            var bio = Text(c, "Biography");
+            if (bio.Length == 0) bio = Text(bioRow, "Profile");
+            var actualAge = Date(w, "Born") is DateTime birth && birth <= gameDate
+                ? gameDate.Year - birth.Year - (birth.Date > gameDate.AddYears(-(gameDate.Year - birth.Year)).Date ? 1 : 0) : (int?)null;
+            var experience = Date(w, "Debut") is DateTime debut && debut <= gameDate
+                ? Math.Max(0, gameDate.Year - debut.Year - (debut.Date > gameDate.AddYears(-(gameDate.Year - debut.Year)).Date ? 1 : 0)) : (int?)null;
+            var contractDetails = WorkerContractPresentation.Layout.SelectMany(section => section.Columns)
+                .Distinct().Where(f => c.Table.Columns.Contains(f) && c[f] != DBNull.Value)
+                .Where(f => f is not ("Biography" or "Picture" or "Name" or "ShortName"))
+                .Select(f => new OfficeRosterField(
+                    WorkerContractPresentation.Labels.TryGetValue(f, out var label) ? label : f,
+                    f == "Brand" ? brandName : f == "Division" ? divName
+                    : DatabaseClassificationCatalog.Contract.CodedOptions.TryGetValue(f, out var options) ? Coded(c, f, options)
+                    : Text(c, f))).ToArray();
+            items.Add(new OfficeRosterWorkerItem(contractUid, workerUid, name, alignment, role, brandName, perception, pop, morale, isActive, isFemale, portrait)
+            {
+                ShortName = shortName.Length > 0 ? shortName : name,
+                Headline = actualAge.HasValue ? $"{name}, {actualAge} years old" : name,
+                Bio = bio,
+                BuildText = Coded(w, "BodyType", DatabaseClassificationCatalog.WorkerProfile.BodyType),
+                StyleText = Coded(w, "Style", DatabaseClassificationCatalog.WorkerProfile.Style),
+                ExperienceText = experience.HasValue ? $"{experience} years" : "",
+                BasedInText = Coded(w, "BasedIn", DatabaseClassificationCatalog.WorkerProfile.BasedIn),
+                PersonalityText = VisiblePersonality(attributes, workerUid),
+                IsWrestler = Bool(c, "Wrestler") || Bool(c, "PartTime"),
+                PerceptionText = perception.Length > 0 ? $"Perception: {perception}" : "",
+                PushText = push.Length > 0 ? $"Push: {push}" : "",
+                DivisionText = $"Division: {divName}",
+                SizeClassText = "",
+                GimmickText = Text(c, "Gimmick"),
+                MoraleText = Text(c, "Morale", "Happiness"),
+                AvailabilityText = ResolveAvailabilityText(c, w),
+                EmploymentStatusText = Coded(c, "ContractType", DatabaseClassificationCatalog.Contract.ContractTypeOptions),
+                TitlesAndHonoursText = string.Join(", ", titles.Where(t => FirstInt(t, "FedUID") == companyUid &&
+                    Enumerable.Range(1, 3).Any(i => FirstInt(t, $"Holder{i}") == workerUid)).Select(t => Text(t, "TitleName"))),
+                Skills = WorkerSpecializedLayouts.SkillColumns.Where(f => skillRow is not null && skillRow.Table.Columns.Contains(f) && skillRow[f] != DBNull.Value)
+                    .Select(f => new OfficeRosterField(f, Text(skillRow, f))).ToArray(),
+                PopularityAreas = WorkerSpecializedLayouts.PopularityRegions.Where(r => popRow is not null && popRow.Table.Columns.Contains(r.Column) && popRow[r.Column] != DBNull.Value)
+                    .Select(r => new OfficeRosterField(r.Region, Text(popRow, r.Column))).ToArray(),
+                Attributes = attributes.TryGetValue(workerUid, out var attrRows) ? attrRows.Select(d => d.Name).Distinct().ToArray() : [],
+                ContractDetails = contractDetails,
+                RecentNews = news?.Where(n => n.FeaturedWorker?.WorkerUid == workerUid).Select(n => n.Title).ToArray() ?? []
+            });
         }
 
         var brandNames = new List<string> { "All Brands" };
@@ -1112,9 +1161,11 @@ public static class OfficeCreativeService
             var alignCol = FirstColumn(cols, "Alignment", "Disposition", "FaceHeel", "Heel");
             if (idCol is null || alignCol is null) return false;
 
+            var code = DatabaseClassificationCatalog.ContractAlignment.FirstOrDefault(o => o.Label == newAlignment)?.Code;
+            if (!code.HasValue) return false;
             object value = alignCol.Equals("Heel", StringComparison.OrdinalIgnoreCase)
                 ? newAlignment.Equals("Heel", StringComparison.OrdinalIgnoreCase)
-                : newAlignment;
+                : code.Value;
 
             using var cmd = conn.CreateCommand();
             cmd.CommandText = $"UPDATE [{table}] SET [{alignCol}] = ? WHERE [{idCol}] = ?";
@@ -1142,7 +1193,7 @@ public static class OfficeCreativeService
         var gameDate = ResolveGameDate(conn, tables);
         var workers = ReadWorkerLookup(conn, tables);
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
-        var eligible = BuildWorkerOptions(contracts, workers, gameDate, pictureFolder);
+        var eligible = BuildWorkerOptions(contracts, workers, gameDate, pictureFolder, conn, tables);
         var byId = eligible.ToDictionary(w => w.WorkerUid, w => w);
 
         var stables = new List<OfficeStableItem>();
@@ -1158,77 +1209,54 @@ public static class OfficeCreativeService
                 var name = Text(row, "Name", "StableName");
                 if (string.IsNullOrWhiteSpace(name)) continue;
 
-                var isActive = !row.Table.Columns.Contains("Active") || Bool(row, "Active");
-                var alignment = Text(row, "Alignment", "Disposition") is { Length: > 0 } al ? al : "Heel";
-                var formed = Text(row, "Formed", "FormedDate", "Created") is { Length: > 0 } fm ? fm : gameDate.ToString("MMM yyyy", CultureInfo.InvariantCulture);
+                var isActive = FirstInt(row, "Status") == 1;
+                var alignment = Coded(row, "Disposition", DatabaseClassificationCatalog.CompanyRecords.StableDisposition);
+                var formed = Date(row, "Formed")?.ToString("dd MMM yyyy", CultureInfo.InvariantCulture) ?? "";
 
                 var members = new List<OfficeStableMemberItem>();
-                for (var i = 1; i <= 10; i++)
+                for (var i = 1; i <= 18; i++)
                 {
-                    var mUid = FirstInt(row, $"Member{i}", $"Worker{i}", $"Member_{i}", $"Worker_{i}");
+                    var mUid = FirstInt(row, $"Member{i}");
                     if (mUid <= 0) continue;
-                    var role = i == 1 ? "Leader" : "Member";
+                    var role = Coded(row, $"MemberRole{i}", DatabaseClassificationCatalog.CompanyRecords.StableMemberRole);
                     if (byId.TryGetValue(mUid, out var opt))
-                        members.Add(new OfficeStableMemberItem(mUid, opt.Name, role, opt.Portrait));
+                        members.Add(new OfficeStableMemberItem(mUid, opt.Name, role, opt.Portrait) { SlotIndex = i });
                     else if (workers.TryGetValue(mUid, out var wr))
-                        members.Add(new OfficeStableMemberItem(mUid, Text(wr, "Name"), role, LoadWorkerPortrait(pictureFolder, Text(wr, "Picture"))));
+                        members.Add(new OfficeStableMemberItem(mUid, Text(wr, "Name"), role, LoadWorkerPortrait(pictureFolder, Text(wr, "Picture"))) { SlotIndex = i });
                 }
 
-                stables.Add(new OfficeStableItem(uid, name, isActive, alignment, formed, members));
+                stables.Add(new OfficeStableItem(uid, name, isActive, alignment, formed, members)
+                {
+                    Description = Text(row, "Description"),
+                    Logo = CompanyEditableField.TryLoadPicture(Text(row, "Logo"), "Stables", "Logos", "Banners")
+                });
             }
         }
 
         return new OfficeStablesSnapshot(company.Name, stables.OrderByDescending(s => s.IsActive).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList(), eligible);
     }
 
-    public static bool CreateStable(string? databasePath, int companyUid, string name, string alignment, IReadOnlyList<int> memberUids)
+    public static bool CreateStable(string? databasePath, int companyUid, string name, string description, int? leaderUid)
     {
-        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || string.IsNullOrWhiteSpace(name))
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || companyUid <= 0 || string.IsNullOrWhiteSpace(name))
             return false;
-
         try
         {
-            using var conn = Open(databasePath);
-            var tables = GetTables(conn);
-            var table = FirstTable(tables, "tblStable", "tblStables");
-            if (table is null) return false;
-
-            var cols = GetColumns(conn, table);
-            var insertCols = new List<string>();
-            var values = new List<object>();
-
-            void AddIfPresent(object val, params string[] candidates)
+            var db = new PWR.Database.CompanyRecordsDatabaseService(databasePath);
+            var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
-                var col = FirstColumn(cols, candidates);
-                if (col is null || insertCols.Contains(col, StringComparer.OrdinalIgnoreCase)) return;
-                insertCols.Add(col);
-                values.Add(val);
+                ["Name"] = name.Trim(), ["Description"] = description, ["Status"] = 1,
+                ["StableType"] = 1, ["Disposition"] = 0, ["GenderLimit"] = 0,
+                ["MinMembers"] = 3, ["MaxMembers"] = 10
+            };
+            if (leaderUid is > 0)
+            {
+                values["Member1"] = leaderUid.Value;
+                values["MemberRole1"] = 1;
             }
-
-            AddIfPresent(companyUid, "FedUID", "CompanyUID", "Fed_UID", "Company_UID", "PromotionUID");
-            AddIfPresent(name.Trim(), "Name", "StableName");
-            AddIfPresent(true, "Active");
-            AddIfPresent(alignment, "Alignment", "Disposition");
-
-            for (var i = 0; i < Math.Min(memberUids.Count, 10); i++)
-                AddIfPresent(memberUids[i], $"Member{i + 1}", $"Worker{i + 1}", $"Member_{i + 1}", $"Worker_{i + 1}");
-
-            if (insertCols.Count < 2) return false;
-
-            var colSql = string.Join(", ", insertCols.Select(c => $"[{c}]"));
-            var paramSql = string.Join(", ", insertCols.Select(_ => "?"));
-
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = $"INSERT INTO [{table}] ({colSql}) VALUES ({paramSql})";
-            for (var i = 0; i < values.Count; i++)
-                cmd.Parameters.AddWithValue($"@p{i}", values[i]);
-
-            return cmd.ExecuteNonQuery() > 0;
+            return db.Save("tblStable", true, companyUid, null, values) is not null;
         }
-        catch
-        {
-            return false;
-        }
+        catch { return false; }
     }
 
     public static bool SetStableActive(string? databasePath, int stableUid, bool isActive)
@@ -1245,12 +1273,12 @@ public static class OfficeCreativeService
 
             var cols = GetColumns(conn, table);
             var idCol = FirstColumn(cols, "UID", "StableUID", "ID");
-            var activeCol = FirstColumn(cols, "Active");
+            var activeCol = FirstColumn(cols, "Status");
             if (idCol is null || activeCol is null) return false;
 
             using var cmd = conn.CreateCommand();
             cmd.CommandText = $"UPDATE [{table}] SET [{activeCol}] = ? WHERE [{idCol}] = ?";
-            cmd.Parameters.AddWithValue("@p1", isActive);
+            cmd.Parameters.AddWithValue("@p1", isActive ? 1 : 2);
             cmd.Parameters.AddWithValue("@p2", stableUid);
             return cmd.ExecuteNonQuery() > 0;
         }
@@ -1294,8 +1322,12 @@ public static class OfficeCreativeService
         IReadOnlyList<DataRow> contracts,
         IReadOnlyDictionary<int, DataRow> workers,
         DateTime gameDate,
-        string? pictureFolder)
+        string? pictureFolder,
+        OleDbConnection conn,
+        HashSet<string> tables)
     {
+        var skills = WorkerRows(conn, tables, "tblWorkerSkills");
+        var attributes = ReadVisibleAttributes(conn, tables);
         var seen = new HashSet<int>();
         var list = new List<OfficeWorkerOption>();
 
@@ -1309,20 +1341,16 @@ public static class OfficeCreativeService
             if (string.IsNullOrWhiteSpace(name)) continue;
 
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
-            var personality = ResolvePersonality(w);
+            var personality = VisiblePersonality(attributes, uid);
             var age = ResolveAge(w, gameDate);
-            var pop = AveragePop(w);
-            var perception = ResolveFanPerception(c, pop);
-            var morale = ResolveMoraleText(c);
+            var perception = Text(c, "Perception");
+            var morale = Text(c, "Morale", "Happiness");
             var availability = ResolveAvailabilityText(c, w);
-            var toughness = FirstInt(w, "Toughness", "Resilience", "Power");
-            if (toughness <= 0) toughness = 50;
-            var respect = FirstInt(w, "Respect", "Reputation");
-            if (respect <= 0) respect = 50;
-            var psychology = FirstInt(w, "Psychology");
-            if (psychology <= 0) psychology = 50;
-            var basics = FirstInt(w, "Basics");
-            if (basics <= 0) basics = 50;
+            skills.TryGetValue(uid, out var skillRow);
+            var toughness = FirstInt(skillRow, "Toughness");
+            var respect = FirstInt(skillRow, "Respect");
+            var psychology = FirstInt(skillRow, "Psychology");
+            var basics = FirstInt(skillRow, "Basics");
             var experience = ResolveExperienceYears(w, gameDate);
             var isFemale = ResolveIsFemale(w);
 
@@ -1348,7 +1376,7 @@ public static class OfficeCreativeService
 
     private static CompanyMeta ReadCompanyInfo(OleDbConnection conn, HashSet<string> tables, int companyUid)
     {
-        var table = FirstTable(tables, "tblFed", "tblCompany", "tblCompanies", "tblPromotion");
+        var table = FirstTable(tables, "tblCompany", "tblFed", "tblCompanies", "tblPromotion");
         if (table is null) return new CompanyMeta(companyUid, "Company", 0, 0, 0, 0);
 
         foreach (var row in ReadTable(conn, table))
@@ -1359,7 +1387,7 @@ public static class OfficeCreativeService
             var name = Text(row, "Name", "FedName", "CompanyName") is { Length: > 0 } n ? n : "Company";
             var headBooker = FirstInt(row, "Booker", "HeadBooker", "HeadBookerUID", "BookerUID");
             var owner = FirstInt(row, "Owner", "OwnerUID");
-            var figurehead = FirstInt(row, "Figurehead", "FigureheadUID", "Figurehead_UID");
+            var figurehead = FirstInt(row, "TheFace");
             var ce = FirstInt(row, "CreativeEnergy", "Creative_Energy", "StoredCE");
             var powerTable = FirstTable(tables, "tblCompanyPower");
             if (powerTable is not null)
@@ -1369,11 +1397,10 @@ public static class OfficeCreativeService
                 {
                     headBooker = FirstInt(power, "HeadBooker");
                     owner = FirstInt(power, "Owner");
-                    var storedFigurehead = FirstInt(power, "Figurehead");
-                    if (storedFigurehead > 0) figurehead = storedFigurehead;
+
                 }
             }
-            return new CompanyMeta(uid, name, headBooker, owner, figurehead, ce);
+            return new CompanyMeta(uid, name, headBooker, owner, figurehead, ce) { HeirUid = FirstInt(row, "Heir") };
         }
 
         return new CompanyMeta(companyUid, "Company", 0, 0, 0, 0);
@@ -1618,22 +1645,38 @@ public static class OfficeCreativeService
         return Bool(w, "Female", "IsFemale");
     }
 
+    private static Dictionary<int, AttributeDefinition[]> ReadVisibleAttributes(OleDbConnection conn, HashSet<string> tables)
+    {
+        var table = FirstTable(tables, "tblAttribute", "tblAttributes");
+        if (table is null) return new();
+        return ReadTable(conn, table).Where(r => !Bool(r, "Hidden"))
+            .GroupBy(r => FirstInt(r, "WorkerUID"))
+            .Where(g => g.Key > 0).ToDictionary(g => g.Key, g => g
+                .Select(r => WorkerAttributeRegistry.Definitions.TryGetValue(FirstInt(r, "Attribute"), out var definition) ? definition : null)
+                .OfType<AttributeDefinition>().ToArray());
+    }
+
+    private static string VisiblePersonality(IReadOnlyDictionary<int, AttributeDefinition[]> attributes, int uid)
+    {
+        if (!attributes.TryGetValue(uid, out var definitions)) return "";
+        var primary = definitions.Where(d => d.Primary).Distinct().ToArray();
+        return primary.Length == 1 ? primary[0].Name : "";
+    }
+
+    private static Dictionary<int, DataRow> WorkerRows(OleDbConnection conn, HashSet<string> tables, string table) =>
+        tables.Contains(table) ? ReadTable(conn, table).GroupBy(r => FirstInt(r, "WorkerUID"))
+            .Where(g => g.Key > 0).ToDictionary(g => g.Key, g => g.First()) : new();
+
+    private static string Coded(DataRow? row, string field, IReadOnlyList<WorkerOption> options) =>
+        int.TryParse(Text(row, field), out var code) ? options.FirstOrDefault(o => o.Code == code)?.Label ?? "" : Text(row, field);
+
     private static int AveragePop(DataRow? w)
     {
-        if (w is null) return 45;
-        var cols = w.Table.Columns.Cast<DataColumn>()
-            .Select(c => c.ColumnName)
-            .Where(c => c.Contains("Pop", StringComparison.OrdinalIgnoreCase) || c.Contains("Over", StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-        var vals = new List<int>();
-        foreach (var col in cols)
-        {
-            var v = Int(w, col);
-            if (v > 0) vals.Add(v);
-        }
-
-        return vals.Count > 0 ? (int)Math.Round(vals.Average()) : 45;
+        if (w is null) return 0;
+        var values = WorkerSpecializedLayouts.PopularityColumns
+            .Where(c => w.Table.Columns.Contains(c) && w[c] != DBNull.Value)
+            .Select(c => Int(w, c)).ToArray();
+        return values.Length == 0 ? 0 : (int)Math.Round(values.Average());
     }
 
     private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName)
