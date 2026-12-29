@@ -305,7 +305,7 @@
 
         <!-- Inline Create / Modify Brand Dialog -->
         <Grid Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941" Background="#AA000000"
-              Visibility="{Binding IsBrandDialogOpen, Converter={StaticResource BoolToVis}}">
+              Visibility="{Binding IsBrandDialogOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
             <Border Width="460" Height="210" Background="#1A1B20" BorderBrush="#B81D24" BorderThickness="1" CornerRadius="6" Padding="24">
                 <StackPanel>
                     <TextBlock Text="{Binding BrandDialogTitle}" FontSize="16" FontWeight="Bold" Foreground="#F0C858" Margin="0,0,0,16"/>

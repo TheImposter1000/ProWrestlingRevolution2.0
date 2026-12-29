@@ -388,6 +388,15 @@ public class OfficeBrandSplitViewModel : ViewModelBase
             ? _snapshot.Workers
             : _snapshot.Workers.Where(w => w.BrandSlot == SelectedBrand.SlotIndex).ToList();
 
+    private bool _isBrandDialogOpen;
+    private bool _editingBrand;
+    public bool IsBrandDialogOpen { get => _isBrandDialogOpen; private set => Set(ref _isBrandDialogOpen, value); }
+    public string BrandDialogTitle => _editingBrand ? "MODIFY BRAND" : "CREATE NEW BRAND";
+    public string BrandDialogName { get => NewBrandName; set => NewBrandName = value; }
+    public ICommand OpenCreateBrandCommand { get; }
+    public ICommand OpenModifyBrandCommand { get; }
+    public ICommand CancelBrandDialogCommand { get; }
+    public ICommand SaveBrandDialogCommand { get; }
     public ICommand CloseCommand { get; }
     public ICommand CreateBrandCommand { get; }
     public ICommand RenameBrandCommand { get; }
@@ -414,11 +423,28 @@ public class OfficeBrandSplitViewModel : ViewModelBase
         CompanyName = !string.IsNullOrWhiteSpace(companyName) ? companyName : _snapshot.CompanyName;
         CompanyInitials = companyInitials ?? string.Empty;
 
+        OpenCreateBrandCommand = new RelayCommand(() => OpenBrandDialog(false));
+        OpenModifyBrandCommand = new RelayCommand(() => OpenBrandDialog(true));
+        CancelBrandDialogCommand = new RelayCommand(() => IsBrandDialogOpen = false);
+        SaveBrandDialogCommand = new RelayCommand(() => {
+            if (_editingBrand) RenameBrand(); else CreateBrand();
+            if (string.IsNullOrWhiteSpace(NewBrandName)) IsBrandDialogOpen = false;
+        });
         CloseCommand = new RelayCommand(close);
         CreateBrandCommand = new RelayCommand(CreateBrand);
         RenameBrandCommand = new RelayCommand(RenameBrand);
         DeleteBrandCommand = new RelayCommand(DeleteBrand);
         AssignWorkerBrandCommand = new ParameterRelayCommand<BrandInfo>(AssignWorkerToBrand);
+    }
+
+    private void OpenBrandDialog(bool edit)
+    {
+        if (edit && SelectedBrand is null) return;
+        _editingBrand = edit;
+        NewBrandName = edit ? SelectedBrand!.Name : string.Empty;
+        OnPropertyChanged(nameof(BrandDialogName));
+        OnPropertyChanged(nameof(BrandDialogTitle));
+        IsBrandDialogOpen = true;
     }
 
     private void CreateBrand()

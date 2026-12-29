@@ -181,11 +181,11 @@ public static class PlayerAssignmentService
         try
         {
             if (!TableExists(conn, "tblCompanyPower"))
-                return;
+                throw new InvalidOperationException("Missing tblCompanyPower.");
 
             var cols = GetColumns(conn, "tblCompanyPower");
-            if (!cols.ContainsKey("FedUID"))
-                return;
+            if (!cols.ContainsKey("FedUID") || !cols.ContainsKey("HeadBooker") || (role == SavedPlayerRole.Owner && !cols.ContainsKey("Owner")))
+                throw new InvalidOperationException("Missing required company power fields.");
 
             var targetCols = new List<string>();
             if (role == SavedPlayerRole.Owner)
@@ -212,7 +212,7 @@ public static class PlayerAssignmentService
                 foreach (var _ in targetCols)
                     update.Parameters.Add("?", OleDbType.Integer).Value = workerUid;
                 update.Parameters.Add("?", OleDbType.Integer).Value = companyUid;
-                update.ExecuteNonQuery();
+                if (update.ExecuteNonQuery() != 1) throw new InvalidOperationException("Expected one company power row.");
             }
             else
             {
@@ -224,12 +224,12 @@ public static class PlayerAssignmentService
                 insert.Parameters.Add("?", OleDbType.Integer).Value = companyUid;
                 foreach (var _ in targetCols)
                     insert.Parameters.Add("?", OleDbType.Integer).Value = workerUid;
-                insert.ExecuteNonQuery();
+                if (insert.ExecuteNonQuery() != 1) throw new InvalidOperationException("Could not insert company power row.");
             }
         }
         catch
         {
-            // Keep tblPlayerInfo save intact even if tblCompanyPower has a custom schema.
+            throw;
         }
     }
 
