@@ -74,7 +74,12 @@ public record BrandRosterWorker(
     string Alignment,
     string Perception,
     int Popularity,
-    ImageSource? Portrait);
+    ImageSource? Portrait)
+{
+    public bool IsMajorStar => Perception.Equals("Major Star", StringComparison.OrdinalIgnoreCase);
+    public bool IsHeel => Alignment.Equals("Heel", StringComparison.OrdinalIgnoreCase);
+    public string Division { get; init; } = "";
+}
 
 public record BrandSplitSnapshot(
     string CompanyName,
@@ -535,7 +540,7 @@ public static class OfficeCreativeService
         var roster = new List<BrandRosterWorker>();
         foreach (var c in contracts)
         {
-            var contractUid = FirstInt(c, "UID", "ContractUID", "ID");
+            var contractUid = FirstInt(c, "ContractUID", "UID", "ID");
             var workerUid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
             if (workerUid <= 0) continue;
             workers.TryGetValue(workerUid, out var w);
@@ -543,13 +548,14 @@ public static class OfficeCreativeService
             if (string.IsNullOrWhiteSpace(name)) continue;
 
             var slot = FirstInt(c, "Brand", "BrandSlot", "BrandUID", "Brand_UID");
+            if (!brandBySlot.ContainsKey(slot)) slot = 0;
             var brandName = slot > 0 && brandBySlot.TryGetValue(slot, out var bn) ? bn : "Unassigned";
-            var alignment = ResolveAlignment(c);
+            var alignment = PWR.Editor.DatabaseClassificationCatalog.ContractAlignment.FirstOrDefault(o => o.Code == FirstInt(c, "Alignment"))?.Label ?? "";
             var pop = AveragePop(w);
-            var perception = ResolveFanPerception(c, pop);
+            var perception = PWR.Editor.DatabaseClassificationCatalog.Contract.PushOptions.FirstOrDefault(o => o.Code == FirstInt(c, "Push"))?.Label ?? "";
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
 
-            roster.Add(new BrandRosterWorker(contractUid, workerUid, name, slot, brandName, alignment, perception, pop, portrait));
+            roster.Add(new BrandRosterWorker(contractUid, workerUid, name, slot, brandName, alignment, perception, pop, portrait) { Division = FirstInt(c, "Division") == 0 ? "None" : Text(c, "Division") });
         }
 
         var updatedBrands = brands
@@ -597,7 +603,7 @@ public static class OfficeCreativeService
         {
             using var conn = Open(databasePath);
             var tables = GetTables(conn);
-            var table = FirstTable(tables, "tblBrand", "tblBrands", "tblCompanyBrand");
+            var table = FirstTable(tables, "tblCompanyBrand");
             if (table is null) return false;
 
             var cols = GetColumns(conn, table);
@@ -626,7 +632,7 @@ public static class OfficeCreativeService
         {
             using var conn = Open(databasePath);
             var tables = GetTables(conn);
-            var table = FirstTable(tables, "tblBrand", "tblBrands", "tblCompanyBrand");
+            var table = FirstTable(tables, "tblCompanyBrand");
             if (table is null) return false;
 
             var cols = GetColumns(conn, table);
@@ -655,7 +661,7 @@ public static class OfficeCreativeService
         {
             using var conn = Open(databasePath);
             var tables = GetTables(conn);
-            var table = FirstTable(tables, "tblBrand", "tblBrands", "tblCompanyBrand");
+            var table = FirstTable(tables, "tblCompanyBrand");
             if (table is null) return false;
 
             var cols = GetColumns(conn, table);
@@ -1410,19 +1416,19 @@ public static class OfficeCreativeService
     private static List<BrandInfo> ReadBrands(OleDbConnection conn, HashSet<string> tables, int companyUid)
     {
         var list = new List<BrandInfo>();
-        var table = FirstTable(tables, "tblBrand", "tblBrands", "tblCompanyBrand");
+        var table = FirstTable(tables, "tblCompanyBrand");
         if (table is null) return list;
 
         var slot = 1;
         foreach (var row in ReadTable(conn, table))
         {
             var fed = FirstInt(row, "FedUID", "CompanyUID", "Fed_UID", "Company_UID", "PromotionUID");
-            if (fed > 0 && fed != companyUid) continue;
+            if (fed != companyUid) continue;
             var uid = FirstInt(row, "UID", "BrandUID", "ID");
             var name = Text(row, "Name", "BrandName", "Brand_Name");
-            if (string.IsNullOrWhiteSpace(name)) continue;
+            if (uid <= 0 || string.IsNullOrWhiteSpace(name)) continue;
             var explicitSlot = FirstInt(row, "Slot", "BrandSlot", "BrandNumber");
-            list.Add(new BrandInfo(uid, explicitSlot > 0 ? explicitSlot : slot, name, 0));
+            list.Add(new BrandInfo(uid, uid, name, 0));
             slot++;
         }
 
