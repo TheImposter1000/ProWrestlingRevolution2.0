@@ -4,6 +4,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PWR.ViewModels"
+             xmlns:services="clr-namespace:PWR.Services"
+             xmlns:skin="clr-namespace:PWR.Resources"
              mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
              d:DataContext="{d:DesignInstance Type=vm:OfficeCreativeDesignData, IsDesignTimeCreatable=True}"
              FontFamily="{StaticResource BodyFont}">
@@ -32,29 +34,37 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <Style x:Key="CreativeTabItem" TargetType="ListBoxItem">
             <Setter Property="Width" Value="247"/>
-            <Setter Property="Height" Value="54"/>
-            <Setter Property="Margin" Value="0,0,0,10"/>
-            <Setter Property="Foreground" Value="#E6E6EA"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Foreground" Value="White"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Btn" Background="#22242A" BorderBrush="#3D3F47" BorderThickness="1" CornerRadius="4">
+                        <Grid Background="Transparent">
+                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4" IsHitTestVisible="False"/>
+                            <Border x:Name="SelectedTint" Background="Transparent" BorderBrush="Transparent"
+                                    BorderThickness="1" CornerRadius="3" IsHitTestVisible="False"/>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Btn" Property="Background" Value="#2D3038"/>
-                                <Setter TargetName="Btn" Property="BorderBrush" Value="#5C5F6B"/>
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Btn" Property="Background" Value="#B81D24"/>
-                                <Setter TargetName="Btn" Property="BorderBrush" Value="#E03840"/>
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="SelectedTint" Property="Background" Value="#D8A81820"/>
+                                <Setter TargetName="SelectedTint" Property="BorderBrush" Value="#E03840"/>
                                 <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -76,12 +86,22 @@
         <Image Canvas.Left="36" Canvas.Top="68" Width="231" Height="231" Source="{Binding CompanyLogo}"
                Stretch="Uniform" IsHitTestVisible="False"/>
 
-        <!-- 9 Creative Category Buttons -->
-        <ListBox Canvas.Left="28" Canvas.Top="326" Width="247" Height="590"
+        <!-- Creative Category Buttons -->
+        <ListBox Canvas.Left="28" Canvas.Top="326" Width="247" Height="596"
                  Background="Transparent" BorderThickness="0" Padding="0"
                  ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"
                  ItemContainerStyle="{StaticResource CreativeTabItem}"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled" SelectionChanged="ListBox_SelectionChanged">
+            <ListBox.Template>
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter/>
+                </ControlTemplate>
+            </ListBox.Template>
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="1"/>
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <TextBlock Text="{Binding Label}" TextAlignment="Center"/>

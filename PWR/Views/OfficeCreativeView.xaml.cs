@@ -8,4 +8,9 @@ public partial class OfficeCreativeView : UserControl
     {
         InitializeComponent();
     }
+
+    private void ListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+
+    }
 }

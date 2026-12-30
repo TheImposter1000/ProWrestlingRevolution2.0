@@ -1,0 +1,404 @@
+﻿<UserControl x:Class="PWR.Views.OfficeStorylinesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:services="clr-namespace:PWR.Services"
+             xmlns:skin="clr-namespace:PWR.Resources"
+             xmlns:vm="clr-namespace:PWR.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="900"
+             d:DataContext="{d:DesignInstance Type=vm:OfficeStorylinesDesignData, IsDesignTimeCreatable=True}"
+             FontFamily="{StaticResource BodyFont}">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="ModalCloseXButton" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="#C41E28" BorderBrush="#E8404A" BorderThickness="1" CornerRadius="4">
+                            <TextBlock Text="✕" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E02834"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RedSpriteActionButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface"
+                                                  Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4"
+                                                  IsHitTestVisible="False"/>
+                            <Border x:Name="RedTint"
+                                    Background="#D8A81820"
+                                    BorderBrush="#E03840"
+                                    BorderThickness="1"
+                                    CornerRadius="2"
+                                    IsHitTestVisible="False"/>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="6,0"
+                                              RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="RedTint" Property="Background" Value="#E8C01E28"/>
+                                <Setter TargetName="RedTint" Property="BorderBrush" Value="#FF525A"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="RedTint" Property="Background" Value="#E88E1218"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="RedTint" Property="Opacity" Value="0.45"/>
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1600" Height="900" Background="#121215" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
+            <!-- Background: Office_Storylines_Main.png (1600x900) -->
+            <Image Width="1600" Height="900" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
+
+            <!-- Header -->
+            <TextBlock Canvas.Left="27" Canvas.Top="8"
+                       Text="STORYLINES"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontWeight="Normal"
+                       Foreground="#F2F2F5"
+                       FontSize="20"/>
+            <Button Canvas.Left="1560" Canvas.Top="7" Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close"/>
+
+            <!-- Guidance Banner -->
+            <TextBlock Canvas.Left="27" Canvas.Top="52" Width="1546" Height="44"
+                       Text="{Binding GuidanceBannerText}"
+                       Foreground="#DCDCE4" FontSize="13.5" LineHeight="20"
+                       TextWrapping="Wrap"/>
+
+            <!-- Left Storylines List (inside x=27..381, y=104..834) -->
+            <ListBox Canvas.Left="30" Canvas.Top="108" Width="348" Height="722"
+                     ItemsSource="{Binding Storylines}" SelectedItem="{Binding SelectedStoryline}"
+                     Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Foreground" Value="#DCDCE4"/>
+                        <Setter Property="FontSize" Value="13.5"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd" Background="Transparent" Height="30">
+                                        <Grid>
+                                            <Rectangle x:Name="Accent" Width="4" HorizontalAlignment="Left" Fill="Transparent"/>
+                                            <ContentPresenter VerticalAlignment="Center" Margin="12,0,10,0"/>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#22222A"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#3E171B"/>
+                                            <Setter TargetName="Accent" Property="Fill" Value="#E03840"/>
+                                            <Setter Property="Foreground" Value="#EBC75C"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Selected Storyline Title Bar (x=394..1573, y=104..140) -->
+            <TextBlock Canvas.Left="410" Canvas.Top="110" Width="1146"
+                       Text="{Binding SelectedStoryline.Name}"
+                       Foreground="#F2F2F5" FontSize="15" FontWeight="Bold"
+                       TextTrimming="CharacterEllipsis"/>
+
+            <!-- Description Box (x=394..1573, y=141..245) -->
+            <TextBlock Canvas.Left="410" Canvas.Top="154" Width="1146" Height="78"
+                       Text="{Binding SelectedStoryline.Description}"
+                       Foreground="#DCDCE4" FontSize="13.5" LineHeight="20"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+
+            <!-- Heat / Importance Row (y=245..280) -->
+            <TextBlock Canvas.Left="410" Canvas.Top="252" Text="Heat" Foreground="#9A9AA8" FontSize="13.5" FontWeight="Bold"/>
+            <TextBlock Canvas.Left="514" Canvas.Top="252" Text="{Binding SelectedStoryline.HeatText}" Foreground="#F2F2F5" FontSize="13.5" FontWeight="Bold"/>
+            <TextBlock Canvas.Left="998" Canvas.Top="252" Text="Importance" Foreground="#9A9AA8" FontSize="13.5" FontWeight="Bold"/>
+            <TextBlock Canvas.Left="1126" Canvas.Top="252" Text="{Binding SelectedStoryline.Importance}" Foreground="#EBC75C" FontSize="13.5" FontWeight="Bold"/>
+
+            <!-- Status Lines (y=280..375) -->
+            <StackPanel Canvas.Left="400" Canvas.Top="290" Width="960">
+                <TextBlock Text="{Binding SelectedStoryline.StartedLine}" Foreground="#DCDCE4" FontSize="13" Margin="0,0,0,8"/>
+                <TextBlock Text="{Binding SelectedStoryline.LastAdvancedText}" Foreground="#DCDCE4" FontSize="13" Margin="0,0,0,8"/>
+                <TextBlock Text="{Binding SelectedStoryline.LastMajorText}" Foreground="#DCDCE4" FontSize="13"/>
+            </StackPanel>
+            <StackPanel Canvas.Left="1400" Canvas.Top="290" Width="170" Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="Status: " Foreground="#9A9AA8" FontSize="13" FontWeight="Bold"/>
+                <TextBlock Text="{Binding SelectedStoryline.Status}" Foreground="#4ADE80" FontSize="13" FontWeight="Bold"/>
+            </StackPanel>
+
+            <!-- Previous Segments (label x=394..501, rows x=502..1573, y=375..530) -->
+            <TextBlock Canvas.Left="408" Canvas.Top="392" Width="80"
+                       Text="Previous&#x0a;Segments"
+                       Foreground="#F2F2F5" FontSize="13.5" FontWeight="Bold" TextWrapping="Wrap"/>
+            <ItemsControl Canvas.Left="508" Canvas.Top="378" Width="1058" Height="150"
+                          ItemsSource="{Binding SelectedStoryline.PreviousSegments}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Height="30">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding DateText}" Foreground="#9A9AA8" FontSize="12.5" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Summary}" Foreground="#E8E8EE" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Selected Participant Portrait (clean image only, no red bar) -->
+            <Image Canvas.Left="398" Canvas.Top="548" Width="100" Height="100"
+                   Source="{Binding SelectedParticipant.Portrait}"
+                   Stretch="Uniform"/>
+
+            <!-- Bottom-Left Participants Box (x=394..823, y=543..834) -->
+            <ListBox Canvas.Left="505" Canvas.Top="548" Width="314" Height="282"
+                     ItemsSource="{Binding SelectedStoryline.Participants}"
+                     SelectedItem="{Binding SelectedParticipant}"
+                     Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Foreground" Value="#DCDCE4"/>
+                        <Setter Property="FontSize" Value="13.5"/>
+                        <Setter Property="Padding" Value="0"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd" Background="Transparent" Height="30">
+                                        <Grid>
+                                            <Rectangle x:Name="Accent" Width="4" HorizontalAlignment="Left" Fill="Transparent"/>
+                                            <ContentPresenter VerticalAlignment="Center" Margin="12,0,8,0"/>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#22222A"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#3E171B"/>
+                                            <Setter TargetName="Accent" Property="Fill" Value="#E03840"/>
+                                            <Setter Property="Foreground" Value="#EBC75C"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Bottom-Right Participant Details Box (x=836..1573, y=543..738) -->
+            <StackPanel Canvas.Left="854" Canvas.Top="558" Width="702">
+                <TextBlock Text="{Binding SelectedParticipant.JoinedLine}" Foreground="#DCDCE4" FontSize="13.5" Margin="0,0,0,14"/>
+                <TextBlock Text="{Binding SelectedParticipant.RoleLine}" Foreground="#DCDCE4" FontSize="13.5" Margin="0,0,0,14"/>
+                <TextBlock Text="{Binding SelectedParticipant.SuccessLine}" Foreground="#DCDCE4" FontSize="13.5" Margin="0,0,0,14"/>
+                <TextBlock Text="{Binding SelectedParticipant.AlignmentLine}" Foreground="#DCDCE4" FontSize="13.5" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <!-- Alignment + Progression Controls (y=752..834) -->
+            <Grid Canvas.Left="836" Canvas.Top="752" Width="737" Height="82">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="36"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="36"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="196"/>
+                    <ColumnDefinition Width="320"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Switch Alignment To"
+                           Foreground="#DCDCE4" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="0" Grid.Column="1" Height="32"
+                          ItemsSource="{Binding SwitchAlignmentOptions}"
+                          SelectedItem="{Binding SwitchAlignmentTarget}"
+                          DisplayMemberPath="Name"
+                          Background="#18181D" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                <Button Grid.Row="0" Grid.Column="3" Height="32"
+                        Content="CHANGE ALIGNMENT"
+                        Style="{StaticResource PwrBoxButton}"
+                        FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                        Command="{Binding ChangeAlignmentCommand}"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="Progression Status"
+                           Foreground="#DCDCE4" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="2" Grid.Column="1" Height="32"
+                          ItemsSource="{Binding ProgressionOptions}"
+                          SelectedItem="{Binding SelectedStoryline.ProgressionStatus, Mode=TwoWay}"
+                          Background="#18181D" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+            </Grid>
+
+            <!-- Bottom Action Bar (y=848..884) -->
+            <UniformGrid Canvas.Left="394" Canvas.Top="848" Width="1179" Height="36" Rows="1" Columns="6">
+                <Button Margin="0,0,8,0" Content="ADD STORYLINE"
+                        Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                        Command="{Binding OpenAddStorylineCommand}"/>
+                <Button Margin="0,0,8,0" Content="ALTER STORYLINE"
+                        Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                        Command="{Binding OpenAlterStorylineCommand}"/>
+                <Button Margin="0,0,8,0" Content="DEPLOY CREATIVE IDEA"
+                        Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                        Command="{Binding DeployCreativeIdeaCommand}"/>
+                <Button Margin="0,0,8,0" Content="ADD WORKER"
+                        Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                        Command="{Binding AddWorkerCommand}"/>
+                <Button Margin="0,0,8,0" Content="REMOVE WORKER" Foreground="#E85058"
+                        Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                        Command="{Binding RemoveWorkerCommand}"/>
+                <Button Content="END STORYLINE" Foreground="#E85058"
+                        Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                        Command="{Binding EndStorylineCommand}"/>
+            </UniformGrid>
+
+            <!-- ==================== NEW / ALTER STORYLINE MODAL (Office_Storylines_New.png, 900x680) ==================== -->
+            <Grid Width="1600" Height="900" Background="#B0000000"
+                  Visibility="{Binding IsNewModalOpen, Converter={StaticResource BoolToVis}}">
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Width="900" Height="680" Source="{Binding NewModalBackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
+
+                    <!-- Transparent Close X hotspot over PNG's built-in X button -->
+                    <Button Canvas.Left="822" Canvas.Top="28" Width="52" Height="50"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand" FocusVisualStyle="{x:Null}"
+                            Command="{Binding CancelNewModalCommand}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="Transparent"/>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Left Column Form (x=24..450, y=108..584) -->
+                    <TextBlock Canvas.Left="24" Canvas.Top="110" Width="426"
+                               Text="You are starting a brand new storyline. You may have up to four protagonists to start with, although you are free to add more afterward."
+                               Foreground="#DCDCE4" FontSize="12.5" LineHeight="18" TextWrapping="Wrap"/>
+
+                    <TextBlock Canvas.Left="24" Canvas.Top="180" Text="Name" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
+                    <TextBox Canvas.Left="146" Canvas.Top="173" Width="304" Height="34"
+                             Text="{Binding DraftName, UpdateSourceTrigger=PropertyChanged}"
+                             Background="#121216" Foreground="#F2F2F5" CaretBrush="#F2F2F5"
+                             BorderBrush="#40404A" BorderThickness="1" Padding="8,6" FontSize="13"/>
+
+                    <TextBlock Canvas.Left="24" Canvas.Top="226" Text="Storyline Type" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
+                    <ComboBox Canvas.Left="146" Canvas.Top="219" Width="304" Height="34"
+                              ItemsSource="{Binding StorylineTypes}" SelectedItem="{Binding DraftType}"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+
+                    <TextBlock Canvas.Left="24" Canvas.Top="274" Text="Description" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
+                    <TextBox Canvas.Left="146" Canvas.Top="267" Width="304" Height="138"
+                             Text="{Binding DraftDescription, UpdateSourceTrigger=PropertyChanged}"
+                             TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                             Background="#121216" Foreground="#F2F2F5" CaretBrush="#F2F2F5"
+                             BorderBrush="#40404A" BorderThickness="1" Padding="8,6" FontSize="13"/>
+
+                    <TextBlock Canvas.Left="24" Canvas.Top="424" Text="Protagonists" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
+
+                    <!-- 4 Protagonist Rows -->
+                    <ComboBox Canvas.Left="146" Canvas.Top="418" Width="186" Height="32"
+                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist1}" DisplayMemberPath="Name"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                    <ComboBox Canvas.Left="338" Canvas.Top="418" Width="112" Height="32"
+                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole1}"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+
+                    <ComboBox Canvas.Left="146" Canvas.Top="458" Width="186" Height="32"
+                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist2}" DisplayMemberPath="Name"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                    <ComboBox Canvas.Left="338" Canvas.Top="458" Width="112" Height="32"
+                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole2}"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+
+                    <ComboBox Canvas.Left="146" Canvas.Top="498" Width="186" Height="32"
+                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist3}" DisplayMemberPath="Name"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                    <ComboBox Canvas.Left="338" Canvas.Top="498" Width="112" Height="32"
+                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole3}"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+
+                    <ComboBox Canvas.Left="146" Canvas.Top="538" Width="186" Height="32"
+                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist4}" DisplayMemberPath="Name"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                    <ComboBox Canvas.Left="338" Canvas.Top="538" Width="112" Height="32"
+                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole4}"
+                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+
+                    <!-- Right Column Available Workers (x=468..874, y=138..584) -->
+                    <TextBlock Canvas.Left="468" Canvas.Top="110" Width="406"
+                               Text="The following workers are currently not in storylines:"
+                               Foreground="#F2F2F5" FontSize="13.5" FontWeight="Bold"/>
+                    <ListBox Canvas.Left="472" Canvas.Top="142" Width="398" Height="438"
+                             ItemsSource="{Binding AvailableWorkers}"
+                             Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" Foreground="#DCDCE4" FontSize="13.5" Margin="8,4"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Footer Start / Save Storyline Button -->
+                    <Button Canvas.Left="692" Canvas.Top="614" Width="182" Height="40"
+                            Content="{Binding DraftModalButtonText}"
+                            Style="{StaticResource RedSpriteActionButton}"
+                            Command="{Binding ConfirmNewModalCommand}"/>
+                </Canvas>
+            </Grid>
+        </Canvas>
+    </Viewbox>
+</UserControl>

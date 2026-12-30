@@ -89,17 +89,17 @@
                  VerticalScrollBarVisibility="Disabled"
                  HorizontalScrollBarVisibility="Disabled"/>
 
-        <!-- Picture Folder + Browse -->
+        <!-- Picture Folder Dropdown + Refresh -->
         <TextBlock Canvas.Left="48" Canvas.Top="214" Text="Picture Folder" Style="{StaticResource FieldLabel}"/>
-        <TextBox Canvas.Left="48" Canvas.Top="236" Width="368" Height="32"
-                 Style="{StaticResource PwrTextField}"
-                 Text="{Binding PictureFolder, UpdateSourceTrigger=PropertyChanged}"
-                 VerticalScrollBarVisibility="Disabled"
-                 HorizontalScrollBarVisibility="Disabled"/>
-        <Button Canvas.Left="424" Canvas.Top="236" Width="109" Height="32"
-                Content="Browse..."
+        <ComboBox Canvas.Left="48" Canvas.Top="236" Width="368" Height="34"
+                  Style="{StaticResource PwrFieldCombo}"
+                  ItemsSource="{Binding PictureFolderOptions}"
+                  SelectedItem="{Binding PictureFolder, Mode=TwoWay}"/>
+        <Button Canvas.Left="424" Canvas.Top="236" Width="109" Height="34"
+                Content="REFRESH"
                 Style="{StaticResource PwrBoxButton}"
-                Command="{Binding BrowsePictureFolderCommand}"/>
+                FontWeight="Normal"
+                Command="{Binding RefreshPictureFoldersCommand}"/>
 
         <!-- Description -->
         <TextBlock Canvas.Left="48" Canvas.Top="280" Text="Description" Style="{StaticResource FieldLabel}"/>
@@ -285,11 +285,13 @@
         <Button Canvas.Left="1282" Canvas.Top="844" Width="160" Height="40"
                 Content="Cancel"
                 Style="{StaticResource PwrBoxButton}"
+                FontWeight="Normal"
                 Command="{Binding CancelCommand}"/>
 
         <Button Canvas.Left="1458" Canvas.Top="844" Width="160" Height="40"
                 Content="Save"
                 Style="{StaticResource PwrBoxButton}"
+                FontWeight="Normal"
                 Command="{Binding SaveCommand}"
                 IsEnabled="{Binding CanSave}"/>
     </Canvas>

@@ -1,7 +1,8 @@
 using System;
-using System.IO;
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace PWR.Services;
@@ -205,7 +206,7 @@ public static class SkinAssets
     public static BitmapSource? FreePicturesEditorBackground => Load("Backgrounds", "FreePictures_Editor.png");
     public static BitmapSource? ShowHistoryEditorBackground => Load("Backgrounds", "ShowHistory_Editor.png");
     public static BitmapSource? TributeShowsEditorBackground => Load("Backgrounds", "TributeShows_Editor.png");
-    public static BitmapSource? GenericScreen2Background => Load("Backgrounds", "Generic Screen #2.png");
+    public static BitmapSource? GenericScreen2Background => Load("Backgrounds", "Generic_Screen #2.png");
     public static BitmapSource? GenericScreen3Background => Load("Backgrounds", "Generic_Screen #3.png");
     public static BitmapSource? GenericScreen4Background => Load("Backgrounds", "Generic_Screen #4.png");
     public static BitmapSource? GeneralScreenBackground => Load("Backgrounds", "GeneralScreen.png");
@@ -242,18 +243,15 @@ public static class SkinAssets
         Load("Backgrounds", "Office_Inner_Circle_Selection.png") ?? Load("Backgrounds", "Office_Inner_Circle_Selection.jpg");
     public static BitmapSource? OfficeRosterBackground =>
         Load("Backgrounds", "Office_Roster_Status.png") ?? Load("Backgrounds", "Office_Roster_Status.jpg");
-    public static BitmapSource? OfficeStablesBackground =>
-        Load("Backgrounds", "Company_Profile_Stables.png") ?? Load("Backgrounds", "Company_Profile_Stables.jpg");
+    public static ImageSource? OfficeStorylinesMainBackground => Load("Backgrounds", "Office_Storylines_Main.png");
+    public static ImageSource? OfficeStorylinesNewBackground => Load("Backgrounds", "Office_Storylines_New.png");
+    public static BitmapSource? OfficeStablesBackground => Load("Backgrounds", "Company_Profile_Stables.png") ?? Load("Backgrounds", "Company_Profile_Stables.jpg");
     public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
     public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
     public static BitmapSource? GameplayPmBackground => Load("SideBars", "PM_Mode.png");
     public static BitmapSource? GameplayInformationBackground => Load("LowerBars", "Information.png");
-    public static BitmapSource? GenericPopup1Background =>
-        Load("Backgrounds", "Generic_Popup#1.png")
-        ?? Load("Backgrounds", "Generic_Popup #1.png");
-    public static BitmapSource? GenericPopup2Background =>
-        Load("Backgrounds", "Generic_Popup#2.png")
-        ?? Load("Backgrounds", "Generic_Popup #2.png");
+    public static BitmapSource? GenericPopup1Background = Load("Backgrounds", "Generic_Popup#1.png");
+    public static BitmapSource? GenericPopup2Background => Load("Backgrounds", "Generic_Popup#2.png");
     public static BitmapSource? GenericPopup760x520Background => GenericPopup1Background;
     public static BitmapSource? GenericPopup900x680Background => GenericPopup2Background;
     public static BitmapSource? CompanySizeBackground =>

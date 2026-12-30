@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:services="clr-namespace:PWR.Services"
+             xmlns:skin="clr-namespace:PWR.Resources"
              xmlns:vm="clr-namespace:PWR.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
              d:DataContext="{d:DesignInstance Type=vm:OfficeFigureheadDesignData, IsDesignTimeCreatable=True}"
@@ -29,25 +31,31 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="RedActionBtn" TargetType="Button">
-            <Setter Property="Foreground" Value="#FFFFFF"/>
-            <Setter Property="Background" Value="#B81D27"/>
-            <Setter Property="BorderBrush" Value="#E03B45"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+
+        <Style x:Key="FigureheadTabButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="10,2"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4" IsHitTestVisible="False"/>
+                            <Border x:Name="ActiveTint" Background="Transparent" BorderBrush="Transparent"
+                                    BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#D62630"/>
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.88"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>
@@ -57,25 +65,32 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="DarkBtn" TargetType="Button">
-            <Setter Property="Foreground" Value="#F0F0F2"/>
-            <Setter Property="Background" Value="#25252B"/>
-            <Setter Property="BorderBrush" Value="#46464F"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+
+        <Style x:Key="FigureheadRedButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="10,2"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4" IsHitTestVisible="False"/>
+                            <Border x:Name="ActiveTint" Background="#D8A81820" BorderBrush="#E03840"
+                                    BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#34343D"/>
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="ActiveTint" Property="Background" Value="#E6C8222B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="ActiveTint" Property="Background" Value="#E68F1218"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>
@@ -96,11 +111,34 @@
         <Button Canvas.Left="28" Canvas.Top="58" Width="226" Height="38" Content="FIGUREHEAD VIEW"
                 Command="{Binding ShowFigureheadViewCommand}">
             <Button.Style>
-                <Style TargetType="Button" BasedOn="{StaticResource DarkBtn}">
+                <Style TargetType="Button" BasedOn="{StaticResource FigureheadTabButton}">
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsFigureheadView}" Value="True">
-                            <Setter Property="Background" Value="#B81D27"/>
-                            <Setter Property="BorderBrush" Value="#E03B45"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Grid>
+                                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                                  RightSlice="4" IsHitTestVisible="False"/>
+                                            <Border x:Name="ActiveTint" Background="#D8A81820" BorderBrush="#E03840"
+                                                    BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                <Setter TargetName="ActiveTint" Property="Background" Value="#E6C8222B"/>
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                <Setter TargetName="ActiveTint" Property="Background" Value="#E68F1218"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
@@ -110,28 +148,42 @@
         <Button Canvas.Left="266" Canvas.Top="58" Width="236" Height="38" Content="FIGUREHEAD HEIR VIEW"
                 Command="{Binding ShowHeirViewCommand}">
             <Button.Style>
-                <Style TargetType="Button" BasedOn="{StaticResource DarkBtn}">
+                <Style TargetType="Button" BasedOn="{StaticResource FigureheadTabButton}">
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding IsHeirView}" Value="True">
-                            <Setter Property="Background" Value="#B81D27"/>
-                            <Setter Property="BorderBrush" Value="#E03B45"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Grid>
+                                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                                  RightSlice="4" IsHitTestVisible="False"/>
+                                            <Border x:Name="ActiveTint" Background="#D8A81820" BorderBrush="#E03840"
+                                                    BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                <Setter TargetName="ActiveTint" Property="Background" Value="#E6C8222B"/>
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                <Setter TargetName="ActiveTint" Property="Background" Value="#E68F1218"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
             </Button.Style>
         </Button>
 
-        <Grid Canvas.Left="30" Canvas.Top="116" Width="204" Height="204">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="30"/>
-            </Grid.RowDefinitions>
-            <Image Grid.Row="0" Source="{Binding ActivePortrait}" Stretch="Uniform" Margin="6"/>
-            <Border Grid.Row="1" Background="#A61922">
-                <TextBlock Text="{Binding ActiveName}" Foreground="#FFFFFF" FontSize="12" FontWeight="Bold"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-            </Border>
-        </Grid>
+        <Image Canvas.Left="57" Canvas.Top="143" Width="150" Height="150"
+               Source="{Binding ActivePortrait}" Stretch="Uniform"/>
 
         <StackPanel Canvas.Left="260" Canvas.Top="118" Width="1380">
             <TextBlock Text="{Binding IntroParagraph}" Foreground="#F0F0F5" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="22"/>
@@ -139,7 +191,8 @@
         </StackPanel>
 
         <Button Canvas.Left="1414" Canvas.Top="280" Width="230" Height="38" Content="{Binding RemoveButtonLabel}"
-                Style="{StaticResource DarkBtn}" Command="{Binding RemoveCommand}" IsEnabled="{Binding HasActiveAssignment}"/>
+                Style="{StaticResource PwrBoxButton}" FontSize="14" FontWeight="Normal"
+                Command="{Binding RemoveCommand}" IsEnabled="{Binding HasActiveAssignment}"/>
 
         <TextBlock Canvas.Left="42" Canvas.Top="351" Text="{Binding PotentialBanner}" Foreground="#EBC75C" FontSize="14" FontWeight="Bold"/>
 
@@ -156,7 +209,8 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ListBoxItem">
-                                <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent"
+                                        BorderThickness="3,0,0,0" Padding="{TemplateBinding Padding}">
                                     <ContentPresenter/>
                                 </Border>
                                 <ControlTemplate.Triggers>
@@ -165,6 +219,7 @@
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
                                         <Setter TargetName="Bd" Property="Background" Value="#4A171C"/>
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="#E02830"/>
                                         <Setter Property="Foreground" Value="#EBC75C"/>
                                         <Setter Property="FontWeight" Value="Bold"/>
                                     </Trigger>
@@ -211,8 +266,8 @@
         </ScrollViewer>
 
         <Button Canvas.Left="28" Canvas.Top="870" Width="180" Height="38" Content="BACK TO OFFICE"
-                Style="{StaticResource DarkBtn}" Command="{Binding CloseCommand}"/>
+                Style="{StaticResource PwrBoxButton}" FontSize="15" FontWeight="Normal" Command="{Binding CloseCommand}"/>
         <Button Canvas.Left="1414" Canvas.Top="870" Width="230" Height="38" Content="{Binding ReplaceButtonLabel}"
-                Style="{StaticResource RedActionBtn}" Command="{Binding ReplaceCommand}"/>
+                Style="{StaticResource FigureheadRedButton}" Command="{Binding ReplaceCommand}"/>
     </Canvas>
 </UserControl>

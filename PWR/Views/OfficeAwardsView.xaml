@@ -29,34 +29,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="DarkBtn" TargetType="Button">
-            <Setter Property="Foreground" Value="#F0F0F2"/>
-            <Setter Property="Background" Value="#25252B"/>
-            <Setter Property="BorderBrush" Value="#46464F"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#34343D"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </UserControl.Resources>
 
     <Canvas Width="1672" Height="941" Background="#121215" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
@@ -67,46 +39,56 @@
 
         <ComboBox Canvas.Left="28" Canvas.Top="64" Width="204" Height="36"
                   ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}"
-                  DisplayMemberPath="Year" Background="#1D1D22" Foreground="#F2F2F5" BorderBrush="#46464F"
-                  FontSize="14" FontWeight="SemiBold" VerticalContentAlignment="Center" Padding="10,0" SelectionChanged="ComboBox_SelectionChanged"/>
+                  Background="#1D1D22" Foreground="#F2F2F5" BorderBrush="#46464F"
+                  FontSize="14" FontWeight="SemiBold" VerticalContentAlignment="Center" Padding="10,0"
+                  SelectionChanged="ComboBox_SelectionChanged">
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Year}"/>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
 
         <Button Canvas.Left="244" Canvas.Top="64" Width="152" Height="36" Content="PREVIOUS YEAR"
-                Style="{StaticResource DarkBtn}" Command="{Binding PreviousYearCommand}" IsEnabled="{Binding CanPreviousYear}"/>
+                Style="{StaticResource PwrBoxButton}" FontSize="15" FontWeight="Normal"
+                Command="{Binding PreviousYearCommand}" IsEnabled="{Binding CanPreviousYear}"/>
         <Button Canvas.Left="408" Canvas.Top="64" Width="152" Height="36" Content="NEXT YEAR"
-                Style="{StaticResource DarkBtn}" Command="{Binding NextYearCommand}" IsEnabled="{Binding CanNextYear}"/>
+                Style="{StaticResource PwrBoxButton}" FontSize="15" FontWeight="Normal"
+                Command="{Binding NextYearCommand}" IsEnabled="{Binding CanNextYear}"/>
         <Button Canvas.Left="1484" Canvas.Top="64" Width="160" Height="36" Content="BACK TO OFFICE"
-                Style="{StaticResource DarkBtn}" Command="{Binding CloseCommand}"/>
+                Style="{StaticResource PwrBoxButton}" FontSize="15" FontWeight="Normal"
+                Command="{Binding CloseCommand}"/>
 
         <TextBlock Canvas.Left="28" Canvas.Top="124" Width="1500" Text="{Binding HeaderTitle}"
                    Foreground="#EBC75C" FontSize="15" FontWeight="Bold"/>
 
-        <ScrollViewer Canvas.Left="30" Canvas.Top="178" Width="1612" Height="730"
+        <ScrollViewer Canvas.Left="29" Canvas.Top="175" Width="1615" Height="738"
                       VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding CurrentRows}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border BorderThickness="0" Padding="18,10,18,9">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="400"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding AwardName}" Foreground="#D8D8DF" FontSize="14" FontWeight="Bold"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Winner}" FontSize="14" TextWrapping="Wrap">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="#F0F0F5"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsHighlight}" Value="True">
-                                                    <Setter Property="Foreground" Value="#EBC75C"/>
-                                                    <Setter Property="FontWeight" Value="Bold"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </Grid>
-                        </Border>
+                        <Grid Height="38">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="398"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding AwardName}" Foreground="#D8D8DF"
+                                       FontSize="14" FontWeight="Bold" Margin="22,0,0,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Winner}" FontSize="14"
+                                       TextWrapping="Wrap" VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#F0F0F5"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsHighlight}" Value="True">
+                                                <Setter Property="Foreground" Value="#EBC75C"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

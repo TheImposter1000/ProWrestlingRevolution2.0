@@ -14,22 +14,7 @@
         <Style x:Key="EditorOnlySectionStyle" TargetType="FrameworkElement">
             <Setter Property="Visibility" Value="Visible" />
             <Style.Triggers>
-                <DataTrigger Binding="{Binding Navigation.Count}" Value="0">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Navigation}" Value="{x:Null}">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="EditorOnlyBoxButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
-            <Setter Property="Visibility" Value="Visible" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Navigation.Count}" Value="0">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Navigation}" Value="{x:Null}">
+                <DataTrigger Binding="{Binding ShowNavigationButton}" Value="False">
                     <Setter Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
             </Style.Triggers>
@@ -37,6 +22,7 @@
 
         <Style x:Key="ProductPanelTitle" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
+            <Setter Property="FontWeight" Value="Normal" />
             <Setter Property="FontSize" Value="19" />
             <Setter Property="Foreground" Value="#FFF5F5F5" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -61,6 +47,7 @@
 
         <Style x:Key="ProductHeaderLabel" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}" />
+            <Setter Property="FontWeight" Value="Normal" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Foreground" Value="#FFD8D8D8" />
             <Setter Property="HorizontalAlignment" Value="Center" />
@@ -70,6 +57,7 @@
         <Style x:Key="RulesTabButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
             <Setter Property="Height" Value="32" />
             <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Normal" />
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
     </UserControl.Resources>
@@ -590,6 +578,7 @@
                 <TextBlock Grid.Row="0"
                            Text="THESE SETTINGS GIVE THE FOLLOWING CONSEQUENCES"
                            FontFamily="{StaticResource HeaderFont}"
+                           FontWeight="Normal"
                            FontSize="15"
                            Foreground="#FFF0F0F0"
                            VerticalAlignment="Center" />
@@ -618,7 +607,9 @@
                     Height="36"
                     Content="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
                     FontSize="13"
-                    Style="{StaticResource EditorOnlyBoxButton}"
+                    FontWeight="Normal"
+                    Style="{StaticResource PwrBoxButton}"
+                    Visibility="{Binding ShowNavigationButton, Converter={StaticResource BoolToVis}, FallbackValue=Visible}"
                     Click="CompanySections_Click" HorizontalAlignment="Left" VerticalAlignment="Center" />
 
             <Popup x:Name="CompanySectionsPopup"
@@ -631,6 +622,7 @@
                     <StackPanel>
                         <TextBlock Text="{Binding NavigationButtonLabel, FallbackValue='COMPANY SECTIONS'}"
                                    FontFamily="{StaticResource HeaderFont}"
+                                   FontWeight="Normal"
                                    FontSize="19"
                                    TextAlignment="Center"
                                    Foreground="White"
@@ -641,6 +633,7 @@
                                     <Button Content="{Binding Label}"
                                             Command="{Binding Command}"
                                             Style="{StaticResource PwrBoxButton}"
+                                            FontWeight="Normal"
                                             Width="211"
                                             Height="34"
                                             FontSize="14"
@@ -667,11 +660,13 @@
                         Height="36"
                         Margin="0,0,18,0"
                         Style="{StaticResource PwrBoxButton}"
+                        FontWeight="Normal"
                         Command="{Binding BackCommand}" HorizontalAlignment="Left" />
                 <Button Content="Save"
                         Width="160"
                         Height="36"
                         Style="{StaticResource PwrBoxButton}"
+                        FontWeight="Normal"
                         Command="{Binding SaveCommand}" />
             </StackPanel>
         </Canvas>

@@ -15,6 +15,7 @@ public sealed class CompanyDivisionsViewModel : ViewModelBase
     private readonly Action _back;
     private CompanyRecordData _data;
     private IReadOnlyList<CompanyEditableField> _allFields = [];
+    private Action<string>? _navigateSection;
     private bool _available;
     private string _status = "";
 
@@ -30,7 +31,16 @@ public sealed class CompanyDivisionsViewModel : ViewModelBase
     public CompanyEditableField Division10 { get; private set; } = null!;
 
     public string NavigationButtonLabel => "COMPANY SECTIONS";
-    public Action<string>? NavigateSection { get; set; }
+    public Action<string>? NavigateSection
+    {
+        get => _navigateSection;
+        set
+        {
+            if (Set(ref _navigateSection, value))
+                OnPropertyChanged(nameof(ShowNavigationButton));
+        }
+    }
+    public bool ShowNavigationButton => _navigateSection is not null;
     public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
 
     public bool Available { get => _available; private set => Set(ref _available, value); }

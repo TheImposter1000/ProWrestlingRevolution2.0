@@ -3,18 +3,20 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:services="clr-namespace:PWR.Services"
+             xmlns:skin="clr-namespace:PWR.Resources"
              xmlns:vm="clr-namespace:PWR.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
              d:DataContext="{d:DesignInstance Type=vm:OfficeBrandSplitDesignData, IsDesignTimeCreatable=True}"
              FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-        <Style x:Key="BrandDarkButton" TargetType="Button">
-            <Setter Property="Background" Value="#22242A"/>
-            <Setter Property="BorderBrush" Value="#3D3F47"/>
+        <Style x:Key="ModalCloseXButton" TargetType="Button">
+            <Setter Property="Background" Value="#B81D24"/>
+            <Setter Property="BorderBrush" Value="#E03840"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="#ECECF0"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -26,30 +28,95 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#2E3038"/>
-                                <Setter TargetName="Bg" Property="BorderBrush" Value="#5C5F6B"/>
+                                <Setter TargetName="Bg" Property="Background" Value="#E02830"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="BrandRedButton" TargetType="Button" BasedOn="{StaticResource BrandDarkButton}">
-            <Setter Property="Background" Value="#B81D24"/>
-            <Setter Property="BorderBrush" Value="#E03840"/>
-            <Setter Property="Foreground" Value="White"/>
+
+        <Style x:Key="BrandSkinButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4" IsHitTestVisible="False"/>
+                            <Border x:Name="ActiveTint" Background="Transparent" BorderBrush="Transparent"
+                                    BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
+
+        <Style x:Key="BrandRedButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4" IsHitTestVisible="False"/>
+                            <Border x:Name="ActiveTint" Background="#D8A81820" BorderBrush="#E03840"
+                                    BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="ActiveTint" Property="Background" Value="#E6C8222B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="ActiveTint" Property="Background" Value="#E68F1218"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="BrandRosterItem" TargetType="ListBoxItem">
             <Setter Property="Height" Value="30"/>
             <Setter Property="Foreground" Value="#E0E1E6"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="RowBg" Background="Transparent" BorderBrush="#262830" BorderThickness="0,0,0,1">
-                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                            <Border x:Name="AccentBar" BorderBrush="Transparent" BorderThickness="3,0,0,0">
+                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                            </Border>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -57,6 +124,7 @@
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="RowBg" Property="Background" Value="#42161A"/>
+                                <Setter TargetName="AccentBar" Property="BorderBrush" Value="#E02830"/>
                                 <Setter Property="Foreground" Value="#F0C858"/>
                                 <Setter Property="FontWeight" Value="Bold"/>
                             </Trigger>
@@ -72,67 +140,119 @@
 
         <!-- Top Title Bar -->
         <TextBlock Canvas.Left="24" Canvas.Top="12" Text="BRAND SPLIT" FontSize="15" FontWeight="Bold" Foreground="#F2F2F3"/>
-        <Button Canvas.Left="1630" Canvas.Top="8" Width="32" Height="30" Background="Transparent" BorderThickness="0"
-                Cursor="Hand" Command="{Binding CloseCommand}" ToolTip="Close Brand Split"/>
+        <Button Canvas.Left="1628" Canvas.Top="6" Width="32" Height="30" Content="✕"
+                Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close Brand Split"/>
 
-        <!-- Left Sidebar Controls -->
-        <Button Canvas.Left="28" Canvas.Top="62" Width="300" Height="42" Content="{Binding ActiveButtonText}"
-                Command="{Binding ToggleActiveCommand}">
-            <Button.Style>
-                <Style TargetType="Button" BasedOn="{StaticResource BrandDarkButton}">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsBrandSplitActive}" Value="True">
-                            <Setter Property="Background" Value="#B81D24"/>
-                            <Setter Property="BorderBrush" Value="#E03840"/>
-                            <Setter Property="Foreground" Value="White"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Button.Style>
-        </Button>
-        <Button Canvas.Left="28" Canvas.Top="116" Width="300" Height="40" Content="CREATE NEW BRAND"
-                Style="{StaticResource BrandDarkButton}" Command="{Binding OpenCreateBrandCommand}"/>
-        <Button Canvas.Left="28" Canvas.Top="166" Width="300" Height="40" Content="MODIFY SELECTED BRAND"
-                Style="{StaticResource BrandDarkButton}" Command="{Binding OpenModifyBrandCommand}"/>
-        <Button Canvas.Left="28" Canvas.Top="216" Width="300" Height="40" Content="DELETE SELECTED BRAND"
-                Style="{StaticResource BrandDarkButton}" Command="{Binding DeleteBrandCommand}"/>
+        <!-- Left Sidebar Controls (stacked cleanly with no empty gap between brands and Unassigned Roster) -->
+        <StackPanel Canvas.Left="28" Canvas.Top="62" Width="300">
+            <Button Height="42" Margin="0,0,0,12" Content="{Binding ActiveButtonText}" Command="{Binding ToggleActiveCommand}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource BrandSkinButton}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsBrandSplitActive}" Value="True">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                                      RightSlice="4" IsHitTestVisible="False"/>
+                                                <Border x:Name="ActiveTint" Background="#D8A81820" BorderBrush="#E03840"
+                                                        BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                    <Setter TargetName="ActiveTint" Property="Background" Value="#E6C8222B"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                    <Setter TargetName="ActiveTint" Property="Background" Value="#E68F1218"/>
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Opacity" Value="0.45"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <Button Height="40" Margin="0,0,0,10" Content="CREATE NEW BRAND"
+                    Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding OpenCreateBrandCommand}"/>
+            <Button Height="40" Margin="0,0,0,10" Content="MODIFY SELECTED BRAND"
+                    Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding OpenModifyBrandCommand}"/>
+            <Button Height="40" Margin="0,0,0,24" Content="DELETE SELECTED BRAND"
+                    Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding DeleteBrandCommand}"/>
 
-        <TextBlock Canvas.Left="28" Canvas.Top="282" Text="{Binding ActiveBrandsHeading}" FontSize="12" FontWeight="Bold" Foreground="#9A9DA8"/>
-        <ScrollViewer Canvas.Left="28" Canvas.Top="308" Width="300" Height="175" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding BrandButtons}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Button Height="42" Margin="0,0,0,10" Content="{Binding ButtonLabel}"
-                                Command="{Binding DataContext.SelectBrandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                CommandParameter="{Binding}">
-                            <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource BrandDarkButton}">
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="Background" Value="#B81D24"/>
-                                            <Setter Property="BorderBrush" Value="#E03840"/>
-                                            <Setter Property="Foreground" Value="White"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-        <Border Canvas.Left="28" Canvas.Top="486" Width="300" Height="40" Background="#1D1F25" BorderBrush="#3A3C44" BorderThickness="1" CornerRadius="4">
-            <TextBlock Text="{Binding UnassignedButtonText}" Foreground="#E0E1E6" FontSize="13" FontWeight="Bold"
-                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        </Border>
+            <TextBlock Text="{Binding ActiveBrandsHeading}" FontSize="12" FontWeight="Bold" Foreground="#9A9DA8" Margin="0,0,0,10"/>
+            <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding BrandButtons}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Height="42" Margin="0,0,0,10" Content="{Binding ButtonLabel}"
+                                    Command="{Binding DataContext.SelectBrandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource BrandSkinButton}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Grid>
+                                                                <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                                                      RightSlice="4" IsHitTestVisible="False"/>
+                                                                <Border x:Name="ActiveTint" Background="#D8A81820" BorderBrush="#E03840"
+                                                                        BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                                                                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                            </Grid>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                                    <Setter TargetName="ActiveTint" Property="Background" Value="#E6C8222B"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsPressed" Value="True">
+                                                                    <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                                    <Setter TargetName="ActiveTint" Property="Background" Value="#E68F1218"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsEnabled" Value="False">
+                                                                    <Setter Property="Opacity" Value="0.45"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
 
-        <TextBlock Canvas.Left="28" Canvas.Top="552" Text="DRAFT &amp; TOOLS" FontSize="12" FontWeight="Bold" Foreground="#9A9DA8"/>
-        <Button Canvas.Left="28" Canvas.Top="578" Width="300" Height="40" Content="RUN BRAND DRAFT"
-                Style="{StaticResource BrandDarkButton}" Command="{Binding RunDraftCommand}"/>
-        <Button Canvas.Left="28" Canvas.Top="628" Width="300" Height="40" Content="AUTO-ASSIGN ROSTER"
-                Style="{StaticResource BrandDarkButton}" Command="{Binding AutoAssignCommand}"/>
-        <Button Canvas.Left="28" Canvas.Top="678" Width="300" Height="40" Content="CLEAR ALL ASSIGNMENTS"
-                Style="{StaticResource BrandDarkButton}" Command="{Binding ClearAllCommand}"/>
+            <Border Height="40" Margin="0,0,0,26" Background="#1D1F25" BorderBrush="#3A3C44" BorderThickness="1" CornerRadius="4">
+                <TextBlock Text="{Binding UnassignedButtonText}" Foreground="#E0E1E6" FontSize="13" FontWeight="Bold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+
+            <TextBlock Text="DRAFT &amp; TOOLS" FontSize="12" FontWeight="Bold" Foreground="#9A9DA8" Margin="0,0,0,10"/>
+            <Button Height="40" Margin="0,0,0,10" Content="RUN BRAND DRAFT"
+                    Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding RunDraftCommand}"/>
+            <Button Height="40" Margin="0,0,0,10" Content="AUTO-ASSIGN ROSTER"
+                    Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding AutoAssignCommand}"/>
+            <Button Height="40" Content="CLEAR ALL ASSIGNMENTS"
+                    Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding ClearAllCommand}"/>
+        </StackPanel>
 
         <!-- Middle-Left: Unassigned Workers -->
         <TextBlock Canvas.Left="362" Canvas.Top="70" Width="300" Height="22" Text="BRANDS &amp; ROSTER" FontSize="14" FontWeight="Bold" Foreground="#F2F2F3"/>
@@ -158,8 +278,8 @@
                   ItemsSource="{Binding RoleFilters}" SelectedItem="{Binding RoleFilter, Mode=TwoWay}"/>
         <ComboBox Canvas.Left="936" Canvas.Top="108" Width="206" Height="34" FontSize="13"
                   ItemsSource="{Binding SortModes}" SelectedItem="{Binding SortMode, Mode=TwoWay}"/>
-        <Button Canvas.Left="1152" Canvas.Top="108" Width="166" Height="34" Content="REFRESH"
-                Style="{StaticResource BrandDarkButton}" Command="{Binding RefreshCommand}"/>
+        <Button Canvas.Left="1152" Canvas.Top="108" Width="166" Height="34" Content="SEARCH"
+                Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding RefreshCommand}"/>
 
         <TextBlock Canvas.Left="708" Canvas.Top="162" Width="596" Height="24" Text="{Binding AssignedPanelHeading}"
                    FontSize="14" FontWeight="Bold" Foreground="#F2F2F3" TextTrimming="CharacterEllipsis"/>
@@ -222,6 +342,9 @@
                                         <DataTrigger Binding="{Binding IsHeel}" Value="True">
                                             <Setter Property="Foreground" Value="#E04848"/>
                                         </DataTrigger>
+                                        <DataTrigger Binding="{Binding Alignment}" Value="Neutral">
+                                            <Setter Property="Foreground" Value="#B4B7C2"/>
+                                        </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
                             </TextBlock.Style>
@@ -250,12 +373,37 @@
                                 Command="{Binding DataContext.AssignToBrandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}">
                             <Button.Style>
-                                <Style TargetType="Button" BasedOn="{StaticResource BrandDarkButton}">
+                                <Style TargetType="Button" BasedOn="{StaticResource BrandSkinButton}">
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                            <Setter Property="Background" Value="#B81D24"/>
-                                            <Setter Property="BorderBrush" Value="#E03840"/>
-                                            <Setter Property="Foreground" Value="White"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Grid>
+                                                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                                                  RightSlice="4" IsHitTestVisible="False"/>
+                                                            <Border x:Name="ActiveTint" Background="#D8A81820" BorderBrush="#E03840"
+                                                                    BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                                                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                        </Grid>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                                <Setter TargetName="ActiveTint" Property="Background" Value="#E6C8222B"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsPressed" Value="True">
+                                                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                                <Setter TargetName="ActiveTint" Property="Background" Value="#E68F1218"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsEnabled" Value="False">
+                                                                <Setter Property="Opacity" Value="0.45"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -264,7 +412,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Button Height="40" Content="REMOVE FROM BRAND" Style="{StaticResource BrandDarkButton}"
+            <Button Height="40" Content="REMOVE FROM BRAND" Style="{StaticResource PwrBoxButton}" FontSize="14"
                     IsEnabled="{Binding HasSelectedWorker}" Command="{Binding RemoveFromBrandCommand}"/>
 
             <TextBlock Text="BRAND BALANCE SUMMARY" FontSize="12" FontWeight="Bold" Foreground="#9A9DA8" Margin="0,26,0,10"/>
@@ -300,8 +448,8 @@
             </Grid>
         </StackPanel>
 
-        <Button Canvas.Left="1474" Canvas.Top="884" Width="168" Height="36" Content="BACK TO OFFICE"
-                Style="{StaticResource BrandDarkButton}" Command="{Binding CloseCommand}"/>
+        <Button Canvas.Left="1502" Canvas.Top="884" Width="140" Height="36" Content="BACK"
+                Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding CloseCommand}"/>
 
         <!-- Inline Create / Modify Brand Dialog -->
         <Grid Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941" Background="#AA000000"
@@ -313,7 +461,7 @@
                              Text="{Binding BrandDialogName, UpdateSourceTrigger=PropertyChanged}"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
                         <Button Width="110" Height="36" Margin="0,0,10,0" Content="CANCEL"
-                                Style="{StaticResource BrandDarkButton}" Command="{Binding CancelBrandDialogCommand}"/>
+                                Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding CancelBrandDialogCommand}"/>
                         <Button Width="120" Height="36" Content="SAVE"
                                 Style="{StaticResource BrandRedButton}" Command="{Binding SaveBrandDialogCommand}"/>
                     </StackPanel>

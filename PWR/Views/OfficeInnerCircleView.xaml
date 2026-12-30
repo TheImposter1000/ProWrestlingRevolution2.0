@@ -3,12 +3,34 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:services="clr-namespace:PWR.Services"
+             xmlns:skin="clr-namespace:PWR.Resources"
              xmlns:vm="clr-namespace:PWR.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
              d:DataContext="{d:DesignInstance Type=vm:OfficeInnerCircleDesignData, IsDesignTimeCreatable=True}"
              FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="TransparentHotspotButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#24FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="ModalCloseXButton" TargetType="Button">
             <Setter Property="Width" Value="28"/>
             <Setter Property="Height" Value="28"/>
@@ -30,6 +52,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
         <Style x:Key="CellButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -54,25 +77,79 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="DarkBtn" TargetType="Button">
-            <Setter Property="Foreground" Value="#F0F0F2"/>
-            <Setter Property="Background" Value="#25252B"/>
-            <Setter Property="BorderBrush" Value="#46464F"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+
+        <Style x:Key="RedSpriteActionButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface"
+                                                  Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4"
+                                                  IsHitTestVisible="False"/>
+                            <Border x:Name="RedTint"
+                                    Background="#D8A81820"
+                                    BorderBrush="#E03840"
+                                    BorderThickness="1"
+                                    CornerRadius="2"
+                                    IsHitTestVisible="False"/>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="8,0"
+                                              RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="RedTint" Property="Background" Value="#E8C01E28"/>
+                                <Setter TargetName="RedTint" Property="BorderBrush" Value="#FF525A"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="RedTint" Property="Background" Value="#E88E1218"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="RedTint" Property="Opacity" Value="0.45"/>
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PickerWorkerItem" TargetType="ListBoxItem">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" Height="28">
+                            <Grid>
+                                <Rectangle x:Name="Accent" Width="4" HorizontalAlignment="Left" Fill="Transparent"/>
+                                <TextBlock x:Name="Label"
+                                           Text="{Binding Name}"
+                                           Foreground="#E6E6EC"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0,8,0"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#34343D"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#1EFFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#38A81820"/>
+                                <Setter TargetName="Accent" Property="Fill" Value="#E03840"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="#EBC75C"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -84,18 +161,39 @@
     <Canvas Width="1672" Height="941" Background="#121215" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
         <Image Width="1672" Height="941" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
 
-        <TextBlock Canvas.Left="28" Canvas.Top="12" Text="INNER CIRCLE" Foreground="#F2F2F5" FontSize="15" FontWeight="Bold"/>
-        <Button Canvas.Left="1392" Canvas.Top="10" Width="154" Height="28" Content="BACK TO OFFICE"
-                Style="{StaticResource DarkBtn}" Command="{Binding CloseCommand}" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+        <TextBlock Canvas.Left="28" Canvas.Top="8"
+                   Text="INNER CIRCLE"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontWeight="Normal"
+                   Foreground="#F2F2F5"
+                   FontSize="20"/>
+        <Button Canvas.Left="1392" Canvas.Top="8" Width="154" Height="30"
+                Content="BACK TO OFFICE"
+                Style="{StaticResource PwrBoxButton}"
+                FontSize="15"
+                FontWeight="Normal"
+                Command="{Binding CloseCommand}"
+                HorizontalAlignment="Left" VerticalAlignment="Top"/>
         <Button Canvas.Left="1632" Canvas.Top="8" Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close"/>
 
         <Image Canvas.Left="38" Canvas.Top="70" Width="238" Height="238" Source="{Binding CompanyLogo}" Stretch="Uniform"/>
 
-        <TextBlock Canvas.Left="320" Canvas.Top="70" Text="INNER CIRCLE OVERVIEW" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
-        <TextBlock Canvas.Left="320" Canvas.Top="116" Width="1300" Foreground="#E4E4EC" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="24"
+        <TextBlock Canvas.Left="320" Canvas.Top="68"
+                   Text="INNER CIRCLE OVERVIEW"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontWeight="Normal"
+                   Foreground="#F2F2F5"
+                   FontSize="16"/>
+        <TextBlock Canvas.Left="320" Canvas.Top="116" Width="1300"
+                   Foreground="#E4E4EC" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="24"
                    Text="Your inner circle consists of a number of optional roles that you can hand out to people on the roster. Receiving one of these roles will often positively affect that worker's morale and can sometimes lead to them becoming loyal to you over time. Removing someone from a position will usually result in a morale penalty so you should choose carefully. To get an explanation of a specific role, please click on the job title. To assign or remove someone from a position, please click the name area to the right of the job title."/>
 
-        <TextBlock Canvas.Left="42" Canvas.Top="346" Text="{Binding SectionTitle}" Foreground="#EBC75C" FontSize="14" FontWeight="Bold"/>
+        <TextBlock Canvas.Left="42" Canvas.Top="342"
+                   Text="{Binding SectionTitle}"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontWeight="Normal"
+                   Foreground="#EBC75C"
+                   FontSize="17"/>
 
         <!-- Row 1: Locker Room Leaders & Chief Enforcers (y=390..618) -->
         <Button Canvas.Left="28" Canvas.Top="390" Width="326" Height="228" Style="{StaticResource CellButton}" VerticalContentAlignment="Top"
@@ -210,21 +308,130 @@
             <TextBlock Text="{Binding HeadOfTalentDevelopment}" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold"/>
         </Button>
 
-        <!-- Inline Assign Picker Modal -->
-        <Grid Width="1672" Height="941" Background="#B0000000" Visibility="{Binding IsPickerOpen, Converter={StaticResource BoolToVis}}">
-            <Border Width="480" Background="#1A1A20" BorderBrush="#D8202A" BorderThickness="1" CornerRadius="6" Padding="20"
-                    HorizontalAlignment="Center" VerticalAlignment="Center">
-                <StackPanel>
-                    <TextBlock Text="{Binding EditingRoleTitle}" Foreground="#EBC75C" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                    <ListBox Height="280" ItemsSource="{Binding PickerRoster}" SelectedItem="{Binding SelectedPickerWorker}"
-                             DisplayMemberPath="Name" Background="#121216" Foreground="#F2F2F5" BorderBrush="#3A3A44" FontSize="14"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-                        <Button Width="110" Height="34" Content="CLEAR ROLE" Style="{StaticResource DarkBtn}" Command="{Binding ClearRoleCommand}" Margin="0,0,8,0"/>
-                        <Button Width="100" Height="34" Content="CANCEL" Style="{StaticResource DarkBtn}" Command="{Binding CancelPickerCommand}" Margin="0,0,8,0"/>
-                        <Button Width="130" Height="34" Content="ASSIGN / TOGGLE" Background="#B81D27" BorderBrush="#E03B45" Style="{StaticResource DarkBtn}" Command="{Binding ConfirmAssignCommand}"/>
-                    </StackPanel>
+        <!-- Full Inner Circle Selection Modal (Office_Inner_Circle_Selection.png 900x680) -->
+        <Grid Width="1672" Height="941" Background="#B0000000"
+              Visibility="{Binding IsPickerOpen, Converter={StaticResource BoolToVis}}">
+            <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
+                <Image Width="900" Height="680"
+                       Source="{Binding SelectionBackgroundImage}"
+                       Stretch="Fill"
+                       IsHitTestVisible="False"/>
+
+                <!-- Transparent hotspot over baked X close button -->
+                <Button Canvas.Left="822" Canvas.Top="28" Width="54" Height="54"
+                        Style="{StaticResource TransparentHotspotButton}"
+                        Command="{Binding CancelPickerCommand}"
+                        ToolTip="Close"/>
+
+                <!-- Top banner -->
+                <TextBlock Canvas.Left="36" Canvas.Top="116" Width="828"
+                           Text="{Binding PickerBannerText}"
+                           Foreground="#F2F2F5"
+                           FontSize="13.5"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap"
+                           LineHeight="20"/>
+
+                <!-- Left column: Eligible Workers list -->
+                <ListBox Canvas.Left="32" Canvas.Top="218" Width="280" Height="372"
+                         ItemsSource="{Binding FilteredPickerRoster}"
+                         SelectedItem="{Binding SelectedPickerWorker}"
+                         ItemContainerStyle="{StaticResource PickerWorkerItem}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+
+                <!-- Right column top: Selected Worker portrait (150x150 image only, no red bar) & details -->
+                <Image Canvas.Left="328" Canvas.Top="208" Width="150" Height="150"
+                       Source="{Binding SelectedPickerWorker.Portrait}"
+                       Stretch="Uniform"
+                       Visibility="{Binding HasSelectedPickerWorker, Converter={StaticResource BoolToVis}}"/>
+
+                <StackPanel Canvas.Left="494" Canvas.Top="208" Width="374"
+                            Visibility="{Binding HasSelectedPickerWorker, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding SelectedPickerWorker.Name}"
+                               FontFamily="{StaticResource HeaderFont}"
+                               FontWeight="Normal"
+                               FontSize="22"
+                               Foreground="#EBC75C"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding SelectedPickerWorker.PersonalityText}"
+                               Foreground="#E4E4EC"
+                               FontSize="13.5"
+                               Margin="0,0,0,3"/>
+                    <TextBlock Text="{Binding SelectedPickerWorker.AgeText}"
+                               Foreground="#E4E4EC"
+                               FontSize="13.5"
+                               Margin="0,0,0,3"/>
+                    <TextBlock Text="{Binding SelectedPickerWorker.FanPerceptionText}"
+                               Foreground="#E4E4EC"
+                               FontSize="13.5"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,3"/>
+                    <TextBlock Text="{Binding SelectedPickerWorker.MoraleText}"
+                               Foreground="#58D868"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,3"/>
+                    <TextBlock Text="{Binding SelectedPickerWorker.AvailabilityText}"
+                               Foreground="#E4E4EC"
+                               FontSize="13.5"/>
                 </StackPanel>
-            </Border>
+
+                <!-- Right column bottom: Notes panel -->
+                <ScrollViewer Canvas.Left="328" Canvas.Top="392" Width="538" Height="196"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding SelectedPickerNotes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="NoteBd" Margin="0,0,0,6" Padding="10,7" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent">
+                                    <TextBlock x:Name="NoteTxt"
+                                               Text="{Binding Text}"
+                                               Foreground="#E4E4EC"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"/>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
+                                        <Setter TargetName="NoteBd" Property="Background" Value="#34201416"/>
+                                        <Setter TargetName="NoteBd" Property="BorderBrush" Value="#E03840"/>
+                                        <Setter TargetName="NoteTxt" Property="Foreground" Value="#EBC75C"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsPositive}" Value="False">
+                                        <Setter TargetName="NoteTxt" Property="Foreground" Value="#E84C52"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Bottom row: Search + Action button -->
+                <TextBox Canvas.Left="32" Canvas.Top="614" Width="170" Height="34"
+                         Text="{Binding PickerSearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Background="#16161B"
+                         Foreground="#F2F2F5"
+                         CaretBrush="#F2F2F5"
+                         BorderBrush="#3A3A44"
+                         BorderThickness="1"
+                         Padding="8,0"
+                         VerticalContentAlignment="Center"
+                         FontSize="13"/>
+                <Button Canvas.Left="208" Canvas.Top="614" Width="104" Height="34"
+                        Content="SEARCH"
+                        Style="{StaticResource PwrBoxButton}"
+                        FontSize="15"
+                        FontWeight="Normal"
+                        Command="{Binding SearchPickerCommand}"/>
+
+                <Button Canvas.Left="618" Canvas.Top="612" Width="250" Height="38"
+                        Content="{Binding PickerActionLabel}"
+                        Style="{StaticResource RedSpriteActionButton}"
+                        IsEnabled="{Binding HasSelectedPickerWorker}"
+                        Command="{Binding ConfirmAssignCommand}"/>
+            </Canvas>
         </Grid>
     </Canvas>
 </UserControl>

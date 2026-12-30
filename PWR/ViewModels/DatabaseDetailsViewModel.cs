@@ -6,7 +6,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Input;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -153,6 +152,8 @@ public sealed class DatabaseAreaConditionViewModel : ViewModelBase
 /// Database Details Editor ViewModel (69 named fields across supported MDB layouts).
 /// Edits Database Identity, World & Simulation Settings, and independent
 /// Game Area Starting Conditions across all 11 game areas.
+/// Reads available picture folders from GamePaths.Pictures into a dropdown
+/// and keeps PWRSettings.mdb (tblUserPreferences.PictureFolder) in sync.
 /// </summary>
 public sealed class DatabaseDetailsViewModel : ViewModelBase
 {
@@ -191,6 +192,7 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
     private int? _loadedRestrictedAreas;
     private int? _loadedStartDataVariance;
 
+    private IReadOnlyList<string> _pictureFolderOptions = [];
     private IReadOnlyList<WorkerOption> _gameStartMonthOptions = DatabaseClassificationCatalog.DatabaseDetails.StartMonth;
     private IReadOnlyList<WorkerOption> _restrictedAreaOptions = DatabaseClassificationCatalog.DatabaseDetails.RestrictedAreas;
     private IReadOnlyList<WorkerOption> _startDataVarianceOptions = DatabaseClassificationCatalog.DatabaseDetails.StartingDataVariance;
@@ -198,6 +200,12 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
     private string _status = "";
 
     public ObservableCollection<DatabaseAreaConditionViewModel> Areas { get; } = [];
+
+    public IReadOnlyList<string> PictureFolderOptions
+    {
+        get => _pictureFolderOptions;
+        private set => Set(ref _pictureFolderOptions, value);
+    }
 
     public IReadOnlyList<WorkerOption> GameStartMonthOptions
     {
@@ -238,7 +246,15 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
     public string PictureFolder
     {
         get => _pictureFolder;
-        set { if (Set(ref _pictureFolder, value ?? "")) MarkDirty(); }
+        set
+        {
+            var normalized = string.IsNullOrWhiteSpace(value) ? "Default" : value.Trim();
+            if (Set(ref _pictureFolder, normalized))
+            {
+                EnsurePictureFolderOption(normalized);
+                MarkDirty();
+            }
+        }
     }
 
     public string Description
@@ -308,6 +324,7 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
     }
 
     public ICommand BrowsePictureFolderCommand { get; }
+    public ICommand RefreshPictureFoldersCommand { get; }
     public ICommand SaveCommand { get; }
     public ICommand CancelCommand { get; }
 
@@ -320,37 +337,252 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
         foreach (var (prefix, displayName, defaultActive) in AreaDefinitions)
             Areas.Add(new DatabaseAreaConditionViewModel(prefix, displayName, defaultActive, MarkDirty));
 
-        BrowsePictureFolderCommand = new RelayCommand(BrowsePictureFolder);
+        RefreshPictureFoldersCommand = new RelayCommand(RefreshPictureFolders);
+        // Kept for backwards compatibility if any XAML still binds BrowsePictureFolderCommand.
+        BrowsePictureFolderCommand = RefreshPictureFoldersCommand;
         SaveCommand = new RelayCommand(SaveDetails);
         CancelCommand = new RelayCommand(CancelWithPrompt);
 
+        RefreshPictureFolderOptions(_pictureFolder);
         LoadDetails();
     }
 
-    private void BrowsePictureFolder()
+    private void RefreshPictureFolders()
+    {
+        RefreshPictureFolderOptions(_pictureFolder);
+        Status = PictureFolderOptions.Count > 0
+            ? $"Found {PictureFolderOptions.Count} picture folder(s) in Pictures."
+            : "No picture folders found in Pictures.";
+    }
+
+    private static readonly HashSet<string> PictureAssetSubfolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Awards", "Backdrops", "Banners", "Belts", "Broadcasters", "Companies",
+        "Events", "LoadingScreens", "Locations", "Logos", "Logo_Backdrops",
+        "Misc", "Network", "Networks", "People", "Promotions", "Random",
+        "Rings", "Screens", "Shows", "Stables", "Stable_Backdrops", "Titles",
+        "TV", "Workers"
+    };
+
+    private static bool IsPicturePackFolder(string directoryPath, string folderName)
+    {
+        if (PictureAssetSubfolders.Contains(folderName))
+            return false;
+
+        try
+        {
+            // A real database picture pack contains asset subfolders (People, Logos, Stables, TV, etc.).
+            return Directory.GetDirectories(directoryPath)
+                .Select(sub => Path.GetFileName(sub.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)))
+                .Any(subName => !string.IsNullOrWhiteSpace(subName) && PictureAssetSubfolders.Contains(subName));
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private void RefreshPictureFolderOptions(string? preserveValue)
+    {
+        var folders = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (Directory.Exists(GamePaths.Pictures))
+        {
+            foreach (var dir in Directory.GetDirectories(GamePaths.Pictures))
+            {
+                var name = Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                if (!string.IsNullOrWhiteSpace(name) && IsPicturePackFolder(dir, name) && seen.Add(name))
+                    folders.Add(name);
+            }
+        }
+
+        folders.Sort(StringComparer.OrdinalIgnoreCase);
+
+        if (!string.IsNullOrWhiteSpace(preserveValue) && seen.Add(preserveValue.Trim()))
+            folders.Insert(0, preserveValue.Trim());
+
+        if (folders.Count == 0)
+            folders.Add("Default");
+
+        PictureFolderOptions = folders;
+    }
+
+    private void EnsurePictureFolderOption(string folderName)
+    {
+        if (string.IsNullOrWhiteSpace(folderName))
+            return;
+        if (_pictureFolderOptions.Any(f => string.Equals(f, folderName, StringComparison.OrdinalIgnoreCase)))
+            return;
+
+        var updated = _pictureFolderOptions.ToList();
+        updated.Add(folderName);
+        updated.Sort(StringComparer.OrdinalIgnoreCase);
+        PictureFolderOptions = updated;
+    }
+
+    private static string? ResolveSettingsMdbPath()
+    {
+        var candidates = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(GamePaths.Pictures))
+        {
+            var picturesRoot = GamePaths.Pictures.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var gameRoot = Path.GetDirectoryName(picturesRoot);
+            if (!string.IsNullOrWhiteSpace(gameRoot))
+            {
+                candidates.Add(Path.Combine(gameRoot, "System", "PWRSettings.mdb"));
+                candidates.Add(Path.Combine(gameRoot, "PWRSettings.mdb"));
+            }
+        }
+
+        var baseDir = AppContext.BaseDirectory;
+        if (!string.IsNullOrWhiteSpace(baseDir))
+        {
+            candidates.Add(Path.Combine(baseDir, "System", "PWRSettings.mdb"));
+            candidates.Add(Path.Combine(baseDir, "PWRSettings.mdb"));
+        }
+
+        foreach (var path in candidates)
+        {
+            if (File.Exists(path))
+                return path;
+        }
+
+        return null;
+    }
+
+    private static List<string> FindPictureFolderTables(OleDbConnection conn)
+    {
+        var matches = new List<string>();
+        var tables = conn.GetOleDbSchemaTable(OleDbSchemaGuid.Tables, [null, null, null, "TABLE"]);
+        if (tables is null)
+            return matches;
+
+        foreach (System.Data.DataRow tableRow in tables.Rows)
+        {
+            var tableName = Convert.ToString(tableRow["TABLE_NAME"], CultureInfo.InvariantCulture);
+            if (string.IsNullOrWhiteSpace(tableName) || tableName.StartsWith("MSys", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var columns = conn.GetOleDbSchemaTable(OleDbSchemaGuid.Columns, [null, null, tableName, null]);
+            if (columns is null)
+                continue;
+
+            foreach (System.Data.DataRow colRow in columns.Rows)
+            {
+                if (string.Equals(Convert.ToString(colRow["COLUMN_NAME"], CultureInfo.InvariantCulture), "PictureFolder", StringComparison.OrdinalIgnoreCase))
+                {
+                    matches.Add(tableName);
+                    break;
+                }
+            }
+        }
+
+        // Prefer tblUserPreferences first, then tblDefault, then tblSettings, then any other table.
+        return matches
+            .OrderBy(name => name.Equals("tblUserPreferences", StringComparison.OrdinalIgnoreCase) ? 0
+                           : name.Equals("tblDefault", StringComparison.OrdinalIgnoreCase) ? 1
+                           : name.Equals("tblSettings", StringComparison.OrdinalIgnoreCase) ? 2
+                           : 3)
+            .ToList();
+    }
+
+    private static string? ReadPictureFolderFromTable(OleDbConnection conn, string tableName)
+    {
+        using var cmd = new OleDbCommand($"SELECT TOP 1 [PictureFolder] FROM [{tableName}]", conn);
+        var result = cmd.ExecuteScalar();
+        var value = result is null || result == DBNull.Value
+            ? null
+            : Convert.ToString(result, CultureInfo.InvariantCulture)?.Trim();
+        return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    private static void WritePictureFolderToTable(OleDbConnection conn, string tableName, string pictureFolder)
+    {
+        using (var updateCmd = new OleDbCommand($"UPDATE [{tableName}] SET [PictureFolder] = ?", conn))
+        {
+            updateCmd.Parameters.Add(new OleDbParameter("?", OleDbType.VarWChar, 255) { Value = pictureFolder });
+            if (updateCmd.ExecuteNonQuery() > 0)
+                return;
+        }
+
+        using (var insertCmd = new OleDbCommand($"INSERT INTO [{tableName}] ([PictureFolder]) VALUES (?)", conn))
+        {
+            insertCmd.Parameters.Add(new OleDbParameter("?", OleDbType.VarWChar, 255) { Value = pictureFolder });
+            insertCmd.ExecuteNonQuery();
+        }
+    }
+
+    private static string? ReadPictureFolderFromSettings()
     {
         try
         {
-            var dialog = new OpenFolderDialog
+            var settingsPath = ResolveSettingsMdbPath();
+            if (settingsPath is null)
+                return null;
+
+            var builder = new OleDbConnectionStringBuilder
             {
-                Title = "Select Picture Folder"
+                Provider = "Microsoft.ACE.OLEDB.12.0",
+                DataSource = settingsPath
+            };
+            builder["Mode"] = "Read";
+
+            using var conn = new OleDbConnection(builder.ConnectionString);
+            conn.Open();
+
+            foreach (var tableName in FindPictureFolderTables(conn))
+            {
+                var value = ReadPictureFolderFromTable(conn, tableName);
+                if (!string.IsNullOrWhiteSpace(value))
+                    return value;
+            }
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static bool TryWritePictureFolderToSettings(string pictureFolder, out string? error)
+    {
+        error = null;
+        try
+        {
+            var settingsPath = ResolveSettingsMdbPath();
+            if (settingsPath is null)
+            {
+                error = "PWRSettings.mdb was not found.";
+                return false;
+            }
+
+            var builder = new OleDbConnectionStringBuilder
+            {
+                Provider = "Microsoft.ACE.OLEDB.12.0",
+                DataSource = settingsPath
             };
 
-            if (Directory.Exists(GamePaths.Pictures))
-                dialog.InitialDirectory = GamePaths.Pictures;
+            using var conn = new OleDbConnection(builder.ConnectionString);
+            conn.Open();
 
-            if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
+            var tables = FindPictureFolderTables(conn);
+            if (tables.Count == 0)
             {
-                var selected = dialog.FolderName.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-                var folderName = Path.GetFileName(selected);
-                PictureFolder = string.IsNullOrWhiteSpace(folderName) ? selected : folderName;
-                Status = $"Picture folder set to '{PictureFolder}'.";
+                error = "No table in PWRSettings.mdb has a PictureFolder column.";
+                return false;
             }
+
+            foreach (var tableName in tables)
+                WritePictureFolderToTable(conn, tableName, pictureFolder);
+
+            return true;
         }
         catch (Exception ex)
         {
-            Status = "Could not open folder picker: " + ex.Message;
-            PwrMessageBox.ShowError("Unable to browse for a picture folder.\n\n" + ex.Message, "Database Details");
+            error = ex.Message;
+            return false;
         }
     }
 
@@ -359,6 +591,9 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
         _isLoading = true;
         try
         {
+            var settingsFolder = ReadPictureFolderFromSettings();
+            var defaultFolder = !string.IsNullOrWhiteSpace(settingsFolder) ? settingsFolder : "Default";
+
             using var conn = OpenConnection(readOnly: true);
             var snapshot = DatabaseDetailsStorage.Read(conn);
             _hasExistingRow = snapshot.Exists.Values.Any(value => value);
@@ -372,7 +607,7 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
                 _description = ReadString(r, idx++);
                 _version = ReadString(r, idx++, _version);
                 _author = ReadString(r, idx++);
-                _pictureFolder = ReadString(r, idx++, _pictureFolder);
+                _pictureFolder = ReadNonEmptyString(r, idx++, defaultFolder);
 
                 _gameStartMonth = ReadInt(r, idx++, DatabaseClassificationCatalog.DatabaseDetails.DefaultStartMonth);
                 _gameStartYearText = ReadInt(r, idx++, 2026).ToString(CultureInfo.InvariantCulture);
@@ -409,6 +644,7 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
                 StartDataVarianceOptions = DatabaseClassificationCatalog.WithPreservedCode(
                     DatabaseClassificationCatalog.DatabaseDetails.StartingDataVariance, _startDataVariance);
 
+                RefreshPictureFolderOptions(_pictureFolder);
                 NotifyAll();
                 _isDirty = false;
                 Status = "Loaded database details.";
@@ -417,6 +653,8 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
             {
                 _hasExistingRow = false;
                 _databaseTitle = Path.GetFileName(Path.GetDirectoryName(_databasePath) ?? "") ?? "";
+                _pictureFolder = defaultFolder;
+                RefreshPictureFolderOptions(_pictureFolder);
                 NotifyAll();
                 _isDirty = false;
                 Status = "No existing Database Details row — defaults ready to save.";
@@ -531,16 +769,21 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
             var current = BuildValues(title, (short)startYear, ppvUnit, tvUnit);
             var changed = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
             foreach (var part in snapshot.Layout)
-            foreach (var column in part.Columns)
-                if (!snapshot.Exists[part.Table] || !Equals(current[column], loaded[column]))
-                    changed[column] = current[column];
+                foreach (var column in part.Columns)
+                    if (!snapshot.Exists[part.Table] || !Equals(current[column], loaded[column]))
+                        changed[column] = current[column];
 
             DatabaseDetailsStorage.Save(conn, snapshot, changed);
             _loadedDisplay = current;
-            // The screen closes after successful save; there is no second read that could misreport a committed save.
 
+            var selectedFolder = string.IsNullOrWhiteSpace(_pictureFolder) ? "Default" : _pictureFolder.Trim();
+            if (!TryWritePictureFolderToSettings(selectedFolder, out var settingsError) && settingsError is not null)
+                PwrMessageBox.ShowWarning($"Database Details was saved, but PWRSettings.mdb could not be updated.\n\n{settingsError}", "Database Details");
+
+            // The screen closes after successful save; there is no second read that could misreport a committed save.
             _hasExistingRow = true;
             _databaseTitle = title;
+            _pictureFolder = selectedFolder;
             _gameStartYearText = startYear.ToString(CultureInfo.InvariantCulture);
             _ppvRatingUnitText = ppvUnit.ToString(CultureInfo.InvariantCulture);
             _tvRatingUnitText = tvUnit.ToString(CultureInfo.InvariantCulture);
@@ -587,7 +830,7 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
             ["Description"] = _description ?? "",
             ["Version"] = _version.Trim(),
             ["Author"] = _author.Trim(),
-            ["PictureFolder"] = _pictureFolder.Trim(),
+            ["PictureFolder"] = string.IsNullOrWhiteSpace(_pictureFolder) ? "Default" : _pictureFolder.Trim(),
             ["GameStartMonth"] = (byte)_gameStartMonth,
             ["GameStartYear"] = startYear,
             ["RestrictedAreas"] = (byte)_restrictedAreas,
@@ -634,6 +877,13 @@ public sealed class DatabaseDetailsViewModel : ViewModelBase
 
     private static string ReadString(object?[] r, int idx, string fallback = "")
         => r[idx] is null ? fallback : Convert.ToString(r[idx], CultureInfo.InvariantCulture) ?? fallback;
+
+    private static string ReadNonEmptyString(object?[] r, int idx, string fallback)
+    {
+        if (r[idx] is null) return fallback;
+        var text = Convert.ToString(r[idx], CultureInfo.InvariantCulture)?.Trim();
+        return string.IsNullOrWhiteSpace(text) ? fallback : text;
+    }
 
     private static int ReadInt(object?[] r, int idx, int fallback)
         => r[idx] is null ? fallback : Convert.ToInt32(r[idx], CultureInfo.InvariantCulture);

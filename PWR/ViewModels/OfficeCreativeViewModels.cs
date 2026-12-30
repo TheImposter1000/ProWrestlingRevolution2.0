@@ -320,9 +320,30 @@ public class OfficeCreativeViewModel : ViewModelBase
             OnPropertyChanged(nameof(CategoryDescription));
         }
     }
-    public string CategoryDescription => ""; // No approved category description supplied by the existing service.
+
+    public string CategoryDescription
+    {
+        get
+        {
+            var tag = string.IsNullOrWhiteSpace(CompanyInitials) ? CompanyName : CompanyInitials;
+            return SelectedCategory?.Label switch
+            {
+                "FRANCHISE PLAYERS" => $"Franchise Players are the stars most closely associated with {CompanyName}, the wrestlers from the main event scene; it is they who most of the fans come to see, they are in essence the face of the company. Below is a list showing who the creative team think are the best of the {tag} best, the ones who should be the focus of the company.",
+                "NEXT BIG THINGS" => $"Next Big Things are the young performers with the highest ceiling in {CompanyName}. Below is a list of the rising talents under 29 who creative believes have the star presence and charisma to carry the promotion in the years ahead.",
+                "HOT PROSPECTS" => $"Hot Prospects highlights the sharpest developing athletes on the {CompanyName} roster. Below are the standout talents under 27 who are already showing impressive fundamentals, ring psychology, and athleticism.",
+                "TALK THE TALK" => $"Talk the Talk showcases the strongest microphone workers in {CompanyName}. These are the performers creative trusts to carry promos, hype major matches, and elevate angles with their charisma and delivery.",
+                "SHOW STOPPERS" => $"Show Stoppers features the performers in {CompanyName} most capable of stealing the show on any given night. Creative ranks these talents highest for their selling, flashiness, and crowd-pleasing in-ring excitement.",
+                "RING GENERALS" => $"Ring Generals are the steady hands on the {CompanyName} roster who can guide opponents to great matches. Below is a list of the workers creative rates highest for ring psychology and overall fundamentals.",
+                "TIME DECLINE" => $"Time Decline flags the veteran members of {CompanyName} who are entering the later stages of their in-ring careers. Creative recommends monitoring their schedules carefully to protect match quality and longevity.",
+                "HIDDEN GEMS" => $"Hidden Gems identifies underpushed or overlooked talents on the {CompanyName} roster whose in-ring ability and star presence exceed their current popularity. These workers could thrive with a sustained push.",
+                _ => string.Empty
+            };
+        }
+    }
+
     public IReadOnlyList<CreativeEntry> Entries => SelectedCategory?.Workers.Select((w, i) =>
-        new CreativeEntry(i + 1, w.Name, w.Subtitle + (string.IsNullOrWhiteSpace(w.MetricLabel) ? "" : " • " + w.MetricLabel), w.Portrait)).ToArray() ?? [];
+        new CreativeEntry(i + 1, w.Name, w.Subtitle, w.Portrait)).ToArray() ?? [];
+
     public ICommand CloseCommand { get; }
 
     public OfficeCreativeViewModel(string? databasePath, int companyUid, Action close)
@@ -350,14 +371,14 @@ public class OfficeCreativeViewModel : ViewModelBase
         CompanyLogo = companyLogo;
         Categories =
         [
-            new("Franchise Players", FranchisePlayers),
-            new("Next Big Things", NextBigThings),
-            new("Hot Prospects", HotProspects),
-            new("Talk the Talk", TalkTheTalk),
-            new("Show Stoppers", ShowStoppers),
-            new("Ring Generals", RingGenerals),
-            new("Time Decline", TimeDecline),
-            new("Hidden Gems", HiddenGems)
+            new("FRANCHISE PLAYERS", FranchisePlayers),
+            new("NEXT BIG THINGS", NextBigThings),
+            new("HOT PROSPECTS", HotProspects),
+            new("TALK THE TALK", TalkTheTalk),
+            new("SHOW STOPPERS", ShowStoppers),
+            new("RING GENERALS", RingGenerals),
+            new("TIME DECLINE", TimeDecline),
+            new("HIDDEN GEMS", HiddenGems)
         ];
         _selectedCategory = Categories.FirstOrDefault();
         CloseCommand = new RelayCommand(close);
@@ -371,24 +392,48 @@ public class OfficeCreativeDesignData
     public string CompanyInitials => "CPW";
     public ImageSource? CompanyLogo => null;
     public ImageSource? Logo => null;
-    public IReadOnlyList<CreativeMeetingWorkerItem> FranchisePlayers { get; } = [new(1, "Aaron Andrews", "36 yrs • Pop 88", "SQ 92", null)];
-    public IReadOnlyList<CreativeMeetingWorkerItem> NextBigThings { get; } = [new(2, "Travis Hayes", "26 yrs • Rising Star", "SQ 86", null)];
-    public IReadOnlyList<CreativeMeetingWorkerItem> HotProspects { get; } = [new(3, "Ty Gentry", "22 yrs • Prospect", "BAS 79", null)];
-    public IReadOnlyList<CreativeMeetingWorkerItem> TalkTheTalk { get; } = [new(4, "Brock Larkin", "Mic 91 • Cha 90", "MIC 91", null)];
-    public IReadOnlyList<CreativeMeetingWorkerItem> ShowStoppers { get; } = [new(5, "Paloma Ashford", "Sell 88 • Flash 85", "SEL 88", null)];
-    public IReadOnlyList<CreativeMeetingWorkerItem> RingGenerals { get; } = [new(6, "Alaric Steele", "Psy 94 • Bas 91", "PSY 94", null)];
-    public IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline { get; } = [new(7, "Graham Whitaker", "46 yrs • Veteran", "AGE 46", null)];
-    public IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems { get; } = [new(8, "Caleb Hale", "Pop 49 • Underpushed", "PSY 83", null)];
+    public IReadOnlyList<CreativeMeetingWorkerItem> FranchisePlayers { get; } =
+    [
+        new(1, "Aaron Andrews", "The insanely popular Aaron Andrews is currently 36 years old. He has exceptional star presence and exceptional charisma. In terms of his appeal and ability to draw fans in, there is no question that he is currently our number one wrestler.", string.Empty, null)
+    ];
+    public IReadOnlyList<CreativeMeetingWorkerItem> NextBigThings { get; } =
+    [
+        new(2, "Travis Hayes", "At just 26 years old, Travis Hayes is viewed as a major future star for Crownline Pro Wrestling. He already shows exceptional star presence and very strong charisma.", string.Empty, null)
+    ];
+    public IReadOnlyList<CreativeMeetingWorkerItem> HotProspects { get; } =
+    [
+        new(3, "Ty Gentry", "Ty Gentry (22) stands out as one of the sharpest young prospects on the roster. He displays extremely impressive fundamentals, solid ring psychology, and very strong athleticism.", string.Empty, null)
+    ];
+    public IReadOnlyList<CreativeMeetingWorkerItem> TalkTheTalk { get; } =
+    [
+        new(4, "Brock Larkin", "Brock Larkin is one of the strongest promo artists in Crownline Pro Wrestling. He brings exceptional microphone skills and exceptional charisma to every angle and interview.", string.Empty, null)
+    ];
+    public IReadOnlyList<CreativeMeetingWorkerItem> ShowStoppers { get; } =
+    [
+        new(5, "Paloma Ashford", "Known for stealing the spotlight, Paloma Ashford consistently delivers crowd-pleasing action. She combines exceptional selling with exceptional flashiness inside the ring.", string.Empty, null)
+    ];
+    public IReadOnlyList<CreativeMeetingWorkerItem> RingGenerals { get; } =
+    [
+        new(6, "Alaric Steele", "A steady hand between the ropes, Alaric Steele is trusted to anchor big matches. He possesses exceptional ring psychology and exceptional fundamentals, making Alaric Steele a true ring general.", string.Empty, null)
+    ];
+    public IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline { get; } =
+    [
+        new(7, "Graham Whitaker", "At 46 years old, Graham Whitaker is entering the twilight of his in-ring career. Creative advises managing his workload carefully to protect his physical condition and preserve match quality.", string.Empty, null)
+    ];
+    public IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems { get; } =
+    [
+        new(8, "Caleb Hale", "Currently well known with fans, Caleb Hale may be one of the most overlooked talents on the roster. He quietly boasts extremely impressive ring psychology and solid star presence.", string.Empty, null)
+    ];
     public IReadOnlyList<OfficeCreativeViewModel.CreativeCategory> Categories =>
     [
-        new("Franchise Players", FranchisePlayers), new("Next Big Things", NextBigThings),
-        new("Hot Prospects", HotProspects), new("Talk the Talk", TalkTheTalk),
-        new("Show Stoppers", ShowStoppers), new("Ring Generals", RingGenerals),
-        new("Time Decline", TimeDecline), new("Hidden Gems", HiddenGems)
+        new("FRANCHISE PLAYERS", FranchisePlayers), new("NEXT BIG THINGS", NextBigThings),
+        new("HOT PROSPECTS", HotProspects), new("TALK THE TALK", TalkTheTalk),
+        new("SHOW STOPPERS", ShowStoppers), new("RING GENERALS", RingGenerals),
+        new("TIME DECLINE", TimeDecline), new("HIDDEN GEMS", HiddenGems)
     ];
     public OfficeCreativeViewModel.CreativeCategory? SelectedCategory { get; set; }
     public OfficeCreativeDesignData() => SelectedCategory = Categories[0];
-    public string CategoryDescription => "";
+    public string CategoryDescription => "Franchise Players are the stars most closely associated with Crownline Pro Wrestling, the wrestlers from the main event scene; it is they who most of the fans come to see, they are in essence the face of the company. Below is a list showing who the creative team think are the best of the CPW best, the ones who should be the focus of the company.";
     public IReadOnlyList<OfficeCreativeViewModel.CreativeEntry> Entries => SelectedCategory?.Workers
         .Select((w, i) => new OfficeCreativeViewModel.CreativeEntry(i + 1, w.Name, w.Subtitle, w.Portrait)).ToArray() ?? [];
 
@@ -418,8 +463,8 @@ public class OfficeBrandSplitViewModel : ViewModelBase
 
     public sealed record BrandButton(BrandInfo Brand, bool IsSelected, int Stars)
     {
-        public string ButtonLabel => $"{Brand.Name} ({Brand.RosterCount})";
-        public string AssignLabel => $"ASSIGN TO {Brand.Name}";
+        public string ButtonLabel => $"{Brand.Name.ToUpperInvariant()} ({Brand.RosterCount})";
+        public string AssignLabel => $"ASSIGN TO {Brand.Name.ToUpperInvariant()}";
         public string SummaryLabel => Brand.Name + ":";
         public string SummaryValue => $"{Brand.RosterCount} Workers ({Stars} Major Stars)";
     }
@@ -432,12 +477,14 @@ public class OfficeBrandSplitViewModel : ViewModelBase
     public string UnassignedButtonText => $"UNASSIGNED ROSTER ({UnassignedCount})";
     public string UnassignedPanelHeading => $"UNASSIGNED WORKERS ({UnassignedCount})";
     public IReadOnlyList<BrandRosterWorker> UnassignedWorkers => Workers.Where(w => w.BrandSlot == 0).ToArray();
-    public string SelectedBrandHeader => SelectedBrand is null ? "ASSIGNED ROSTER" : SelectedBrand.Name + " — ASSIGNED ROSTER";
-    public string AssignedPanelHeading => $"ASSIGNED TO {SelectedBrand?.Name ?? "BRAND"} ({AssignedWorkers.Count})";
+    public string SelectedBrandHeader => SelectedBrand is null ? "ASSIGNED ROSTER" : SelectedBrand.Name.ToUpperInvariant() + " — ASSIGNED ROSTER";
+    public string AssignedPanelHeading => $"ASSIGNED TO {(SelectedBrand?.Name ?? "BRAND").ToUpperInvariant()} ({AssignedWorkers.Count})";
     public IReadOnlyList<BrandRosterWorker> AssignedWorkers => SelectedBrand is null ? Array.Empty<BrandRosterWorker>() : (SortMode == "Name" ? FilteredWorkers.OrderBy(w => w.Name) : FilteredWorkers.OrderByDescending(w => w.Popularity).ThenBy(w => w.Name)).ToArray();
     public bool HasSelectedWorker => SelectedWorker is not null;
     public string SelectedWorkerName => SelectedWorker?.Name ?? "";
-    public string SelectedWorkerSubtitle => SelectedWorker is null ? "" : $"{SelectedWorker.Perception} • {SelectedWorker.Alignment} • {SelectedWorker.BrandName}";
+    public string SelectedWorkerSubtitle => SelectedWorker is null
+        ? ""
+        : string.Join(" • ", new[] { SelectedWorker.Perception, SelectedWorker.Alignment, SelectedWorker.BrandName }.Where(s => !string.IsNullOrWhiteSpace(s)));
     public string[] UnassignedFilters => ["All Unassigned Workers"];
     public string UnassignedFilter { get; set; } = "All Unassigned Workers";
     public string[] RoleFilters => new[] { "All Roster Roles" }.Concat(Workers.Select(w => w.Role).Where(r => r.Length > 0).Distinct().OrderBy(r => r)).ToArray();
@@ -466,7 +513,7 @@ public class OfficeBrandSplitViewModel : ViewModelBase
         set
         {
             if (Set(ref _selectedBrand, value))
-                { OnPropertyChanged(nameof(FilteredWorkers)); NotifyBrandBindings(); }
+            { OnPropertyChanged(nameof(FilteredWorkers)); NotifyBrandBindings(); }
         }
     }
 
@@ -536,6 +583,7 @@ public class OfficeBrandSplitViewModel : ViewModelBase
         CompanyInitials = companyInitials ?? string.Empty;
 
         _selectedBrand = Brands.FirstOrDefault();
+        _selectedWorker = UnassignedWorkers.FirstOrDefault() ?? AssignedWorkers.FirstOrDefault();
         SelectBrandCommand = new ParameterRelayCommand<BrandButton>(b => SelectedBrand = b?.Brand);
         AssignToBrandCommand = new ParameterRelayCommand<BrandButton>(b => { if (b is not null) AssignWorkerToBrand(b.Brand); });
         RemoveFromBrandCommand = new RelayCommand(() => AssignWorkerToBrand(null));
@@ -623,7 +671,9 @@ public class OfficeBrandSplitViewModel : ViewModelBase
         OnPropertyChanged(nameof(SelectedBrand));
         OnPropertyChanged(nameof(FilteredWorkers));
         NotifyBrandBindings();
-        _selectedWorker = Workers.FirstOrDefault(w => w.ContractUid == workerUid);
+        _selectedWorker = Workers.FirstOrDefault(w => w.ContractUid == workerUid)
+            ?? UnassignedWorkers.FirstOrDefault()
+            ?? AssignedWorkers.FirstOrDefault();
         OnPropertyChanged(nameof(SelectedWorker));
         OnPropertyChanged(nameof(HasSelectedWorker));
         OnPropertyChanged(nameof(SelectedWorkerName));
@@ -639,12 +689,12 @@ public class OfficeBrandSplitDesignData
     public IReadOnlyList<BrandInfo> Brands { get; } = [new(1, 1, "Red Brand", 24), new(2, 2, "Gold Brand", 22)];
     public IReadOnlyList<BrandRosterWorker> FilteredWorkers { get; } =
     [
-        new(1, 1, "Aaron Andrews", 1, "Red Brand", "Face", "a major star", 88, null),
-        new(2, 2, "Travis Hayes", 2, "Gold Brand", "Heel", "a star", 76, null)
+        new(1, 1, "Aaron Andrews", 1, "Red Brand", "Face", "Major Star", 88, null),
+        new(2, 2, "Travis Hayes", 2, "Gold Brand", "Heel", "Star", 76, null)
     ];
     public string StatusMessage => "Select a worker to move between brands.";
     public IReadOnlyList<OfficeBrandSplitViewModel.BrandButton> BrandButtons => Brands
-        .Select((b,i) => new OfficeBrandSplitViewModel.BrandButton(b, i == 0, FilteredWorkers.Count(w => w.BrandSlot == b.SlotIndex && w.IsMajorStar))).ToArray();
+        .Select((b, i) => new OfficeBrandSplitViewModel.BrandButton(b, i == 0, FilteredWorkers.Count(w => w.BrandSlot == b.SlotIndex && w.IsMajorStar))).ToArray();
     public bool IsBrandSplitActive => Brands.Count > 0;
     public string ActiveButtonText => "BRAND SPLIT: ACTIVE";
     public string SplitStatusText => "Active";
@@ -653,13 +703,16 @@ public class OfficeBrandSplitDesignData
     public int UnassignedCount => UnassignedWorkers.Count;
     public string UnassignedButtonText => $"UNASSIGNED ROSTER ({UnassignedCount})";
     public string UnassignedPanelHeading => $"UNASSIGNED WORKERS ({UnassignedCount})";
-    public string SelectedBrandHeader => Brands[0].Name + " — ASSIGNED ROSTER";
+    public string SelectedBrandHeader => Brands[0].Name.ToUpperInvariant() + " — ASSIGNED ROSTER";
     public IReadOnlyList<BrandRosterWorker> AssignedWorkers => FilteredWorkers.Where(w => w.BrandSlot == Brands[0].SlotIndex).ToArray();
-    public string AssignedPanelHeading => $"ASSIGNED TO {Brands[0].Name} ({AssignedWorkers.Count})";
+    public string AssignedPanelHeading => $"ASSIGNED TO {Brands[0].Name.ToUpperInvariant()} ({AssignedWorkers.Count})";
     public BrandRosterWorker? SelectedWorker { get; set; }
+    public OfficeBrandSplitDesignData() => SelectedWorker = FilteredWorkers[0];
     public bool HasSelectedWorker => SelectedWorker is not null;
     public string SelectedWorkerName => SelectedWorker?.Name ?? "";
-    public string SelectedWorkerSubtitle => SelectedWorker?.Perception ?? "";
+    public string SelectedWorkerSubtitle => SelectedWorker is null
+        ? ""
+        : string.Join(" • ", new[] { SelectedWorker.Perception, SelectedWorker.Alignment, SelectedWorker.BrandName }.Where(s => !string.IsNullOrWhiteSpace(s)));
     public string[] UnassignedFilters => ["All Unassigned Workers"];
     public string UnassignedFilter { get; set; } = "All Unassigned Workers";
     public string[] RoleFilters => ["All Roster Roles"];
@@ -692,31 +745,42 @@ public class OfficeBrandSplitDesignData
 // =============================================================================
 public class OfficeChemistryViewModel : ViewModelBase
 {
+    private const string AllQualityLabel = "Quality: All Ratings";
+    private const string AllWorkerLabel = "Worker: All Roster Members";
+    private const string SortStrongest = "Sort: Strongest First";
+    private const string SortWeakest = "Sort: Weakest First";
+    private const string SortParticipants = "Sort: Participants (A-Z)";
+    private const string SortType = "Sort: Type";
+
     private readonly ChemistrySnapshot _snapshot;
     private string _selectedCategory = "All";
     private string _searchText = string.Empty;
+    private string _quality = AllQualityLabel;
+    private string _worker = AllWorkerLabel;
+    private string _sort = SortStrongest;
+    private ChemistryEntry? _selectedEntry;
 
     public ImageSource? BackgroundImage => SkinAssets.OfficeChemistryBackground;
     public string CompanyName => _snapshot.CompanyName;
-    public IReadOnlyList<string> Categories { get; }
+    public IReadOnlyList<string> Categories { get; } = ["All", "Opponents", "Tag Partners", "Manager", "Announce Team"];
 
     public record ChemistryTab(string Key, string Label);
-    public IReadOnlyList<ChemistryTab> Tabs => Categories.Select(c => new ChemistryTab(c,c)).ToArray();
-    public string SelectedType { get => SelectedCategory; set => SelectedCategory = value; }
-    public IReadOnlyList<string> QualityOptions => new[] { "All" }.Concat(PWR.Editor.DatabaseClassificationCatalog.ChemistryLevel.Select(o => o.Label)).ToArray();
-    public IReadOnlyList<string> WorkerOptions => new[] { "All" }.Concat(_snapshot.Entries.SelectMany(e => new[] { e.Worker1Name, e.Worker2Name }).Distinct().OrderBy(n => n)).ToArray();
-    public string[] SortOptions => ["Participants", "Type", "Quality"];
-    private string _quality = "All", _worker = "All", _sort = "Participants";
-    public string SelectedQuality { get => _quality; set { if (Set(ref _quality,value)) Refresh(); } }
-    public string SelectedWorker { get => _worker; set { if (Set(ref _worker,value)) Refresh(); } }
-    public string SelectedSort { get => _sort; set { if (Set(ref _sort,value)) Refresh(); } }
-    private ChemistryEntry? _selectedEntry;
-    public ChemistryEntry? SelectedEntry { get => _selectedEntry; set => Set(ref _selectedEntry,value); }
-    public string TableHeader => $"ROSTER CHEMISTRY ({FilteredEntries.Count})";
-    public bool HasNoEntries => FilteredEntries.Count == 0;
-    public ICommand SearchCommand { get; }
-    public ICommand ResetCommand { get; }
-    private void Refresh() { OnPropertyChanged(nameof(FilteredEntries)); OnPropertyChanged(nameof(TableHeader)); OnPropertyChanged(nameof(HasNoEntries)); }
+
+    public IReadOnlyList<ChemistryTab> Tabs { get; } =
+    [
+        new("All", "ALL CHEMISTRY"),
+        new("Opponents", "OPPONENTS"),
+        new("Tag Partners", "TAG PARTNERS"),
+        new("Manager", "MANAGERS"),
+        new("Announce Team", "ANNOUNCE TEAMS")
+    ];
+
+    public string SelectedType
+    {
+        get => _selectedCategory;
+        set => SelectedCategory = value;
+    }
+
     public string SelectedCategory
     {
         get => _selectedCategory;
@@ -730,6 +794,15 @@ public class OfficeChemistryViewModel : ViewModelBase
         }
     }
 
+    public IReadOnlyList<string> QualityOptions { get; }
+    public IReadOnlyList<string> WorkerOptions { get; }
+    public string[] SortOptions { get; } = [SortStrongest, SortWeakest, SortParticipants, SortType];
+
+    public string SelectedQuality { get => _quality; set { if (Set(ref _quality, value)) Refresh(); } }
+    public string SelectedWorker { get => _worker; set { if (Set(ref _worker, value)) Refresh(); } }
+    public string SelectedSort { get => _sort; set { if (Set(ref _sort, value)) Refresh(); } }
+    public ChemistryEntry? SelectedEntry { get => _selectedEntry; set => Set(ref _selectedEntry, value); }
+
     public string SearchText
     {
         get => _searchText;
@@ -740,18 +813,54 @@ public class OfficeChemistryViewModel : ViewModelBase
         }
     }
 
-    public IReadOnlyList<ChemistryEntry> FilteredEntries =>
-        _snapshot.Entries
-            .Where(e => SelectedCategory == "All" || e.Category.Equals(SelectedCategory, StringComparison.OrdinalIgnoreCase))
-            .Where(e => string.IsNullOrWhiteSpace(SearchText)
-                        || e.Worker1Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
-                        || e.Worker2Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase) || e.Note.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
-            .Where(e => SelectedQuality == "All" || e.RatingLabel == SelectedQuality)
-            .Where(e => SelectedWorker == "All" || e.Worker1Name == SelectedWorker || e.Worker2Name == SelectedWorker)
-            .OrderBy(e => SelectedSort == "Type" ? e.Category : SelectedSort == "Quality" ? e.RatingLabel : e.Worker1Name)
-            .ThenBy(e => e.Worker2Name).ToList();
+    public string TableHeader
+    {
+        get
+        {
+            var count = FilteredEntries.Count;
+            return $"DISCOVERED ROSTER CHEMISTRY ({count} {(count == 1 ? "NOTE" : "NOTES")})";
+        }
+    }
 
+    public bool HasNoEntries => FilteredEntries.Count == 0;
+    public ICommand SearchCommand { get; }
+    public ICommand ResetCommand { get; }
     public ICommand CloseCommand { get; }
+
+    public IReadOnlyList<ChemistryEntry> FilteredEntries
+    {
+        get
+        {
+            var qualityValue = _quality.StartsWith("Quality: ") ? _quality["Quality: ".Length..] : _quality;
+            var workerValue = _worker.StartsWith("Worker: ") ? _worker["Worker: ".Length..] : _worker;
+
+            IEnumerable<ChemistryEntry> query = _snapshot.Entries
+                .Where(e => SelectedCategory == "All" || e.TypeLabel.Equals(SelectedCategory, StringComparison.OrdinalIgnoreCase))
+                .Where(e => string.IsNullOrWhiteSpace(SearchText)
+                            || e.Worker1Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+                            || e.Worker2Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+                            || e.Note.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
+                .Where(e => _quality == AllQualityLabel || e.RatingLabel.Equals(qualityValue, StringComparison.OrdinalIgnoreCase))
+                .Where(e => _worker == AllWorkerLabel || e.Worker1Name == workerValue || e.Worker2Name == workerValue);
+
+            query = SelectedSort switch
+            {
+                SortStrongest => query.OrderByDescending(e => e.EffectRank).ThenBy(e => e.Worker1Name).ThenBy(e => e.Worker2Name),
+                SortWeakest => query.OrderBy(e => e.EffectRank).ThenBy(e => e.Worker1Name).ThenBy(e => e.Worker2Name),
+                SortType => query.OrderBy(e => e.TypeLabel).ThenByDescending(e => e.EffectRank).ThenBy(e => e.Worker1Name),
+                _ => query.OrderBy(e => e.Worker1Name).ThenBy(e => e.Worker2Name)
+            };
+
+            return query.ToList();
+        }
+    }
+
+    private void Refresh()
+    {
+        OnPropertyChanged(nameof(FilteredEntries));
+        OnPropertyChanged(nameof(TableHeader));
+        OnPropertyChanged(nameof(HasNoEntries));
+    }
 
     public OfficeChemistryViewModel(string? databasePath, int companyUid, Action close)
         : this(databasePath, companyUid, null, close)
@@ -761,11 +870,31 @@ public class OfficeChemistryViewModel : ViewModelBase
     public OfficeChemistryViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
     {
         _snapshot = OfficeCreativeService.LoadChemistry(databasePath, companyUid);
-        var cats = new List<string> { "All" };
-        cats.AddRange(PWR.Editor.DatabaseClassificationCatalog.ChemistryType.Select(o => o.Label));
-        Categories = cats;
+
+        QualityOptions = new[] { AllQualityLabel }
+            .Concat(PWR.Editor.DatabaseClassificationCatalog.ChemistryLevel.Select(o => $"Quality: {o.Label}"))
+            .ToArray();
+
+        WorkerOptions = new[] { AllWorkerLabel }
+            .Concat(_snapshot.Entries
+                .SelectMany(e => new[] { e.Worker1Name, e.Worker2Name })
+                .Distinct()
+                .OrderBy(n => n)
+                .Select(n => $"Worker: {n}"))
+            .ToArray();
+
+        _selectedEntry = FilteredEntries.FirstOrDefault();
+
         SearchCommand = new RelayCommand(Refresh);
-        ResetCommand = new RelayCommand(() => { SelectedCategory = "All"; OnPropertyChanged(nameof(SelectedType)); SelectedQuality = "All"; SelectedWorker = "All"; SelectedSort = "Participants"; SearchText = ""; Refresh(); });
+        ResetCommand = new RelayCommand(() =>
+        {
+            SelectedCategory = "All";
+            SelectedQuality = AllQualityLabel;
+            SelectedWorker = AllWorkerLabel;
+            SelectedSort = SortStrongest;
+            SearchText = string.Empty;
+            Refresh();
+        });
         CloseCommand = new RelayCommand(close);
     }
 }
@@ -774,30 +903,38 @@ public class OfficeChemistryDesignData
 {
     public ImageSource? BackgroundImage => SkinAssets.OfficeChemistryBackground;
     public string CompanyName => "Crownline Pro Wrestling";
-    public IReadOnlyList<string> Categories { get; } = ["All", "Opponents", "Tag Team", "Manager"];
+    public IReadOnlyList<string> Categories { get; } = ["All", "Opponents", "Tag Partners", "Manager", "Announce Team"];
     public string SelectedCategory => "All";
     public IReadOnlyList<ChemistryEntry> FilteredEntries { get; } =
     [
-        new(1, "Alaric Steele", 2, "Caleb Hale", "Opponents", "Great Chemistry", true),
-        new(3, "Brock Larkin", 4, "Nolan Briggs", "Tag Team", "Excellent Experience", true)
+        new(1, "Alaric Steele", 2, "Caleb Hale", "Opponents", "Great", true),
+        new(3, "Brock Larkin", 4, "Nolan Briggs", "Tag Partners", "Good", true),
+        new(5, "Levi Walker", 6, "Paxton Tanner", "Opponents", "Poor", false)
     ];
-    public IReadOnlyList<OfficeChemistryViewModel.ChemistryTab> Tabs => Categories.Select(c => new OfficeChemistryViewModel.ChemistryTab(c,c)).ToArray();
+    public IReadOnlyList<OfficeChemistryViewModel.ChemistryTab> Tabs { get; } =
+    [
+        new("All", "ALL CHEMISTRY"),
+        new("Opponents", "OPPONENTS"),
+        new("Tag Partners", "TAG PARTNERS"),
+        new("Manager", "MANAGERS"),
+        new("Announce Team", "ANNOUNCE TEAMS")
+    ];
     public string SelectedType { get; set; } = "All";
-    public string[] QualityOptions => ["All"];
-    public string[] WorkerOptions => ["All"];
-    public string[] SortOptions => ["Participants"];
-    public string SelectedQuality { get; set; } = "All";
-    public string SelectedWorker { get; set; } = "All";
-    public string SelectedSort { get; set; } = "Participants";
+    public string[] QualityOptions => ["Quality: All Ratings"];
+    public string[] WorkerOptions => ["Worker: All Roster Members"];
+    public string[] SortOptions => ["Sort: Strongest First"];
+    public string SelectedQuality { get; set; } = "Quality: All Ratings";
+    public string SelectedWorker { get; set; } = "Worker: All Roster Members";
+    public string SelectedSort { get; set; } = "Sort: Strongest First";
     public string SearchText { get; set; } = "";
     public ChemistryEntry? SelectedEntry { get; set; }
+    public OfficeChemistryDesignData() => SelectedEntry = FilteredEntries[0];
     public bool HasNoEntries => FilteredEntries.Count == 0;
-    public string TableHeader => $"ROSTER CHEMISTRY ({FilteredEntries.Count})";
+    public string TableHeader => $"DISCOVERED ROSTER CHEMISTRY ({FilteredEntries.Count} NOTES)";
 
     public ICommand? CloseCommand => null;
     public ICommand? ResetCommand => null;
     public ICommand? SearchCommand => null;
-
 }
 
 // =============================================================================
@@ -934,14 +1071,107 @@ public class OfficeFigureheadViewModel : ViewModelBase
     public bool HasActiveAssignment => ActiveUid is > 0;
     public string ActiveName => _showHeir ? _snapshot.HeirName : _snapshot.FigureheadName;
     public ImageSource? ActivePortrait => _showHeir ? _snapshot.HeirPortrait : _snapshot.FigureheadPortrait;
-    public string IntroParagraph => $"{CompanyName} {RoleName}";
-    public string CurrentStatusParagraph => HasActiveAssignment ? ActiveName : "";
-    public string RemoveButtonLabel => $"REMOVE {RoleName.ToUpperInvariant()}";
-    public string ReplaceButtonLabel => $"ASSIGN {RoleName.ToUpperInvariant()}";
-    public string PotentialBanner => $"POTENTIAL {RoleName.ToUpperInvariant()}";
-    public string EvaluationHeading => SelectedCandidate?.Name ?? "";
-    public string EvaluationSummary => SelectedCandidate?.FanPerceptionText ?? "";
-    public IReadOnlyList<BookingTeamDynamic> EvaluationLines => [];
+    public string IntroParagraph => _showHeir
+        ? "The figurehead heir is the rising star being groomed to eventually take over as the face of the company. Naming an heir helps prepare the next generation to carry the promotion's marketing, merchandising, and main event scene."
+        : "The company figurehead, also known as the 'ace' in Japan, is the worker who is positioned as the face of the company; not only do shows generally revolve around them, but they are also the primary focus of all the marketing and merchandising that the company does. A strong figurehead can massively boost business and help a company prosper.";
+
+    public string CurrentStatusParagraph
+    {
+        get
+        {
+            var roleLower = _showHeir ? "figurehead heir" : "figurehead";
+            if (!HasActiveAssignment)
+                return $"No {roleLower} is currently assigned for {CompanyName}. Select a worker below to evaluate them and assign the role.";
+            return $"{ActiveName} is the current {roleLower} of {CompanyName}.";
+        }
+    }
+
+    public string RemoveButtonLabel => $"REMOVE AS {RoleName.ToUpperInvariant()}";
+    public string ReplaceButtonLabel => HasActiveAssignment
+        ? $"REPLACE {RoleName.ToUpperInvariant()}"
+        : $"ASSIGN {RoleName.ToUpperInvariant()}";
+    public string PotentialBanner => $"YOUR POTENTIAL {RoleName.ToUpperInvariant()}S...";
+    public string EvaluationHeading => SelectedCandidate is null
+        ? ""
+        : $"{RoleName.ToUpperInvariant()} EVALUATION — {SelectedCandidate.Name.ToUpperInvariant()}";
+
+    public string EvaluationSummary
+    {
+        get
+        {
+            if (SelectedCandidate is null) return string.Empty;
+            var w = SelectedCandidate;
+            var roleLower = _showHeir ? "figurehead heir" : "figurehead";
+            var avg = (w.StarQuality + w.Charisma + w.Popularity) / 3.0;
+            if (avg >= 78)
+                return $"{w.Name} has the star presence, charisma, and fan appeal to be an outstanding {roleLower}.";
+            if (avg >= 62)
+                return $"{w.Name} has several strong qualities and could develop into a solid {roleLower}.";
+            return $"{w.Name} has some good qualities but ultimately is lacking too much to be a successful {roleLower}.";
+        }
+    }
+
+    public IReadOnlyList<BookingTeamDynamic> EvaluationLines
+    {
+        get
+        {
+            if (SelectedCandidate is null) return [];
+            var w = SelectedCandidate;
+            var lines = new List<BookingTeamDynamic>();
+
+            // Star Quality
+            if (w.StarQuality >= 80) lines.Add(new("(+) Exceptional star quality", true));
+            else if (w.StarQuality >= 68) lines.Add(new("(+) Good star quality", true));
+            else if (w.StarQuality >= 55) lines.Add(new("(-) Slightly lacking in star quality", false));
+            else lines.Add(new("(-) Lacking in star quality", false));
+
+            // Charisma
+            if (w.Charisma >= 80) lines.Add(new("(+) Exceptional charisma", true));
+            else if (w.Charisma >= 68) lines.Add(new("(+) Good charisma", true));
+            else if (w.Charisma >= 55) lines.Add(new("(-) Slightly lacking in charisma", false));
+            else lines.Add(new("(-) Lacking in charisma", false));
+
+            // Popularity / Overness
+            if (w.Popularity >= 75) lines.Add(new("(+) Extremely over", true));
+            else if (w.Popularity >= 60) lines.Add(new("(+) Very over with the fans", true));
+            else if (w.Popularity >= 45) lines.Add(new("(+) Moderately over with the fans", true));
+            else lines.Add(new("(-) Not yet over enough with the fans", false));
+
+            // Compare against current holder & top stronger rival(s)
+            var rivals = new List<OfficeWorkerOption>();
+            var activeHolder = ActiveUid is > 0
+                ? Candidates.FirstOrDefault(c => c.WorkerUid == ActiveUid.Value)
+                : null;
+            if (activeHolder is not null && activeHolder.WorkerUid != w.WorkerUid)
+                rivals.Add(activeHolder);
+
+            var topOthers = Candidates
+                .Where(c => c.WorkerUid != w.WorkerUid && (activeHolder is null || c.WorkerUid != activeHolder.WorkerUid))
+                .OrderByDescending(c => c.StarQuality + c.Charisma + c.Popularity)
+                .Take(activeHolder is null ? 2 : 1);
+            rivals.AddRange(topOthers);
+
+            foreach (var r in rivals)
+            {
+                if (r.StarQuality - w.StarQuality >= 10)
+                    lines.Add(new($"(-) {r.Name} has much more star quality", false));
+                else if (r.StarQuality - w.StarQuality >= 3)
+                    lines.Add(new($"(-) {r.Name} has more star quality", false));
+
+                if (r.Charisma - w.Charisma >= 12)
+                    lines.Add(new($"(-) {r.Name} is far more charismatic", false));
+                else if (r.Charisma - w.Charisma >= 3)
+                    lines.Add(new($"(-) {r.Name} is more charismatic", false));
+
+                if (r.Popularity - w.Popularity >= 12)
+                    lines.Add(new($"(-) {r.Name} is much more over", false));
+                else if (r.Popularity - w.Popularity >= 3)
+                    lines.Add(new($"(-) {r.Name} is a little more over", false));
+            }
+
+            return lines;
+        }
+    }
     public OfficeWorkerOption? SelectedCandidate
     {
         get => _selectedCandidate;
@@ -1027,12 +1257,17 @@ public class OfficeFigureheadDesignData
     public ImageSource? ActivePortrait => FigureheadPortrait;
     public string IntroParagraph => CompanyName;
     public string CurrentStatusParagraph => SummaryText;
-    public string RemoveButtonLabel => "REMOVE FIGUREHEAD";
-    public string ReplaceButtonLabel => "ASSIGN FIGUREHEAD";
-    public string PotentialBanner => "POTENTIAL FIGUREHEAD";
-    public string EvaluationHeading => SelectedCandidate.Name;
-    public string EvaluationSummary => "";
-    public IReadOnlyList<BookingTeamDynamic> EvaluationLines => [];
+    public string RemoveButtonLabel => "REMOVE AS FIGUREHEAD";
+    public string ReplaceButtonLabel => "REPLACE FIGUREHEAD";
+    public string PotentialBanner => "YOUR POTENTIAL FIGUREHEADS...";
+    public string EvaluationHeading => $"FIGUREHEAD EVALUATION — {SelectedCandidate.Name.ToUpperInvariant()}";
+    public string EvaluationSummary => $"{SelectedCandidate.Name} has some good qualities but ultimately is lacking too much to be a successful figurehead.";
+    public IReadOnlyList<BookingTeamDynamic> EvaluationLines { get; } =
+    [
+        new("(+) Good star quality", true),
+        new("(-) Slightly lacking in charisma", false),
+        new("(+) Extremely over", true)
+    ];
 
     public ICommand? CloseCommand => null;
     public ICommand? RemoveCommand => null;
@@ -1369,6 +1604,9 @@ public class OfficeInnerCircleDesignData
 // =============================================================================
 // 8. ROSTER
 // =============================================================================
+public sealed record OfficeRosterMetric(string Label, string Value, Brush ValueBrush);
+public sealed record OfficeRosterAreaGroup(string AreaName, IReadOnlyList<OfficeRosterMetric> Regions);
+
 public class OfficeRosterViewModel : ViewModelBase
 {
     private readonly string? _databasePath;
@@ -1418,7 +1656,348 @@ public class OfficeRosterViewModel : ViewModelBase
     public OfficeRosterWorkerItem? SelectedWorker
     {
         get => _selectedWorker;
-        set => Set(ref _selectedWorker, value);
+        set
+        {
+            if (Set(ref _selectedWorker, value))
+                NotifySelectedWorkerTabsChanged();
+        }
+    }
+
+    // Exact palette from AvatarSelectionViewModel
+    private static readonly Brush AvatarCyanBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(0x5B, 0xC0, 0xF8)));
+    private static readonly Brush AvatarGreenBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80)));
+    private static readonly Brush AvatarLimeBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(0x9B, 0xE0, 0x40)));
+    private static readonly Brush AvatarGoldBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(0xE6, 0xB8, 0x4C)));
+    private static readonly Brush AvatarOrangeBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(0xF0, 0x8A, 0x38)));
+    private static readonly Brush AvatarRedBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(0xD9, 0x4B, 0x4B)));
+    private static readonly Brush AvatarMutedBrush = FreezeBrush(new SolidColorBrush(Color.FromRgb(0xAE, 0xB6, 0xC2)));
+
+    public bool SelectedHasAttributes => SelectedWorker?.Attributes.Count > 0;
+    public bool SelectedHasRecentNews => SelectedWorker?.RecentNews.Count > 0;
+
+    // 4-card Skills matching AvatarSelectionViewModel
+    public IReadOnlyList<OfficeRosterMetric> SelectedPrimaryMentalSkills => BuildSkillGroup(
+        ("Brawling", ["Brawling"]),
+        ("Puroresu", ["Puroresu"]),
+        ("Hardcore", ["Hardcore"]),
+        ("Technical", ["Technical"]),
+        ("Aerial", ["Aerial"]),
+        ("Flashiness", ["Flashiness"]),
+        ("Psychology", ["Psychology"]),
+        ("Experience", ["Experience"]),
+        ("Respect", ["Respect"]),
+        ("Reputation", ["Reputation"]));
+
+    public IReadOnlyList<OfficeRosterMetric> SelectedFundamentalPhysicalSkills => BuildSkillGroup(
+        ("Basics", ["Basics"]),
+        ("Selling", ["Selling"]),
+        ("Consistency", ["Consistency"]),
+        ("Safety", ["Safety"]),
+        ("Stamina", ["Stamina"]),
+        ("Athleticism", ["Athleticism"]),
+        ("Power", ["Power"]),
+        ("Toughness", ["Toughness"]),
+        ("Resilience", ["Resilience"]));
+
+    public IReadOnlyList<OfficeRosterMetric> SelectedPerformanceSkills => BuildSkillGroup(
+        ("Charisma", ["Charisma"]),
+        ("Microphone", ["Microphone"]),
+        ("Acting", ["Acting"]),
+        ("Star Quality", ["StarQuality", "Star Quality"]),
+        ("Sex Appeal", ["SexAppeal", "Sex Appeal"]),
+        ("Menace", ["Menace"]));
+
+    public IReadOnlyList<OfficeRosterMetric> SelectedOtherSkills => BuildOtherSkillGroup();
+
+    // 4-column Popularity matching AvatarSelectionViewModel (exact uppercase headers + region order)
+    public IReadOnlyList<OfficeRosterAreaGroup> SelectedPopCol1Areas => BuildPopColumn(
+        ("UNITED STATES", ["Great Lakes", "Mid Atlantic", "Mid South", "Mid West", "New England", "North West", "South East", "South West", "Tri State", "Puerto Rico", "Hawaii"]),
+        ("CANADA", ["Alberta", "British Columbia", "Manitoba", "Ontario", "Quebec", "Saskatchewan", "The Maritimes"]));
+
+    public IReadOnlyList<OfficeRosterAreaGroup> SelectedPopCol2Areas => BuildPopColumn(
+        ("MEXICO", ["Centro", "Noreste", "Noroccidente", "Occidente", "Sur", "Sureste"]),
+        ("BRITISH ISLES", ["Midlands", "Northern England", "Southern England", "Ireland", "Scotland", "Wales"]),
+        ("EUROPE", ["Central Europe", "Eastern Europe", "Eastern-Central Europe", "Iberia", "Northern Europe", "Southern Europe", "Southern Mediterranean", "Western Europe"]));
+
+    public IReadOnlyList<OfficeRosterAreaGroup> SelectedPopCol3Areas => BuildPopColumn(
+        ("JAPAN", ["Chubu", "Chugoku", "Hokkaido", "Kansai", "Kanto", "Kyushu", "Shikoku", "Tohoku"]),
+        ("INDIA", ["Eastern India", "Northern India", "Southern India", "Western India"]),
+        ("OCEANIA", ["New South Wales", "New Zealand", "Queensland", "South Australia", "Tasmania", "Victoria", "Western Australia"]));
+
+    public IReadOnlyList<OfficeRosterAreaGroup> SelectedPopCol4Areas => BuildPopColumn(
+        ("SOUTH AMERICA", ["Northern South America", "Andean Region", "Brazil", "Southern Cone", "Other South America"]),
+        ("AFRICA", ["North Africa", "West Africa", "Central Africa", "East Africa", "Southern Africa"]),
+        ("CONTINENTAL ASIA", ["China", "Korea", "Southeast Asia", "Central Asia", "Western Asia"]));
+
+    // Body Health properties matching AvatarSelectionViewModel
+    public int HeadCondition => 100;
+    public int BodyCondition => 100;
+    public int ArmsCondition => 100;
+    public int LegsCondition => 100;
+
+    public string HeadConditionText => $"{HeadCondition}%";
+    public string BodyConditionText => $"{BodyCondition}%";
+    public string ArmsConditionText => $"{ArmsCondition}%";
+    public string LegsConditionText => $"{LegsCondition}%";
+
+    public Brush HeadConditionBrush => GetHealthBrush(HeadCondition);
+    public Brush BodyConditionBrush => GetHealthBrush(BodyCondition);
+    public Brush ArmsConditionBrush => GetHealthBrush(ArmsCondition);
+    public Brush LegsConditionBrush => GetHealthBrush(LegsCondition);
+
+    public ImageSource? HeadHealthImage => SkinAssets.GetBodyHealthPartImage("Head", GetHealthColorName(HeadCondition));
+    public ImageSource? BodyHealthImage => SkinAssets.GetBodyHealthPartImage("Body", GetHealthColorName(BodyCondition));
+    public ImageSource? ArmsHealthImage => SkinAssets.GetBodyHealthPartImage("Arms", GetHealthColorName(ArmsCondition));
+    public ImageSource? LegsHealthImage => SkinAssets.GetBodyHealthPartImage("Legs", GetHealthColorName(LegsCondition));
+
+    public string SelectedContractTypeSummary =>
+        FindContractField("Contract Type", "Type") is { Length: > 0 } t ? t
+        : SelectedWorker?.EmploymentStatusText is { Length: > 0 } e ? e : "Contracted";
+
+    public string SelectedContractPaySummary
+    {
+        get
+        {
+            var raw = FindContractField("Wage", "Monthly Pay", "Pay", "Salary", "Appearance Fee");
+            if (string.IsNullOrWhiteSpace(raw)) return "—";
+            var formatted = FormatCurrencyValue(raw);
+            var payType = FindContractField("Pay Type");
+            if (payType.Equals("Monthly", StringComparison.OrdinalIgnoreCase))
+                return $"{formatted} / month";
+            if (payType.Contains("Appearance", StringComparison.OrdinalIgnoreCase) || payType.Contains("Show", StringComparison.OrdinalIgnoreCase))
+                return $"{formatted} / show";
+            return formatted;
+        }
+    }
+
+    public IReadOnlyList<OfficeRosterField> SelectedContractDetailsDisplay =>
+        SelectedWorker?.ContractDetails.Select(f =>
+        {
+            var val = f.Value;
+            if (IsCurrencyField(f.Label))
+                val = FormatCurrencyValue(val);
+            else if (val.EndsWith(" 00:00:00", StringComparison.Ordinal))
+                val = val[..^9];
+            return new OfficeRosterField(f.Label, val);
+        }).ToList() ?? [];
+
+    private static bool IsCurrencyField(string label) =>
+        label.Contains("Wage", StringComparison.OrdinalIgnoreCase)
+        || label.Contains("Salary", StringComparison.OrdinalIgnoreCase)
+        || label.Contains("Pay", StringComparison.OrdinalIgnoreCase) && !label.Contains("Type", StringComparison.OrdinalIgnoreCase)
+        || label.Contains("Downside", StringComparison.OrdinalIgnoreCase)
+        || label.Contains("Bonus", StringComparison.OrdinalIgnoreCase)
+        || label.Contains("Fee", StringComparison.OrdinalIgnoreCase);
+
+    private static string FormatCurrencyValue(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "—";
+        var cleaned = raw.Replace("$", "").Replace(",", "").Trim();
+        return decimal.TryParse(cleaned, out var amount)
+            ? amount.ToString("$#,##0", System.Globalization.CultureInfo.InvariantCulture)
+            : raw;
+    }
+
+    public string SelectedContractExpirySummary =>
+        FindContractField("Expires", "Expiry", "Contract Expiry", "End Date", "Expiry Date") is { Length: > 0 } d ? d : "—";
+
+    public string SelectedHealthSummary
+    {
+        get
+        {
+            if (SelectedWorker is null) return string.Empty;
+            int min = Math.Min(Math.Min(HeadCondition, BodyCondition), Math.Min(ArmsCondition, LegsCondition));
+            string poss = SelectedWorker.IsFemale ? "her" : "his";
+            if (!SelectedWorker.IsActive)
+                return $"{SelectedWorker.Name} is currently unavailable ({SelectedWorker.AvailabilityText}).";
+            if (min >= 90)
+                return $"{SelectedWorker.Name} is considered to have excellent physical health. It does not have any negative impact upon {poss} ability to perform.";
+            if (min >= 75)
+                return $"{SelectedWorker.Name} is in good physical health with only minor wear and tear.";
+            if (min >= 55)
+                return $"{SelectedWorker.Name} is showing noticeable physical wear that may gradually affect {poss} performance.";
+            return $"{SelectedWorker.Name} has significant physical wear and tear that negatively impacts {poss} in-ring performance.";
+        }
+    }
+
+    public string SelectedFatigueText
+    {
+        get
+        {
+            if (SelectedWorker is null) return string.Empty;
+            string subj = SelectedWorker.IsFemale ? "she" : "he";
+            return $"At the moment {subj} is not fatigued at all.";
+        }
+    }
+
+    public string SelectedCurrentInjuriesText
+    {
+        get
+        {
+            if (SelectedWorker is null) return string.Empty;
+            return SelectedWorker.IsActive
+                ? $"{SelectedWorker.Name} does not currently have any injuries."
+                : SelectedWorker.AvailabilityText;
+        }
+    }
+
+    private void NotifySelectedWorkerTabsChanged()
+    {
+        foreach (var prop in new[]
+        {
+            nameof(SelectedHasAttributes), nameof(SelectedHasRecentNews),
+            nameof(SelectedPrimaryMentalSkills), nameof(SelectedFundamentalPhysicalSkills),
+            nameof(SelectedPerformanceSkills), nameof(SelectedOtherSkills),
+            nameof(SelectedPopCol1Areas), nameof(SelectedPopCol2Areas),
+            nameof(SelectedPopCol3Areas), nameof(SelectedPopCol4Areas),
+            nameof(HeadCondition), nameof(BodyCondition), nameof(ArmsCondition), nameof(LegsCondition),
+            nameof(HeadConditionText), nameof(BodyConditionText), nameof(ArmsConditionText), nameof(LegsConditionText),
+            nameof(HeadConditionBrush), nameof(BodyConditionBrush), nameof(ArmsConditionBrush), nameof(LegsConditionBrush),
+            nameof(HeadHealthImage), nameof(BodyHealthImage), nameof(ArmsHealthImage), nameof(LegsHealthImage),
+            nameof(SelectedContractTypeSummary), nameof(SelectedContractPaySummary), nameof(SelectedContractExpirySummary), nameof(SelectedContractDetailsDisplay),
+            nameof(SelectedHealthSummary), nameof(SelectedFatigueText), nameof(SelectedCurrentInjuriesText)
+        })
+        {
+            OnPropertyChanged(prop);
+        }
+    }
+
+    private string FindContractField(params string[] labels)
+    {
+        var details = SelectedWorker?.ContractDetails;
+        if (details is null || details.Count == 0) return "";
+        foreach (var wanted in labels)
+        {
+            var match = details.FirstOrDefault(f => f.Label.Equals(wanted, StringComparison.OrdinalIgnoreCase)
+                || f.Label.Contains(wanted, StringComparison.OrdinalIgnoreCase));
+            if (match is not null && !string.IsNullOrWhiteSpace(match.Value))
+                return match.Value;
+        }
+        return "";
+    }
+
+    private static readonly HashSet<string> CategorizedSkillNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Brawling", "Puroresu", "Hardcore", "Technical", "Aerial", "Flashiness",
+        "Psychology", "Experience", "Respect", "Reputation",
+        "Basics", "Selling", "Consistency", "Safety", "Stamina",
+        "Athleticism", "Power", "Toughness", "Resilience",
+        "Charisma", "Microphone", "Acting", "StarQuality", "Star Quality",
+        "SexAppeal", "Sex Appeal", "Menace",
+        "Announcing", "PlayByPlay", "Play By Play",
+        "ColorCommentary", "ColourCommentary", "Colour",
+        "Refereeing", "BusinessReputation", "Business Reputation",
+        "BookingReputation", "Booking Reputation",
+        "BookingSkill", "Booking Skill"
+    };
+
+    private IReadOnlyList<OfficeRosterMetric> BuildSkillGroup(params (string DisplayLabel, string[] Keys)[] items)
+    {
+        var skills = SelectedWorker?.Skills;
+        var list = new List<OfficeRosterMetric>(items.Length);
+        foreach (var (displayLabel, keys) in items)
+        {
+            var raw = FindSkillValue(skills, keys);
+            list.Add(new OfficeRosterMetric(displayLabel, raw, GetSkillBrush(raw)));
+        }
+        return list;
+    }
+
+    private IReadOnlyList<OfficeRosterMetric> BuildOtherSkillGroup()
+    {
+        var skills = SelectedWorker?.Skills;
+        var list = new List<OfficeRosterMetric>
+        {
+            new("Play By Play", FindSkillValue(skills, "Announcing", "PlayByPlay", "Play By Play"), GetSkillBrush(FindSkillValue(skills, "Announcing", "PlayByPlay", "Play By Play"))),
+            new("Colour", FindSkillValue(skills, "ColorCommentary", "ColourCommentary", "Colour"), GetSkillBrush(FindSkillValue(skills, "ColorCommentary", "ColourCommentary", "Colour"))),
+            new("Refereeing", FindSkillValue(skills, "Refereeing"), GetSkillBrush(FindSkillValue(skills, "Refereeing"))),
+            new("Business Reputation", FindSkillValue(skills, "BusinessReputation", "Business Reputation"), GetSkillBrush(FindSkillValue(skills, "BusinessReputation", "Business Reputation"))),
+            new("Booking Reputation", FindSkillValue(skills, "BookingReputation", "Booking Reputation"), GetSkillBrush(FindSkillValue(skills, "BookingReputation", "Booking Reputation"))),
+            new("Booking Skill", FindSkillValue(skills, "BookingSkill", "Booking Skill"), GetSkillBrush(FindSkillValue(skills, "BookingSkill", "Booking Skill")))
+        };
+        return list;
+    }
+
+    private static string FindSkillValue(IReadOnlyList<OfficeRosterField>? skills, params string[] keys)
+    {
+        if (skills is null || skills.Count == 0) return "0";
+        foreach (var key in keys)
+        {
+            var norm = NormalizeKey(key);
+            var match = skills.FirstOrDefault(s => NormalizeKey(s.Label) == norm);
+            if (match is not null && !string.IsNullOrWhiteSpace(match.Value))
+                return match.Value;
+        }
+        return "0";
+    }
+
+    private IReadOnlyList<OfficeRosterAreaGroup> BuildPopColumn(params (string AreaName, string[] RegionNames)[] definitions)
+    {
+        var pop = SelectedWorker?.PopularityAreas;
+        var result = new List<OfficeRosterAreaGroup>();
+        foreach (var (areaName, regionNames) in definitions)
+        {
+            var regions = new List<OfficeRosterMetric>(regionNames.Length);
+            foreach (var regionName in regionNames)
+            {
+                var norm = NormalizeKey(regionName);
+                var field = pop?.FirstOrDefault(p => NormalizeKey(p.Label) == norm);
+                var val = field is not null && !string.IsNullOrWhiteSpace(field.Value) ? field.Value : "0";
+                regions.Add(new OfficeRosterMetric(regionName, val, GetPopularityBrush(val)));
+            }
+            result.Add(new OfficeRosterAreaGroup(areaName, regions));
+        }
+        return result;
+    }
+
+    private static string NormalizeKey(string value) =>
+        new string((value ?? string.Empty).Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+
+    private static Brush GetSkillBrush(string rawValue)
+    {
+        if (!int.TryParse(rawValue, out var v))
+            return AvatarMutedBrush;
+        if (v >= 80) return AvatarCyanBrush;
+        if (v >= 65) return AvatarGreenBrush;
+        if (v >= 45) return AvatarGoldBrush;
+        if (v >= 25) return AvatarOrangeBrush;
+        return AvatarRedBrush;
+    }
+
+    private static Brush GetPopularityBrush(string rawValue)
+    {
+        if (!int.TryParse(rawValue, out var v))
+            return AvatarMutedBrush;
+        if (v >= 75) return AvatarCyanBrush;
+        if (v >= 50) return AvatarGreenBrush;
+        if (v >= 36) return AvatarGoldBrush;
+        return AvatarMutedBrush;
+    }
+
+    private static string GetHealthColorName(int pct)
+    {
+        if (pct >= 90) return "Green";
+        if (pct >= 75) return "Lime";
+        if (pct >= 55) return "Yellow";
+        if (pct >= 35) return "Orange";
+        if (pct > 0) return "Red";
+        return "White";
+    }
+
+    private static Brush GetHealthBrush(int pct)
+    {
+        if (pct >= 90) return AvatarGreenBrush;
+        if (pct >= 75) return AvatarLimeBrush;
+        if (pct >= 55) return AvatarGoldBrush;
+        if (pct >= 35) return AvatarOrangeBrush;
+        if (pct > 0) return AvatarRedBrush;
+        return AvatarMutedBrush;
+    }
+
+    private static Brush FreezeBrush(SolidColorBrush b)
+    {
+        b.Freeze();
+        return b;
     }
 
     public IReadOnlyList<OfficeRosterWorkerItem> FilteredWorkers =>
@@ -1427,6 +2006,8 @@ public class OfficeRosterViewModel : ViewModelBase
             .Where(w => SelectedAlignment == "All" || w.Alignment.Equals(SelectedAlignment, StringComparison.OrdinalIgnoreCase))
             .Where(w => string.IsNullOrWhiteSpace(SearchText) || w.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase))
             .ToList();
+
+    private readonly IReadOnlyList<InsiderStory>? _news;
 
     public ICommand CloseCommand { get; }
     public ICommand ToggleAlignmentCommand { get; }
@@ -1441,8 +2022,8 @@ public class OfficeRosterViewModel : ViewModelBase
     public ICommand SelectTabCommand { get; }
     public ICommand SearchCommand { get; }
     public ICommand OverviewCommand { get; }
-    public ICommand ActionNoticeCommand => OfficeBindingCommands.Unavailable;
-    public ICommand HandleTurnCommand => OfficeBindingCommands.Unavailable;
+    public ICommand ActionNoticeCommand { get; }
+    public ICommand HandleTurnCommand { get; }
 
     private void SelectTab(string? tab)
     {
@@ -1452,11 +2033,48 @@ public class OfficeRosterViewModel : ViewModelBase
             nameof(IsAttributesTab), nameof(IsContractTab), nameof(IsRecentNewsTab) }) OnPropertyChanged(property);
     }
 
+    private void HandleTurn()
+    {
+        if (SelectedWorker is null) return;
+        var current = SelectedWorker.Alignment.Equals("Heel", StringComparison.OrdinalIgnoreCase) ? "Heel" : "Face";
+        var target = current == "Heel" ? "Face" : "Heel";
+        if (!PwrMessageBox.Confirm($"Turn {SelectedWorker.Name} from {current} to {target}?", "Handle Turn"))
+            return;
+
+        if (!OfficeCreativeService.ToggleWorkerAlignment(_databasePath, SelectedWorker.ContractUid, target))
+        {
+            PwrMessageBox.ShowError($"Could not update {SelectedWorker.Name}'s alignment in the database.", "Handle Turn");
+            return;
+        }
+
+        var selectedContractUid = SelectedWorker.ContractUid;
+        _snapshot = OfficeCreativeService.LoadRoster(_databasePath, _companyUid, _pictureFolder, _news);
+        OnPropertyChanged(nameof(FilteredWorkers));
+        SelectedWorker = _snapshot.Workers.FirstOrDefault(w => w.ContractUid == selectedContractUid)
+            ?? FilteredWorkers.FirstOrDefault();
+    }
+
+    private void ShowActionNotice(string? action)
+    {
+        if (SelectedWorker is null || string.IsNullOrWhiteSpace(action)) return;
+        var w = SelectedWorker;
+        var message = action switch
+        {
+            "Personal Details" => $"{w.Headline}\nBuild: {w.BuildText}\nStyle: {w.StyleText}\nExperience: {w.ExperienceText}\nBased In: {w.BasedInText}\nPersonality: {w.PersonalityText}",
+            "Gimmick Details" => string.IsNullOrWhiteSpace(w.GimmickText) ? $"{w.Name} does not have a gimmick assigned." : $"{w.Name}\nCurrent Gimmick: {w.GimmickText}",
+            "View Morale Details" => $"{w.Name}\nCurrent Morale: {w.MoraleText}",
+            "Title History" => $"{w.Name}\nCurrent Titles & Honours: {w.TitlesAndHonoursText}",
+            _ => $"{action} for {w.Name} is not wired up yet — coming in the gameplay pass."
+        };
+        PwrMessageBox.ShowMessage(message, action);
+    }
+
     public OfficeRosterViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close, IReadOnlyList<InsiderStory>? news = null)
     {
         _databasePath = databasePath;
         _companyUid = companyUid;
         _pictureFolder = pictureFolder;
+        _news = news;
         _snapshot = OfficeCreativeService.LoadRoster(databasePath, companyUid, pictureFolder, news);
         SelectTabCommand = new ParameterRelayCommand<string>(SelectTab);
         OverviewCommand = new RelayCommand(() => SelectTab("CompanyStatus"));
@@ -1466,9 +2084,12 @@ public class OfficeRosterViewModel : ViewModelBase
             if (!FilteredWorkers.Contains(SelectedWorker!)) SelectedWorker = FilteredWorkers.FirstOrDefault();
         });
         _selectedWorker = _snapshot.Workers.FirstOrDefault();
+        NotifySelectedWorkerTabsChanged();
 
         CloseCommand = new RelayCommand(close);
-        ToggleAlignmentCommand = OfficeBindingCommands.Unavailable;
+        HandleTurnCommand = new RelayCommand(HandleTurn);
+        ToggleAlignmentCommand = HandleTurnCommand;
+        ActionNoticeCommand = new ParameterRelayCommand<string>(ShowActionNotice);
     }
 
 }
@@ -1682,4 +2303,489 @@ public class OfficeStablesDesignData
     public ICommand? OpenAddModalCommand => null;
     public ICommand? ToggleActiveCommand => null;
 
+}
+
+// =============================================================================
+// 10. STORYLINES
+// =============================================================================
+public sealed record StorylineSegmentItem(string DateText, string Summary);
+
+public sealed class StorylineParticipantItem : ViewModelBase
+{
+    private string _role = "Major Role";
+    private string _successLabel = "Neutral";
+    private string _alignedWith = string.Empty;
+
+    public int WorkerUid { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public string Alignment { get; init; } = "Face";
+    public string Perception { get; init; } = "Unimportant";
+    public string JoinedDateText { get; init; } = string.Empty;
+    public ImageSource? Portrait { get; init; }
+
+    public string Role
+    {
+        get => _role;
+        set { if (Set(ref _role, value)) OnPropertyChanged(nameof(RoleLine)); }
+    }
+
+    public string SuccessLabel
+    {
+        get => _successLabel;
+        set { if (Set(ref _successLabel, value)) OnPropertyChanged(nameof(SuccessLine)); }
+    }
+
+    public string AlignedWith
+    {
+        get => _alignedWith;
+        set { if (Set(ref _alignedWith, value)) OnPropertyChanged(nameof(AlignmentLine)); }
+    }
+
+    public string JoinedLine => string.IsNullOrWhiteSpace(JoinedDateText)
+        ? $"{Name} is part of this storyline."
+        : $"{Name} joined this storyline on {JoinedDateText}.";
+
+    public string RoleLine => $"Currently has a {Role.Replace(" Role", "", StringComparison.OrdinalIgnoreCase)} role.";
+    public string SuccessLine => $"Success level is currently rated as {SuccessLabel}.";
+    public string AlignmentLine => string.IsNullOrWhiteSpace(AlignedWith)
+        ? $"{Name} is not aligned with any other worker in this storyline."
+        : $"{Name} is currently aligned with {AlignedWith}.";
+
+    public override string ToString() => $"{Name} ({Alignment}, {Perception})";
+}
+
+public sealed class StorylineItem : ViewModelBase
+{
+    private string _name = string.Empty;
+    private string _storylineType = "Personal Feud";
+    private string _description = string.Empty;
+    private int _heat = 50;
+    private string _importance = "Major";
+    private string _status = "Active";
+    private string _progressionStatus = "Build";
+    private string _lastAdvancedText = "This storyline has yet to be advanced.";
+    private string _lastMajorText = "This storyline has yet to have a major advancement.";
+
+    public int StorylineUid { get; init; }
+    public string StartedDateText { get; init; } = string.Empty;
+
+    public string Name { get => _name; set => Set(ref _name, value); }
+    public string StorylineType { get => _storylineType; set => Set(ref _storylineType, value); }
+    public string Description { get => _description; set => Set(ref _description, value); }
+    public int Heat { get => _heat; set { if (Set(ref _heat, value)) OnPropertyChanged(nameof(HeatText)); } }
+    public string Importance { get => _importance; set => Set(ref _importance, value); }
+    public string Status { get => _status; set { if (Set(ref _status, value)) OnPropertyChanged(nameof(IsActive)); } }
+    public string ProgressionStatus { get => _progressionStatus; set => Set(ref _progressionStatus, value); }
+    public string LastAdvancedText { get => _lastAdvancedText; set => Set(ref _lastAdvancedText, value); }
+    public string LastMajorText { get => _lastMajorText; set => Set(ref _lastMajorText, value); }
+
+    public bool IsActive => Status.Equals("Active", StringComparison.OrdinalIgnoreCase);
+
+    public string StartedLine => string.IsNullOrWhiteSpace(StartedDateText)
+        ? "Start date not recorded."
+        : $"This storyline was started on {StartedDateText}.";
+
+    public string HeatText => Heat switch
+    {
+        >= 85 => $"Blazing Hot ({Heat})",
+        >= 70 => $"Extremely Hot ({Heat})",
+        >= 55 => $"Hot ({Heat})",
+        >= 40 => $"Warm ({Heat})",
+        >= 25 => $"Cool ({Heat})",
+        _ => $"Cold ({Heat})"
+    };
+
+    public ObservableCollection<StorylineSegmentItem> PreviousSegments { get; } = [];
+    public ObservableCollection<StorylineParticipantItem> Participants { get; } = [];
+}
+
+public class OfficeStorylinesViewModel : ViewModelBase
+{
+    private readonly string? _databasePath;
+    private readonly int _companyUid;
+    private readonly string? _pictureFolder;
+    private readonly Action _close;
+
+    private string _companyName = "CPW";
+    private StorylineItem? _selectedStoryline;
+    private StorylineParticipantItem? _selectedParticipant;
+    private StorylineParticipantItem? _switchAlignmentTarget;
+    private bool _isNewModalOpen;
+    private bool _isEditingExisting;
+    private string _draftName = string.Empty;
+    private string _draftType = "Personal Feud";
+    private string _draftDescription = string.Empty;
+    private StorylineParticipantItem? _draftProtagonist1;
+    private StorylineParticipantItem? _draftProtagonist2;
+    private StorylineParticipantItem? _draftProtagonist3;
+    private StorylineParticipantItem? _draftProtagonist4;
+    private string _draftRole1 = "Major Role";
+    private string _draftRole2 = "Major Role";
+    private string _draftRole3 = "Major Role";
+    private string _draftRole4 = "Major Role";
+
+    public ImageSource? BackgroundImage => SkinAssets.OfficeStorylinesMainBackground;
+    public ImageSource? NewModalBackgroundImage => SkinAssets.OfficeStorylinesNewBackground;
+
+    public string CompanyName { get => _companyName; private set { if (Set(ref _companyName, value)) OnPropertyChanged(nameof(GuidanceBannerText)); } }
+    public string GuidanceBannerText =>
+        $"Based on their current style, {CompanyName} need to have at least 2 storylines rated Hot or above in order to meet the demands of the fans. " +
+        "You are expected to advance at least one storyline per show (except B shows) with either a match or major angle.";
+
+    public ObservableCollection<StorylineItem> Storylines { get; } = [];
+    public ObservableCollection<StorylineParticipantItem> AvailableWorkers { get; } = [];
+
+    public IReadOnlyList<string> StorylineTypes { get; } =
+    [
+        "Personal Feud",
+        "Championship Chase",
+        "Rivalry",
+        "Respect / Competition",
+        "Authority vs. Rebel",
+        "Stable Warfare",
+        "Betrayal",
+        "Tournament Build"
+    ];
+
+    public IReadOnlyList<string> RoleOptions { get; } =
+    [
+        "Major Role",
+        "Supporting Role",
+        "Minor Role"
+    ];
+
+    public IReadOnlyList<string> ProgressionOptions { get; } =
+    [
+        "Build",
+        "Escalation",
+        "Peak",
+        "Wind Down",
+        "Blow Off"
+    ];
+
+    public IReadOnlyList<StorylineParticipantItem> DraftWorkerChoices
+    {
+        get
+        {
+            var list = new List<StorylineParticipantItem>
+            {
+                new() { WorkerUid = 0, Name = "None", Alignment = "", Perception = "" }
+            };
+            list.AddRange(AvailableWorkers);
+            return list;
+        }
+    }
+
+    public StorylineItem? SelectedStoryline
+    {
+        get => _selectedStoryline;
+        set
+        {
+            if (Set(ref _selectedStoryline, value))
+            {
+                SelectedParticipant = value?.Participants.FirstOrDefault();
+                OnPropertyChanged(nameof(HasSelectedStoryline));
+                OnPropertyChanged(nameof(SwitchAlignmentOptions));
+            }
+        }
+    }
+
+    public StorylineParticipantItem? SelectedParticipant
+    {
+        get => _selectedParticipant;
+        set
+        {
+            if (Set(ref _selectedParticipant, value))
+            {
+                OnPropertyChanged(nameof(HasSelectedParticipant));
+                OnPropertyChanged(nameof(SwitchAlignmentOptions));
+                SwitchAlignmentTarget = SwitchAlignmentOptions.FirstOrDefault();
+            }
+        }
+    }
+
+    public StorylineParticipantItem? SwitchAlignmentTarget
+    {
+        get => _switchAlignmentTarget;
+        set => Set(ref _switchAlignmentTarget, value);
+    }
+
+    public IReadOnlyList<StorylineParticipantItem> SwitchAlignmentOptions =>
+        SelectedStoryline?.Participants
+            .Where(p => p.WorkerUid != SelectedParticipant?.WorkerUid)
+            .ToList() ?? [];
+
+    public bool HasSelectedStoryline => SelectedStoryline is not null;
+    public bool HasSelectedParticipant => SelectedParticipant is not null;
+
+    public bool IsNewModalOpen
+    {
+        get => _isNewModalOpen;
+        set => Set(ref _isNewModalOpen, value);
+    }
+
+    public string DraftModalButtonText => _isEditingExisting ? "SAVE STORYLINE" : "START STORYLINE";
+    public string DraftName { get => _draftName; set => Set(ref _draftName, value); }
+    public string DraftType { get => _draftType; set => Set(ref _draftType, value); }
+    public string DraftDescription { get => _draftDescription; set => Set(ref _draftDescription, value); }
+    public StorylineParticipantItem? DraftProtagonist1 { get => _draftProtagonist1; set => Set(ref _draftProtagonist1, value); }
+    public StorylineParticipantItem? DraftProtagonist2 { get => _draftProtagonist2; set => Set(ref _draftProtagonist2, value); }
+    public StorylineParticipantItem? DraftProtagonist3 { get => _draftProtagonist3; set => Set(ref _draftProtagonist3, value); }
+    public StorylineParticipantItem? DraftProtagonist4 { get => _draftProtagonist4; set => Set(ref _draftProtagonist4, value); }
+    public string DraftRole1 { get => _draftRole1; set => Set(ref _draftRole1, value); }
+    public string DraftRole2 { get => _draftRole2; set => Set(ref _draftRole2, value); }
+    public string DraftRole3 { get => _draftRole3; set => Set(ref _draftRole3, value); }
+    public string DraftRole4 { get => _draftRole4; set => Set(ref _draftRole4, value); }
+
+    public ICommand CloseCommand { get; }
+    public ICommand OpenAddStorylineCommand { get; }
+    public ICommand OpenAlterStorylineCommand { get; }
+    public ICommand CancelNewModalCommand { get; }
+    public ICommand ConfirmNewModalCommand { get; }
+    public ICommand DeployCreativeIdeaCommand { get; }
+    public ICommand AddWorkerCommand { get; }
+    public ICommand RemoveWorkerCommand { get; }
+    public ICommand EndStorylineCommand { get; }
+    public ICommand ChangeAlignmentCommand { get; }
+
+    public OfficeStorylinesViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
+    {
+        _databasePath = databasePath;
+        _companyUid = companyUid;
+        _pictureFolder = pictureFolder;
+        _close = close;
+
+        CloseCommand = new RelayCommand(_close);
+        OpenAddStorylineCommand = new RelayCommand(OpenAddModal);
+        OpenAlterStorylineCommand = new RelayCommand(OpenAlterModal);
+        CancelNewModalCommand = new RelayCommand(() => IsNewModalOpen = false);
+        ConfirmNewModalCommand = new RelayCommand(ConfirmModal);
+        DeployCreativeIdeaCommand = new RelayCommand(() =>
+        {
+            if (SelectedStoryline is null) return;
+            PwrMessageBox.ShowMessage($"Creative ideas for \"{SelectedStoryline.Name}\" are coming in the gameplay pass.", "Deploy Creative Idea");
+        });
+        AddWorkerCommand = new RelayCommand(() =>
+        {
+            if (SelectedStoryline is null) return;
+            PwrMessageBox.ShowMessage($"Add Worker picker for \"{SelectedStoryline.Name}\" is coming in the gameplay pass.", "Add Worker");
+        });
+        RemoveWorkerCommand = new RelayCommand(RemoveSelectedWorker);
+        EndStorylineCommand = new RelayCommand(EndSelectedStoryline);
+        ChangeAlignmentCommand = new RelayCommand(ApplyAlignmentSwitch);
+
+        Reload();
+    }
+
+    protected OfficeStorylinesViewModel(
+        string companyName,
+        IEnumerable<StorylineItem> storylines,
+        IEnumerable<StorylineParticipantItem> availableWorkers)
+    {
+        _close = () => { };
+        _companyName = companyName;
+        foreach (var s in storylines) Storylines.Add(s);
+        foreach (var w in availableWorkers) AvailableWorkers.Add(w);
+        CloseCommand = OfficeBindingCommands.Unavailable;
+        OpenAddStorylineCommand = OfficeBindingCommands.Unavailable;
+        OpenAlterStorylineCommand = OfficeBindingCommands.Unavailable;
+        CancelNewModalCommand = OfficeBindingCommands.Unavailable;
+        ConfirmNewModalCommand = OfficeBindingCommands.Unavailable;
+        DeployCreativeIdeaCommand = OfficeBindingCommands.Unavailable;
+        AddWorkerCommand = OfficeBindingCommands.Unavailable;
+        RemoveWorkerCommand = OfficeBindingCommands.Unavailable;
+        EndStorylineCommand = OfficeBindingCommands.Unavailable;
+        ChangeAlignmentCommand = OfficeBindingCommands.Unavailable;
+        SelectedStoryline = Storylines.FirstOrDefault();
+    }
+
+    private void Reload(int? selectStorylineUid = null)
+    {
+        var snap = OfficeCreativeService.LoadStorylines(_databasePath, _companyUid, _pictureFolder);
+        CompanyName = snap.CompanyName;
+
+        Storylines.Clear();
+        foreach (var s in snap.Storylines)
+        {
+            var item = new StorylineItem
+            {
+                StorylineUid = s.StorylineUid,
+                Name = s.Name,
+                StorylineType = s.StorylineType,
+                Description = s.Description,
+                Heat = s.Heat,
+                Importance = s.Importance,
+                Status = s.Status,
+                ProgressionStatus = s.ProgressionStage,
+                StartedDateText = s.StartDateText
+            };
+            foreach (var p in s.Participants)
+            {
+                item.Participants.Add(new StorylineParticipantItem
+                {
+                    WorkerUid = p.WorkerUid,
+                    Name = p.Name,
+                    Alignment = p.Alignment,
+                    Perception = p.Perception,
+                    Role = p.Role,
+                    JoinedDateText = p.JoinedDateText,
+                    SuccessLabel = p.SuccessLabel,
+                    Portrait = p.Portrait
+                });
+            }
+            Storylines.Add(item);
+        }
+
+        AvailableWorkers.Clear();
+        foreach (var w in snap.AvailableWorkers)
+        {
+            AvailableWorkers.Add(new StorylineParticipantItem
+            {
+                WorkerUid = w.WorkerUid,
+                Name = w.Name,
+                Alignment = w.Alignment,
+                Perception = w.Perception,
+                Role = w.Role,
+                Portrait = w.Portrait
+            });
+        }
+        OnPropertyChanged(nameof(DraftWorkerChoices));
+
+        SelectedStoryline = (selectStorylineUid.HasValue
+            ? Storylines.FirstOrDefault(s => s.StorylineUid == selectStorylineUid.Value)
+            : null) ?? Storylines.FirstOrDefault();
+    }
+
+    private void OpenAddModal()
+    {
+        _isEditingExisting = false;
+        DraftName = string.Empty;
+        DraftType = StorylineTypes[0];
+        DraftDescription = string.Empty;
+        DraftProtagonist1 = DraftWorkerChoices.ElementAtOrDefault(1);
+        DraftProtagonist2 = DraftWorkerChoices.ElementAtOrDefault(2);
+        DraftProtagonist3 = DraftWorkerChoices.FirstOrDefault();
+        DraftProtagonist4 = DraftWorkerChoices.FirstOrDefault();
+        DraftRole1 = DraftRole2 = DraftRole3 = DraftRole4 = "Major Role";
+        OnPropertyChanged(nameof(DraftModalButtonText));
+        IsNewModalOpen = true;
+    }
+
+    private void OpenAlterModal()
+    {
+        if (SelectedStoryline is null) return;
+        _isEditingExisting = true;
+        DraftName = SelectedStoryline.Name;
+        DraftType = SelectedStoryline.StorylineType;
+        DraftDescription = SelectedStoryline.Description;
+        OnPropertyChanged(nameof(DraftModalButtonText));
+        IsNewModalOpen = true;
+    }
+
+    private void ConfirmModal()
+    {
+        if (string.IsNullOrWhiteSpace(DraftName))
+        {
+            PwrMessageBox.ShowError("Please enter a storyline name.", "Storylines");
+            return;
+        }
+
+        if (_isEditingExisting && SelectedStoryline is not null)
+        {
+            if (OfficeCreativeService.UpdateStoryline(_databasePath, SelectedStoryline.StorylineUid, DraftName, DraftType, DraftDescription, SelectedStoryline.ProgressionStatus))
+                Reload(SelectedStoryline.StorylineUid);
+            else
+                PwrMessageBox.ShowError("Could not update storyline in the database.", "Storylines");
+            IsNewModalOpen = false;
+            return;
+        }
+
+        var picks = new[]
+        {
+            (DraftProtagonist1, DraftRole1),
+            (DraftProtagonist2, DraftRole2),
+            (DraftProtagonist3, DraftRole3),
+            (DraftProtagonist4, DraftRole4)
+        }
+        .Where(p => p.Item1 is not null && p.Item1.WorkerUid > 0)
+        .Select(p => (p.Item1!.WorkerUid, p.Item2))
+        .ToList();
+
+        var newId = OfficeCreativeService.CreateStoryline(_databasePath, _companyUid, DraftName, DraftType, DraftDescription, picks);
+        if (newId > 0)
+            Reload(newId);
+        else
+            PwrMessageBox.ShowError("Could not create storyline in tblStartStoryline.", "Storylines");
+
+        IsNewModalOpen = false;
+    }
+
+    private void RemoveSelectedWorker()
+    {
+        if (SelectedStoryline is null || SelectedParticipant is null) return;
+        if (!PwrMessageBox.Confirm($"Remove {SelectedParticipant.Name} from \"{SelectedStoryline.Name}\"?", "Remove Worker"))
+            return;
+
+        if (OfficeCreativeService.RemoveStorylineParticipant(_databasePath, SelectedStoryline.StorylineUid, SelectedParticipant.WorkerUid))
+            Reload(SelectedStoryline.StorylineUid);
+        else
+            PwrMessageBox.ShowError("Could not remove participant from tblStartStorylineParticipants.", "Remove Worker");
+    }
+
+    private void EndSelectedStoryline()
+    {
+        if (SelectedStoryline is null) return;
+        if (!PwrMessageBox.Confirm($"End the storyline \"{SelectedStoryline.Name}\"?", "End Storyline"))
+            return;
+
+        if (OfficeCreativeService.DeleteStoryline(_databasePath, SelectedStoryline.StorylineUid))
+            Reload();
+        else
+            PwrMessageBox.ShowError("Could not delete storyline from tblStartStoryline.", "End Storyline");
+    }
+
+    private void ApplyAlignmentSwitch()
+    {
+        if (SelectedParticipant is null || SwitchAlignmentTarget is null) return;
+        SelectedParticipant.AlignedWith = SwitchAlignmentTarget.Name;
+    }
+}
+
+public class OfficeStorylinesDesignData : OfficeStorylinesViewModel
+{
+    public OfficeStorylinesDesignData()
+        : base(
+            "CPW",
+            [
+                new StorylineItem
+                {
+                    StorylineUid = 1,
+                    Name = "The Demon vs The A-Game",
+                    StorylineType = "Personal Feud",
+                    Description = "Targeting the reputation of the company's top technician, pushing for a high-stakes showdown at the next pay-per-view.",
+                    Heat = 72,
+                    Importance = "Major",
+                    Status = "Active",
+                    StartedDateText = "Saturday 25 June 2022",
+                    Participants =
+                    {
+                        new StorylineParticipantItem
+                        {
+                            WorkerUid = 1, Name = "Aaron Knight", Alignment = "Heel", Perception = "Star",
+                            Role = "Major Role", SuccessLabel = "Fairly Poor", JoinedDateText = "Saturday 25 June 2022"
+                        },
+                        new StorylineParticipantItem
+                        {
+                            WorkerUid = 2, Name = "Kristopher Kash", Alignment = "Face", Perception = "Star",
+                            Role = "Major Role", SuccessLabel = "Good", JoinedDateText = "Saturday 25 June 2022"
+                        }
+                    }
+                }
+            ],
+            [
+                new StorylineParticipantItem { WorkerUid = 1, Name = "Aaron Knight", Alignment = "Heel", Perception = "Star" },
+                new StorylineParticipantItem { WorkerUid = 2, Name = "Kristopher Kash", Alignment = "Face", Perception = "Star" }
+            ])
+    {
+    }
 }

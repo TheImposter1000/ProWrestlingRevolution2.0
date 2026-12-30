@@ -3,12 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:PWR.Views"
+             xmlns:services="clr-namespace:PWR.Services"
+             xmlns:skin="clr-namespace:PWR.Resources"
              xmlns:vm="clr-namespace:PWR.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
              d:DataContext="{d:DesignInstance Type=vm:OfficeBookingTeamDesignData, IsDesignTimeCreatable=True}"
              FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <local:UpperCaseTextConverter x:Key="UpperCase"/>
         <Style x:Key="ModalCloseXButton" TargetType="Button">
             <Setter Property="Background" Value="#B81D24"/>
             <Setter Property="BorderBrush" Value="#E03840"/>
@@ -51,54 +55,33 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="RedActionButton" TargetType="Button">
-            <Setter Property="Background" Value="#B81D24"/>
-            <Setter Property="BorderBrush" Value="#D6323A"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Style x:Key="RedActionButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="10,2"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4" IsHitTestVisible="False"/>
+                            <Border x:Name="ActiveTint" Background="#D8A81820" BorderBrush="#E03840"
+                                    BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#D6262E"/>
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="ActiveTint" Property="Background" Value="#E6C8222B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="ActiveTint" Property="Background" Value="#E68F1218"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <Style x:Key="DarkActionButton" TargetType="Button">
-            <Setter Property="Background" Value="#212227"/>
-            <Setter Property="BorderBrush" Value="#3C3E46"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="#C8C9CE"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bg" Property="Background" Value="#2D2F36"/>
-                                <Setter Property="Foreground" Value="White"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -119,25 +102,31 @@
         <ItemsControl Canvas.Left="28" Canvas.Top="60" Width="134" Height="868" ItemsSource="{Binding TeamMembers}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border Width="134" Margin="0,0,0,8" Background="#1A1B1F" BorderBrush="#3A3B40" BorderThickness="1">
-                        <StackPanel>
-                            <Image Width="110" Height="110" Margin="0,3,0,2" Source="{Binding Portrait}" Stretch="Uniform"/>
-                            <Border Height="23" Padding="4,0">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Background" Value="#1E1F24"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsHeadBooker}" Value="True">
-                                                <Setter Property="Background" Value="#B81D24"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <TextBlock Text="{Binding Name}" Foreground="White" FontSize="11" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                            </Border>
-                        </StackPanel>
-                    </Border>
+                    <Grid Width="134" Margin="0,0,0,8">
+                        <Border Background="#16171B" BorderBrush="#2F3138" BorderThickness="1">
+                            <StackPanel>
+                                <Image Width="110" Height="110" Margin="0,4,0,2" Source="{Binding Portrait}" Stretch="Uniform"/>
+                                <Border Height="24" Padding="4,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#1C1D22"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHeadBooker}" Value="True">
+                                                    <Setter Property="Background" Value="#B81D24"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding Name, Converter={StaticResource UpperCase}}" Foreground="White"
+                                               FontSize="10.5" FontWeight="Bold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <!-- Subtle red top-left corner accent matching mockup -->
+                        <Rectangle Width="18" Height="2" Fill="#D62830" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>
+                        <Rectangle Width="2" Height="10" Fill="#D62830" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>
+                    </Grid>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
@@ -156,13 +145,15 @@
             <ItemsControl ItemsSource="{Binding Dynamics}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Padding="12,8" Margin="0,0,0,2">
+                        <Border Padding="12,8" Margin="0,0,0,2" BorderThickness="3,0,0,0">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderBrush" Value="Transparent"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsHighlighted}" Value="True">
                                             <Setter Property="Background" Value="#3E1619"/>
+                                            <Setter Property="BorderBrush" Value="#E02830"/>
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
@@ -196,12 +187,12 @@
                    FontSize="14" FontWeight="SemiBold" Foreground="#EAEAEF" TextWrapping="Wrap" LineHeight="24"/>
 
         <!-- Bottom Action Bar -->
-        <Button Canvas.Left="184" Canvas.Top="862" Width="180" Height="38" Content="BACK TO OFFICE"
-                Style="{StaticResource DarkActionButton}" Command="{Binding CloseCommand}"/>
+        <Button Canvas.Left="184" Canvas.Top="862" Width="140" Height="38" Content="BACK"
+                Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding CloseCommand}"/>
         <Button Canvas.Left="1170" Canvas.Top="862" Width="228" Height="38" Content="STORED CREATIVE IDEAS"
-                Style="{StaticResource DarkActionButton}" Command="{Binding StoredIdeasCommand}"/>
+                Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding StoredIdeasCommand}"/>
         <Button Canvas.Left="1414" Canvas.Top="862" Width="228" Height="38" Content="SPEND CREATIVE ENERGY"
-                Style="{StaticResource DarkActionButton}" Command="{Binding SpendEnergyCommand}"/>
+                Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding SpendEnergyCommand}"/>
 
         <!-- Booking Team Selection Popup (900x680 over Office_Booking_Team_Selection.png) -->
         <Grid Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941" Background="#B8000000"
@@ -322,7 +313,7 @@
                          Background="#18181D" Foreground="#F2F2F5" CaretBrush="#F2F2F5" BorderBrush="#40404A"
                          Padding="10,8" FontSize="13"/>
                 <Button Canvas.Left="228" Canvas.Top="618" Width="82" Height="38" Content="SEARCH"
-                        Style="{StaticResource DarkActionButton}" Command="{Binding SearchCandidateCommand}"/>
+                        Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding SearchCandidateCommand}"/>
 
                 <Button Canvas.Left="650" Canvas.Top="618" Width="226" Height="38"
                         Content="{Binding CandidateActionLabel}" Command="{Binding ToggleCandidateTeamCommand}"
@@ -331,9 +322,35 @@
                         <Style TargetType="Button" BasedOn="{StaticResource RedActionButton}">
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsSelectedCandidateOnTeam}" Value="True">
-                                    <Setter Property="Background" Value="#212227"/>
-                                    <Setter Property="BorderBrush" Value="#5A3036"/>
-                                    <Setter Property="Foreground" Value="#E8454D"/>
+                                    <Setter Property="Foreground" Value="#FF6B73"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Grid>
+                                                    <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                                          RightSlice="4" IsHitTestVisible="False"/>
+                                                    <Border x:Name="BorderTint" Background="Transparent" BorderBrush="#5A3036"
+                                                            BorderThickness="1" CornerRadius="2" IsHitTestVisible="False"/>
+                                                    <ContentPresenter Margin="{TemplateBinding Padding}"
+                                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                </Grid>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                        <Setter TargetName="BorderTint" Property="BorderBrush" Value="#E03840"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                                        <Setter TargetName="Surface" Property="Opacity" Value="0.88"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsEnabled" Value="False">
+                                                        <Setter Property="Opacity" Value="0.45"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>

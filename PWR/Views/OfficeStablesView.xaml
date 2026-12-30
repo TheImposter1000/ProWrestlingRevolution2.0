@@ -3,12 +3,15 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:services="clr-namespace:PWR.Services"
+             xmlns:skin="clr-namespace:PWR.Resources"
              xmlns:vm="clr-namespace:PWR.ViewModels"
              mc:Ignorable="d" d:DesignWidth="1672" d:DesignHeight="941"
              d:DataContext="{d:DesignInstance Type=vm:OfficeStablesDesignData, IsDesignTimeCreatable=True}"
              FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
         <Style x:Key="ModalCloseXButton" TargetType="Button">
             <Setter Property="Width" Value="28"/>
             <Setter Property="Height" Value="28"/>
@@ -30,28 +33,43 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="DarkBtn" TargetType="Button">
-            <Setter Property="Foreground" Value="#F0F0F2"/>
-            <Setter Property="Background" Value="#25252B"/>
-            <Setter Property="BorderBrush" Value="#46464F"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+
+        <Style x:Key="RedSpriteActionButton" TargetType="Button" BasedOn="{StaticResource PwrButtonBase}">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <skin:PwrFieldSurface x:Name="Surface"
+                                                  Skin="{x:Static services:SkinAssets.MultilineNormal}"
+                                                  RightSlice="4"
+                                                  IsHitTestVisible="False"/>
+                            <Border x:Name="RedTint"
+                                    Background="#D8A81820"
+                                    BorderBrush="#E03840"
+                                    BorderThickness="1"
+                                    CornerRadius="2"
+                                    IsHitTestVisible="False"/>
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="6,0"
+                                              RecognizesAccessKey="True"/>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#34343D"/>
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="RedTint" Property="Background" Value="#E8C01E28"/>
+                                <Setter TargetName="RedTint" Property="BorderBrush" Value="#FF525A"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="RedTint" Property="Background" Value="#E88E1218"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
+                                <Setter TargetName="RedTint" Property="Opacity" Value="0.45"/>
+                                <Setter Property="Opacity" Value="0.55"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -63,32 +81,43 @@
     <Canvas Width="1672" Height="941" Background="#121215" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
         <Image Width="1672" Height="941" Source="{Binding BackgroundImage}" Stretch="Fill" IsHitTestVisible="False"/>
 
-        <TextBlock Canvas.Left="28" Canvas.Top="12" Text="STABLES" Foreground="#F2F2F5" FontSize="15" FontWeight="Bold"/>
+        <TextBlock Canvas.Left="28" Canvas.Top="8"
+                   Text="STABLES"
+                   FontFamily="{StaticResource HeaderFont}"
+                   FontWeight="Normal"
+                   Foreground="#F2F2F5"
+                   FontSize="20"/>
         <Button Canvas.Left="1632" Canvas.Top="8" Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close"/>
 
         <Image Canvas.Left="111" Canvas.Top="67" Width="145" Height="145" Source="{Binding SelectedStable.Logo}" Stretch="Uniform"/>
 
-        <ListBox Canvas.Left="30" Canvas.Top="234" Width="308" Height="614"
+        <!-- Stable List inset cleanly inside the left frame -->
+        <ListBox Canvas.Left="34" Canvas.Top="246" Width="300" Height="598"
                  ItemsSource="{Binding FilteredStables}" SelectedItem="{Binding SelectedStable}"
                  Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
             <ListBox.ItemContainerStyle>
                 <Style TargetType="ListBoxItem">
                     <Setter Property="Foreground" Value="#DCDCE4"/>
                     <Setter Property="FontSize" Value="14"/>
-                    <Setter Property="Padding" Value="14,7"/>
+                    <Setter Property="Padding" Value="0"/>
                     <Setter Property="Cursor" Value="Hand"/>
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ListBoxItem">
-                                <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}">
-                                    <ContentPresenter/>
+                                <Border x:Name="Bd" Background="Transparent" Height="32">
+                                    <Grid>
+                                        <Rectangle x:Name="Accent" Width="4" HorizontalAlignment="Left" Fill="Transparent"/>
+                                        <ContentPresenter VerticalAlignment="Center" Margin="14,0,10,0"/>
+                                    </Grid>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
                                         <Setter TargetName="Bd" Property="Background" Value="#25252D"/>
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="#4A171C"/>
+                                        <Setter TargetName="Bd" Property="Background" Value="#3E171B"/>
+                                        <Setter TargetName="Accent" Property="Fill" Value="#E03840"/>
                                         <Setter Property="Foreground" Value="#EBC75C"/>
                                         <Setter Property="FontWeight" Value="Bold"/>
                                     </Trigger>
@@ -149,22 +178,27 @@
 
         <!-- Bottom Action Bar -->
         <Button Canvas.Left="386" Canvas.Top="872" Width="156" Height="36" Content="ADD STABLE"
-                Background="#B81D27" BorderBrush="#E03B45" Style="{StaticResource DarkBtn}" Command="{Binding OpenAddModalCommand}"/>
+                Style="{StaticResource RedSpriteActionButton}" Command="{Binding OpenAddModalCommand}"/>
         <Button Canvas.Left="554" Canvas.Top="872" Width="156" Height="36" Content="MODIFY STABLE"
-                Style="{StaticResource DarkBtn}" Command="{Binding ModifyStableCommand}" IsEnabled="{Binding HasSelectedStable}"/>
+                Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                Command="{Binding ModifyStableCommand}" IsEnabled="{Binding HasSelectedStable}"/>
         <Button Canvas.Left="722" Canvas.Top="872" Width="156" Height="36" Content="{Binding ToggleActiveLabel}"
-                Style="{StaticResource DarkBtn}" Command="{Binding ToggleActiveCommand}" IsEnabled="{Binding HasSelectedStable}"/>
+                Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                Command="{Binding ToggleActiveCommand}" IsEnabled="{Binding HasSelectedStable}"/>
         <Button Canvas.Left="890" Canvas.Top="872" Width="156" Height="36" Content="DELETE STABLE" Foreground="#E85058"
-                Style="{StaticResource DarkBtn}" Command="{Binding DeleteStableCommand}" IsEnabled="{Binding HasSelectedStable}"/>
+                Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                Command="{Binding DeleteStableCommand}" IsEnabled="{Binding HasSelectedStable}"/>
         <Button Canvas.Left="1484" Canvas.Top="872" Width="156" Height="36" Content="BACK TO OFFICE"
-                Style="{StaticResource DarkBtn}" Command="{Binding CloseCommand}"/>
+                Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                Command="{Binding CloseCommand}"/>
 
         <!-- Inline Add Stable Modal -->
         <Grid Width="1672" Height="941" Background="#B0000000" Visibility="{Binding IsAddModalOpen, Converter={StaticResource BoolToVis}}">
             <Border Width="480" Background="#1A1A20" BorderBrush="#D8202A" BorderThickness="1" CornerRadius="6" Padding="20"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="CREATE NEW STABLE" Foreground="#EBC75C" FontSize="15" FontWeight="Bold" Margin="0,0,0,12"/>
+                    <TextBlock Text="CREATE NEW STABLE" Foreground="#EBC75C"
+                               FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="18" Margin="0,0,0,12"/>
                     <TextBlock Text="Stable Name" Foreground="#C8C8D2" FontSize="13" Margin="0,0,0,4"/>
                     <TextBox Height="34" Text="{Binding NewStableName, UpdateSourceTrigger=PropertyChanged}"
                              Background="#121216" Foreground="#F2F2F5" CaretBrush="#F2F2F5" BorderBrush="#40404A" Padding="8,6" Margin="0,0,0,10"/>
@@ -175,8 +209,12 @@
                     <ComboBox Height="34" ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding NewLeader}" DisplayMemberPath="Name"
                               Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A" Margin="0,0,0,16"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Width="100" Height="34" Content="CANCEL" Style="{StaticResource DarkBtn}" Command="{Binding CancelAddModalCommand}" Margin="0,0,8,0"/>
-                        <Button Width="130" Height="34" Content="CREATE STABLE" Background="#B81D27" BorderBrush="#E03B45" Style="{StaticResource DarkBtn}" Command="{Binding ConfirmAddStableCommand}"/>
+                        <Button Width="100" Height="34" Content="CANCEL"
+                                Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                                Command="{Binding CancelAddModalCommand}" Margin="0,0,8,0"/>
+                        <Button Width="140" Height="34" Content="CREATE STABLE"
+                                Style="{StaticResource RedSpriteActionButton}"
+                                Command="{Binding ConfirmAddStableCommand}"/>
                     </StackPanel>
                 </StackPanel>
             </Border>

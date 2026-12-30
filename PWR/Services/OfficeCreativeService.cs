@@ -99,14 +99,66 @@ public record ChemistryEntry(
     string RatingLabel,
     bool IsPositive)
 {
-    public string TypeLabel => Category;
-    public string Participants => Worker1Name + " / " + Worker2Name;
-    public string Note => Category + ": " + RatingLabel;
-    public string EffectLabel => RatingLabel;
-    public int EffectRank => RatingLabel switch { "Great" => 4, "Good" => 4, "Neutral" => 2, "Poor" => 1, "Awful" => 1, _ => 2 };
+    public string TypeLabel => Category switch
+    {
+        "Fighting Against" or "Opponents" => "Opponents",
+        "Teaming With" or "Tag Team" or "Tag Partners" => "Tag Partners",
+        "Managing" or "Manager" => "Manager",
+        "Commentating With" or "Announce Team" => "Announce Team",
+        _ => Category
+    };
+
+    public string Participants => TypeLabel == "Manager"
+        ? $"{Worker1Name} managing {Worker2Name}"
+        : $"{Worker1Name} & {Worker2Name}";
+
+    public string Note => (TypeLabel, RatingLabel) switch
+    {
+        ("Opponents", "Great") => "Have great chemistry when fighting each other, consistently lifting match ratings.",
+        ("Opponents", "Good") => "Have good chemistry when wrestling each other in singles competition.",
+        ("Opponents", "Poor") => "Have awkward timing together and struggle to find rhythm as opponents.",
+        ("Opponents", "Awful") => "Have awful chemistry when facing each other; avoid booking in featured matches.",
+
+        ("Tag Partners", "Great") => "Have great chemistry when teaming together, boosting tag team timing and crowd heat.",
+        ("Tag Partners", "Good") => "Have good chemistry as tag team partners with crisp double-team pacing.",
+        ("Tag Partners", "Poor") => "Have poor chemistry as tag team partners due to clashing ring styles.",
+        ("Tag Partners", "Awful") => "Have awful chemistry as a tag team and consistently drag down tag bouts.",
+
+        ("Manager", "Great") => "Have great chemistry as manager and client, adding polish to promos and ringside segments.",
+        ("Manager", "Good") => "Have good chemistry together during interviews and ringside appearances.",
+        ("Manager", "Poor") => "Have poor chemistry as a pairing, slightly dragging down segment grades.",
+        ("Manager", "Awful") => "Have awful chemistry as manager and client; the pairing actively hurts segments.",
+
+        ("Announce Team", "Great") => "Have great chemistry at the commentary desk, elevating broadcast presentation.",
+        ("Announce Team", "Good") => "Have good chemistry at the commentary desk, giving broadcasts a smoother flow.",
+        ("Announce Team", "Poor") => "Have poor chemistry on commentary and occasionally step on each other's calls.",
+        ("Announce Team", "Awful") => "Have awful chemistry at the announce desk, noticeably hurting broadcast flow.",
+
+        (_, "Neutral") => "Have neutral chemistry together with no major bonus or penalty.",
+        _ => $"{TypeLabel}: {RatingLabel}"
+    };
+
+    public string EffectLabel => RatingLabel switch
+    {
+        "Great" => "GREAT (+)",
+        "Good" => "GOOD (+)",
+        "Neutral" => "NEUTRAL",
+        "Poor" => "POOR (-)",
+        "Awful" => "AWFUL (--)",
+        _ => RatingLabel.ToUpperInvariant()
+    };
+
+    // 4 = Great (Gold), 3 = Good (Green), 2 = Poor (Red), 1 = Awful (Bright Red), 0 = Neutral (Gray)
+    public int EffectRank => RatingLabel switch
+    {
+        "Great" => 4,
+        "Good" => 3,
+        "Neutral" => 0,
+        "Poor" => 2,
+        "Awful" => 1,
+        _ => 0
+    };
 }
-
-
 
 public record ChemistrySnapshot(
     string CompanyName,
@@ -116,7 +168,7 @@ public record OfficeAwardRow(string AwardName, string Winner, bool IsHighlight =
 
 public record OfficeYearAwardsSnapshot(int Year, string CompanyName, IReadOnlyList<OfficeAwardRow> Rows)
 {
-    public string YearDisplay => $"Year: {Year}";
+    public string YearDisplay => Year.ToString();
     public override string ToString() => YearDisplay;
 }
 
@@ -140,6 +192,9 @@ public record OfficeWorkerOption(
     int Experience = 5,
     bool IsFemale = false)
 {
+    public int StarQuality { get; init; } = 50;
+    public int Charisma { get; init; } = 50;
+    public int Popularity { get; init; } = 50;
     public string PersonalityText => string.IsNullOrWhiteSpace(Personality) ? "" : $"Has {Personality} personality type";
     public string AgeText => $"{Age} years old";
     public string FanPerceptionText => string.IsNullOrWhiteSpace(FanPerception) ? "" : $"Is considered {FanPerception} by the fans";
@@ -203,7 +258,7 @@ public record OfficeRosterWorkerItem(
     public bool IsHeel => Alignment == "Heel";
     public string PerceptionText { get; init; } = "";
     public string PushText { get; init; } = "";
-    public string AlignmentText => Alignment;
+    public string AlignmentText => string.IsNullOrWhiteSpace(Alignment) ? "" : $"Works {Alignment.ToLowerInvariant()}";
     public string DivisionText { get; init; } = "";
     public string SizeClassText { get; init; } = "";
     public string GimmickText { get; init; } = "";
@@ -297,6 +352,7 @@ public static class OfficeCreativeService
             : new Dictionary<int, DataRow>();
 
         var attributes = ReadVisibleAttributes(conn, tables);
+        var popularityRows = WorkerRows(conn, tables, "tblWorkerPopularity");
         BookingTeamMember BuildMember(int workerUid, DataRow? contractRow, bool isHeadBooker)
         {
             workers.TryGetValue(workerUid, out var w);
@@ -309,6 +365,11 @@ public static class OfficeCreativeService
             var personality = VisiblePersonality(attributes, workerUid);
             var age = ResolveAge(w, gameDate);
             var perception = Text(contractRow, "Perception");
+            if (string.IsNullOrWhiteSpace(perception))
+            {
+                popularityRows.TryGetValue(workerUid, out var btPopRow);
+                perception = ResolveBrandPerception(AveragePop(btPopRow)).ToLowerInvariant();
+            }
             var morale = Text(contractRow, "Morale", "Happiness");
             var availability = ResolveAvailabilityText(contractRow, w);
 
@@ -510,7 +571,7 @@ public static class OfficeCreativeService
         var skills = WorkerRows(conn, tables, "tblWorkerSkills");
         var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
 
-        var roster = new List<(int Uid, string Name, DataRow? Worker, DataRow Contract, int Pop, int Age, ImageSource? Portrait)>();
+        var roster = new List<(int Uid, string Name, DataRow? Worker, DataRow Contract, int Pop, int Age, bool IsFemale, string Alignment, ImageSource? Portrait)>();
         foreach (var c in contracts)
         {
             var uid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
@@ -522,63 +583,147 @@ public static class OfficeCreativeService
             skills.TryGetValue(uid, out var skillRow);
             var pop = AveragePop(popRow);
             var age = ResolveAge(w, gameDate);
+            var isFemale = ResolveIsFemale(w);
+            var alignment = Coded(c, "Alignment", DatabaseClassificationCatalog.ContractAlignment);
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
-            roster.Add((uid, name, skillRow, c, pop, age, portrait));
+            roster.Add((uid, name, skillRow, c, pop, age, isFemale, alignment, portrait));
         }
 
-        CreativeMeetingWorkerItem MakeItem((int Uid, string Name, DataRow? Worker, DataRow Contract, int Pop, int Age, ImageSource? Portrait) x, string subtitle, string metric) =>
-            new(x.Uid, x.Name, subtitle, metric, x.Portrait);
+        static string PopPhrase(int pop) => pop switch
+        {
+            >= 85 => "insanely popular",
+            >= 75 => "enormously popular",
+            >= 65 => "massively over",
+            >= 55 => "very popular",
+            >= 45 => "well known",
+            >= 35 => "moderately popular",
+            _ => "little known"
+        };
+
+        static string LevelWord(int value) => value switch
+        {
+            >= 85 => "exceptional",
+            >= 75 => "extremely impressive",
+            >= 65 => "very strong",
+            >= 55 => "solid",
+            >= 45 => "decent",
+            _ => "developing"
+        };
+
+        static string Pronoun(bool isFemale) => isFemale ? "She" : "He";
+        static string Possessive(bool isFemale) => isFemale ? "her" : "his";
 
         var franchise = roster
             .OrderByDescending(x => x.Pop + FirstInt(x.Worker, "StarQuality", "Star_Quality", "Charisma") / 2)
             .Take(5)
-            .Select(x => MakeItem(x, $"{x.Age} yrs • Pop {x.Pop}", $"SQ {FirstInt(x.Worker, "StarQuality", "Star_Quality")}"))
+            .Select((x, idx) =>
+            {
+                var sq = FirstInt(x.Worker, "StarQuality", "Star_Quality");
+                var cha = FirstInt(x.Worker, "Charisma");
+                var subj = Pronoun(x.IsFemale);
+                var poss = Possessive(x.IsFemale);
+                var blurb = $"The {PopPhrase(x.Pop)} {x.Name} is currently {x.Age} years old. {subj} has {LevelWord(sq)} star presence and {LevelWord(cha)} charisma.";
+                if (idx == 0)
+                    blurb += $" In terms of {poss} appeal and ability to draw fans in, there is no question that {subj.ToLowerInvariant()} is currently our number one wrestler.";
+                else if (x.Alignment.Equals("Heel", StringComparison.OrdinalIgnoreCase))
+                    blurb += $" At the moment, in terms of {poss} ability to headline, {subj.ToLowerInvariant()} is one of the primary heels in {company.Name}.";
+                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
+            })
             .ToList();
 
         var nextBig = roster
             .Where(x => x.Age <= 28)
             .OrderByDescending(x => FirstInt(x.Worker, "StarQuality", "Star_Quality") + FirstInt(x.Worker, "Charisma"))
             .Take(5)
-            .Select(x => MakeItem(x, $"{x.Age} yrs • Rising Star", $"SQ {FirstInt(x.Worker, "StarQuality", "Star_Quality")}"))
+            .Select(x =>
+            {
+                var sq = FirstInt(x.Worker, "StarQuality", "Star_Quality");
+                var cha = FirstInt(x.Worker, "Charisma");
+                var subj = Pronoun(x.IsFemale);
+                var blurb = $"At just {x.Age} years old, {x.Name} is viewed as a major future star for {company.Name}. {subj} already shows {LevelWord(sq)} star presence and {LevelWord(cha)} charisma.";
+                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
+            })
             .ToList();
 
         var hotProspects = roster
             .Where(x => x.Age <= 26)
             .OrderByDescending(x => FirstInt(x.Worker, "Basics") + FirstInt(x.Worker, "Psychology") + FirstInt(x.Worker, "Athleticism"))
             .Take(5)
-            .Select(x => MakeItem(x, $"{x.Age} yrs • Prospect", $"BAS {FirstInt(x.Worker, "Basics")}"))
+            .Select(x =>
+            {
+                var bas = FirstInt(x.Worker, "Basics");
+                var psy = FirstInt(x.Worker, "Psychology");
+                var ath = FirstInt(x.Worker, "Athleticism");
+                var subj = Pronoun(x.IsFemale);
+                var blurb = $"{x.Name} ({x.Age}) stands out as one of the sharpest young prospects on the roster. {subj} displays {LevelWord(bas)} fundamentals, {LevelWord(psy)} ring psychology, and {LevelWord(ath)} athleticism.";
+                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
+            })
             .ToList();
 
         var talkers = roster
             .OrderByDescending(x => FirstInt(x.Worker, "Microphone") + FirstInt(x.Worker, "Charisma"))
             .Take(5)
-            .Select(x => MakeItem(x, $"Mic {FirstInt(x.Worker, "Microphone")} • Cha {FirstInt(x.Worker, "Charisma")}", $"MIC {FirstInt(x.Worker, "Microphone")}"))
+            .Select(x =>
+            {
+                var mic = FirstInt(x.Worker, "Microphone");
+                var cha = FirstInt(x.Worker, "Charisma");
+                var subj = Pronoun(x.IsFemale);
+                var blurb = $"{x.Name} is one of the strongest promo artists in {company.Name}. {subj} brings {LevelWord(mic)} microphone skills and {LevelWord(cha)} charisma to every angle and interview.";
+                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
+            })
             .ToList();
 
         var showStoppers = roster
             .OrderByDescending(x => FirstInt(x.Worker, "Flashiness") + FirstInt(x.Worker, "Aerial") + FirstInt(x.Worker, "Selling"))
             .Take(5)
-            .Select(x => MakeItem(x, $"Sell {FirstInt(x.Worker, "Selling")} • Flash {FirstInt(x.Worker, "Flashiness")}", $"SEL {FirstInt(x.Worker, "Selling")}"))
+            .Select(x =>
+            {
+                var sell = FirstInt(x.Worker, "Selling");
+                var flash = FirstInt(x.Worker, "Flashiness");
+                var subj = Pronoun(x.IsFemale);
+                var blurb = $"Known for stealing the spotlight, {x.Name} consistently delivers crowd-pleasing action. {subj} combines {LevelWord(sell)} selling with {LevelWord(flash)} flashiness inside the ring.";
+                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
+            })
             .ToList();
 
         var ringGenerals = roster
             .OrderByDescending(x => FirstInt(x.Worker, "Psychology") + FirstInt(x.Worker, "Basics"))
             .Take(5)
-            .Select(x => MakeItem(x, $"Psy {FirstInt(x.Worker, "Psychology")} • Bas {FirstInt(x.Worker, "Basics")}", $"PSY {FirstInt(x.Worker, "Psychology")}"))
+            .Select(x =>
+            {
+                var psy = FirstInt(x.Worker, "Psychology");
+                var bas = FirstInt(x.Worker, "Basics");
+                var subj = Pronoun(x.IsFemale);
+                var blurb = $"A steady hand between the ropes, {x.Name} is trusted to anchor big matches. {subj} possesses {LevelWord(psy)} ring psychology and {LevelWord(bas)} fundamentals, making {x.Name} a true ring general.";
+                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
+            })
             .ToList();
 
         var decline = roster
             .Where(x => x.Age >= 38)
             .OrderByDescending(x => x.Age)
             .Take(5)
-            .Select(x => MakeItem(x, $"{x.Age} yrs • Veteran", $"AGE {x.Age}"))
+            .Select(x =>
+            {
+                var subj = Pronoun(x.IsFemale);
+                var poss = Possessive(x.IsFemale);
+                var blurb = $"At {x.Age} years old, {x.Name} is entering the twilight of {poss} in-ring career. Creative advises managing {poss} workload carefully to protect {poss} physical condition and preserve match quality.";
+                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
+            })
             .ToList();
 
         var hiddenGems = roster
             .Where(x => x.Pop < 55)
             .OrderByDescending(x => FirstInt(x.Worker, "Psychology") + FirstInt(x.Worker, "StarQuality", "Star_Quality"))
             .Take(5)
-            .Select(x => MakeItem(x, $"Pop {x.Pop} • Underpushed", $"PSY {FirstInt(x.Worker, "Psychology")}"))
+            .Select(x =>
+            {
+                var psy = FirstInt(x.Worker, "Psychology");
+                var sq = FirstInt(x.Worker, "StarQuality", "Star_Quality");
+                var subj = Pronoun(x.IsFemale);
+                var blurb = $"Currently {PopPhrase(x.Pop)} with fans, {x.Name} may be one of the most overlooked talents on the roster. {subj} quietly boasts {LevelWord(psy)} ring psychology and {LevelWord(sq)} star presence.";
+                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
+            })
             .ToList();
 
         return new CreativeMeetingSnapshot(
@@ -629,9 +774,12 @@ public static class OfficeCreativeService
             popularity.TryGetValue(workerUid, out var popRow);
             var pop = AveragePop(popRow);
             var perception = Text(c, "Perception");
+            if (string.IsNullOrWhiteSpace(perception))
+                perception = ResolveBrandPerception(pop);
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
 
-            roster.Add(new BrandRosterWorker(contractUid, workerUid, name, slot, brandName, alignment, perception, pop, portrait) {
+            roster.Add(new BrandRosterWorker(contractUid, workerUid, name, slot, brandName, alignment, perception, pop, portrait)
+            {
                 Division = FirstInt(c, "Division") == 0 ? "None" : Text(product, $"Division{FirstInt(c, "Division")}"),
                 Role = string.Join(", ", new[] { "Wrestler", "PartTime", "RoleManager", "Personality", "PlayByPlay", "ColourCommentator", "Referee", "Producer" }
                     .Where(f => Bool(c, f)).Select(f => WorkerContractPresentation.Labels.TryGetValue(f, out var label) ? label : f))
@@ -644,6 +792,24 @@ public static class OfficeCreativeService
 
         return new BrandSplitSnapshot(company.Name, updatedBrands, roster.OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList());
     }
+
+    private static string ResolveCompanyInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "Company";
+        var parts = name.Split([' ', '-', '_'], StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1)
+            return parts[0].Length <= 5 ? parts[0].ToUpperInvariant() : parts[0];
+        return string.Concat(parts.Select(p => char.ToUpperInvariant(p[0])));
+    }
+
+    private static string ResolveBrandPerception(int pop) => pop switch
+    {
+        >= 75 => "Major Star",
+        >= 60 => "Star",
+        >= 45 => "Well Known",
+        >= 30 => "Recognisable",
+        _ => "Unimportant"
+    };
 
     public static bool SaveContractBrand(string? databasePath, int contractUid, int brandSlot)
     {
@@ -1031,8 +1197,6 @@ public static class OfficeCreativeService
         new("HeadOfTalentDevelopment", "Head of Talent Development", "", ["HeadOfTalentDevelopment"])
     ];
 
-    // The approved appointment rules require an actual acceptance and reaction transaction.
-    // Until it is connected, do not bypass it by changing these fields in the Office.
     // -------------------------------------------------------------------------
     // ROSTER
     // -------------------------------------------------------------------------
@@ -1057,6 +1221,10 @@ public static class OfficeCreativeService
         var titles = tables.Contains("tblTitleBelt") ? ReadTable(conn, "tblTitleBelt") : [];
         var product = tables.Contains("tblCompanyProduct")
             ? ReadTable(conn, "tblCompanyProduct").FirstOrDefault(r => FirstInt(r, "FedUID") == companyUid) : null;
+        var juniorWeightLimit = FirstInt(product, "JuniorWeightLimit");
+        if (juniorWeightLimit <= 0) juniorWeightLimit = 205;
+        var juniorDivisionName = Coded(product, "JuniorDivisionName", DatabaseClassificationCatalog.CompanyRecords.JuniorDivisionName);
+        if (string.IsNullOrWhiteSpace(juniorDivisionName)) juniorDivisionName = "Junior Heavyweight";
 
         var items = new List<OfficeRosterWorkerItem>();
         foreach (var c in contracts)
@@ -1079,17 +1247,54 @@ public static class OfficeCreativeService
             bios.TryGetValue(workerUid, out var bioRow);
             var pop = AveragePop(popRow);
             var perception = Text(c, "Perception");
+            if (string.IsNullOrWhiteSpace(perception))
+                perception = ResolveBrandPerception(pop);
             var morale = FirstInt(c, "Morale", "Happiness");
+            var moraleRaw = Text(c, "Morale", "Happiness");
+            var moraleDisplay = int.TryParse(moraleRaw, out var moraleNum)
+                ? moraleNum switch
+                {
+                    >= 85 => "Is very happy",
+                    >= 70 => "Is happy",
+                    >= 50 => "Is pleased",
+                    >= 35 => "Is okay",
+                    >= 20 => "Is unhappy",
+                    _ => "Is very unhappy"
+                }
+                : moraleRaw.Length > 0 ? moraleRaw : "Is pleased";
             var isActive = !Bool(c, "Inactive", "OnHiatus", "Injured");
             var isFemale = Coded(w, "Gender", DatabaseClassificationCatalog.WorkerProfile.Gender) == "Female";
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
             var push = Coded(c, "Push", DatabaseClassificationCatalog.Contract.PushOptions);
+            var pushArticle = push.Length > 0 && "AEIOUaeiou".Contains(push[0]) ? "an" : "a";
             var division = FirstInt(c, "Division");
             var divName = division == 0 ? "None" : Text(product, $"Division{division}");
             var shortName = Text(c, "ShortName");
             if (shortName.Length == 0) shortName = Text(w, "Short Name");
             var bio = Text(c, "Biography");
             if (bio.Length == 0) bio = Text(bioRow, "Profile");
+            var bodyType = Coded(w, "BodyType", DatabaseClassificationCatalog.WorkerProfile.BodyType);
+            var workerWeight = FirstInt(c, "Weight", "WeightLbs", "Weight_Lbs");
+            if (workerWeight <= 0) workerWeight = FirstInt(w, "Weight", "WeightLbs", "Weight_Lbs");
+            var sizeClassText = workerWeight > 0
+                ? (workerWeight <= juniorWeightLimit
+                    ? $"Is classed as a {juniorDivisionName.ToLowerInvariant()}"
+                    : "Is classed as a heavyweight")
+                : "";
+            var gimmickRaw = Text(c, "Gimmick");
+            var baseAvailability = ResolveAvailabilityText(c, w);
+            var availabilityDisplay = baseAvailability == "Currently available"
+                ? "Currently available to work (not injured or absent)."
+                : baseAvailability;
+            var contractType = Coded(c, "ContractType", DatabaseClassificationCatalog.Contract.ContractTypeOptions);
+            var companyInitials = ResolveCompanyInitials(company.Name);
+            var employmentDisplay = contractType.Equals("Written", StringComparison.OrdinalIgnoreCase)
+                ? $"I only work for {companyInitials}. (Exclusive Written Contract)"
+                : contractType.Length > 0
+                    ? $"Works on a {contractType} contract."
+                    : $"Contracted to {companyInitials}.";
+            var heldTitles = string.Join(", ", titles.Where(t => FirstInt(t, "FedUID") == companyUid &&
+                Enumerable.Range(1, 3).Any(i => FirstInt(t, $"Holder{i}") == workerUid)).Select(t => Text(t, "TitleName")));
             var actualAge = Date(w, "Born") is DateTime birth && birth <= gameDate
                 ? gameDate.Year - birth.Year - (birth.Date > gameDate.AddYears(-(gameDate.Year - birth.Year)).Date ? 1 : 0) : (int?)null;
             var experience = Date(w, "Debut") is DateTime debut && debut <= gameDate
@@ -1107,22 +1312,21 @@ public static class OfficeCreativeService
                 ShortName = shortName.Length > 0 ? shortName : name,
                 Headline = actualAge.HasValue ? $"{name}, {actualAge} years old" : name,
                 Bio = bio,
-                BuildText = Coded(w, "BodyType", DatabaseClassificationCatalog.WorkerProfile.BodyType),
+                BuildText = bodyType,
                 StyleText = Coded(w, "Style", DatabaseClassificationCatalog.WorkerProfile.Style),
                 ExperienceText = experience.HasValue ? $"{experience} years" : "",
                 BasedInText = Coded(w, "BasedIn", DatabaseClassificationCatalog.WorkerProfile.BasedIn),
                 PersonalityText = VisiblePersonality(attributes, workerUid),
                 IsWrestler = Bool(c, "Wrestler") || Bool(c, "PartTime"),
-                PerceptionText = perception.Length > 0 ? $"Perception: {perception}" : "",
-                PushText = push.Length > 0 ? $"Push: {push}" : "",
-                DivisionText = $"Division: {divName}",
-                SizeClassText = "",
-                GimmickText = Text(c, "Gimmick"),
-                MoraleText = Text(c, "Morale", "Happiness"),
-                AvailabilityText = ResolveAvailabilityText(c, w),
-                EmploymentStatusText = Coded(c, "ContractType", DatabaseClassificationCatalog.Contract.ContractTypeOptions),
-                TitlesAndHonoursText = string.Join(", ", titles.Where(t => FirstInt(t, "FedUID") == companyUid &&
-                    Enumerable.Range(1, 3).Any(i => FirstInt(t, $"Holder{i}") == workerUid)).Select(t => Text(t, "TitleName"))),
+                PerceptionText = $"Is considered {perception.ToLowerInvariant()} outside of {companyInitials}",
+                PushText = push.Length > 0 ? $"Is currently being pushed as {pushArticle} {push}" : "",
+                DivisionText = divName is "None" or "" ? "Not assigned to a division" : $"In the {divName} division",
+                SizeClassText = sizeClassText,
+                GimmickText = gimmickRaw.Length > 0 ? $"{gimmickRaw} gimmick" : "",
+                MoraleText = moraleDisplay,
+                AvailabilityText = availabilityDisplay,
+                EmploymentStatusText = employmentDisplay,
+                TitlesAndHonoursText = heldTitles.Length > 0 ? heldTitles : "Does not currently hold any titles.",
                 Skills = WorkerSpecializedLayouts.SkillColumns.Where(f => skillRow is not null && skillRow.Table.Columns.Contains(f) && skillRow[f] != DBNull.Value)
                     .Select(f => new OfficeRosterField(f, Text(skillRow, f))).ToArray(),
                 PopularityAreas = WorkerSpecializedLayouts.PopularityRegions.Where(r => popRow is not null && popRow.Table.Columns.Contains(r.Column) && popRow[r.Column] != DBNull.Value)
@@ -1245,9 +1449,14 @@ public static class OfficeCreativeService
             var db = new PWR.Database.CompanyRecordsDatabaseService(databasePath);
             var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
-                ["Name"] = name.Trim(), ["Description"] = description, ["Status"] = 1,
-                ["StableType"] = 1, ["Disposition"] = 0, ["GenderLimit"] = 0,
-                ["MinMembers"] = 3, ["MaxMembers"] = 10
+                ["Name"] = name.Trim(),
+                ["Description"] = description,
+                ["Status"] = 1,
+                ["StableType"] = 1,
+                ["Disposition"] = 0,
+                ["GenderLimit"] = 0,
+                ["MinMembers"] = 3,
+                ["MaxMembers"] = 10
             };
             if (leaderUid is > 0)
             {
@@ -1327,6 +1536,7 @@ public static class OfficeCreativeService
         HashSet<string> tables)
     {
         var skills = WorkerRows(conn, tables, "tblWorkerSkills");
+        var popularityRows = WorkerRows(conn, tables, "tblWorkerPopularity");
         var attributes = ReadVisibleAttributes(conn, tables);
         var seen = new HashSet<int>();
         var list = new List<OfficeWorkerOption>();
@@ -1343,7 +1553,11 @@ public static class OfficeCreativeService
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
             var personality = VisiblePersonality(attributes, uid);
             var age = ResolveAge(w, gameDate);
+            popularityRows.TryGetValue(uid, out var popRow);
+            var pop = AveragePop(popRow);
             var perception = Text(c, "Perception");
+            if (string.IsNullOrWhiteSpace(perception))
+                perception = ResolveBrandPerception(pop).ToLowerInvariant();
             var morale = Text(c, "Morale", "Happiness");
             var availability = ResolveAvailabilityText(c, w);
             skills.TryGetValue(uid, out var skillRow);
@@ -1351,6 +1565,8 @@ public static class OfficeCreativeService
             var respect = FirstInt(skillRow, "Respect");
             var psychology = FirstInt(skillRow, "Psychology");
             var basics = FirstInt(skillRow, "Basics");
+            var starQuality = FirstInt(skillRow, "StarQuality", "Star_Quality");
+            var charisma = FirstInt(skillRow, "Charisma");
             var experience = ResolveExperienceYears(w, gameDate);
             var isFemale = ResolveIsFemale(w);
 
@@ -1368,7 +1584,12 @@ public static class OfficeCreativeService
                 psychology,
                 basics,
                 experience,
-                isFemale));
+                isFemale)
+            {
+                StarQuality = starQuality,
+                Charisma = charisma,
+                Popularity = pop
+            });
         }
 
         return list.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ToList();
@@ -1397,7 +1618,6 @@ public static class OfficeCreativeService
                 {
                     headBooker = FirstInt(power, "HeadBooker");
                     owner = FirstInt(power, "Owner");
-
                 }
             }
             return new CompanyMeta(uid, name, headBooker, owner, figurehead, ce) { HeirUid = FirstInt(row, "Heir") };
@@ -1461,7 +1681,6 @@ public static class OfficeCreativeService
             var uid = FirstInt(row, "UID", "BrandUID", "ID");
             var name = Text(row, "Name", "BrandName", "Brand_Name");
             if (uid <= 0 || string.IsNullOrWhiteSpace(name)) continue;
-            var explicitSlot = FirstInt(row, "Slot", "BrandSlot", "BrandNumber");
             list.Add(new BrandInfo(uid, uid, name, 0));
             slot++;
         }
@@ -1494,7 +1713,6 @@ public static class OfficeCreativeService
             if (actual is null) continue;
 
             var rows = ReadTable(conn, actual);
-            // Prefer this company's events first
             foreach (var row in rows.OrderByDescending(r => FirstInt(r, "FedUID", "CompanyUID", "Fed_UID", "Company_UID") == companyUid))
             {
                 var uid = FirstInt(row, "UID", "EventUID", "ShowUID", "ID");
@@ -1530,34 +1748,6 @@ public static class OfficeCreativeService
         return list;
     }
 
-    private static int ResolveBookingSkill(DataRow? w)
-    {
-        var explicitSkill = FirstInt(w, "BookingSkill", "Booking_Skill", "Booking", "BookerSkill");
-        if (explicitSkill > 0) return Math.Clamp(explicitSkill, 1, 100);
-
-        var psy = FirstInt(w, "Psychology");
-        var rep = FirstInt(w, "Respect", "Reputation");
-        var cha = FirstInt(w, "Charisma");
-        if (psy > 0 || rep > 0 || cha > 0)
-            return Math.Clamp((int)Math.Round(psy * 0.55 + rep * 0.25 + cha * 0.20), 25, 99);
-
-        return 55;
-    }
-
-    private static string ResolvePersonality(DataRow? w)
-    {
-        var p = Text(w, "Personality", "PersonalityType", "Personality_Type");
-        if (!string.IsNullOrWhiteSpace(p)) return p;
-
-        var prof = FirstInt(w, "Professional", "Professionalism");
-        var driven = FirstInt(w, "Driven", "Ambition");
-        var loyal = FirstInt(w, "Loyal", "Loyalty");
-        if (driven >= 75) return "Driven";
-        if (loyal >= 75) return "Stalwart";
-        if (prof >= 70) return "Professional";
-        return "Professional";
-    }
-
     private static int ResolveAge(DataRow? w, DateTime gameDate)
     {
         var age = FirstInt(w, "Age");
@@ -1588,53 +1778,12 @@ public static class OfficeCreativeService
         return 6;
     }
 
-    private static string ResolveFanPerception(DataRow? contractRow, int pop)
-    {
-        var explicitPerception = Text(contractRow, "Perception", "Push", "CardPosition");
-        if (!string.IsNullOrWhiteSpace(explicitPerception))
-            return explicitPerception.StartsWith("a ", StringComparison.OrdinalIgnoreCase) || explicitPerception.StartsWith("an ", StringComparison.OrdinalIgnoreCase)
-                ? explicitPerception
-                : $"a {explicitPerception.ToLowerInvariant()}";
-
-        return pop switch
-        {
-            >= 80 => "a major star",
-            >= 68 => "a star",
-            >= 55 => "a well known performer",
-            >= 40 => "a recognizable performer",
-            _ => "an unimportant performer"
-        };
-    }
-
-    private static string ResolveMoraleText(DataRow? contractRow)
-    {
-        var morale = FirstInt(contractRow, "Morale", "Happiness");
-        if (morale <= 0) return "Is pleased";
-        return morale switch
-        {
-            >= 85 => "Is ecstatic",
-            >= 70 => "Is happy",
-            >= 55 => "Is pleased",
-            >= 40 => "Is neutral",
-            >= 25 => "Is irritated",
-            _ => "Is furious"
-        };
-    }
-
     private static string ResolveAvailabilityText(DataRow? contractRow, DataRow? workerRow)
     {
         if (Bool(contractRow, "Injured") || Bool(workerRow, "Injured")) return "Currently injured";
         if (Bool(contractRow, "OnHiatus", "Hiatus") || Bool(workerRow, "OnHiatus", "Hiatus")) return "Currently on hiatus";
         if (Bool(contractRow, "Suspended")) return "Currently suspended";
         return "Currently available";
-    }
-
-    private static string ResolveAlignment(DataRow? contractRow)
-    {
-        var txt = Text(contractRow, "Alignment", "Disposition", "FaceHeel");
-        if (!string.IsNullOrWhiteSpace(txt))
-            return txt.Contains("Heel", StringComparison.OrdinalIgnoreCase) ? "Heel" : "Face";
-        return Bool(contractRow, "Heel") ? "Heel" : "Face";
     }
 
     private static bool ResolveIsFemale(DataRow? w)
@@ -1660,7 +1809,9 @@ public static class OfficeCreativeService
     {
         if (!attributes.TryGetValue(uid, out var definitions)) return "";
         var primary = definitions.Where(d => d.Primary).Distinct().ToArray();
-        return primary.Length == 1 ? primary[0].Name : "";
+        if (primary.Length > 0)
+            return string.Join(" / ", primary.Select(p => p.Name));
+        return "";
     }
 
     private static Dictionary<int, DataRow> WorkerRows(OleDbConnection conn, HashSet<string> tables, string table) =>
@@ -1681,17 +1832,27 @@ public static class OfficeCreativeService
 
     private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName)
     {
-        if (string.IsNullOrWhiteSpace(pictureFolder) || string.IsNullOrWhiteSpace(pictureName))
+        if (string.IsNullOrWhiteSpace(pictureName))
             return null;
 
-        var candidates = new[]
+        var fileName = Path.GetFileName(pictureName);
+        var candidates = new List<string?>();
+
+        if (!string.IsNullOrWhiteSpace(pictureFolder))
         {
-            AvatarSelectionService.ResolveWorkerPicturePath(Path.GetFileName(pictureName), pictureFolder),
-            Path.Combine(GamePaths.Pictures, pictureFolder, "Workers", Path.GetFileName(pictureName)),
-            Path.Combine(pictureFolder, "People", pictureName),
-            Path.Combine(pictureFolder, "Workers", pictureName),
-            Path.Combine(pictureFolder, pictureName)
-        };
+            candidates.Add(AvatarSelectionService.ResolveWorkerPicturePath(fileName, pictureFolder));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "People", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Workers", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, fileName));
+            candidates.Add(Path.Combine(pictureFolder, "People", fileName));
+            candidates.Add(Path.Combine(pictureFolder, "Workers", fileName));
+            candidates.Add(Path.Combine(pictureFolder, fileName));
+        }
+
+        // Fallback to root Pictures folders if a pack subfolder wasn't matched.
+        candidates.Add(Path.Combine(GamePaths.Pictures, "People", fileName));
+        candidates.Add(Path.Combine(GamePaths.Pictures, "Workers", fileName));
+        candidates.Add(Path.Combine(GamePaths.Pictures, fileName));
 
         foreach (var basePath in candidates)
         {
@@ -1841,5 +2002,282 @@ public static class OfficeCreativeService
                 return parsed;
         }
         return null;
+    }
+
+    // =========================================================================
+    // STORYLINES (tblStartStoryline / tblStartStorylineParticipants)
+    // =========================================================================
+    public sealed record StorylineParticipantData(
+        int WorkerUid,
+        string Name,
+        string Alignment,
+        string Perception,
+        string Role,
+        string JoinedDateText,
+        string SuccessLabel,
+        ImageSource? Portrait);
+
+    public sealed record StorylineData(
+        int StorylineUid,
+        string Name,
+        string Description,
+        string StorylineType,
+        string StartDateText,
+        int Heat,
+        string ProgressionStage,
+        string Status,
+        string Importance,
+        IReadOnlyList<StorylineParticipantData> Participants);
+
+    public sealed record StorylineSnapshot(
+        string CompanyName,
+        IReadOnlyList<StorylineData> Storylines,
+        IReadOnlyList<StorylineParticipantData> AvailableWorkers);
+
+    public static StorylineSnapshot LoadStorylines(string? databasePath, int companyUid, string? pictureFolder)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
+            return new StorylineSnapshot("Company", [], []);
+
+        using var conn = Open(databasePath);
+        var tables = GetTables(conn);
+        var company = ReadCompanyInfo(conn, tables, companyUid);
+        var workers = ReadWorkerLookup(conn, tables);
+        var contracts = ReadCompanyContracts(conn, tables, companyUid);
+        var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
+
+        var rosterByUid = new Dictionary<int, StorylineParticipantData>();
+        foreach (var c in contracts)
+        {
+            var workerUid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
+            if (workerUid <= 0) continue;
+            workers.TryGetValue(workerUid, out var w);
+            var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
+            if (string.IsNullOrWhiteSpace(name)) continue;
+
+            var alignment = Coded(c, "Alignment", DatabaseClassificationCatalog.ContractAlignment);
+            popularity.TryGetValue(workerUid, out var popRow);
+            var perception = Text(c, "Perception");
+            if (string.IsNullOrWhiteSpace(perception))
+                perception = ResolveBrandPerception(AveragePop(popRow));
+            var pic = Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture");
+            var portrait = LoadWorkerPortrait(pictureFolder, pic);
+
+            rosterByUid[workerUid] = new StorylineParticipantData(
+                workerUid, name, alignment, perception, "Major Role", "", "Neutral", portrait);
+        }
+
+        var storylines = new List<StorylineData>();
+        var participantsByStoryline = new Dictionary<int, List<StorylineParticipantData>>();
+        var usedWorkerUids = new HashSet<int>();
+
+        if (tables.Contains("tblStartStorylineParticipants"))
+        {
+            foreach (var row in ReadTable(conn, "tblStartStorylineParticipants"))
+            {
+                var stUid = FirstInt(row, "StorylineUID");
+                var wUid = FirstInt(row, "WorkerUID");
+                if (stUid <= 0 || wUid <= 0) continue;
+
+                usedWorkerUids.Add(wUid);
+                rosterByUid.TryGetValue(wUid, out var r);
+                workers.TryGetValue(wUid, out var wRow);
+                var name = r?.Name ?? Text(wRow, "Name");
+                if (string.IsNullOrWhiteSpace(name)) continue;
+
+                var role = Text(row, "ParticipantRole");
+                if (string.IsNullOrWhiteSpace(role)) role = "Major Role";
+                var joinDate = Date(row, "JoinDate")?.ToString("dddd dd MMMM yyyy") ?? Text(row, "JoinDate");
+                var fanSuccess = Text(row, "FanSuccess");
+                if (string.IsNullOrWhiteSpace(fanSuccess)) fanSuccess = "Neutral";
+
+                if (!participantsByStoryline.TryGetValue(stUid, out var list))
+                    participantsByStoryline[stUid] = list = [];
+
+                list.Add(new StorylineParticipantData(
+                    wUid,
+                    name,
+                    r?.Alignment ?? "Face",
+                    r?.Perception ?? "Unimportant",
+                    role,
+                    joinDate,
+                    fanSuccess,
+                    r?.Portrait ?? LoadWorkerPortrait(pictureFolder, Text(wRow, "Picture"))));
+            }
+        }
+
+        if (tables.Contains("tblStartStoryline"))
+        {
+            foreach (var row in ReadTable(conn, "tblStartStoryline"))
+            {
+                var fedUid = FirstInt(row, "FedUID");
+                if (companyUid > 0 && fedUid > 0 && fedUid != companyUid) continue;
+
+                var uid = FirstInt(row, "UID");
+                var name = Text(row, "StorylineName");
+                if (string.IsNullOrWhiteSpace(name)) continue;
+
+                var desc = Text(row, "Description");
+                var type = Text(row, "StorylineType");
+                if (string.IsNullOrWhiteSpace(type)) type = "Personal Feud";
+                var startDate = Date(row, "StartDate")?.ToString("dddd dd MMMM yyyy") ?? Text(row, "StartDate");
+                var heat = FirstInt(row, "Heat");
+                var stage = Text(row, "ProgressionStage");
+                if (string.IsNullOrWhiteSpace(stage)) stage = "Build";
+                var status = Text(row, "StorylineStatus");
+                if (string.IsNullOrWhiteSpace(status)) status = "Active";
+                var importance = Text(row, "Importance");
+                if (string.IsNullOrWhiteSpace(importance)) importance = "Major";
+
+                participantsByStoryline.TryGetValue(uid, out var plist);
+                storylines.Add(new StorylineData(
+                    uid, name, desc, type, startDate, heat, stage, status, importance, plist ?? []));
+            }
+        }
+
+        var available = rosterByUid.Values
+            .Where(w => !usedWorkerUids.Contains(w.WorkerUid))
+            .OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        return new StorylineSnapshot(
+            ResolveCompanyInitials(company.Name),
+            storylines.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            available);
+    }
+
+    public static int CreateStoryline(
+        string? databasePath,
+        int companyUid,
+        string name,
+        string storylineType,
+        string description,
+        IReadOnlyList<(int WorkerUid, string Role)> participants)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || string.IsNullOrWhiteSpace(name))
+            return 0;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            var tables = GetTables(conn);
+            if (!tables.Contains("tblStartStoryline")) return 0;
+
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO [tblStartStoryline] ([FedUID], [StorylineName], [Description], [StorylineType], [StartDate], [Heat], [ProgressionStage], [StorylineStatus], [Importance]) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            cmd.Parameters.AddWithValue("@p1", companyUid);
+            cmd.Parameters.AddWithValue("@p2", name.Trim());
+            cmd.Parameters.AddWithValue("@p3", description.Trim());
+            cmd.Parameters.AddWithValue("@p4", storylineType.Trim());
+            cmd.Parameters.AddWithValue("@p5", DateTime.Today);
+            cmd.Parameters.AddWithValue("@p6", 50);
+            cmd.Parameters.AddWithValue("@p7", "Build");
+            cmd.Parameters.AddWithValue("@p8", "Active");
+            cmd.Parameters.AddWithValue("@p9", "Major");
+            cmd.ExecuteNonQuery();
+
+            using var idCmd = conn.CreateCommand();
+            idCmd.CommandText = "SELECT @@IDENTITY";
+            var newId = Convert.ToInt32(idCmd.ExecuteScalar() ?? 0, CultureInfo.InvariantCulture);
+
+            if (newId > 0 && tables.Contains("tblStartStorylineParticipants"))
+            {
+                foreach (var (workerUid, role) in participants.DistinctBy(p => p.WorkerUid))
+                {
+                    if (workerUid <= 0) continue;
+                    using var pCmd = conn.CreateCommand();
+                    pCmd.CommandText = "INSERT INTO [tblStartStorylineParticipants] ([StorylineUID], [WorkerUID], [ParticipantRole], [JoinDate], [FanSuccess]) VALUES (?, ?, ?, ?, ?)";
+                    pCmd.Parameters.AddWithValue("@p1", newId);
+                    pCmd.Parameters.AddWithValue("@p2", workerUid);
+                    pCmd.Parameters.AddWithValue("@p3", role);
+                    pCmd.Parameters.AddWithValue("@p4", DateTime.Today);
+                    pCmd.Parameters.AddWithValue("@p5", "Neutral");
+                    pCmd.ExecuteNonQuery();
+                }
+            }
+
+            return newId;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    public static bool UpdateStoryline(
+        string? databasePath,
+        int storylineUid,
+        string name,
+        string storylineType,
+        string description,
+        string progressionStage)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || storylineUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "UPDATE [tblStartStoryline] SET [StorylineName] = ?, [StorylineType] = ?, [Description] = ?, [ProgressionStage] = ? WHERE [UID] = ?";
+            cmd.Parameters.AddWithValue("@p1", name.Trim());
+            cmd.Parameters.AddWithValue("@p2", storylineType.Trim());
+            cmd.Parameters.AddWithValue("@p3", description.Trim());
+            cmd.Parameters.AddWithValue("@p4", progressionStage.Trim());
+            cmd.Parameters.AddWithValue("@p5", storylineUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool RemoveStorylineParticipant(string? databasePath, int storylineUid, int workerUid)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || storylineUid <= 0 || workerUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM [tblStartStorylineParticipants] WHERE [StorylineUID] = ? AND [WorkerUID] = ?";
+            cmd.Parameters.AddWithValue("@p1", storylineUid);
+            cmd.Parameters.AddWithValue("@p2", workerUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool DeleteStoryline(string? databasePath, int storylineUid)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || storylineUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            var tables = GetTables(conn);
+            if (tables.Contains("tblStartStorylineParticipants"))
+            {
+                using var pCmd = conn.CreateCommand();
+                pCmd.CommandText = "DELETE FROM [tblStartStorylineParticipants] WHERE [StorylineUID] = ?";
+                pCmd.Parameters.AddWithValue("@p1", storylineUid);
+                pCmd.ExecuteNonQuery();
+            }
+
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM [tblStartStoryline] WHERE [UID] = ?";
+            cmd.Parameters.AddWithValue("@p1", storylineUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
     }
 }
