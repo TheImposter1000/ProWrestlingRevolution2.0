@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -110,8 +110,11 @@ public sealed class CompanyStablesViewModel : ViewModelBase
     public ICommand BrowseBackdropCommand { get; }
     public ICommand SuggestNameCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public CompanyStablesViewModel(string databasePath, object companyUid, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = databasePath;
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
@@ -315,16 +318,15 @@ public sealed class CompanyStablesViewModel : ViewModelBase
 
         _allFields = fields;
         Panels = [banner, left];
-        LogoImage = CompanyEditableField.TryLoadPicture(_logoField.Text, "Stables", "Logos", "Banners");
-        BackdropImage = CompanyEditableField.TryLoadPicture(_backdropField.Text, "Stable_Backdrops", "Banners", "Stables", "Logos");
+        LogoImage = CompanyEditableField.TryLoadPicture(_pictures, _logoField.Text, "Stables", "Logos", "Banners");
+        BackdropImage = CompanyEditableField.TryLoadPicture(_pictures, _backdropField.Text, "Stable_Backdrops", "Banners", "Stables", "Logos");
     }
 
     private void BrowseImage(bool isBackdrop)
     {
         var target = isBackdrop ? _backdropField : _logoField;
         if (target is null) return;
-        var folder = Path.Combine(GamePaths.Pictures, isBackdrop ? "Stable_Backdrops" : "Stables");
-        if (!Directory.Exists(folder)) folder = GamePaths.Pictures;
+        var folder = _pictures.BrowseDirectory(isBackdrop ? "Stable_Backdrops" : "Stables");
         var dialog = new OpenFileDialog
         {
             Title = isBackdrop ? "Select Stable Backdrop" : "Select Stable Logo",
@@ -333,9 +335,10 @@ public sealed class CompanyStablesViewModel : ViewModelBase
             CheckFileExists = true
         };
         if (dialog.ShowDialog() != true) return;
-        target.Text = Path.GetFileName(dialog.FileName);
-        LogoImage = CompanyEditableField.TryLoadPicture(_logoField?.Text, "Stables", "Logos", "Banners");
-        BackdropImage = CompanyEditableField.TryLoadPicture(_backdropField?.Text, "Stable_Backdrops", "Banners", "Stables", "Logos");
+        if (!_pictures.TryImport(dialog.FileName, isBackdrop ? "Stable_Backdrops" : "Stables", out var name)) return;
+        target.Text = name;
+        LogoImage = CompanyEditableField.TryLoadPicture(_pictures, _logoField?.Text, "Stables", "Logos", "Banners");
+        BackdropImage = CompanyEditableField.TryLoadPicture(_pictures, _backdropField?.Text, "Stable_Backdrops", "Banners", "Stables", "Logos");
         Status = "Image selected. Click Save to store it.";
     }
 

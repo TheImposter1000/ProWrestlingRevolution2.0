@@ -50,7 +50,7 @@ public partial class WorkerGeneralView : UserControl
 
         try
         {
-            string peopleFolder = Path.Combine(GamePaths.Pictures, "People");
+            string peopleFolder = worker.Pictures.DirectoryFor("People");
             Directory.CreateDirectory(peopleFolder);
             var chooser = new OpenFileDialog
             {

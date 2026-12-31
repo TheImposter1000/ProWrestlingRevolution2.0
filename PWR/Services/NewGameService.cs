@@ -1,4 +1,4 @@
-﻿using PWR.Database;
+using PWR.Database;
 using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
@@ -216,13 +216,18 @@ public static class NewGameService
             // The default metadata already stores GameStartMonth and GameStartYear.
             // Only initialize runtime date columns if the installed schema has them.
             var dateColumns = new List<string>();
+            var hasPictureFolder = false;
             using (var inspect = new OleDbCommand("SELECT * FROM [tblInfo] WHERE 1=0", conn, tx))
             using (var reader = inspect.ExecuteReader())
             {
                 for (int i = 0; i < reader.FieldCount; i++)
+                {
                     if (reader.GetName(i).Equals("GameStartDate", StringComparison.OrdinalIgnoreCase) ||
                         reader.GetName(i).Equals("CurrentGameDate", StringComparison.OrdinalIgnoreCase))
                         dateColumns.Add(reader.GetName(i));
+                    if (reader.GetName(i).Equals("PictureFolder", StringComparison.OrdinalIgnoreCase))
+                        hasPictureFolder = true;
+                }
             }
             if (dateColumns.Count > 0)
             {
@@ -230,6 +235,17 @@ public static class NewGameService
                     string.Join(", ", dateColumns.Select(column => "[" + column + "] = ?")), conn, tx);
                 foreach (var column in dateColumns)
                     cmd.Parameters.Add("?", OleDbType.Date).Value = date;
+                if (cmd.ExecuteNonQuery() != 1)
+                    throw new InvalidOperationException("Expected one metadata row in tblInfo.");
+            }
+
+            if (hasPictureFolder)
+            {
+                var pack = details.Values.TryGetValue("PictureFolder", out var rawPack)
+                    ? Convert.ToString(rawPack, CultureInfo.InvariantCulture) : null;
+                var name = PicturePack.ValidateName(string.IsNullOrWhiteSpace(pack) ? PicturePack.DefaultName : pack);
+                using var cmd = new OleDbCommand("UPDATE [tblInfo] SET [PictureFolder] = ?", conn, tx);
+                cmd.Parameters.Add("?", OleDbType.VarWChar, 255).Value = name;
                 if (cmd.ExecuteNonQuery() != 1)
                     throw new InvalidOperationException("Expected one metadata row in tblInfo.");
             }

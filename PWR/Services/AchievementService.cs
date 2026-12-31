@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -303,7 +303,7 @@ public static class AchievementService
             return cached;
         }
 
-        string[] roots = [SkinAssets.ActiveSkinFolder, GamePaths.Skins];
+        string[] roots = [SkinAssets.ActiveSkinFolder, GamePaths.DefaultSkin];
         string[] subFolders = ["Graphics", "Icons", "Buttons", ""];
 
         foreach (string root in roots.Distinct(StringComparer.OrdinalIgnoreCase))

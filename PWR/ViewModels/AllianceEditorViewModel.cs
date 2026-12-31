@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data.OleDb;
 using System.Globalization;
 using System.IO;
@@ -159,8 +159,11 @@ public sealed class AllianceEditorViewModel : ViewModelBase
     public ICommand DeleteCommand { get; }
     public ICommand BackCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public AllianceEditorViewModel(string databasePath, object? recordKey, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = AccessDatabaseService.ValidateMdbPath(databasePath);
         _back = back;
 
@@ -204,16 +207,15 @@ public sealed class AllianceEditorViewModel : ViewModelBase
     {
         LogoImage = string.IsNullOrWhiteSpace(_logo)
             ? null
-            : CompanyEditableField.TryLoadPicture(_logo, "Logos", "Alliances", "Banners");
+            : CompanyEditableField.TryLoadPicture(_pictures, _logo, "Logos", "Alliances", "Banners");
         BackdropImage = string.IsNullOrWhiteSpace(_backdrop)
             ? null
-            : CompanyEditableField.TryLoadPicture(_backdrop, "Banners", "Backdrops", "Logos", "Alliances");
+            : CompanyEditableField.TryLoadPicture(_pictures, _backdrop, "Banners", "Backdrops", "Logos", "Alliances");
     }
 
     private void BrowseLogo()
     {
-        var folder = Path.Combine(GamePaths.Pictures, "Logos");
-        if (!Directory.Exists(folder)) folder = GamePaths.Pictures;
+        var folder = _pictures.BrowseDirectory("Logos");
         var dialog = new OpenFileDialog
         {
             Title = "Select Alliance Logo",
@@ -222,15 +224,15 @@ public sealed class AllianceEditorViewModel : ViewModelBase
             CheckFileExists = true
         };
         if (dialog.ShowDialog() != true) return;
-        Logo = Path.GetFileName(dialog.FileName);
+        if (!_pictures.TryImport(dialog.FileName, "Logos", out var name)) return;
+        Logo = name;
         Status = $"Selected logo: {Logo}";
     }
 
     private void BrowseBackdrop()
     {
-        var folder = Path.Combine(GamePaths.Pictures, "Banners");
-        if (!Directory.Exists(folder)) folder = Path.Combine(GamePaths.Pictures, "Logos");
-        if (!Directory.Exists(folder)) folder = GamePaths.Pictures;
+        var folder = _pictures.BrowseDirectory("Banners");
+        if (!Directory.Exists(folder)) folder = _pictures.BrowseDirectory("Logos");
         var dialog = new OpenFileDialog
         {
             Title = "Select Alliance Backdrop",
@@ -239,7 +241,8 @@ public sealed class AllianceEditorViewModel : ViewModelBase
             CheckFileExists = true
         };
         if (dialog.ShowDialog() != true) return;
-        Backdrop = Path.GetFileName(dialog.FileName);
+        if (!_pictures.TryImport(dialog.FileName, "Banners", out var name)) return;
+        Backdrop = name;
         Status = $"Selected backdrop: {Backdrop}";
     }
 

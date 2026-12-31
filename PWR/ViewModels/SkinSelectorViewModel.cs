@@ -1,4 +1,4 @@
-﻿using PWR.Services;
+using PWR.Services;
 using PWR.Views;
 using System;
 using System.Collections.Generic;
@@ -207,20 +207,18 @@ public sealed class SkinSelectorViewModel : ViewModelBase
         var activeFolder = Path.GetFullPath(SkinAssets.ActiveSkinFolder);
         var skinsRoot = Path.GetFullPath(GamePaths.Skins);
 
-        var items = new List<SkinPackItem>
-        {
-            BuildSkinPack(
-                skinsRoot,
-                isDefaultRoot: true,
-                isActive: string.Equals(skinsRoot, activeFolder, StringComparison.OrdinalIgnoreCase))
-        };
+        var items = new List<SkinPackItem>();
+        var defaultFolder = Path.GetFullPath(GamePaths.DefaultSkin);
+        if (Directory.Exists(defaultFolder))
+            items.Add(BuildSkinPack(defaultFolder, isDefaultRoot: true,
+                isActive: string.Equals(defaultFolder, activeFolder, StringComparison.OrdinalIgnoreCase)));
 
         if (Directory.Exists(skinsRoot))
         {
             foreach (var dir in Directory.EnumerateDirectories(skinsRoot).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
             {
                 var folderName = Path.GetFileName(dir);
-                if (ReservedAssetFolders.Contains(folderName) || folderName.StartsWith('.'))
+                if (folderName.Equals("Default", StringComparison.OrdinalIgnoreCase) || ReservedAssetFolders.Contains(folderName) || folderName.StartsWith('.'))
                     continue;
 
                 var hasAssets = Directory.Exists(Path.Combine(dir, "Backgrounds")) ||
@@ -284,7 +282,7 @@ public sealed class SkinSelectorViewModel : ViewModelBase
         {
             foreach (var file in candidates)
             {
-                found = SkinAssets.LoadFromFolder(GamePaths.Skins, "Backgrounds", file);
+                found = SkinAssets.LoadFromFolder(GamePaths.DefaultSkin, "Backgrounds", file);
                 if (found is not null) break;
             }
         }
@@ -310,7 +308,13 @@ public sealed class SkinSelectorViewModel : ViewModelBase
     {
         if (_selectedSkin is null) return;
 
-        SkinAssets.ActiveSkinFolder = _selectedSkin.FolderPath;
+        try { SkinAssets.ActiveSkinFolder = _selectedSkin.FolderPath; }
+        catch (Exception ex)
+        {
+            _log.Write("Unable to save active skin", ex);
+            PwrMessageBox.ShowError("Unable to save active skin in PWRSettings.mdb.\n\n" + ex.Message, "Skin Selector");
+            return;
+        }
         foreach (var item in _allSkins)
             item.IsActive = string.Equals(item.FolderPath, _selectedSkin.FolderPath, StringComparison.OrdinalIgnoreCase);
 

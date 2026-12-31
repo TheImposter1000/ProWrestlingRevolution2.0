@@ -122,10 +122,7 @@ public class GameShellViewModel : ViewModelBase
 
     private string? SavedDatabasePath => Session?.SaveDatabasePath ?? LoadedSave?.SaveDatabasePath;
     private readonly string? _configuredPictureFolder;
-    private string? PictureFolder => _configuredPictureFolder ?? LoadedSave?.DatabaseFolderName
-        ?? (Session?.SourceDatabaseFolder is { Length: > 0 } folder
-            ? Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))
-            : null);
+    private string PictureFolder => _configuredPictureFolder ?? PicturePack.DefaultName;
 
     public GameShellViewModel(string saveName, InsiderSnapshot snapshot, Action back, Action returnToMainMenu,
         NewGameSession? session = null, SavedGameInfo? loadedSave = null,

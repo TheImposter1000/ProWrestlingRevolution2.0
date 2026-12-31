@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -48,7 +48,7 @@ public partial class CompanyGeneralView : UserControl
             return;
         }
 
-        var chosen = PickPicture("Select Company Logo", "Logos");
+        var chosen = PickPicture(company.Pictures, "Select Company Logo", "Logos");
         if (chosen is null) return;
         company.LogoName = chosen;
         e.Handled = true;
@@ -68,7 +68,7 @@ public partial class CompanyGeneralView : UserControl
             return;
         }
 
-        var chosen = PickPicture("Select Company Backdrop", "Logo_Backdrops");
+        var chosen = PickPicture(company.Pictures, "Select Company Backdrop", "Logo_Backdrops");
         if (chosen is null) return;
         company.BackdropName = chosen;
         e.Handled = true;
@@ -80,16 +80,16 @@ public partial class CompanyGeneralView : UserControl
             || DataContext is not CompanyGeneralViewModel company)
             return;
 
-        var chosen = PickPicture("Select Company Banner", "Banners");
+        var chosen = PickPicture(company.Pictures, "Select Company Banner", "Banners");
         if (chosen is null) return;
         company.BannerField.Text = chosen;
     }
 
-    private string? PickPicture(string title, string subfolder)
+    private string? PickPicture(PicturePack pictures, string title, string subfolder)
     {
         try
         {
-            string folder = Path.Combine(GamePaths.Pictures, subfolder);
+            string folder = pictures.DirectoryFor(subfolder);
             Directory.CreateDirectory(folder);
             var chooser = new OpenFileDialog
             {

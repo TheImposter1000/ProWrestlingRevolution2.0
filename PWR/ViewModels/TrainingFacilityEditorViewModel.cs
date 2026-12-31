@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
 using System.Globalization;
@@ -164,8 +164,11 @@ public sealed class TrainingFacilityEditorViewModel : ViewModelBase
     public ICommand DeleteCommand { get; }
     public ICommand BackCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public TrainingFacilityEditorViewModel(string databasePath, object? recordKey, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = AccessDatabaseService.ValidateMdbPath(databasePath);
         _back = back;
 
@@ -189,50 +192,15 @@ public sealed class TrainingFacilityEditorViewModel : ViewModelBase
     {
         var dlg = new OpenFileDialog
         {
+            InitialDirectory = _pictures.BrowseDirectory("Logos"),
             Title = "Select Training Facility Logo",
             Filter = "Image Files (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|All Files (*.*)|*.*"
         };
-        if (dlg.ShowDialog() == true)
-        {
-            Logo = Path.GetFileName(dlg.FileName);
-            LoadLogoPreview(dlg.FileName);
-        }
+        if (dlg.ShowDialog() == true && _pictures.TryImport(dlg.FileName, "Logos", out var name))
+            Logo = name;
     }
 
-    private void LoadLogoPreview(string? explicitPath = null)
-    {
-        try
-        {
-            var path = explicitPath;
-            if (string.IsNullOrWhiteSpace(path) && !string.IsNullOrWhiteSpace(_logo))
-            {
-                var dbDir = Path.GetDirectoryName(_databasePath) ?? "";
-                var candidates = new[]
-                {
-                    _logo,
-                    Path.Combine(dbDir, "Logos", _logo),
-                    Path.Combine(dbDir, "Graphics", _logo),
-                    Path.Combine(GamePaths.Skins, "Graphics", _logo)
-                };
-                path = candidates.FirstOrDefault(File.Exists);
-            }
-
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-            {
-                LogoPreview = null;
-                return;
-            }
-
-            using var fs = File.OpenRead(path);
-            var bmp = BitmapFrame.Create(fs, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            bmp.Freeze();
-            LogoPreview = bmp;
-        }
-        catch
-        {
-            LogoPreview = null;
-        }
-    }
+    private void LoadLogoPreview() => LogoPreview = _pictures.Load(_logo, "Logos");
 
     private void SetAllStyles(bool state)
     {

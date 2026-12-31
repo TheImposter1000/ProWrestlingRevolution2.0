@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -100,8 +100,11 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     public ICommand BrowseLogoCommand { get; }
     public ICommand SuggestNameCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public CompanyTVShowsViewModel(string databasePath, object companyUid, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = databasePath;
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
@@ -255,7 +258,7 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
 
         _allFields = fields;
         Panels = [banner, left, rightTop, rightBottom];
-        LogoImage = CompanyEditableField.TryLoadPicture(_logoField.Text, "TV", "Events", "Logos");
+        LogoImage = CompanyEditableField.TryLoadPicture(_pictures, _logoField.Text, "TV", "Events", "Logos");
     }
 
     private void SuggestName()
@@ -291,8 +294,7 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     private void BrowseLogo()
     {
         if (_logoField is null) return;
-        var folder = Path.Combine(GamePaths.Pictures, "TV");
-        if (!Directory.Exists(folder)) folder = GamePaths.Pictures;
+        var folder = _pictures.BrowseDirectory("TV");
         var dialog = new OpenFileDialog
         {
             Title = "Select TV Show Logo",
@@ -301,8 +303,9 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
             CheckFileExists = true
         };
         if (dialog.ShowDialog() != true) return;
-        _logoField.Text = Path.GetFileName(dialog.FileName);
-        LogoImage = CompanyEditableField.TryLoadPicture(_logoField.Text, "TV", "Events", "Logos");
+        if (!_pictures.TryImport(dialog.FileName, "TV", out var name)) return;
+        _logoField.Text = name;
+        LogoImage = CompanyEditableField.TryLoadPicture(_pictures, _logoField.Text, "TV", "Events", "Logos");
         Status = "Logo selected. Click Save to store it.";
     }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
 using System.Globalization;
@@ -99,8 +99,11 @@ public sealed class PodcastEditorViewModel : ViewModelBase
     public ICommand DeleteCommand { get; }
     public ICommand BackCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public PodcastEditorViewModel(string databasePath, object? recordKey, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = AccessDatabaseService.ValidateMdbPath(databasePath);
         _back = back;
 
@@ -134,60 +137,16 @@ public sealed class PodcastEditorViewModel : ViewModelBase
     {
         var dialog = new OpenFileDialog
         {
+            InitialDirectory = _pictures.BrowseDirectory("Logos"),
             Title = "Select Podcast Artwork",
             Filter = "Image Files (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp|All Files (*.*)|*.*"
         };
-        if (dialog.ShowDialog() == true)
-        {
-            Logo = Path.GetFileName(dialog.FileName);
-            LoadLogoFromPath(dialog.FileName);
-        }
+        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Logos", out var name))
+            Logo = name;
     }
 
-    private void LoadLogoPreview()
-    {
-        if (string.IsNullOrWhiteSpace(_logo))
-        {
-            LogoPreview = null;
-            return;
-        }
+    private void LoadLogoPreview() => LogoPreview = _pictures.Load(_logo, "Logos");
 
-        if (File.Exists(_logo))
-        {
-            LoadLogoFromPath(_logo);
-            return;
-        }
-
-        var dbDir = Path.GetDirectoryName(_databasePath) ?? "";
-        var candidates = new[]
-        {
-            Path.Combine(dbDir, "Logos", _logo),
-            Path.Combine(dbDir, "Podcasts", _logo),
-            Path.Combine(dbDir, "Pictures", "Logos", _logo),
-            Path.Combine(dbDir, _logo)
-        };
-        var hit = candidates.FirstOrDefault(File.Exists);
-        if (hit is not null) LoadLogoFromPath(hit);
-        else LogoPreview = null;
-    }
-
-    private void LoadLogoFromPath(string path)
-    {
-        try
-        {
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.UriSource = new Uri(path, UriKind.Absolute);
-            bmp.EndInit();
-            bmp.Freeze();
-            LogoPreview = bmp;
-        }
-        catch
-        {
-            LogoPreview = null;
-        }
-    }
 
     private OleDbConnection OpenConnection(bool readOnly)
     {

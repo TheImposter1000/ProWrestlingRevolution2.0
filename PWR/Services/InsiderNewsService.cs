@@ -127,10 +127,7 @@ public static partial class InsiderNewsService
             workerCountKnown ? activeWorkers : null, companyCountKnown ? activeCompanies : null,
             markets.Length > 0 ? risingMarkets : null,
             markets.Length > 0 ? markets.Length - risingMarkets : null);
-        var pictureFolder = Text(gameInfo, "PictureFolder");
-        if (pictureFolder.Length == 0) pictureFolder = Text(info, "PictureFolder");
-        if (pictureFolder.Length == 0) pictureFolder = databaseFolderName ?? "";
-        pictureFolder = Path.GetFileName(pictureFolder);
+        var pictureFolder = PicturePack.ReadConfiguredName(connection, save: true);
         var workerCache = new Dictionary<int, InsiderFeaturedWorker?>();
         InsiderFeaturedWorker? FindWorker(int uid)
         {
