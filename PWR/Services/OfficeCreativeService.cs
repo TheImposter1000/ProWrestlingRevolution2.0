@@ -1354,11 +1354,22 @@ public static class OfficeCreativeService
             var bio = Text(c, "Biography");
             if (bio.Length == 0) bio = Text(bioRow, "Profile");
             var bodyType = Coded(w, "BodyType", DatabaseClassificationCatalog.WorkerProfile.BodyType);
-            var workerWeight = FirstInt(c, "Weight", "WeightLbs", "Weight_Lbs");
-            if (workerWeight <= 0) workerWeight = FirstInt(w, "Weight", "WeightLbs", "Weight_Lbs");
+            var workerHeight = FirstInt(c, "WorkerHeight", "Height");
+            if (workerHeight <= 0) workerHeight = FirstInt(w, "WorkerHeight", "Height");
+            var workerWeight = FirstInt(c, "WorkerWeight", "Weight", "WeightLbs", "Weight_Lbs");
+            if (workerWeight <= 0) workerWeight = FirstInt(w, "WorkerWeight", "Weight", "WeightLbs", "Weight_Lbs");
+            var buildParts = new List<string>();
+            if (workerHeight is >= 36 and <= 96)
+                buildParts.Add(DatabaseClassificationCatalog.WorkerProfile.FormatHeight(workerHeight));
+            if (workerWeight > 0)
+                buildParts.Add($"{workerWeight}lbs");
+            if (!string.IsNullOrWhiteSpace(bodyType))
+                buildParts.Add(bodyType);
+            var buildText = string.Join(", ", buildParts);
+            var juniorArticle = juniorDivisionName.Length > 0 && "AEIOUXaeioux".Contains(juniorDivisionName[0]) ? "an" : "a";
             var sizeClassText = workerWeight > 0
                 ? (workerWeight <= juniorWeightLimit
-                    ? $"Is classed as a {juniorDivisionName.ToLowerInvariant()}"
+                    ? $"Is classed as {juniorArticle} {juniorDivisionName.ToLowerInvariant()}"
                     : "Is classed as a heavyweight")
                 : "";
             var gimmickRaw = Text(c, "Gimmick");
@@ -1434,7 +1445,7 @@ public static class OfficeCreativeService
                 ShortName = shortName.Length > 0 ? shortName : name,
                 Headline = $"{headlineName} is {summaryArticle} {summaryPhrase}.",
                 Bio = bio,
-                BuildText = bodyType,
+                BuildText = buildText,
                 StyleText = Coded(w, "Style", DatabaseClassificationCatalog.WorkerProfile.Style),
                 ExperienceText = experience switch
                 {
