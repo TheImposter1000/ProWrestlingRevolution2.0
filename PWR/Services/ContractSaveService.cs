@@ -52,8 +52,17 @@ public static class ContractSaveService
         c.GetSchema("Tables", [null,null,table,"TABLE"]).Rows.Count > 0;
     private static object? Value(DataRow? r,string field) =>
         r is not null && r.Table.Columns.Contains(field) && r[field] != DBNull.Value ? r[field] : null;
-    private static int Number(DataRow? r,string field,int fallback = 0) =>
-        Value(r,field) is object value ? Convert.ToInt32(value,CultureInfo.InvariantCulture) : fallback;
+    private static int Number(DataRow? r,string field,int fallback = 0)
+    {
+        if (Value(r,field) is not object value) return fallback;
+        // Imported dates, nonintegral codes and Boolean values are not valid classification codes.
+        // Report the actual field instead of guessing a legacy encoding or aborting a whole new save.
+        if (value is bool || !decimal.TryParse(Convert.ToString(value,CultureInfo.InvariantCulture),
+            NumberStyles.Number,CultureInfo.InvariantCulture,out var n)
+            || n != decimal.Truncate(n) || n < int.MinValue || n > int.MaxValue)
+            throw new InvalidDataException($"Contract field {field} requires an integer classification or identity.");
+        return (int)n;
+    }
     private static decimal? Amount(DataRow? r,string field)
     {
         var value = Value(r,field);
@@ -64,8 +73,18 @@ public static class ContractSaveService
         return amount;
     }
     private static bool Flag(DataRow? r,string field) => Value(r,field) is object v && Convert.ToBoolean(v,CultureInfo.InvariantCulture);
-    private static DateOnly? Date(DataRow? r,string field) =>
-        Value(r,field) is DateTime date && date.Year >= 1900 ? DateOnly.FromDateTime(date) : null;
+    private static DateOnly? Date(DataRow? r,string field)
+    {
+        var value = Value(r,field);
+        if (value is null || value is string s && string.IsNullOrWhiteSpace(s)) return null;
+        if (value is DateTime date && date.Year >= 1900) return DateOnly.FromDateTime(date);
+        if (value is string iso && DateOnly.TryParseExact(iso,"yyyy-MM-dd",CultureInfo.InvariantCulture,
+            DateTimeStyles.None,out var parsed) && parsed.Year >= 1900) return parsed;
+        // Access installations sometimes use a zero/sentinel date for an open history record;
+        // that is still handled as missing, not a real historical date.
+        if (value is DateTime sentinel && sentinel.Year < 1900) return null;
+        throw new InvalidDataException($"Contract field {field} requires a valid date.");
+    }
     private static DateTime DbDate(DateOnly date) => date.ToDateTime(TimeOnly.MinValue);
     private static string Text(DataRow? r,string field) => Convert.ToString(Value(r,field),CultureInfo.InvariantCulture) ?? "";
     private static DataRow One(DataTable table,string subject) => table.Rows.Count == 1 ? table.Rows[0]
@@ -83,10 +102,13 @@ public static class ContractSaveService
     {
         var begins = Date(row,"ContractBegins") ?? throw new InvalidDataException("The contract has no valid start date.");
         var kind = (ContractKind)Number(row,"ContractType");
+        var pay = (ContractPay)Number(row,"Pay");
+        if (!Enum.IsDefined(kind)) throw new InvalidDataException("ContractType must be Written (1) or Handshake (2).");
+        if (!Enum.IsDefined(pay)) throw new InvalidDataException("Pay must be Per Appearance (1) or Monthly (2). The imported value requires review.");
         var months = Number(row,"ExpiresIn");
         var appearances = Number(row,"AppearancesLeft");
         var wage = Amount(row,"Wage") ?? throw new InvalidDataException("The starting wage has not been initialized.");
-        var t = new ContractTerms(kind,(ContractPay)Number(row,"Pay"),wage,months,Flag(row,"Exclusive"),
+        var t = new ContractTerms(kind,pay,wage,months,Flag(row,"Exclusive"),
             appearances == 0 ? null : appearances,Amount(row,"Downside") ?? 0m,
             (ContractBonus)Number(row,"BonusType"),Amount(row,"BonusAmount") ?? 0m,Number(row,"MerchandiseCut"),
             Number(row,"RosterUsage"),Number(row,"IntendedRole"),ContractRules.FromLegacyShows(Number(row,"ShowsControl")),
@@ -162,7 +184,10 @@ public static class ContractSaveService
         var updates = new Dictionary<string,object>(StringComparer.OrdinalIgnoreCase);
         var uid = Number(row,"UID"); var company = Number(row,"Employer");
         var worker = Number(row,"Employee"); var kind = (ContractKind)Number(row,"ContractType");
-        if (uid <= 0 || worker <= 0 || company <= 0 || !Enum.IsDefined(kind)) return updates;
+        if (uid <= 0 || worker <= 0 || company <= 0) return updates;
+        var pay = (ContractPay)Number(row,"Pay");
+        if (!Enum.IsDefined(kind)) throw new InvalidDataException("ContractType must be Written (1) or Handshake (2).");
+        if (!Enum.IsDefined(pay)) throw new InvalidDataException("Pay must be Per Appearance (1) or Monthly (2). The imported value requires review.");
         var begins = Date(row,"ContractBegins") ?? date;
         var months = Number(row,"ExpiresIn");
         if (Date(row,"ContractBegins") is null) updates["ContractBegins"] = DbDate(begins);
@@ -177,8 +202,7 @@ public static class ContractSaveService
                 updates["ExpiresIn"] = possible[new Random(unchecked(uid * 397 ^ begins.DayNumber)).Next(possible.Length)];
             }
         }
-        var pay = (ContractPay)Number(row,"Pay");
-        if (Amount(row,"Wage") is null && Enum.IsDefined(pay))
+        if (Amount(row,"Wage") is null)
             updates["Wage"] = market(worker,company,pay);
         return updates;
     }

@@ -1,3 +1,4 @@
+using System.IO;
 using System.Data;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PWR.Gameplay.Contracts;
@@ -216,5 +217,23 @@ public class ContractGameplayTests
         Assert.AreEqual(new DateTime(2009,10,1),row["ContractBegins"]);
         row["ExpiresIn"]=-1;
         Assert.AreEqual(0,ContractSaveService.StartingUpdates(row,new DateOnly(2010,1,1),(_,_,_)=>0m).Count);
+    }
+
+    [TestMethod]
+    public void UnversionedLegacyPayOrDateDurationIsFlaggedWithoutChangingSource()
+    {
+        var t=StartingTable();
+        var row=t.Rows.Add(24,5,2,1,0,0,0,new DateTime(2010,1,1),500m);
+        var start=new DateOnly(2010,1,1);
+        Assert.ThrowsExactly<InvalidDataException>(()=>ContractSaveService.StartingUpdates(row,start,(_,_,_)=>0m));
+        Assert.AreEqual(0,row["Pay"]);
+        Assert.IsNotNull(ContractSaveService.Display(row,start,"DNA").Error);
+        // Older generated exports stored a calendar date in the duration column.
+        var legacy=StartingTable();
+        legacy.Columns["ExpiresIn"]!.DataType=typeof(string);
+        var imported=legacy.Rows.Add(25,5,2,1,2,"2010-12-31",0,new DateTime(2010,1,1),500m);
+        Assert.ThrowsExactly<InvalidDataException>(()=>ContractSaveService.StartingUpdates(imported,start,(_,_,_)=>0m));
+        Assert.AreEqual("2010-12-31",imported["ExpiresIn"]);
+        StringAssert.Contains(ContractSaveService.Display(imported,start,"DNA").Error!, "ExpiresIn");
     }
 }
