@@ -271,6 +271,7 @@ public record OfficeRosterWorkerItem(
     public IReadOnlyList<OfficeRosterField> ContractDetails { get; init; } = [];
     public IReadOnlyList<string> Attributes { get; init; } = [];
     public IReadOnlyList<string> RecentNews { get; init; } = [];
+    public ImageSource? Backdrop { get; init; }
 }
 
 public record OfficeRosterField(string Label, string Value);
@@ -319,6 +320,8 @@ public static class OfficeCreativeService
     private sealed record CompanyMeta(int Uid, string Name, int HeadBookerUid, int OwnerUid, int FigureheadUid, int StoredCe)
     {
         public int HeirUid { get; init; }
+        public string Initials { get; init; } = "";
+        public string LogoFileName { get; init; } = "";
     }
 
     private sealed record RelationshipRow(int Worker1Uid, int Worker2Uid, string Kind, bool IsPositive);
@@ -574,6 +577,7 @@ public static class OfficeCreativeService
         var roster = new List<(int Uid, string Name, DataRow? Worker, DataRow Contract, int Pop, int Age, bool IsFemale, string Alignment, ImageSource? Portrait)>();
         foreach (var c in contracts)
         {
+            if (!Bool(c, "Wrestler")) continue;
             var uid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
             if (uid <= 0) continue;
             workers.TryGetValue(uid, out var w);
@@ -612,6 +616,20 @@ public static class OfficeCreativeService
 
         static string Pronoun(bool isFemale) => isFemale ? "She" : "He";
         static string Possessive(bool isFemale) => isFemale ? "her" : "his";
+        static string TwoTraits(int v1, string name1, int v2, string name2, string conj = "and")
+        {
+            var l1 = LevelWord(v1);
+            var l2 = LevelWord(v2);
+            return l1 == l2 ? $"{l1} {name1} {conj} {name2}" : $"{l1} {name1} {conj} {l2} {name2}";
+        }
+        static string ThreeTraits(int v1, string name1, int v2, string name2, int v3, string name3)
+        {
+            var l1 = LevelWord(v1);
+            var l2 = LevelWord(v2);
+            var l3 = LevelWord(v3);
+            if (l1 == l2 && l2 == l3) return $"{l1} {name1}, {name2}, and {name3}";
+            return $"{l1} {name1}, {l2} {name2}, and {l3} {name3}";
+        }
 
         var franchise = roster
             .OrderByDescending(x => x.Pop + FirstInt(x.Worker, "StarQuality", "Star_Quality", "Charisma") / 2)
@@ -622,11 +640,15 @@ public static class OfficeCreativeService
                 var cha = FirstInt(x.Worker, "Charisma");
                 var subj = Pronoun(x.IsFemale);
                 var poss = Possessive(x.IsFemale);
-                var blurb = $"The {PopPhrase(x.Pop)} {x.Name} is currently {x.Age} years old. {subj} has {LevelWord(sq)} star presence and {LevelWord(cha)} charisma.";
+                var blurb = $"The {PopPhrase(x.Pop)} {x.Name} is currently {x.Age} years old. {subj} has {TwoTraits(sq, "star presence", cha, "charisma")}.";
                 if (idx == 0)
                     blurb += $" In terms of {poss} appeal and ability to draw fans in, there is no question that {subj.ToLowerInvariant()} is currently our number one wrestler.";
                 else if (x.Alignment.Equals("Heel", StringComparison.OrdinalIgnoreCase))
                     blurb += $" At the moment, in terms of {poss} ability to headline, {subj.ToLowerInvariant()} is one of the primary heels in {company.Name}.";
+                else if (x.Alignment.Equals("Face", StringComparison.OrdinalIgnoreCase) || x.Alignment.Equals("Babyface", StringComparison.OrdinalIgnoreCase))
+                    blurb += $" At the moment, in terms of {poss} ability to headline, {subj.ToLowerInvariant()} is one of the primary babyfaces in {company.Name}.";
+                else
+                    blurb += $" At the moment, in terms of {poss} ability to headline, {subj.ToLowerInvariant()} is one of the key wrestlers to watch in {company.Name}.";
                 return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
             })
             .ToList();
@@ -640,7 +662,7 @@ public static class OfficeCreativeService
                 var sq = FirstInt(x.Worker, "StarQuality", "Star_Quality");
                 var cha = FirstInt(x.Worker, "Charisma");
                 var subj = Pronoun(x.IsFemale);
-                var blurb = $"At just {x.Age} years old, {x.Name} is viewed as a major future star for {company.Name}. {subj} already shows {LevelWord(sq)} star presence and {LevelWord(cha)} charisma.";
+                var blurb = $"At just {x.Age} years old, {x.Name} is viewed as a major future star for {company.Name}. {subj} already shows {TwoTraits(sq, "star presence", cha, "charisma")}.";
                 return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
             })
             .ToList();
@@ -655,7 +677,7 @@ public static class OfficeCreativeService
                 var psy = FirstInt(x.Worker, "Psychology");
                 var ath = FirstInt(x.Worker, "Athleticism");
                 var subj = Pronoun(x.IsFemale);
-                var blurb = $"{x.Name} ({x.Age}) stands out as one of the sharpest young prospects on the roster. {subj} displays {LevelWord(bas)} fundamentals, {LevelWord(psy)} ring psychology, and {LevelWord(ath)} athleticism.";
+                var blurb = $"{x.Name} ({x.Age}) stands out as one of the sharpest young prospects on the roster. {subj} displays {ThreeTraits(bas, "fundamentals", psy, "ring psychology", ath, "athleticism")}.";
                 return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
             })
             .ToList();
@@ -668,7 +690,7 @@ public static class OfficeCreativeService
                 var mic = FirstInt(x.Worker, "Microphone");
                 var cha = FirstInt(x.Worker, "Charisma");
                 var subj = Pronoun(x.IsFemale);
-                var blurb = $"{x.Name} is one of the strongest promo artists in {company.Name}. {subj} brings {LevelWord(mic)} microphone skills and {LevelWord(cha)} charisma to every angle and interview.";
+                var blurb = $"{x.Name} is one of the strongest promo artists in {company.Name}. {subj} brings {TwoTraits(mic, "microphone skills", cha, "charisma")} to every angle and interview.";
                 return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
             })
             .ToList();
@@ -681,7 +703,7 @@ public static class OfficeCreativeService
                 var sell = FirstInt(x.Worker, "Selling");
                 var flash = FirstInt(x.Worker, "Flashiness");
                 var subj = Pronoun(x.IsFemale);
-                var blurb = $"Known for stealing the spotlight, {x.Name} consistently delivers crowd-pleasing action. {subj} combines {LevelWord(sell)} selling with {LevelWord(flash)} flashiness inside the ring.";
+                var blurb = $"Known for stealing the spotlight, {x.Name} consistently delivers crowd-pleasing action. {subj} combines {TwoTraits(sell, "selling", flash, "flashiness", "with")} inside the ring.";
                 return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
             })
             .ToList();
@@ -694,7 +716,7 @@ public static class OfficeCreativeService
                 var psy = FirstInt(x.Worker, "Psychology");
                 var bas = FirstInt(x.Worker, "Basics");
                 var subj = Pronoun(x.IsFemale);
-                var blurb = $"A steady hand between the ropes, {x.Name} is trusted to anchor big matches. {subj} possesses {LevelWord(psy)} ring psychology and {LevelWord(bas)} fundamentals, making {x.Name} a true ring general.";
+                var blurb = $"A steady hand between the ropes, {x.Name} is trusted to anchor big matches. {subj} possesses {TwoTraits(psy, "ring psychology", bas, "fundamentals")}, making {x.Name} a true ring general.";
                 return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
             })
             .ToList();
@@ -705,7 +727,6 @@ public static class OfficeCreativeService
             .Take(5)
             .Select(x =>
             {
-                var subj = Pronoun(x.IsFemale);
                 var poss = Possessive(x.IsFemale);
                 var blurb = $"At {x.Age} years old, {x.Name} is entering the twilight of {poss} in-ring career. Creative advises managing {poss} workload carefully to protect {poss} physical condition and preserve match quality.";
                 return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
@@ -721,7 +742,7 @@ public static class OfficeCreativeService
                 var psy = FirstInt(x.Worker, "Psychology");
                 var sq = FirstInt(x.Worker, "StarQuality", "Star_Quality");
                 var subj = Pronoun(x.IsFemale);
-                var blurb = $"Currently {PopPhrase(x.Pop)} with fans, {x.Name} may be one of the most overlooked talents on the roster. {subj} quietly boasts {LevelWord(psy)} ring psychology and {LevelWord(sq)} star presence.";
+                var blurb = $"Currently {PopPhrase(x.Pop)} with fans, {x.Name} may be one of the most overlooked talents on the roster. {subj} quietly boasts {TwoTraits(psy, "ring psychology", sq, "star presence")}.";
                 return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
             })
             .ToList();
@@ -809,6 +830,15 @@ public static class OfficeCreativeService
         >= 45 => "Well Known",
         >= 30 => "Recognisable",
         _ => "Unimportant"
+    };
+
+    private static string ResolveAutoPush(int pop) => pop switch
+    {
+        >= 75 => "Main Eventer",
+        >= 60 => "Upper Midcarder",
+        >= 45 => "Midcarder",
+        >= 30 => "Lower Midcarder",
+        _ => "Opener"
     };
 
     public static bool SaveContractBrand(string? databasePath, int contractUid, int brandSlot)
@@ -1200,6 +1230,34 @@ public static class OfficeCreativeService
     // -------------------------------------------------------------------------
     // ROSTER
     // -------------------------------------------------------------------------
+    private static ImageSource? LoadCompanyBackdrop(string? pictureFolder, string? companyInitials, string? storedLogoFileName)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(pictureFolder))
+                return new PicturePack(pictureFolder).LoadBackdrop(companyInitials, storedLogoFileName);
+        }
+        catch
+        {
+            // Fall through to neutral Skin/<ActiveSkin>/Graphics/no_backdrop.png
+        }
+        return SkinAssets.NoBackdrop;
+    }
+
+    private static ImageSource? TryLoadPackPicture(string? pictureFolder, string? fileName, params string[] categories)
+    {
+        if (string.IsNullOrWhiteSpace(pictureFolder) || string.IsNullOrWhiteSpace(fileName))
+            return null;
+        try
+        {
+            return new PicturePack(pictureFolder).Load(fileName, categories);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public static OfficeRosterSnapshot LoadRoster(string? databasePath, int companyUid, string? pictureFolder, IReadOnlyList<InsiderStory>? news = null)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
@@ -1225,6 +1283,9 @@ public static class OfficeCreativeService
         if (juniorWeightLimit <= 0) juniorWeightLimit = 205;
         var juniorDivisionName = Coded(product, "JuniorDivisionName", DatabaseClassificationCatalog.CompanyRecords.JuniorDivisionName);
         if (string.IsNullOrWhiteSpace(juniorDivisionName)) juniorDivisionName = "Junior Heavyweight";
+
+        var companyBackdropCode = !string.IsNullOrWhiteSpace(company.Initials) ? company.Initials : ResolveCompanyInitials(company.Name);
+        var companyBackdrop = LoadCompanyBackdrop(pictureFolder, companyBackdropCode, company.LogoFileName);
 
         var items = new List<OfficeRosterWorkerItem>();
         foreach (var c in contracts)
@@ -1266,6 +1327,25 @@ public static class OfficeCreativeService
             var isFemale = Coded(w, "Gender", DatabaseClassificationCatalog.WorkerProfile.Gender) == "Female";
             var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
             var push = Coded(c, "Push", DatabaseClassificationCatalog.Contract.PushOptions);
+            if (string.IsNullOrWhiteSpace(push) || push.Equals("Automatic", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Bool(c, "Wrestler") || Bool(c, "PartTime"))
+                    push = ResolveAutoPush(pop);
+                else if (Bool(c, "RoleManager"))
+                    push = "Manager";
+                else if (Bool(c, "Referee"))
+                    push = "Referee";
+                else if (Bool(c, "PlayByPlay"))
+                    push = "Play-By-Play Announcer";
+                else if (Bool(c, "ColourCommentator"))
+                    push = "Colour Commentator";
+                else if (Bool(c, "Personality"))
+                    push = "Personality";
+                else if (Bool(c, "Producer"))
+                    push = "Producer";
+                else
+                    push = ResolveAutoPush(pop);
+            }
             var pushArticle = push.Length > 0 && "AEIOUaeiou".Contains(push[0]) ? "an" : "a";
             var division = FirstInt(c, "Division");
             var divName = division == 0 ? "None" : Text(product, $"Division{division}");
@@ -1289,10 +1369,8 @@ public static class OfficeCreativeService
             var contractType = Coded(c, "ContractType", DatabaseClassificationCatalog.Contract.ContractTypeOptions);
             var companyInitials = ResolveCompanyInitials(company.Name);
             var employmentDisplay = contractType.Equals("Written", StringComparison.OrdinalIgnoreCase)
-                ? $"I only work for {companyInitials}. (Exclusive Written Contract)"
-                : contractType.Length > 0
-                    ? $"Works on a {contractType} contract."
-                    : $"Contracted to {companyInitials}.";
+                ? $"I only work for {companyInitials}."
+                : $"Contracted to {companyInitials}.";
             var heldTitles = string.Join(", ", titles.Where(t => FirstInt(t, "FedUID") == companyUid &&
                 Enumerable.Range(1, 3).Any(i => FirstInt(t, $"Holder{i}") == workerUid)).Select(t => Text(t, "TitleName")));
             var actualAge = Date(w, "Born") is DateTime birth && birth <= gameDate
@@ -1302,19 +1380,69 @@ public static class OfficeCreativeService
             var contractDetails = WorkerContractPresentation.Layout.SelectMany(section => section.Columns)
                 .Distinct().Where(f => c.Table.Columns.Contains(f) && c[f] != DBNull.Value)
                 .Where(f => f is not ("Biography" or "Picture" or "Name" or "ShortName"))
-                .Select(f => new OfficeRosterField(
-                    WorkerContractPresentation.Labels.TryGetValue(f, out var label) ? label : f,
-                    f == "Brand" ? brandName : f == "Division" ? divName
-                    : DatabaseClassificationCatalog.Contract.CodedOptions.TryGetValue(f, out var options) ? Coded(c, f, options)
-                    : Text(c, f))).ToArray();
+                .Select(f =>
+                {
+                    var label = WorkerContractPresentation.Labels.TryGetValue(f, out var mappedLabel) ? mappedLabel : f;
+                    string value;
+                    if (f == "Brand") value = brandName;
+                    else if (f == "Division") value = divName;
+                    else if (f == "Push") value = push;
+                    else if (f is "Fed" or "FedUID" or "Company" or "CompanyUID") value = company.Name;
+                    else if (f == "Manager")
+                    {
+                        var mgrUid = FirstInt(c, "Manager");
+                        value = mgrUid > 0 && workers.TryGetValue(mgrUid, out var mgrRow)
+                            ? Text(mgrRow, "Name")
+                            : "None";
+                    }
+                    else if (DatabaseClassificationCatalog.Contract.CodedOptions.TryGetValue(f, out var options))
+                        value = Coded(c, f, options);
+                    else if (c[f] is bool bVal)
+                        value = bVal ? "Yes" : "No";
+                    else
+                        value = Text(c, f);
+                    return new OfficeRosterField(label, value);
+                }).ToArray();
+            var realName = Text(w, "Name");
+            var headlineName = !string.IsNullOrWhiteSpace(realName) && !realName.Equals(name, StringComparison.OrdinalIgnoreCase)
+                ? $"{name} ({realName})"
+                : name;
+            var genderText = Coded(w, "Gender", DatabaseClassificationCatalog.WorkerProfile.Gender);
+            var nationalityText = Coded(w, "Nationality", DatabaseClassificationCatalog.WorkerProfile.Nationality);
+            var inRingStatus = Coded(w, "InRingStatus", DatabaseClassificationCatalog.WorkerProfile.InRingStatus);
+            var isWrestlerStatus = inRingStatus.Equals("Active", StringComparison.OrdinalIgnoreCase)
+                || (inRingStatus.Length == 0 && (Bool(c, "Wrestler") || Bool(c, "PartTime")));
+            if (inRingStatus.Contains("Not a Wrestler", StringComparison.OrdinalIgnoreCase)
+                || inRingStatus.Contains("Non-Wrestler", StringComparison.OrdinalIgnoreCase))
+                isWrestlerStatus = false;
+            var statusRoleLabel = isWrestlerStatus ? "wrestler" : "non-wrestler";
+            var summaryParts = new List<string>();
+            if (actualAge.HasValue) summaryParts.Add($"{actualAge}-year-old");
+            if (!string.IsNullOrWhiteSpace(nationalityText)) summaryParts.Add(nationalityText);
+            if (!string.IsNullOrWhiteSpace(genderText)) summaryParts.Add(genderText.ToLowerInvariant());
+            summaryParts.Add(statusRoleLabel);
+            var summaryPhrase = string.Join(" ", summaryParts);
+            var summaryArticle = summaryPhrase.Length > 0 &&
+                ("AEIOUaeiou".Contains(summaryPhrase[0]) ||
+                 summaryPhrase.StartsWith("8-") ||
+                 summaryPhrase.StartsWith("11-") ||
+                 summaryPhrase.StartsWith("18-"))
+                ? "an" : "a";
+
             items.Add(new OfficeRosterWorkerItem(contractUid, workerUid, name, alignment, role, brandName, perception, pop, morale, isActive, isFemale, portrait)
             {
                 ShortName = shortName.Length > 0 ? shortName : name,
-                Headline = actualAge.HasValue ? $"{name}, {actualAge} years old" : name,
+                Headline = $"{headlineName} is {summaryArticle} {summaryPhrase}.",
                 Bio = bio,
                 BuildText = bodyType,
                 StyleText = Coded(w, "Style", DatabaseClassificationCatalog.WorkerProfile.Style),
-                ExperienceText = experience.HasValue ? $"{experience} years" : "",
+                ExperienceText = experience switch
+                {
+                    0 => "Rookie",
+                    1 => "1 year",
+                    int y => $"{y} years",
+                    null => ""
+                },
                 BasedInText = Coded(w, "BasedIn", DatabaseClassificationCatalog.WorkerProfile.BasedIn),
                 PersonalityText = VisiblePersonality(attributes, workerUid),
                 IsWrestler = Bool(c, "Wrestler") || Bool(c, "PartTime"),
@@ -1333,7 +1461,8 @@ public static class OfficeCreativeService
                     .Select(r => new OfficeRosterField(r.Region, Text(popRow, r.Column))).ToArray(),
                 Attributes = attributes.TryGetValue(workerUid, out var attrRows) ? attrRows.Select(d => d.Name).Distinct().ToArray() : [],
                 ContractDetails = contractDetails,
-                RecentNews = news?.Where(n => n.FeaturedWorker?.WorkerUid == workerUid).Select(n => n.Title).ToArray() ?? []
+                RecentNews = news?.Where(n => n.FeaturedWorker?.WorkerUid == workerUid).Select(n => n.Title).ToArray() ?? [],
+                Backdrop = companyBackdrop
             });
         }
 
@@ -1432,7 +1561,7 @@ public static class OfficeCreativeService
                 stables.Add(new OfficeStableItem(uid, name, isActive, alignment, formed, members)
                 {
                     Description = Text(row, "Description"),
-                    Logo = CompanyEditableField.TryLoadPicture(new PicturePack(pictureFolder), Text(row, "Logo"), "Stables", "Logos", "Banners")
+                    Logo = TryLoadPackPicture(pictureFolder, Text(row, "Logo"), "Stables", "Logos", "Banners")
                 });
             }
         }
@@ -1446,7 +1575,7 @@ public static class OfficeCreativeService
             return false;
         try
         {
-            var db = new PWR.Database.CompanyRecordsDatabaseService(SaveDatabase.ValidatePath(databasePath));
+            var db = new PWR.Database.CompanyRecordsDatabaseService(databasePath);
             var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
                 ["Name"] = name.Trim(),
@@ -1620,14 +1749,31 @@ public static class OfficeCreativeService
                     owner = FirstInt(power, "Owner");
                 }
             }
-            return new CompanyMeta(uid, name, headBooker, owner, figurehead, ce) { HeirUid = FirstInt(row, "Heir") };
+            return new CompanyMeta(uid, name, headBooker, owner, figurehead, ce)
+            {
+                HeirUid = FirstInt(row, "Heir"),
+                Initials = Text(row, "Initials"),
+                LogoFileName = Text(row, "Logo", "Picture")
+            };
         }
 
         return new CompanyMeta(companyUid, "Company", 0, 0, 0, 0);
     }
 
-    private static DateTime ResolveGameDate(OleDbConnection conn, HashSet<string> tables) =>
-        SaveDatabase.RequireGameDate(conn);
+    private static DateTime ResolveGameDate(OleDbConnection conn, HashSet<string> tables)
+    {
+        var table = FirstTable(tables, "tblInfo", "tblDatabaseInfo", "tblDatabaseDetails", "tblSaveInfo", "tblWorld");
+        if (table is not null)
+        {
+            var first = ReadTable(conn, table).FirstOrDefault();
+            var dt = Date(first, "CurrentGameDate", "GameStartDate", "CurrentDate", "GameDate", "Date", "StartDate");
+            if (dt.HasValue) return dt.Value;
+            var month = FirstInt(first, "GameStartMonth");
+            var year = FirstInt(first, "GameStartYear");
+            if (month is >= 1 and <= 12 && year is >= 1900 and <= 2500) return new DateTime(year, month, 1);
+        }
+        return new DateTime(2026, 1, 1);
+    }
 
     private static Dictionary<int, DataRow> ReadWorkerLookup(OleDbConnection conn, HashSet<string> tables)
     {
@@ -1739,19 +1885,19 @@ public static class OfficeCreativeService
     private static int ResolveAge(DataRow? w, DateTime gameDate)
     {
         var age = FirstInt(w, "Age");
-        if (age is >= 16 and <= 90) return age;
+        if (age is >= 12 and <= 100) return age;
 
         var dob = Date(w, "BirthDate", "DateOfBirth", "DOB", "Born");
         if (dob.HasValue)
         {
             var computed = gameDate.Year - dob.Value.Year;
             if (dob.Value.Date > gameDate.AddYears(-computed)) computed--;
-            if (computed is >= 16 and <= 90) return computed;
+            if (computed is >= 12 and <= 100) return computed;
         }
 
         var birthYear = FirstInt(w, "BirthYear", "BornYear");
-        if (birthYear is >= 1930 and <= 2015)
-            return Math.Clamp(gameDate.Year - birthYear, 18, 85);
+        if (birthYear is >= 1920 and <= 2020)
+            return Math.Clamp(gameDate.Year - birthYear, 12, 100);
 
         return 30;
     }
@@ -1818,13 +1964,72 @@ public static class OfficeCreativeService
         return values.Length == 0 ? 0 : (int)Math.Round(values.Average());
     }
 
-    private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName) =>
-        new PicturePack(pictureFolder).Load(pictureName, "People");
+    private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName)
+    {
+        if (string.IsNullOrWhiteSpace(pictureName))
+            return null;
 
+        var fileName = Path.GetFileName(pictureName);
+        var candidates = new List<string?>();
 
+        if (!string.IsNullOrWhiteSpace(pictureFolder))
+        {
+            candidates.Add(AvatarSelectionService.ResolveWorkerPicturePath(fileName, pictureFolder));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "People", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Workers", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, fileName));
+            candidates.Add(Path.Combine(pictureFolder, "People", fileName));
+            candidates.Add(Path.Combine(pictureFolder, "Workers", fileName));
+            candidates.Add(Path.Combine(pictureFolder, fileName));
+        }
 
-    private static OleDbConnection Open(string databasePath) =>
-        SaveDatabase.Open(databasePath);
+        // Fallback to root Pictures folders if a pack subfolder wasn't matched.
+        candidates.Add(Path.Combine(GamePaths.Pictures, "People", fileName));
+        candidates.Add(Path.Combine(GamePaths.Pictures, "Workers", fileName));
+        candidates.Add(Path.Combine(GamePaths.Pictures, fileName));
+
+        foreach (var basePath in candidates)
+        {
+            if (string.IsNullOrWhiteSpace(basePath)) continue;
+            foreach (var path in WithImageExtensions(basePath))
+            {
+                if (!File.Exists(path)) continue;
+                try
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.UriSource = new Uri(path, UriKind.Absolute);
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    return bmp;
+                }
+                catch { }
+            }
+        }
+
+        return null;
+    }
+
+    private static IEnumerable<string> WithImageExtensions(string path)
+    {
+        if (Path.HasExtension(path))
+        {
+            yield return path;
+            yield break;
+        }
+        yield return path + ".png";
+        yield return path + ".jpg";
+        yield return path + ".jpeg";
+        yield return path + ".gif";
+    }
+
+    private static OleDbConnection Open(string databasePath)
+    {
+        var conn = new OleDbConnection($"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={databasePath};Persist Security Info=False;");
+        conn.Open();
+        return conn;
+    }
 
     private static HashSet<string> GetTables(OleDbConnection conn)
     {
@@ -2814,8 +3019,46 @@ public static class OfficeCreativeService
         IReadOnlyList<string> Brands,
         IReadOnlyList<string> Divisions);
 
-    private static ImageSource? LoadBeltPicture(string? pictureFolder, string? pictureName) =>
-        new PicturePack(pictureFolder).Load(pictureName, "Belts", "Titles");
+    private static ImageSource? LoadBeltPicture(string? pictureFolder, string? pictureName)
+    {
+        if (string.IsNullOrWhiteSpace(pictureName)) return null;
+        var fileName = Path.GetFileName(pictureName);
+        var candidates = new List<string?>();
+        if (!string.IsNullOrWhiteSpace(pictureFolder))
+        {
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Belts", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Titles", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, fileName));
+            candidates.Add(Path.Combine(pictureFolder, "Belts", fileName));
+            candidates.Add(Path.Combine(pictureFolder, "Titles", fileName));
+        }
+        candidates.Add(Path.Combine(GamePaths.Pictures, "Belts", fileName));
+        candidates.Add(Path.Combine(GamePaths.Pictures, "Titles", fileName));
+
+        string[] exts = ["", ".png", ".jpg", ".jpeg", ".gif", ".bmp"];
+        foreach (var basePath in candidates)
+        {
+            if (string.IsNullOrWhiteSpace(basePath)) continue;
+            var hasExt = Path.HasExtension(basePath);
+            foreach (var ext in hasExt ? new[] { "" } : exts)
+            {
+                var full = basePath + ext;
+                if (!File.Exists(full)) continue;
+                try
+                {
+                    var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    bmp.UriSource = new Uri(full, UriKind.Absolute);
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    return bmp;
+                }
+                catch { }
+            }
+        }
+        return TryLoadPackPicture(pictureFolder, pictureName, "Belts", "Titles");
+    }
 
     private static string DecodeTitleType(string? raw) => (raw ?? string.Empty).Trim() switch
     {

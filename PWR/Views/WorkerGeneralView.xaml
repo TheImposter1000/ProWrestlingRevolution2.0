@@ -30,8 +30,7 @@
             <Setter Property="Height" Value="32"/>
         </Style>
 
-        <!-- DatePicker is explicitly templated to prevent white system textbox backgrounds. -->
-        <!-- DatePicker: no calendar icon; clicking anywhere on the box opens the PWR Calendar. -->
+        <!-- DatePicker: type directly in the box; click the calendar icon on the right to open the PWR Calendar. -->
         <Style x:Key="WorkerDatePicker" TargetType="{x:Type DatePicker}">
             <Setter Property="Height" Value="32"/>
             <Setter Property="Background" Value="#111216"/>
@@ -45,29 +44,49 @@
                         <Grid>
                             <Image x:Name="Surface" Source="{x:Static services:SkinAssets.TextFieldNormal}"
                                    Stretch="Fill" IsHitTestVisible="False"/>
-                            <DatePickerTextBox x:Name="PART_TextBox" Margin="6,0,6,0"
-                                               Background="Transparent" Foreground="#F1F2F3"
-                                               BorderThickness="0" Padding="2,0" FontSize="14"
-                                               VerticalContentAlignment="Center"
-                                               IsReadOnly="True" IsHitTestVisible="False">
-                                <DatePickerTextBox.Template>
-                                    <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
-                                        <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
-                                                      VerticalAlignment="Center"/>
-                                    </ControlTemplate>
-                                </DatePickerTextBox.Template>
-                            </DatePickerTextBox>
-                            <Button x:Name="CalendarLaunchButton" Click="WorkerDateButton_Click"
-                                    ToolTip="Click to choose date" Cursor="Hand"
-                                    Background="Transparent" BorderThickness="0"
-                                    Padding="0" Margin="0" Focusable="False"
-                                    FocusVisualStyle="{x:Null}">
-                                <Button.Template>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="Transparent"/>
-                                    </ControlTemplate>
-                                </Button.Template>
-                            </Button>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="28"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="6,0,2,0"
+                                                   Background="Transparent" Foreground="#F1F2F3"
+                                                   CaretBrush="#F1F2F3"
+                                                   BorderThickness="0" Padding="2,0" FontSize="14"
+                                                   VerticalContentAlignment="Center"
+                                                   IsReadOnly="False" IsHitTestVisible="True" Focusable="True">
+                                    <DatePickerTextBox.Template>
+                                        <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
+                                            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
+                                                          VerticalAlignment="Center"/>
+                                        </ControlTemplate>
+                                    </DatePickerTextBox.Template>
+                                </DatePickerTextBox>
+                                <Button x:Name="CalendarLaunchButton" Grid.Column="1" Click="WorkerDateButton_Click"
+                                        ToolTip="Open calendar" Cursor="Hand"
+                                        Background="Transparent" BorderThickness="0"
+                                        Padding="0" Margin="0,1,1,1" Focusable="False"
+                                        FocusVisualStyle="{x:Null}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="BtnBd" Background="Transparent">
+                                                <Path x:Name="Icon" Width="14" Height="14" Stretch="Uniform"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Fill="#C4C5C9"
+                                                      Data="M19,4H18V2H16V4H8V2H6V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20M19,8H5V6H19V8Z"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Icon" Property="Fill" Value="#FFFFFF"/>
+                                                </Trigger>
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="Icon" Property="Fill" Value="#E03840"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">

@@ -166,6 +166,7 @@ public static class SkinAssets
     public static BitmapSource? WorkerAttributesBackground => Load("Backgrounds", "Attributes_Editor.png");
     public static BitmapSource? SelectionScreen => Load("Backgrounds", "Selection Screen.png");
     public static BitmapSource? Placeholder => Load("Graphics", "Placeholder.png");
+    public static BitmapSource? NoBackdrop => Load("Graphics", "no_backdrop.png");
     public static BitmapSource? CalendarBackground => Load("Graphics", "Calendar.png");
     public static BitmapSource? CompanyProductBackground => Load("Backgrounds", "CompanyProduct_Editor.png");
     public static BitmapSource? CompanyEventBackground => Load("Backgrounds", "Event_Editor.png");

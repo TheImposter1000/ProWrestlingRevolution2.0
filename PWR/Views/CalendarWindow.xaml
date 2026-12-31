@@ -38,17 +38,25 @@
             <Image x:Name="CalendarArtwork" Source="{x:Static services:SkinAssets.CalendarBackground}"
                    Width="760" Height="832" Stretch="Fill" IsHitTestVisible="False"/>
 
+            <!-- Draggable Top Header -->
+            <Border Canvas.Left="0" Canvas.Top="0" Width="675" Height="95"
+                    Background="Transparent"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown"/>
+
             <!-- Close (X) button hit target -->
             <Button Canvas.Left="684" Canvas.Top="29" Width="48" Height="48"
                     Style="{StaticResource CalendarHit}" Click="Cancel_Click"
                     ToolTip="Close" AutomationProperties.Name="Close"/>
 
-            <!-- Month / Year pill text -->
+            <!-- Month / Year pill text (clicking focuses the Year selector below) -->
             <TextBlock x:Name="MonthYearText"
                        Canvas.Left="224" Canvas.Top="127" Width="312" Height="38"
                        d:Text="JANUARY 2010"
-                       FontFamily="{StaticResource HeaderFont}" FontSize="36" Foreground="#19191C"
+                       FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="36" Foreground="#19191C"
                        TextAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False" HorizontalAlignment="Center"/>
+            <Button Canvas.Left="210" Canvas.Top="123" Width="340" Height="55"
+                    Style="{StaticResource CalendarHit}" Click="MonthYearPill_Click"
+                    ToolTip="Click to jump to a year"/>
 
             <Button Canvas.Left="44" Canvas.Top="123" Width="74" Height="55"
                     Style="{StaticResource CalendarHit}" Click="PreviousMonth_Click"
@@ -70,6 +78,22 @@
 
             <UniformGrid x:Name="DateGrid" Canvas.Left="23" Canvas.Top="248"
                          Width="714" Height="491" Rows="6" Columns="7"/>
+
+            <!-- Quick Month & Editable Year Jump Bar (bottom-left next to Cancel/Select) -->
+            <StackPanel Canvas.Left="28" Canvas.Top="769" Height="37" Orientation="Horizontal">
+                <ComboBox x:Name="MonthComboBox"
+                          Width="168" Height="37"
+                          FontSize="15"
+                          SelectionChanged="MonthYearCombo_SelectionChanged"/>
+                <ComboBox x:Name="YearComboBox"
+                          Width="112" Height="37"
+                          Margin="10,0,0,0"
+                          FontSize="15"
+                          IsEditable="True"
+                          SelectionChanged="MonthYearCombo_SelectionChanged"
+                          LostKeyboardFocus="YearComboBox_Commit"
+                          PreviewKeyDown="YearComboBox_PreviewKeyDown"/>
+            </StackPanel>
 
             <Button Canvas.Left="397" Canvas.Top="769" Width="157" Height="37"
                     Content="Cancel" Style="{StaticResource CalendarHit}" FontSize="19" IsCancel="True" Click="Cancel_Click"/>

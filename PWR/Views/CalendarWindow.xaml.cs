@@ -1,22 +1,29 @@
 using System;
 using System.ComponentModel;
 using System.Globalization;
-using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using PWR.Services;
 
 namespace PWR.Views;
 
-/// <summary>An in-game date picker that opens on the save's start year and allows scrolling back for birth/debut dates.</summary>
+/// <summary>An in-game date picker that opens on the save's start year and allows quick Month/Year jumping for birth/debut dates.</summary>
 public partial class CalendarWindow : Window, INotifyPropertyChanged
 {
+    private static readonly string[] MonthNames =
+    [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ];
+
     private readonly int _firstYear;
     private readonly int _lastYear;
     private DateTime _displayMonth;
     private DateTime _selectedDate;
+    private bool _syncingSelectors;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -39,8 +46,38 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
 
         InitializeComponent();
         DataContext = this;
+        InitializeSelectors();
         LoadArtwork();
         RenderMonth();
+    }
+
+    private void InitializeSelectors()
+    {
+        _syncingSelectors = true;
+        try
+        {
+            MonthComboBox.ItemsSource = MonthNames;
+            YearComboBox.ItemsSource = Enumerable.Range(_firstYear, _lastYear - _firstYear + 1).ToList();
+        }
+        finally
+        {
+            _syncingSelectors = false;
+        }
+    }
+
+    private void SyncSelectors()
+    {
+        _syncingSelectors = true;
+        try
+        {
+            MonthComboBox.SelectedIndex = _displayMonth.Month - 1;
+            YearComboBox.SelectedItem = _displayMonth.Year;
+            YearComboBox.Text = _displayMonth.Year.ToString(CultureInfo.InvariantCulture);
+        }
+        finally
+        {
+            _syncingSelectors = false;
+        }
     }
 
     private void LoadArtwork()
@@ -52,6 +89,8 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
     {
         MonthYearText.Text = DisplayMonthYear.ToUpperInvariant();
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayMonthYear)));
+        SyncSelectors();
+
         DateGrid.Children.Clear();
         int offset = (int)_displayMonth.DayOfWeek;
         int count = DateTime.DaysInMonth(_displayMonth.Year, _displayMonth.Month);
@@ -82,7 +121,7 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Padding = new Thickness(0),
                 Margin = new Thickness(2),
-                Cursor = System.Windows.Input.Cursors.Hand
+                Cursor = Cursors.Hand
             };
             button.Click += (_, _) =>
             {
@@ -95,6 +134,57 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
                 DialogResult = true;
             };
             DateGrid.Children.Add(button);
+        }
+    }
+
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left)
+            DragMove();
+    }
+
+    private void MonthYearPill_Click(object sender, RoutedEventArgs e)
+    {
+        YearComboBox.Focus();
+    }
+
+    private void MonthYearCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_syncingSelectors) return;
+
+        var month = MonthComboBox.SelectedIndex >= 0 ? MonthComboBox.SelectedIndex + 1 : _displayMonth.Month;
+        var year = YearComboBox.SelectedItem is int y ? y : _displayMonth.Year;
+        year = Math.Clamp(year, _firstYear, _lastYear);
+
+        _displayMonth = new DateTime(year, month, 1);
+        RenderMonth();
+    }
+
+    private void YearComboBox_Commit(object sender, RoutedEventArgs e)
+    {
+        CommitTypedYear();
+    }
+
+    private void YearComboBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            CommitTypedYear();
+            e.Handled = true;
+        }
+    }
+
+    private void CommitTypedYear()
+    {
+        if (int.TryParse(YearComboBox.Text?.Trim(), out var typedYear))
+        {
+            var clamped = Math.Clamp(typedYear, _firstYear, _lastYear);
+            _displayMonth = new DateTime(clamped, _displayMonth.Month, 1);
+            RenderMonth();
+        }
+        else
+        {
+            SyncSelectors();
         }
     }
 

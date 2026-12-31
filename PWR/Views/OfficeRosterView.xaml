@@ -243,10 +243,23 @@
                 FontWeight="Normal"
                 Command="{Binding CloseCommand}"/>
 
-        <!-- Selected Worker Top Header (150x150 image only, no red bar) -->
-        <Image Canvas.Left="371" Canvas.Top="90" Width="150" Height="150"
-               Source="{Binding SelectedWorker.Portrait}"
-               Stretch="Uniform"/>
+        <!-- Selected Worker Top Header (170x170 backdrop + portrait) -->
+        <Grid Canvas.Left="359" Canvas.Top="77" Width="176" Height="176">
+            <Image Source="{Binding SelectedWorker.Backdrop}" Stretch="UniformToFill"/>
+            <Image Source="{Binding SelectedWorker.Portrait}" Stretch="Uniform"/>
+
+            <!-- Top-left red corner -->
+            <Border Width="20" Height="20"
+            HorizontalAlignment="Left" VerticalAlignment="Top"
+            BorderBrush="#DF1623" BorderThickness="2,2,0,0"
+            IsHitTestVisible="False"/>
+
+            <!-- Bottom-right red corner -->
+            <Border Width="20" Height="20"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            BorderBrush="#DF1623" BorderThickness="0,0,2,2"
+            IsHitTestVisible="False"/>
+        </Grid>
 
         <StackPanel Canvas.Left="556" Canvas.Top="76" Width="694">
             <TextBlock Text="{Binding SelectedWorker.Headline}"
@@ -788,7 +801,7 @@
 
                     <Border Grid.Column="0" Style="{StaticResource DetailCardBorder}" Padding="14,12">
                         <StackPanel>
-                            <TextBlock Text="CONTRACT TYPE" Foreground="#8A92A0" FontSize="10.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="CONTRACT TYPE" Foreground="#8A9AA8" FontSize="10.5" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding SelectedContractTypeSummary, Mode=OneWay}"
                                        Foreground="#E8B949" FontSize="15" FontWeight="Bold" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -796,7 +809,7 @@
 
                     <Border Grid.Column="2" Style="{StaticResource DetailCardBorder}" Padding="14,12">
                         <StackPanel>
-                            <TextBlock Text="PAY / SALARY" Foreground="#8A92A0" FontSize="10.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="PAY / SALARY" Foreground="#8A9AA8" FontSize="10.5" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding SelectedContractPaySummary, Mode=OneWay}"
                                        Foreground="#4ADE80" FontSize="15" FontWeight="Bold" Margin="0,4,0,0"/>
                         </StackPanel>
@@ -804,7 +817,7 @@
 
                     <Border Grid.Column="4" Style="{StaticResource DetailCardBorder}" Padding="14,12">
                         <StackPanel>
-                            <TextBlock Text="EXPIRES" Foreground="#8A92A0" FontSize="10.5" FontWeight="SemiBold"/>
+                            <TextBlock Text="EXPIRES" Foreground="#8A9AA8" FontSize="10.5" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding SelectedContractExpirySummary, Mode=OneWay}"
                                        Foreground="#F0F2F5" FontSize="15" FontWeight="Bold" Margin="0,4,0,0"/>
                         </StackPanel>

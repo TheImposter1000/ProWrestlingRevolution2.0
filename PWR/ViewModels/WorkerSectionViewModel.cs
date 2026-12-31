@@ -1078,9 +1078,12 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 if (record is not null) record.Values.TryGetValue(column.Name, out value);
                 // Only inherit missing shared fields. Never replace a contract's
                 // existing values or its independent employment terms.
+                // Picture and Mask may legitimately be empty/null (No Mask) on saved contracts.
                 if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
                     && (value is null || value is string text && text.Length == 0)
-                    && (record is null || !column.Name.Equals("Picture", StringComparison.OrdinalIgnoreCase)))
+                    && (record is null
+                        || (!column.Name.Equals("Picture", StringComparison.OrdinalIgnoreCase)
+                            && !column.Name.Equals("Mask", StringComparison.OrdinalIgnoreCase))))
                     value = SharedContractValue(column.Name);
                 var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
                     ? references : ApprovedOptions(Section.Table, column.Name);

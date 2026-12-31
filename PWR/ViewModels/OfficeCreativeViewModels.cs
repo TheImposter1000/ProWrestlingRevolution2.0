@@ -1758,7 +1758,31 @@ public class OfficeRosterViewModel : ViewModelBase
     {
         get
         {
-            var raw = FindContractField("Wage", "Monthly Pay", "Pay", "Salary", "Appearance Fee");
+            var details = SelectedWorker?.ContractDetails;
+            var raw = "";
+            if (details is not null)
+            {
+                string[] exactNames = ["Wage", "Monthly Pay", "Salary", "Appearance Fee", "Contract Pay", "Pay Amount"];
+                foreach (var name in exactNames)
+                {
+                    var match = details.FirstOrDefault(f => f.Label.Equals(name, StringComparison.OrdinalIgnoreCase));
+                    if (match is not null && !string.IsNullOrWhiteSpace(match.Value) && !IsBooleanLiteral(match.Value))
+                    {
+                        raw = match.Value;
+                        break;
+                    }
+                }
+                if (string.IsNullOrWhiteSpace(raw))
+                {
+                    var fallback = details.FirstOrDefault(f =>
+                        IsCurrencyField(f.Label) &&
+                        !f.Label.Contains("Bonus", StringComparison.OrdinalIgnoreCase) &&
+                        !f.Label.Contains("Merch", StringComparison.OrdinalIgnoreCase) &&
+                        !string.IsNullOrWhiteSpace(f.Value) &&
+                        !IsBooleanLiteral(f.Value));
+                    if (fallback is not null) raw = fallback.Value;
+                }
+            }
             if (string.IsNullOrWhiteSpace(raw)) return "—";
             var formatted = FormatCurrencyValue(raw);
             var payType = FindContractField("Pay Type");
@@ -1770,11 +1794,20 @@ public class OfficeRosterViewModel : ViewModelBase
         }
     }
 
+    private static bool IsBooleanLiteral(string? value) =>
+        value is not null &&
+        (value.Equals("True", StringComparison.OrdinalIgnoreCase) ||
+         value.Equals("False", StringComparison.OrdinalIgnoreCase));
+
     public IReadOnlyList<OfficeRosterField> SelectedContractDetailsDisplay =>
         SelectedWorker?.ContractDetails.Select(f =>
         {
             var val = f.Value;
-            if (IsCurrencyField(f.Label))
+            if (val.Equals("True", StringComparison.OrdinalIgnoreCase))
+                val = "Yes";
+            else if (val.Equals("False", StringComparison.OrdinalIgnoreCase))
+                val = "No";
+            else if (IsCurrencyField(f.Label))
                 val = FormatCurrencyValue(val);
             else if (val.EndsWith(" 00:00:00", StringComparison.Ordinal))
                 val = val[..^9];
@@ -1799,7 +1832,9 @@ public class OfficeRosterViewModel : ViewModelBase
     }
 
     public string SelectedContractExpirySummary =>
-        FindContractField("Expires", "Expiry", "Contract Expiry", "End Date", "Expiry Date") is { Length: > 0 } d ? d : "—";
+        FindContractField("Expires", "Expiry", "Contract Expiry", "End Date", "Expiry Date") is { Length: > 0 } d &&
+        !d.Equals("Random", StringComparison.OrdinalIgnoreCase)
+            ? d : "Ongoing";
 
     public string SelectedHealthSummary
     {

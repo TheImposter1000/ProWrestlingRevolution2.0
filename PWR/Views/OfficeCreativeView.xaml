@@ -84,7 +84,7 @@
 
         <!-- Company Logo -->
         <Image Canvas.Left="36" Canvas.Top="68" Width="231" Height="231" Source="{Binding CompanyLogo}"
-               Stretch="Uniform" IsHitTestVisible="False"/>
+               Stretch="UniformToFill" IsHitTestVisible="False"/>
 
         <!-- Creative Category Buttons -->
         <ListBox Canvas.Left="28" Canvas.Top="326" Width="247" Height="596"

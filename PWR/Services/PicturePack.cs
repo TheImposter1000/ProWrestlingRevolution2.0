@@ -56,7 +56,8 @@ public sealed class PicturePack
         {
             var builder = new OleDbConnectionStringBuilder
             {
-                Provider = "Microsoft.ACE.OLEDB.12.0", DataSource = databasePath
+                Provider = "Microsoft.ACE.OLEDB.12.0",
+                DataSource = databasePath
             };
             builder["Mode"] = "Read";
             using var connection = new OleDbConnection(builder.ConnectionString);
@@ -178,17 +179,119 @@ public sealed class PicturePack
         if (name.IndexOfAny(['/', '\\', ':']) >= 0 || name is "." or "..") return "";
         string[] extensions = Path.HasExtension(name) ? [""] : ["", ".png", ".jpg", ".jpeg", ".gif", ".bmp"];
         foreach (var category in categories)
-        foreach (var extension in extensions)
-        {
-            var path = Path.Combine(DirectoryFor(category), name + extension);
-            if (File.Exists(path)) return path;
-        }
+            foreach (var extension in extensions)
+            {
+                var path = Path.Combine(DirectoryFor(category), name + extension);
+                if (File.Exists(path)) return path;
+            }
         return "";
     }
 
-    public BitmapSource? Load(string? filename, params string[] categories)
+    /// <summary>
+    /// Extracts company initials/code from either raw initials ("DNA") or a logo/backdrop filename ("DNA_logo.png").
+    /// </summary>
+    public static string ExtractCompanyCode(string? initialsOrFilename)
     {
-        var path = Resolve(filename, categories);
+        if (string.IsNullOrWhiteSpace(initialsOrFilename)) return "";
+        var value = initialsOrFilename.Trim();
+        if (value.IndexOfAny(['/', '\\', ':']) >= 0 || value is "." or "..") return "";
+        value = Path.GetFileNameWithoutExtension(value);
+        if (value.EndsWith("_logo", StringComparison.OrdinalIgnoreCase))
+            value = value[..^5];
+        else if (value.EndsWith("_backdrop", StringComparison.OrdinalIgnoreCase))
+            value = value[..^9];
+        return value.Trim();
+    }
+
+    /// <summary>
+    /// Resolves a company's standalone logo in Logos: tries exact stored filename first,
+    /// then &lt;Initials&gt;_logo.png (and other extensions), then &lt;Initials&gt; for legacy packs.
+    /// </summary>
+    public string ResolveLogo(string? companyInitials, string? storedLogoFileName = null)
+    {
+        if (!string.IsNullOrWhiteSpace(storedLogoFileName))
+        {
+            var exact = Resolve(storedLogoFileName, "Logos");
+            if (exact.Length > 0) return exact;
+        }
+
+        var code = ExtractCompanyCode(companyInitials);
+        if (code.Length == 0)
+            code = ExtractCompanyCode(storedLogoFileName);
+
+        if (code.Length > 0)
+        {
+            var namedLogo = Resolve(code + "_logo", "Logos");
+            if (namedLogo.Length > 0) return namedLogo;
+
+            var legacy = Resolve(code, "Logos");
+            if (legacy.Length > 0) return legacy;
+        }
+
+        return "";
+    }
+
+    /// <summary>
+    /// Loads a company's standalone logo from Logos.
+    /// </summary>
+    public BitmapSource? LoadLogo(string? companyInitials, string? storedLogoFileName = null) =>
+        DecodePath(ResolveLogo(companyInitials, storedLogoFileName));
+
+    /// <summary>
+    /// Resolves a company's branded card backdrop in Logo_Backdrops (&lt;Initials&gt;_backdrop.png).
+    /// Falls back to Skin/&lt;ActiveSkin&gt;/Graphics/no_backdrop.png when unemployed or missing.
+    /// </summary>
+    public string ResolveBackdrop(string? companyInitials, string? storedLogoFileName = null)
+    {
+        var code = ExtractCompanyCode(companyInitials);
+        if (code.Length == 0)
+            code = ExtractCompanyCode(storedLogoFileName);
+
+        if (code.Length > 0)
+        {
+            var backdrop = Resolve(code + "_backdrop", "Logo_Backdrops");
+            if (backdrop.Length > 0) return backdrop;
+        }
+
+        var activeSkinFallback = Path.Combine(SkinAssets.ActiveSkinFolder, "Graphics", "no_backdrop.png");
+        if (File.Exists(activeSkinFallback)) return activeSkinFallback;
+
+        var defaultSkinFallback = Path.Combine(GamePaths.DefaultSkin, "Graphics", "no_backdrop.png");
+        if (File.Exists(defaultSkinFallback)) return defaultSkinFallback;
+
+        return "";
+    }
+
+    /// <summary>
+    /// Loads a company's branded card backdrop from Logo_Backdrops,
+    /// or SkinAssets.NoBackdrop (Skin/&lt;ActiveSkin&gt;/Graphics/no_backdrop.png) when unemployed or missing.
+    /// </summary>
+    public BitmapSource? LoadBackdrop(string? companyInitials, string? storedLogoFileName = null)
+    {
+        var code = ExtractCompanyCode(companyInitials);
+        if (code.Length == 0)
+            code = ExtractCompanyCode(storedLogoFileName);
+
+        if (code.Length > 0)
+        {
+            var path = Resolve(code + "_backdrop", "Logo_Backdrops");
+            if (path.Length > 0)
+                return DecodePath(path);
+        }
+
+        return SkinAssets.NoBackdrop;
+    }
+
+    /// <summary>
+    /// Loads the neutral unemployed / free agent fallback backdrop from Skin/&lt;ActiveSkin&gt;/Graphics/no_backdrop.png.
+    /// </summary>
+    public BitmapSource? LoadNoBackdrop() => SkinAssets.NoBackdrop;
+
+    public BitmapSource? Load(string? filename, params string[] categories) =>
+        DecodePath(Resolve(filename, categories));
+
+    private static BitmapSource? DecodePath(string path)
+    {
         if (path.Length == 0) return null;
         try
         {
