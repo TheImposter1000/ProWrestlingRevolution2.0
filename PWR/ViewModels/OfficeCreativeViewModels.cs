@@ -1750,91 +1750,10 @@ public class OfficeRosterViewModel : ViewModelBase
     public ImageSource? ArmsHealthImage => SkinAssets.GetBodyHealthPartImage("Arms", GetHealthColorName(ArmsCondition));
     public ImageSource? LegsHealthImage => SkinAssets.GetBodyHealthPartImage("Legs", GetHealthColorName(LegsCondition));
 
-    public string SelectedContractTypeSummary =>
-        FindContractField("Contract Type", "Type") is { Length: > 0 } t ? t
-        : SelectedWorker?.EmploymentStatusText is { Length: > 0 } e ? e : "Contracted";
-
-    public string SelectedContractPaySummary
-    {
-        get
-        {
-            var details = SelectedWorker?.ContractDetails;
-            var raw = "";
-            if (details is not null)
-            {
-                string[] exactNames = ["Wage", "Monthly Pay", "Salary", "Appearance Fee", "Contract Pay", "Pay Amount"];
-                foreach (var name in exactNames)
-                {
-                    var match = details.FirstOrDefault(f => f.Label.Equals(name, StringComparison.OrdinalIgnoreCase));
-                    if (match is not null && !string.IsNullOrWhiteSpace(match.Value) && !IsBooleanLiteral(match.Value))
-                    {
-                        raw = match.Value;
-                        break;
-                    }
-                }
-                if (string.IsNullOrWhiteSpace(raw))
-                {
-                    var fallback = details.FirstOrDefault(f =>
-                        IsCurrencyField(f.Label) &&
-                        !f.Label.Contains("Bonus", StringComparison.OrdinalIgnoreCase) &&
-                        !f.Label.Contains("Merch", StringComparison.OrdinalIgnoreCase) &&
-                        !string.IsNullOrWhiteSpace(f.Value) &&
-                        !IsBooleanLiteral(f.Value));
-                    if (fallback is not null) raw = fallback.Value;
-                }
-            }
-            if (string.IsNullOrWhiteSpace(raw)) return "—";
-            var formatted = FormatCurrencyValue(raw);
-            var payType = FindContractField("Pay Type");
-            if (payType.Equals("Monthly", StringComparison.OrdinalIgnoreCase))
-                return $"{formatted} / month";
-            if (payType.Contains("Appearance", StringComparison.OrdinalIgnoreCase) || payType.Contains("Show", StringComparison.OrdinalIgnoreCase))
-                return $"{formatted} / show";
-            return formatted;
-        }
-    }
-
-    private static bool IsBooleanLiteral(string? value) =>
-        value is not null &&
-        (value.Equals("True", StringComparison.OrdinalIgnoreCase) ||
-         value.Equals("False", StringComparison.OrdinalIgnoreCase));
-
-    public IReadOnlyList<OfficeRosterField> SelectedContractDetailsDisplay =>
-        SelectedWorker?.ContractDetails.Select(f =>
-        {
-            var val = f.Value;
-            if (val.Equals("True", StringComparison.OrdinalIgnoreCase))
-                val = "Yes";
-            else if (val.Equals("False", StringComparison.OrdinalIgnoreCase))
-                val = "No";
-            else if (IsCurrencyField(f.Label))
-                val = FormatCurrencyValue(val);
-            else if (val.EndsWith(" 00:00:00", StringComparison.Ordinal))
-                val = val[..^9];
-            return new OfficeRosterField(f.Label, val);
-        }).ToList() ?? [];
-
-    private static bool IsCurrencyField(string label) =>
-        label.Contains("Wage", StringComparison.OrdinalIgnoreCase)
-        || label.Contains("Salary", StringComparison.OrdinalIgnoreCase)
-        || label.Contains("Pay", StringComparison.OrdinalIgnoreCase) && !label.Contains("Type", StringComparison.OrdinalIgnoreCase)
-        || label.Contains("Downside", StringComparison.OrdinalIgnoreCase)
-        || label.Contains("Bonus", StringComparison.OrdinalIgnoreCase)
-        || label.Contains("Fee", StringComparison.OrdinalIgnoreCase);
-
-    private static string FormatCurrencyValue(string raw)
-    {
-        if (string.IsNullOrWhiteSpace(raw)) return "—";
-        var cleaned = raw.Replace("$", "").Replace(",", "").Trim();
-        return decimal.TryParse(cleaned, out var amount)
-            ? amount.ToString("$#,##0", System.Globalization.CultureInfo.InvariantCulture)
-            : raw;
-    }
-
-    public string SelectedContractExpirySummary =>
-        FindContractField("Expires", "Expiry", "Contract Expiry", "End Date", "Expiry Date") is { Length: > 0 } d &&
-        !d.Equals("Random", StringComparison.OrdinalIgnoreCase)
-            ? d : "Ongoing";
+    public string SelectedContractTypeSummary => SelectedWorker?.Contract?.Type ?? "Unavailable";
+    public string SelectedContractPaySummary => SelectedWorker?.Contract?.Pay ?? "Unavailable";
+    public string SelectedContractExpirySummary => SelectedWorker?.Contract?.Expires ?? "Unavailable";
+    public IReadOnlyList<string> SelectedContractKeyPoints => SelectedWorker?.Contract?.KeyPoints ?? [];
 
     public string SelectedHealthSummary
     {
@@ -1889,7 +1808,7 @@ public class OfficeRosterViewModel : ViewModelBase
             nameof(HeadConditionText), nameof(BodyConditionText), nameof(ArmsConditionText), nameof(LegsConditionText),
             nameof(HeadConditionBrush), nameof(BodyConditionBrush), nameof(ArmsConditionBrush), nameof(LegsConditionBrush),
             nameof(HeadHealthImage), nameof(BodyHealthImage), nameof(ArmsHealthImage), nameof(LegsHealthImage),
-            nameof(SelectedContractTypeSummary), nameof(SelectedContractPaySummary), nameof(SelectedContractExpirySummary), nameof(SelectedContractDetailsDisplay),
+            nameof(SelectedContractTypeSummary), nameof(SelectedContractPaySummary), nameof(SelectedContractExpirySummary), nameof(SelectedContractKeyPoints),
             nameof(SelectedHealthSummary), nameof(SelectedFatigueText), nameof(SelectedCurrentInjuriesText)
         })
         {
@@ -1897,19 +1816,7 @@ public class OfficeRosterViewModel : ViewModelBase
         }
     }
 
-    private string FindContractField(params string[] labels)
-    {
-        var details = SelectedWorker?.ContractDetails;
-        if (details is null || details.Count == 0) return "";
-        foreach (var wanted in labels)
-        {
-            var match = details.FirstOrDefault(f => f.Label.Equals(wanted, StringComparison.OrdinalIgnoreCase)
-                || f.Label.Contains(wanted, StringComparison.OrdinalIgnoreCase));
-            if (match is not null && !string.IsNullOrWhiteSpace(match.Value))
-                return match.Value;
-        }
-        return "";
-    }
+
 
     private static readonly HashSet<string> CategorizedSkillNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -2089,6 +1996,50 @@ public class OfficeRosterViewModel : ViewModelBase
             ?? FilteredWorkers.FirstOrDefault();
     }
 
+    public ICommand NegotiateContractCommand { get; }
+    public ICommand ReleaseContractCommand { get; }
+
+    private void ReloadRoster(int? selectedContractUid = null)
+    {
+        _snapshot = OfficeCreativeService.LoadRoster(_databasePath, _companyUid, _pictureFolder, _news);
+        OnPropertyChanged(nameof(FilteredWorkers));
+        OnPropertyChanged(nameof(BrandNames));
+        SelectedWorker = _snapshot.Workers.FirstOrDefault(w => w.ContractUid == selectedContractUid)
+            ?? FilteredWorkers.FirstOrDefault();
+    }
+
+    private void NegotiateContract()
+    {
+        if (SelectedWorker is not { } worker || string.IsNullOrWhiteSpace(_databasePath)) return;
+        try
+        {
+            var context = ContractSaveService.Negotiation(_databasePath,_companyUid,worker.ContractUid);
+            var dialog = new PwrContractOfferWindow(worker.Name,context);
+            var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w=>w.IsActive && w.IsVisible);
+            if (owner is not null) dialog.Owner = owner;
+            if (dialog.ShowDialog() != true || dialog.Offer is not { } terms) return;
+            var offer = ContractSaveService.SubmitOffer(_databasePath,_companyUid,worker.ContractUid,terms);
+            PwrMessageBox.ShowMessage($"Offer submitted. {worker.Name} is considering the terms. A response is due on {offer.DueDate:dd MMM yyyy}. The existing agreement remains in effect.","Contract Negotiation");
+            ReloadRoster(worker.ContractUid);
+        }
+        catch (Exception ex) { PwrMessageBox.ShowError(ex.Message,"Contract Negotiation"); }
+    }
+
+    private void ReleaseContract()
+    {
+        if (SelectedWorker is not { } worker || string.IsNullOrWhiteSpace(_databasePath)) return;
+        try
+        {
+            var quote = ContractSaveService.QuoteRelease(_databasePath,_companyUid,worker.ContractUid);
+            var message = $"Release {worker.Name} from their contract?\n\nTermination fee: {quote.Fee:C0}\nEarned compensation: {quote.Earned:C0}\nTotal immediate cost: {quote.Total:C0}";
+            if (!PwrMessageBox.Confirm(message,"Release Worker","RELEASE","CANCEL")) return;
+            ContractSaveService.Release(_databasePath,_companyUid,quote);
+            ReloadRoster();
+            PwrMessageBox.ShowMessage($"{worker.Name} has been released from their contract.","Release Worker");
+        }
+        catch (Exception ex) { PwrMessageBox.ShowError(ex.Message,"Release Worker"); }
+    }
+
     private void ShowActionNotice(string? action)
     {
         if (SelectedWorker is null || string.IsNullOrWhiteSpace(action)) return;
@@ -2104,12 +2055,13 @@ public class OfficeRosterViewModel : ViewModelBase
         PwrMessageBox.ShowMessage(message, action);
     }
 
-    public OfficeRosterViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close, IReadOnlyList<InsiderStory>? news = null)
+    public OfficeRosterViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close, IReadOnlyList<InsiderStory>? news = null, bool openContractTab = false)
     {
         _databasePath = databasePath;
         _companyUid = companyUid;
         _pictureFolder = pictureFolder;
         _news = news;
+        // Opening the roster is read-only. Contract initialization happens on a staged new save.
         _snapshot = OfficeCreativeService.LoadRoster(databasePath, companyUid, pictureFolder, news);
         SelectTabCommand = new ParameterRelayCommand<string>(SelectTab);
         OverviewCommand = new RelayCommand(() => SelectTab("CompanyStatus"));
@@ -2124,7 +2076,10 @@ public class OfficeRosterViewModel : ViewModelBase
         CloseCommand = new RelayCommand(close);
         HandleTurnCommand = new RelayCommand(HandleTurn);
         ToggleAlignmentCommand = HandleTurnCommand;
+        NegotiateContractCommand = new RelayCommand(NegotiateContract);
+        ReleaseContractCommand = new RelayCommand(ReleaseContract);
         ActionNoticeCommand = new ParameterRelayCommand<string>(ShowActionNotice);
+        if (openContractTab) SelectTab("Contract");
     }
 
 }
