@@ -18,6 +18,13 @@ namespace PWR.ViewModels;
 
 public sealed record EditorRecord(string Name, object? WorkerUid)
 {
+    public string Initials { get; init; } = "";
+    public bool MatchesSearch(string? query)
+    {
+        var text = query?.Trim() ?? "";
+        return Name.Contains(text, StringComparison.OrdinalIgnoreCase)
+            || Initials.Contains(text, StringComparison.OrdinalIgnoreCase);
+    }
     public override string ToString() => Name;
 }
 
@@ -187,9 +194,11 @@ public sealed class EditorViewModel : ViewModelBase
         }
     }
 
+    public void RunRecordSearch() => Filter();
+
     private void Filter()
     {
-        Records = _allRecords.Where(x => x.Name.Contains(Search, StringComparison.OrdinalIgnoreCase)).ToArray();
+        Records = _allRecords.Where(x => x.MatchesSearch(Search)).ToArray();
         RecordCount = $"Displaying {Records.Count} of {_allRecords.Length} Items";
     }
 
@@ -205,7 +214,7 @@ public sealed class EditorViewModel : ViewModelBase
                         .List().Select(w => new EditorRecord(w.Name, w.Uid)).ToArray();
                 else if (IsCompanySection)
                     _allRecords = new CompanyGeneralDatabaseService(SelectedDatabase.DefaultDatabasePath)
-                        .List().Select(c => new EditorRecord(c.Name, c.Uid)).ToArray();
+                        .List().Select(c => new EditorRecord(c.Name, c.Uid) { Initials = c.Initials }).ToArray();
                 else if (SoloEditableTables.Contains(SelectedTable))
                     _allRecords = LoadSoloTableRecords(SelectedDatabase.DefaultDatabasePath, SelectedTable);
                 else
@@ -733,7 +742,7 @@ public sealed class EditorViewModel : ViewModelBase
             Summary = Sections.Select(s => $"{s.Name}: {_access.CountEditorSection(database.DefaultDatabasePath, s.Table):N0} Items").ToArray();
             LoadWhiteboardNotes();
             InspectionStatus = "Select a section to browse records.";
-            SelectedTable = Sections.FirstOrDefault()?.Table;
+            SelectedTable = EditorSectionCatalog.DefaultTable(Sections);
         }
         catch (Exception ex)
         {
@@ -1925,7 +1934,7 @@ public sealed class EditorViewModel : ViewModelBase
             if (IsWorkerSection)
                 _allImportRecords = new WorkerGeneralDatabaseService(srcPath).List().Select(w => new EditorRecord(w.Name, w.Uid)).ToArray();
             else if (IsCompanySection)
-                _allImportRecords = new CompanyGeneralDatabaseService(srcPath).List().Select(c => new EditorRecord(c.Name, c.Uid)).ToArray();
+                _allImportRecords = new CompanyGeneralDatabaseService(srcPath).List().Select(c => new EditorRecord(c.Name, c.Uid) { Initials = c.Initials }).ToArray();
             else if (SoloEditableTables.Contains(SelectedTable))
                 _allImportRecords = LoadSoloTableRecords(srcPath, SelectedTable);
             else
@@ -1945,7 +1954,7 @@ public sealed class EditorViewModel : ViewModelBase
         var q = _importSearchText.Trim();
         ImportSourceRecords = string.IsNullOrEmpty(q)
             ? _allImportRecords
-            : _allImportRecords.Where(r => r.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).ToArray();
+            : _allImportRecords.Where(r => r.MatchesSearch(q)).ToArray();
     }
 
     public bool ImportSelectedItems(IReadOnlyList<EditorRecord> selected)

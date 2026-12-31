@@ -59,14 +59,13 @@ public sealed class WorkerHometownBinding : IDisposable
                 ? DatabaseClassificationCatalog.WorkerProfile.GetHometownCodeOptions(region) : [];
 
             int? nextCode = null;
-            if (!preserveExisting && !string.IsNullOrWhiteSpace(priorCity)
-                && !priorCity.StartsWith("Existing value (", StringComparison.Ordinal))
+            if (!preserveExisting && !string.IsNullOrWhiteSpace(priorCity))
                 nextCode = choices.FirstOrDefault(option => option.Label.Equals(
                     priorCity, StringComparison.OrdinalIgnoreCase))?.Code;
 
             _hometown.UpdateCodeOptions(choices, preserveCurrent: preserveExisting);
             if (!preserveExisting)
-                _hometown.SelectedCode = nextCode;
+                _hometown.SetSelectedCode(nextCode);
             return;
         }
 

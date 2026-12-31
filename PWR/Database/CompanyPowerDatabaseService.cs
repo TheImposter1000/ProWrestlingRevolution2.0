@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.OleDb;
@@ -74,53 +74,6 @@ public sealed class CompanyPowerDatabaseService
             c.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Name)
             .FirstOrDefault(name => name is not null);
 
-    private static IReadOnlyList<WorkerOption> ReadWorkerOptions(OleDbConnection connection)
-    {
-        var result = new List<WorkerOption> { new(0, "None") };
-        try
-        {
-            var columns = Columns(connection, "tblWorker");
-            var id = FindColumn(columns, "WorkerUID", "UID", "ID");
-            var primary = FindColumn(columns, "Name", "Short Name", "ShortName");
-            var fallback = FindColumn(columns, "Short Name", "ShortName", "Name");
-            if (id is null || (primary is null && fallback is null)) return result;
-
-            var labelCol = primary ?? fallback!;
-            var hasFallback = fallback is not null
-                && !fallback.Equals(labelCol, StringComparison.OrdinalIgnoreCase);
-
-            using var command = connection.CreateCommand();
-            command.CommandText = "SELECT " + Quote(id) + ", " + Quote(labelCol)
-                + (hasFallback ? ", " + Quote(fallback!) : "")
-                + " FROM [tblWorker] WHERE " + Quote(id) + " IS NOT NULL";
-
-            var workers = new List<WorkerOption>();
-            using var reader = command.ExecuteReader();
-            while (reader.Read())
-            {
-                if (reader.IsDBNull(0)) continue;
-                var code = Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
-                if (code <= 0) continue;
-                var text = reader.IsDBNull(1) ? "" : Convert.ToString(reader.GetValue(1), CultureInfo.InvariantCulture)?.Trim() ?? "";
-                if (string.IsNullOrWhiteSpace(text) && hasFallback && !reader.IsDBNull(2))
-                    text = Convert.ToString(reader.GetValue(2), CultureInfo.InvariantCulture)?.Trim() ?? "";
-                if (string.IsNullOrWhiteSpace(text))
-                    text = "Worker #" + code.ToString(CultureInfo.InvariantCulture);
-                workers.Add(new WorkerOption(code, text));
-            }
-
-            result.AddRange(workers
-                .GroupBy(option => option.Code)
-                .Select(group => group.First())
-                .OrderBy(option => option.Label, StringComparer.CurrentCultureIgnoreCase));
-        }
-        catch (OleDbException)
-        {
-            // Keep at least "0 = None" if tblWorker is unavailable.
-        }
-        return result;
-    }
-
     private static string ReadCompanyDisplayName(OleDbConnection connection, object companyUid)
     {
         try
@@ -172,7 +125,7 @@ public sealed class CompanyPowerDatabaseService
             var keyColumn = FindColumn(columns, "FedUID", "CompanyUID", "UID")
                 ?? throw new InvalidOperationException("tblCompanyPower does not contain a FedUID key column.");
 
-            var workers = ReadWorkerOptions(connection);
+            var workers = CompanyContractWorkerOptions.Read(connection, companyUid);
             var companyName = ReadCompanyDisplayName(connection, companyUid);
 
             var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);

@@ -167,6 +167,12 @@ public sealed class MainViewModel : ViewModelBase
                         editor.RefreshCompanyRecords();
                         CurrentPage = editor;
                     });
+                void ReturnToCompanyGeneral()
+                {
+                    try { general.RefreshContractedWorkers(); }
+                    catch (Exception ex) { log.Write("Unable to refresh contracted company workers", ex); }
+                    CurrentPage = general;
+                }
                 void OpenCompanySection(string sectionKey)
                 {
                     if (general.CompanyUid is not object companyKey) return;
@@ -175,37 +181,37 @@ public sealed class MainViewModel : ViewModelBase
                         switch (sectionKey.ToLowerInvariant())
                         {
                             case "power":
-                                var power = new CompanyPowerViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var power = new CompanyPowerViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 power.NavigateSection = OpenCompanySection;
                                 CurrentPage = power;
                                 return;
 
                             case "product":
-                                var product = new CompanyProductViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var product = new CompanyProductViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 product.NavigateSection = OpenCompanySection;
                                 CurrentPage = product;
                                 return;
 
                             case "events":
-                                var events = new CompanyEventsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var events = new CompanyEventsViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 events.NavigateSection = OpenCompanySection;
                                 CurrentPage = events;
                                 return;
 
                             case "tvshows":
-                                var tvShows = new CompanyTVShowsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var tvShows = new CompanyTVShowsViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 tvShows.NavigateSection = OpenCompanySection;
                                 CurrentPage = tvShows;
                                 return;
 
                             case "tagteams":
-                                var tagTeams = new CompanyTagTeamsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var tagTeams = new CompanyTagTeamsViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 tagTeams.NavigateSection = OpenCompanySection;
                                 CurrentPage = tagTeams;
                                 return;
 
                             case "stables":
-                                var stables = new CompanyStablesViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var stables = new CompanyStablesViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 stables.NavigateSection = OpenCompanySection;
                                 CurrentPage = stables;
                                 return;
@@ -213,7 +219,7 @@ public sealed class MainViewModel : ViewModelBase
                             case "titlebelts":
                             case "titles":
                             case "belts":
-                                var titleBelts = new CompanyTitleBeltsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var titleBelts = new CompanyTitleBeltsViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 titleBelts.NavigateSection = OpenCompanySection;
                                 titleBelts.OpenLineage = beltUid =>
                                     CurrentPage = new CompanyTitleLineageViewModel(databasePath, companyKey, beltUid, () => CurrentPage = titleBelts);
@@ -221,19 +227,19 @@ public sealed class MainViewModel : ViewModelBase
                                 return;
 
                             case "brands":
-                                var brands = new CompanyBrandsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var brands = new CompanyBrandsViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 brands.NavigateSection = OpenCompanySection;
                                 CurrentPage = brands;
                                 return;
 
                             case "divisions":
-                                var divisions = new CompanyDivisionsViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var divisions = new CompanyDivisionsViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 divisions.NavigateSection = OpenCompanySection;
                                 CurrentPage = divisions;
                                 return;
 
                             case "schedule":
-                                var schedule = new CompanyScheduleViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var schedule = new CompanyScheduleViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 schedule.NavigateSection = OpenCompanySection;
                                 CurrentPage = schedule;
                                 return;
@@ -241,14 +247,14 @@ public sealed class MainViewModel : ViewModelBase
                             case "hiring":
                             case "hiringrules":
                             case "hiring_rules":
-                                var hiring = new CompanyHiringRulesViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var hiring = new CompanyHiringRulesViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 hiring.NavigateSection = OpenCompanySection;
                                 CurrentPage = hiring;
                                 return;
 
                             case "production":
                             case "deptproduction":
-                                var production = new CompanyProductionViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                var production = new CompanyProductionViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 production.NavigateSection = OpenCompanySection;
                                 CurrentPage = production;
                                 return;
@@ -256,19 +262,19 @@ public sealed class MainViewModel : ViewModelBase
                             case "estimatedroster":
                             case "estimated_roster":
                             case "roster":
-                                CurrentPage = new CompanyEstimatedRosterViewModel(databasePath, companyKey, () => CurrentPage = general);
+                                CurrentPage = new CompanyEstimatedRosterViewModel(databasePath, companyKey, ReturnToCompanyGeneral);
                                 return;
 
                             case "titlelineage":
                             case "lineage":
-                                CurrentPage = new CompanyTitleLineageViewModel(databasePath, companyKey, null, () => CurrentPage = general);
+                                CurrentPage = new CompanyTitleLineageViewModel(databasePath, companyKey, null, ReturnToCompanyGeneral);
                                 return;
 
                             case "contracts":
                             case "popularity":
                                 var contracts = new WorkerSectionViewModel(
                                     databasePath, companyKey, sectionKey,
-                                    () => CurrentPage = general,
+                                    ReturnToCompanyGeneral,
                                     companyMode: true);
                                 contracts.NavigateSection = OpenCompanySection;
                                 CurrentPage = contracts;
@@ -872,6 +878,7 @@ public sealed class MainViewModel : ViewModelBase
             SkinSelectorCommand, AchievementsCommand, CreditsCommand, HomeCommand);
         EditorCommand = new RelayCommand(() =>
         {
+            editor.Search = "";
             var activePath = DatabaseSelectorViewModel.LoadSavedActiveDatabasePath();
             editor.RefreshDatabases(string.IsNullOrWhiteSpace(activePath) ? null : activePath);
             CurrentPage = editor;

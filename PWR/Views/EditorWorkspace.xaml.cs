@@ -12,6 +12,11 @@ public partial class EditorWorkspace : UserControl
 
     private void Search_Click(object sender, RoutedEventArgs e)
     {
+        if (DataContext is EditorViewModel model)
+        {
+            model.Search = RecordSearch.Text;
+            model.RunRecordSearch();
+        }
         RecordSearch.Focus();
         RecordSearch.SelectAll();
     }
@@ -124,11 +129,7 @@ public partial class EditorWorkspace : UserControl
             model.CloseExternalEditing();
     }
 
-    private void AdvancedSearch_Click(object sender, RoutedEventArgs e)
-    {
-        RecordSearch.Focus();
-        RecordSearch.SelectAll();
-    }
+    private void AdvancedSearch_Click(object sender, RoutedEventArgs e) => Search_Click(sender, e);
 
     // ==================== WORKER NAME SEARCH OVERLAY ====================
     private void WorkerNameSearch_Click(object sender, RoutedEventArgs e)

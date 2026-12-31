@@ -79,6 +79,10 @@ public static class EditorSectionCatalog
 
     public static IReadOnlyList<EditorSection> IndependentSections => CurrentSections;
 
+    public static string? DefaultTable(IReadOnlyList<EditorSection> installed) =>
+        installed.FirstOrDefault(s=>s.Table.Equals("tblCompany",StringComparison.OrdinalIgnoreCase))?.Table
+        ?? installed.FirstOrDefault()?.Table;
+
     // These tables are edited inside their parent record rather than appearing
     // as a separate Current Section option.
     public static IReadOnlyDictionary<string, string> AttachedTables { get; } =

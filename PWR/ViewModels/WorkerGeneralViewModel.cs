@@ -22,6 +22,7 @@ public sealed class WorkerGeneralField : ViewModelBase
     private bool _isSelection;
     private bool _isCodedSelection;
     private int? _selectedCode;
+    private bool _refreshingCodes;
     private IReadOnlyList<WorkerOption> _codeOptions = Array.Empty<WorkerOption>();
     private DateTime? _date;
     private IReadOnlyList<string> _options = Array.Empty<string>();
@@ -54,10 +55,21 @@ public sealed class WorkerGeneralField : ViewModelBase
         get => _selectedCode;
         set
         {
-            if (Set(ref _selectedCode, value))
-                Text = value?.ToString(CultureInfo.InvariantCulture) ?? "";
+            // WPF clears SelectedValue when it cannot match a stored code to an item.
+            // That is not a deliberate edit; keep the original raw value off the dropdown.
+            if (_refreshingCodes || (value is null && _selectedCode is int prior
+                && CodeOptions.All(o=>o.Code!=prior) && CodeOptions.All(o=>o.Code is not null)))
+                return;
+            SetSelectedCode(value);
         }
     }
+
+    internal void SetSelectedCode(int? value)
+    {
+        Set(ref _selectedCode, value, nameof(SelectedCode));
+        Text = value?.ToString(CultureInfo.InvariantCulture) ?? "";
+    }
+
     public bool IsPlainText => !IsBoolean && !IsDate && !IsNumber && !IsSelection && !IsCodedSelection;
     public DateTime? Date
     {
@@ -82,15 +94,14 @@ public sealed class WorkerGeneralField : ViewModelBase
         Options = choices.ToArray();
     }
 
-    // Refresh selectable numeric labels without rewriting the stored Byte code.
-    // Preserve an unknown legacy code as a visible option when initially loading.
+    // Only actual database references / approved classifications appear as choices.
+    // A missing stored code remains in Text until the user explicitly selects a valid option.
     public void UpdateCodeOptions(IEnumerable<WorkerOption> available, bool preserveCurrent = false)
     {
-        var choices = available.ToList();
-        if (preserveCurrent && SelectedCode is int existing
-            && choices.All(option => option.Code != existing))
-            choices.Add(new WorkerOption(existing, $"Existing value ({existing})"));
-        CodeOptions = choices.ToArray();
+        _refreshingCodes = true;
+        try { CodeOptions = available.ToArray(); }
+        finally { _refreshingCodes = false; }
+        if (preserveCurrent) OnPropertyChanged(nameof(SelectedCode));
     }
 
     public bool IsDirty => IsBoolean ? Checked != _originalChecked : Text != _originalText;
@@ -148,13 +159,13 @@ public sealed class WorkerGeneralField : ViewModelBase
                     ? Array.Empty<WorkerOption>() : DatabaseClassificationCatalog.WorkerProfile.GetOptions(Column));
             var storedCode = int.TryParse(Text, NumberStyles.Integer, CultureInfo.InvariantCulture,
                 out var numericCode) ? numericCode : (int?)null;
-            CodeOptions = approved.Any(option => option.Code == storedCode)
-                ? approved
-                : storedCode.HasValue
-                    ? approved.Concat([new WorkerOption(storedCode,
-                        applyDefaults && storedCode == 1 ? "Default (1)" : $"Existing value ({storedCode})")]).ToArray()
-                    : approved;
-            SelectedCode = storedCode;
+            _refreshingCodes = true;
+            try { CodeOptions = approved; }
+            finally { _refreshingCodes = false; }
+            // A genuine optional reference can be unset in the MDB as either NULL or 0.
+            if (storedCode is null && approved.Any(o=>o.Code == 0 && o.Label == "None"))
+                storedCode = 0;
+            SetSelectedCode(storedCode);
         }
         else CodeOptions = Array.Empty<WorkerOption>();
         _originalText = Text;

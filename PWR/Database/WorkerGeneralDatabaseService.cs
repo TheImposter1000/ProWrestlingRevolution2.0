@@ -197,7 +197,7 @@ public sealed class WorkerGeneralDatabaseService
                 + " FROM " + Quote(table)
                 + " WHERE " + Quote(id) + " IS NOT NULL ORDER BY " + Quote(label);
             using var reader = cmd.ExecuteReader();
-            var result = new List<WorkerOption> { new(null, "None") };
+            var result = new List<WorkerOption> { new(0, "None") };
             while (reader.Read())
             {
                 if (reader.IsDBNull(0)) continue;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.OleDb;
@@ -16,7 +16,7 @@ public sealed record CompanyGeneralRecord(
     IReadOnlyDictionary<string, Type> BackstageColumnTypes,
     IReadOnlyDictionary<string, IReadOnlyList<WorkerOption>> ReferenceOptions);
 
-public sealed record CompanyGeneralListItem(object Uid, string Name);
+public sealed record CompanyGeneralListItem(object Uid, string Name, string Initials = "");
 
 /// <summary>
 /// Reads and writes tblCompany, tblCompanyBio, and tblCompanyBackstage in the
@@ -80,7 +80,10 @@ public sealed class CompanyGeneralDatabaseService
     {
         using var connection = Open();
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT [FedUID], [Name] FROM [tblCompany] ORDER BY [Name], [FedUID]";
+        var columns = Columns(connection, "tblCompany");
+        var initials = columns.ContainsKey("Initals") ? "Initals" : columns.ContainsKey("Initials") ? "Initials" : null;
+        command.CommandText = "SELECT [FedUID], [Name]" + (initials is null ? "" : ", " + Quote(initials))
+            + " FROM [tblCompany] ORDER BY [Name], [FedUID]";
         using var reader = command.ExecuteReader();
         var result = new List<CompanyGeneralListItem>();
         while (reader.Read())
@@ -88,7 +91,8 @@ public sealed class CompanyGeneralDatabaseService
             if (!reader.IsDBNull(0))
                 result.Add(new CompanyGeneralListItem(
                     reader.GetValue(0),
-                    reader.IsDBNull(1) ? "(Unnamed company)" : reader.GetString(1)));
+                    reader.IsDBNull(1) ? "(Unnamed company)" : reader.GetString(1),
+                    initials is null || reader.IsDBNull(2) ? "" : Convert.ToString(reader.GetValue(2), CultureInfo.InvariantCulture) ?? ""));
         }
         return result;
     }
@@ -148,8 +152,7 @@ public sealed class CompanyGeneralDatabaseService
         AddReferenceOptions(connection, references, "Alliance", "tblAlliance",
             ["UID", "AllianceUID"], ["Name", "AllianceName", "RecordName"]);
 
-        var workerOptions = ReadReferenceList(connection, "tblWorker",
-            ["WorkerUID", "UID"], ["Name", "Short Name"]);
+        var workerOptions = CompanyContractWorkerOptions.Read(connection, fedUid);
         references["TheFace"] = workerOptions;
         references["Heir"] = workerOptions;
         references["CommentaryTeam1"] = workerOptions;
@@ -165,13 +168,19 @@ public sealed class CompanyGeneralDatabaseService
             references);
     }
 
+    public IReadOnlyList<WorkerOption> ReadContractedWorkers(object? fedUid)
+    {
+        using var connection = Open();
+        return CompanyContractWorkerOptions.Read(connection, fedUid);
+    }
+
     private static IReadOnlyList<WorkerOption> ReadReferenceList(
         OleDbConnection connection,
         string table,
         IReadOnlyList<string> idCandidates,
         IReadOnlyList<string> nameCandidates)
     {
-        var result = new List<WorkerOption> { new(null, "None") };
+        var result = new List<WorkerOption> { new(0, "None") };
         try
         {
             var columns = Columns(connection, table);
