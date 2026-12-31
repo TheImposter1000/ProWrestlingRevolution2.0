@@ -244,6 +244,7 @@ public static class NewGameService
             addDate.ExecuteNonQuery();
             dateColumns.Add("CurrentGameDate");
         }
+        if (hasContracts) ContractSaveService.EnsureStartingSchema(conn);
         using var tx = conn.BeginTransaction();
         try
         {

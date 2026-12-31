@@ -262,4 +262,120 @@ public class ContractGameplayTests
         Assert.AreEqual(600m,updates["Wage"]);
         Assert.IsTrue(ContractRules.FixedMonths.Contains((int)updates["ExpiresIn"]));
     }
+
+    private sealed class FixedDraw(int draw) : Random
+    {
+        public override int Next(int maxValue) => draw>=0 && draw<maxValue ? draw
+            : throw new AssertFailedException($"Draw {draw} outside {maxValue}.");
+        public override int Next(int minValue,int maxValue) => minValue+Next(maxValue-minValue);
+    }
+
+    [TestMethod]
+    public void RandomWrittenTermsUseExactWeightsAndNoOneMonth()
+    {
+        var start=new DateOnly(2010,1,1);
+        var counts=Enumerable.Range(0,1000).Select(draw=>StartingContractRules.WrittenDuration(start,start,new FixedDraw(draw)))
+            .GroupBy(code=>code).ToDictionary(g=>g.Key,g=>g.Count());
+        CollectionAssert.AreEqual(new[]{50,150,100,300,100,150,80,30,20,10,4,3,2,1},
+            new[]{3,6,9,12,18,24,36,48,60,72,84,96,108,120}.Select(code=>counts[code]).ToArray());
+        Assert.IsFalse(counts.ContainsKey(1));
+        Assert.AreEqual(6,StartingContractRules.WrittenDuration(start,start.AddMonths(3),new FixedDraw(0)));
+        Assert.AreEqual(120,StartingContractRules.WrittenDuration(start,start.AddMonths(119),new FixedDraw(0)));
+        Assert.ThrowsExactly<InvalidDataException>(()=>StartingContractRules.WrittenDuration(start,start.AddMonths(120),new FixedDraw(0)));
+    }
+
+    [TestMethod]
+    public void AutomaticPushUsesRelativeHomeRegionRatherThanAbsolutePopularity()
+    {
+        Assert.AreEqual(6,StartingContractRules.AutomaticPush(60,50));
+        Assert.AreEqual(5,StartingContractRules.AutomaticPush(55,50));
+        Assert.AreEqual(4,StartingContractRules.AutomaticPush(50,50));
+        Assert.AreEqual(4,StartingContractRules.AutomaticPush(46,50));
+        Assert.AreEqual(3,StartingContractRules.AutomaticPush(45,50));
+        Assert.AreEqual(2,StartingContractRules.AutomaticPush(35,50));
+        Assert.AreEqual(1,StartingContractRules.AutomaticPush(25,50));
+        Assert.AreEqual(4,StartingContractRules.AutomaticPush(0,0));
+    }
+
+    [TestMethod]
+    public void RandomCareerLastTurnUsesExactWeightsAndDebutBoundary()
+    {
+        var date=new DateOnly(2010,1,1);
+        // The first draw selects the classification; the second draw selects a date.
+        var counts=Enumerable.Range(0,100).Select(draw=>StartingContractRules.CareerTurn(date,date.AddYears(-10),[],new SequenceDraw(draw,0))!)
+            .GroupBy(turn=>turn.Code).ToDictionary(g=>g.Key,g=>g.Count());
+        CollectionAssert.AreEqual(new[]{10,25,30,20,10,3,2},Enumerable.Range(1,7).Select(code=>counts[code]).ToArray());
+        var recent=StartingContractRules.CareerTurn(date,date.AddDays(-1),[],new SequenceDraw(0,0))!;
+        Assert.AreEqual(1,recent.Code);
+        Assert.AreEqual(date.AddDays(-1),recent.Date);
+        Assert.IsNull(StartingContractRules.CareerTurn(date,date.AddDays(1),[],new FixedDraw(0)));
+        var manual=StartingContractRules.CareerTurn(date,date.AddYears(-10),[5,3],new FixedDraw(0))!;
+        Assert.AreEqual(3,manual.Code);
+        Assert.AreEqual(manual.Code,StartingContractRules.TurnCode(date,manual.Date));
+        var veteran=StartingContractRules.CareerTurn(date,date.AddYears(-20),[7],new FixedDraw(0))!;
+        Assert.AreEqual(7,StartingContractRules.TurnCode(date,veteran.Date));
+    }
+
+    private sealed class SequenceDraw(params int[] draws) : Random
+    {
+        private int index;
+        public override int Next(int maxValue)
+        {
+            var draw=draws[index++];
+            Assert.IsTrue(draw>=0 && draw<maxValue);
+            return draw;
+        }
+    }
+
+    [TestMethod]
+    public void ExactMomentumAndUniformGimmickDistributions()
+    {
+        var counts=Enumerable.Range(0,100).Select(draw=>StartingContractRules.RandomMomentum(new FixedDraw(draw)))
+            .GroupBy(code=>code).ToDictionary(g=>g.Key,g=>g.Count());
+        CollectionAssert.AreEqual(new[]{1,2,4,8,15,40,15,8,5,2},Enumerable.Range(1,10).Select(code=>counts[code]).ToArray());
+        Assert.AreEqual(55m,StartingContractRules.MomentumScore(6));
+        for(int i=1;i<=6;i++) Assert.AreEqual(i,StartingContractRules.RandomGimmickRating(new FixedDraw(i-1)));
+        for(int i=1;i<=4;i++) Assert.AreEqual(i,StartingContractRules.RandomGimmickStatus(new FixedDraw(i-1)));
+    }
+
+    [TestMethod]
+    public void AutomaticMerchandiseUsesWorldwidePerceptionAtExactCutoffs()
+    {
+        foreach(var (pop,cut) in new (decimal,int)[]{(0,5),(19.99m,5),(20,10),(40,20),(60,30),(80,40),(100,40)})
+            Assert.AreEqual(cut,StartingContractRules.AutomaticMerchandiseCut(Enumerable.Repeat(pop,72)));
+        Assert.AreEqual(5,StartingContractRules.AutomaticMerchandiseCut(new[]{100m}.Concat(Enumerable.Repeat(0m,71))));
+        Assert.ThrowsExactly<InvalidDataException>(()=>StartingContractRules.AutomaticMerchandiseCut([100m]));
+    }
+
+    [TestMethod]
+    public void StartingPresentationWritesOnlyExplicitRandomOrAutomaticAndInitializesMomentumScores()
+    {
+        var t=new DataTable();
+        foreach(var col in new[]{"Push","RosterUsage","LastTurn","Momentum","GimmickRating","GimmickStatus","MerchandiseCut"})
+            t.Columns.Add(col,typeof(int));
+        t.Columns.Add("Wrestler",typeof(bool));
+        t.Columns.Add("PartTime",typeof(bool));
+        t.Columns.Add("ShortTermMomentum",typeof(double));
+        t.Columns.Add("LongTermMomentum",typeof(double));
+        var row=t.Rows.Add(0,0,0,0,0,0,0,true,false,DBNull.Value,DBNull.Value);
+        var updates=ContractSaveService.StartingPresentationUpdates(row,()=>4,()=>10,3,new FixedDraw(0));
+        Assert.AreEqual(4,updates["Push"]);
+        Assert.AreEqual(3,updates["LastTurn"]);
+        Assert.AreEqual(1,updates["Momentum"]);
+        Assert.AreEqual(5d,updates["ShortTermMomentum"]);
+        Assert.AreEqual(5d,updates["LongTermMomentum"]);
+        Assert.AreEqual(1,updates["GimmickRating"]);
+        Assert.AreEqual(1,updates["GimmickStatus"]);
+        Assert.AreEqual(10,updates["MerchandiseCut"]);
+        Assert.AreEqual(0,row["Push"]);
+        foreach(var field in updates) row[field.Key]=field.Value;
+        Assert.AreEqual(0,ContractSaveService.StartingPresentationUpdates(row,()=>throw new AssertFailedException(),
+            ()=>throw new AssertFailedException(),7,new FixedDraw(0)).Count);
+        row["Push"]=0;row["RosterUsage"]=6;
+        Assert.AreEqual(0,ContractSaveService.StartingPresentationUpdates(row,()=>throw new AssertFailedException(),
+            ()=>throw new AssertFailedException(),7,new FixedDraw(0)).Count);
+        row["GimmickRating"]=DBNull.Value;
+        Assert.AreEqual(0,ContractSaveService.StartingPresentationUpdates(row,()=>throw new AssertFailedException(),
+            ()=>throw new AssertFailedException(),7,new FixedDraw(0)).Count);
+    }
 }
