@@ -1019,3 +1019,7 @@ December 16, 2026: PWR-DB-043 added for 016E Senior Officials and Backstage Staf
 December 16, 2026: PWR-DB-044 added for 016G Morale Officer; 44 open system bundles. Existing MoraleOfficer reference and actual activity, appointment, origin/checkpoint persistence remain unverified. No new physical storage or MDB modifications.
 
 December 17, 2026: PWR-DB-045 added for 027 Worker Relationships; 45 open system bundles. Original tblWorkerRelationship mapping, role direction, counters, origin/checkpoint and editor/save lifecycle require physical verification. No MDB modifications.
+
+## Contracts runtime reconciliation
+
+See [Contracts implementation](../Gameplay/Contracts/IMPLEMENTATION.md). Verify actual installed tblContract field types, tblContractOffer (required runtime offer metadata; create only if absent in the save, with backup), tblJobHistory date/identity mapping, current finance/absence/appearance transaction identities, and all departure/assignment dependencies. Existing physical ShowsControl 0–3 explicitly map to logical 1–4; 4/5 and unversioned migrations require review. No source MDB is modified and no old persisted codes are silently reinterpreted.

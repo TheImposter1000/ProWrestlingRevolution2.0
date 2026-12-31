@@ -268,7 +268,7 @@ public record OfficeRosterWorkerItem(
     public string TitlesAndHonoursText { get; init; } = "";
     public IReadOnlyList<OfficeRosterField> Skills { get; init; } = [];
     public IReadOnlyList<OfficeRosterField> PopularityAreas { get; init; } = [];
-    public IReadOnlyList<OfficeRosterField> ContractDetails { get; init; } = [];
+    public ContractDisplay? Contract { get; init; }
     public IReadOnlyList<string> Attributes { get; init; } = [];
     public IReadOnlyList<string> RecentNews { get; init; } = [];
     public ImageSource? Backdrop { get; init; }
@@ -1271,7 +1271,7 @@ public static class OfficeCreativeService
         var brands = ReadBrands(conn, tables, companyUid);
         var brandBySlot = brands.ToDictionary(b => b.SlotIndex, b => b.Name);
 
-        var gameDate = ResolveGameDate(conn, tables);
+        var gameDate = SaveDatabase.RequireGameDate(conn);
         var skills = WorkerRows(conn, tables, "tblWorkerSkills");
         var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
         var bios = WorkerRows(conn, tables, "tblWorkerBio");
@@ -1377,9 +1377,9 @@ public static class OfficeCreativeService
             var availabilityDisplay = baseAvailability == "Currently available"
                 ? "Currently available to work (not injured or absent)."
                 : baseAvailability;
-            var contractType = Coded(c, "ContractType", DatabaseClassificationCatalog.Contract.ContractTypeOptions);
             var companyInitials = ResolveCompanyInitials(company.Name);
-            var employmentDisplay = contractType.Equals("Written", StringComparison.OrdinalIgnoreCase)
+            var contractDisplay = ContractSaveService.Display(c, DateOnly.FromDateTime(gameDate), company.Name);
+            var employmentDisplay = contractDisplay.Contract?.Terms.Exclusive == true
                 ? $"I only work for {companyInitials}."
                 : $"Contracted to {companyInitials}.";
             var heldTitles = string.Join(", ", titles.Where(t => FirstInt(t, "FedUID") == companyUid &&
@@ -1388,32 +1388,6 @@ public static class OfficeCreativeService
                 ? gameDate.Year - birth.Year - (birth.Date > gameDate.AddYears(-(gameDate.Year - birth.Year)).Date ? 1 : 0) : (int?)null;
             var experience = Date(w, "Debut") is DateTime debut && debut <= gameDate
                 ? Math.Max(0, gameDate.Year - debut.Year - (debut.Date > gameDate.AddYears(-(gameDate.Year - debut.Year)).Date ? 1 : 0)) : (int?)null;
-            var contractDetails = WorkerContractPresentation.Layout.SelectMany(section => section.Columns)
-                .Distinct().Where(f => c.Table.Columns.Contains(f) && c[f] != DBNull.Value)
-                .Where(f => f is not ("Biography" or "Picture" or "Name" or "ShortName"))
-                .Select(f =>
-                {
-                    var label = WorkerContractPresentation.Labels.TryGetValue(f, out var mappedLabel) ? mappedLabel : f;
-                    string value;
-                    if (f == "Brand") value = brandName;
-                    else if (f == "Division") value = divName;
-                    else if (f == "Push") value = push;
-                    else if (f is "Fed" or "FedUID" or "Company" or "CompanyUID") value = company.Name;
-                    else if (f == "Manager")
-                    {
-                        var mgrUid = FirstInt(c, "Manager");
-                        value = mgrUid > 0 && workers.TryGetValue(mgrUid, out var mgrRow)
-                            ? Text(mgrRow, "Name")
-                            : "None";
-                    }
-                    else if (DatabaseClassificationCatalog.Contract.CodedOptions.TryGetValue(f, out var options))
-                        value = Coded(c, f, options);
-                    else if (c[f] is bool bVal)
-                        value = bVal ? "Yes" : "No";
-                    else
-                        value = Text(c, f);
-                    return new OfficeRosterField(label, value);
-                }).ToArray();
             var realName = Text(w, "Name");
             var headlineName = !string.IsNullOrWhiteSpace(realName) && !realName.Equals(name, StringComparison.OrdinalIgnoreCase)
                 ? $"{name} ({realName})"
@@ -1471,7 +1445,7 @@ public static class OfficeCreativeService
                 PopularityAreas = WorkerSpecializedLayouts.PopularityRegions.Where(r => popRow is not null && popRow.Table.Columns.Contains(r.Column) && popRow[r.Column] != DBNull.Value)
                     .Select(r => new OfficeRosterField(r.Region, Text(popRow, r.Column))).ToArray(),
                 Attributes = attributes.TryGetValue(workerUid, out var attrRows) ? attrRows.Select(d => d.Name).Distinct().ToArray() : [],
-                ContractDetails = contractDetails,
+                Contract = contractDisplay,
                 RecentNews = news?.Where(n => n.FeaturedWorker?.WorkerUid == workerUid).Select(n => n.Title).ToArray() ?? [],
                 Backdrop = companyBackdrop
             });

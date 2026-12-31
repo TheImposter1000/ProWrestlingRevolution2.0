@@ -24,3 +24,5 @@ Maintain the separate [permanent database change register](../Database/PENDING-D
 032H: [Game Settings](GameSettings/IMPLEMENTATION.md) provides separate editable world settings and player-owned AutoSave, approved frequency/restriction IDs and defaults, source eligibility gates, audience conversion and safe advancement Mail/navigation/save/backup seams. Physical migration, source mechanics, actual save/default config and WPF remain pending. News next.
 
 December 18 correction: 011I/011J no longer grant Company Influence. The standalone Company statistic is withdrawn (CB-04 closed), with existing Prestige awards and construction/administration terms preserved. DB-018/019 records approved tblCompany removal, pending physical schema/dependency verification.
+
+Contracts: [Gameplay and current runtime integration](Contracts/IMPLEMENTATION.md).

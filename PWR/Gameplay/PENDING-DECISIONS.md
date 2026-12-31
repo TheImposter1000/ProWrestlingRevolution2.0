@@ -637,3 +637,7 @@ December 13, 2026: 020A revises 015 Commentary Experience thresholds and effects
 ## Database reconciliation register
 
 The separate [permanent database change register](../Database/PENDING-DATABASE-CHANGES.md) consolidates the Default, Save and System storage requirements for all gameplay systems. Use PWR-DB identifiers for schema work and keep this register for gameplay/integration decisions. Review and maintain both together. This cross-reference does not resolve any existing decision or increase its count.
+
+## Contracts gameplay runtime
+
+See [Contracts implementation](Contracts/IMPLEMENTATION.md). Pending authoritative PM/AM adapter and Decisions/Mail, completed-show ledger and payroll, remaining finance and departure consequences, all ten source-backed interest inputs, AI and competing offers, intended-role fulfillment/grievances, assignment and relationship policy integration, and provisional numerical balancing. No simulated balance claims.

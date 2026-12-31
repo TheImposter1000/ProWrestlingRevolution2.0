@@ -825,10 +825,10 @@
 
                     <StackPanel Grid.Column="6" VerticalAlignment="Center">
                         <Button Content="NEGOTIATE" Height="32" Margin="0,0,0,6"
-                                Command="{Binding ActionNoticeCommand}" CommandParameter="Negotiate Contract"
+                                Command="{Binding NegotiateContractCommand}"
                                 Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"/>
                         <Button Content="RELEASE" Height="32"
-                                Command="{Binding ActionNoticeCommand}" CommandParameter="Release Worker"
+                                Command="{Binding ReleaseContractCommand}"
                                 Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
                                 Foreground="#F87171"/>
                     </StackPanel>
@@ -836,19 +836,11 @@
 
                 <Border Grid.Row="2" Style="{StaticResource DetailCardBorder}" Padding="16">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding SelectedContractDetailsDisplay}">
+                        <ItemsControl ItemsSource="{Binding SelectedContractKeyPoints}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,0,0,6">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="260"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding Label, Mode=OneWay}"
-                                                   Foreground="#8A92A0" FontSize="12.5" FontWeight="SemiBold"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding Value, Mode=OneWay}"
-                                                   Foreground="#E6EAF0" FontSize="12.5" TextWrapping="Wrap"/>
-                                    </Grid>
+                                    <TextBlock Text="{Binding}" Foreground="#E6EAF0" FontSize="13.5"
+                                               TextWrapping="Wrap" Margin="0,0,0,12"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

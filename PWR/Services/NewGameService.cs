@@ -218,6 +218,7 @@ public static class NewGameService
         int month = Convert.ToInt32(details.Values["GameStartMonth"], CultureInfo.InvariantCulture);
         int year = Convert.ToInt32(details.Values["GameStartYear"], CultureInfo.InvariantCulture);
         var date = new DateTime(year, month, 1);
+        var hasContracts = TableExists(conn,"tblContract");
         using var tx = conn.BeginTransaction();
         try
         {
@@ -274,6 +275,9 @@ public static class NewGameService
                 if (cmd.ExecuteNonQuery() != 1)
                     throw new InvalidOperationException($"Expected one game area row for {name} (UID {id}).");
             }
+            if (hasContracts)
+                ContractSaveService.InitializeStartingContracts(conn,tx,DateOnly.FromDateTime(date));
+
             tx.Commit();
         }
         catch

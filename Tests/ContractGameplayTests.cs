@@ -1,0 +1,171 @@
+using System.Data;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PWR.Gameplay.Contracts;
+using PWR.Services;
+using PWR.ViewModels;
+
+namespace PWR.Tests;
+
+[TestClass]
+public class ContractGameplayTests
+{
+    private static ContractTerms Terms(ContractPay pay=ContractPay.Monthly,decimal wage=1000m) =>
+        new(ContractKind.Written,pay,wage,6,true,null,0m,ContractBonus.None,0m,0,0,0,ContractShows.All,
+            false,false,false,false,false);
+    private static ActiveContract Contract(ContractTerms? terms=null,int uid=1,int company=2) =>
+        new(uid,5,company,new DateOnly(2010,1,1),terms??Terms());
+
+    [TestMethod]
+    public void ExactMarketAnchorsAndLocalAverage()
+    {
+        decimal[] ppa=[100,200,350,600,1000,2000,4000,8000,16000,35000];
+        decimal[] monthly=[600,1200,2100,4200,8000,18000,40000,88000,192000,490000];
+        for (int i=0;i<10;i++)
+        {
+            Assert.AreEqual(ppa[i],ContractRules.MarketValue([(i+1)*10m],ContractPay.PerAppearance));
+            Assert.AreEqual(monthly[i],ContractRules.MarketValue([(i+1)*10m],ContractPay.Monthly));
+        }
+        Assert.AreEqual(275m,ContractRules.MarketValue([10m,40m],ContractPay.PerAppearance));
+        Assert.AreEqual(600m,ContractRules.MarketValue([0m],ContractPay.Monthly));
+        Assert.AreEqual("United States",ContractSaveService.HomeArea(16));
+        Assert.AreEqual("Japan",ContractSaveService.HomeArea(51));
+        Assert.ThrowsExactly<ArgumentException>(()=>ContractRules.MarketValue([],ContractPay.Monthly));
+    }
+
+    [TestMethod]
+    public void CalendarExpiryAndRenegotiationBoundary()
+    {
+        var c=Contract();
+        Assert.AreEqual(new DateOnly(2010,7,1),c.Expires);
+        Assert.IsTrue(c.IsActive(new(2010,6,30)));
+        Assert.IsFalse(c.IsActive(new(2010,7,1)));
+        Assert.IsFalse(ContractRules.CanRenew(c,new(2010,5,31)));
+        Assert.IsTrue(ContractRules.CanRenew(c,new(2010,6,1)));
+        Assert.IsTrue(ContractRules.ExpiryAlert(c,new(2010,6,1)));
+        Assert.IsFalse(ContractRules.ExpiryAlert(c,new(2010,6,2)));
+        var h=Contract(Terms() with { Kind=ContractKind.Handshake,Months=-1 });
+        Assert.IsNull(h.Expires);
+        Assert.IsTrue(ContractRules.CanRenew(h,new(2011,1,1)));
+        Assert.IsFalse(ContractRules.CanRenew(h with {Developmental=true},new(2011,1,1)));
+    }
+
+    [TestMethod]
+    public void ProrationAndIronCladExcludeFutureExtras()
+    {
+        var c=Contract(Terms() with { IronClad=true, Bonus=ContractBonus.PerShow,BonusAmount=999m,MerchandiseCut=100 });
+        Assert.AreEqual(1516.13m,ContractRules.TerminationFee(c,new(2010,5,16)));
+        // May includes 16 of 31 days rather than precisely half a calendar month.
+        Assert.AreEqual(0m,ContractRules.TerminationFee(c,new(2010,5,16),scandal:true));
+        var a=Contract(Terms(ContractPay.PerAppearance,500m) with { IronClad=true,Downside=2000m });
+        Assert.AreEqual(2000m,ContractRules.TerminationFee(a,new(2010,6,1)));
+    }
+
+    [TestMethod]
+    public void MonthlyAndDownsideSettlement()
+    {
+        var month=new DateOnly(2010,1,1);
+        var c=Contract(Terms(ContractPay.PerAppearance,500m) with {Downside=2000m});
+        Assert.AreEqual(2000m,ContractRules.MonthlySettlement(c,month,month.AddMonths(1),0m,[]));
+        Assert.AreEqual(0m,ContractRules.MonthlySettlement(c,month,month.AddMonths(1),2500m,[]));
+        Assert.AreEqual(500m,ContractRules.MonthlySettlement(c,month,month.AddMonths(1),1500m,[]));
+        var monthly=Contract(Terms(wage:3100m));
+        Assert.AreEqual(2900m,ContractRules.MonthlySettlement(monthly,month,month.AddMonths(1),0m,[month,month.AddDays(1)]));
+        Assert.AreEqual(1600m,ContractRules.MonthlySettlement(monthly with {Begins=month.AddDays(15)},month,month.AddMonths(1),0m,[]));
+    }
+
+    [TestMethod]
+    public void CompletedShowDeduplicatesSegmentsAndConsumesOneAppearance()
+    {
+        var c=Contract(Terms(ContractPay.PerAppearance,500m) with {Appearances=1,Bonus=ContractBonus.PerEvent,BonusAmount=200m});
+        var payment=ContractRules.CompletedShow([c,c,c],new(2010,2,1),ContractShowKind.Event).Single();
+        Assert.AreEqual(500m,payment.Wage);
+        Assert.AreEqual(200m,payment.Bonus);
+        Assert.AreEqual(0,payment.Contract.Terms.Appearances);
+        Assert.IsTrue(payment.Expires);
+        Assert.IsFalse(payment.Contract.IsActive(new(2010,2,1)));
+    }
+
+    [TestMethod]
+    public void CatalogueRestrictionsAndLegacyCodes()
+    {
+        foreach(var show in Enum.GetValues<ContractShows>())
+            Assert.AreEqual(show,ContractRules.FromLegacyShows(ContractRules.ToLegacyShows(show)));
+        Assert.ThrowsExactly<InvalidOperationException>(()=>ContractRules.FromLegacyShows(4));
+        foreach(var role in Enum.GetValues<ContractRole>())
+        {
+            Assert.IsTrue(ContractRules.AllowsRole(0,role,true));
+            Assert.IsFalse(ContractRules.AllowsRole(0,role,false));
+            for(int code=1;code<=7;code++) Assert.AreEqual(code==(int)role,ContractRules.AllowsRole(code,role,true));
+            Assert.AreEqual(role!=ContractRole.Wrestler,ContractRules.AllowsRole(8,role,true));
+        }
+        Assert.IsFalse(ContractRules.AllowsShow(ContractShows.NoHouseShows,ContractShowKind.House));
+        Assert.IsFalse(ContractRules.AllowsShow(ContractShows.EventsAndATelevision,ContractShowKind.OtherTelevision));
+        Assert.IsTrue(ContractRules.AllowsShow(ContractShows.EventsAndATelevision,ContractShowKind.ATelevision));
+        Assert.IsFalse(ContractRules.AllowsShow(ContractShows.EventsOnly,ContractShowKind.ATelevision));
+    }
+    [TestMethod]
+    public void ExclusivityAndWageMatchingAreIndependent()
+    {
+        var c=Contract();
+        Assert.IsFalse(ContractRules.CanApproachRival(c,new(2010,5,31)));
+        Assert.IsTrue(ContractRules.CanApproachRival(c,new(2010,6,1)));
+        Assert.IsFalse(ContractRules.CanSign(Terms(),3,new(2010,6,1),[c]));
+        Assert.IsTrue(ContractRules.CanSign(Terms(),3,new(2010,7,1),[c]));
+        Assert.IsTrue(ContractRules.CanSign(Terms(),3,new(2010,6,1),[c],true));
+        var matching=Contract(Terms(wage:500m) with {WageMatching=true},2);
+        var unrelated=Contract(Terms(ContractPay.PerAppearance,10000m),3);
+        var wages=ContractRules.WageMatching([c,matching,unrelated],new(2010,2,1));
+        Assert.AreEqual(1000m,wages[2]); Assert.AreEqual(1,wages.Count);
+    }
+
+    [TestMethod]
+    public void InterestLabelsAndProvisionalOfferRules()
+    {
+        Assert.AreEqual("Is completely uninterested",ContractNegotiationRules.Classification(10));
+        Assert.AreEqual("Is very uninterested",ContractNegotiationRules.Classification(11));
+        Assert.AreEqual("Is reluctant",ContractNegotiationRules.Classification(40));
+        Assert.AreEqual("Is open to negotiations",ContractNegotiationRules.Classification(41));
+        Assert.AreEqual("Is interested",ContractNegotiationRules.Classification(61));
+        Assert.AreEqual("Is very interested",ContractNegotiationRules.Classification(76));
+        Assert.AreEqual("Is extremely interested",ContractNegotiationRules.Classification(91));
+        Assert.AreEqual(50m,ContractNegotiationRules.Interest(new()));
+        Assert.AreEqual(62.5m,ContractNegotiationRules.Interest(new(WorkerRelationshipPercent:25)));
+        var rich=Terms(wage:2000m);
+        Assert.AreEqual(OfferResponse.Accepted,ContractNegotiationRules.Evaluate(rich,1000m,new(),0,true,false).Response);
+        Assert.AreEqual(OfferResponse.Counteroffer,ContractNegotiationRules.Evaluate(rich,1000m,new(),0,true,false,90m).Response);
+        Assert.AreEqual(OfferResponse.Rejected,ContractNegotiationRules.Evaluate(rich,1000m,new(),0,false,false).Response);
+        Assert.AreEqual(OfferResponse.Accepted,ContractNegotiationRules.Evaluate(rich,1000m,new(WorkerAttributes:20),0,true,true).Response);
+        var withdrawal=new DateOnly(2010,1,1);
+        Assert.IsFalse(ContractNegotiationRules.MayApproach(withdrawal.AddDays(29),withdrawal));
+        Assert.IsTrue(ContractNegotiationRules.MayApproach(withdrawal.AddDays(30),withdrawal));
+    }
+
+    [TestMethod]
+    public void TravelAndMerchandiseAmounts()
+    {
+        var terms=Terms() with {TravelCover=true,MerchandiseCut=25};
+        decimal[] costs=[0,25,75,150,250,350];
+        foreach(var travel in Enum.GetValues<ContractTravel>())
+            Assert.AreEqual(costs[(int)travel],ContractRules.TravelExpense(terms,travel));
+        Assert.AreEqual(0m,ContractRules.TravelExpense(terms with {Touring=true},ContractTravel.International));
+        Assert.AreEqual(250m,ContractRules.MerchRoyalty(terms,1000m,5m));
+    }
+
+    [TestMethod]
+    public void RosterProjectionUsesNumericWageAndActualExpiry()
+    {
+        var table=new DataTable();
+        foreach(var name in new[]{"UID","Employee","Employer","ContractType","Pay","ExpiresIn","ShowsControl"})
+            table.Columns.Add(name,typeof(int));
+        table.Columns.Add("ContractBegins",typeof(DateTime)); table.Columns.Add("Wage",typeof(decimal));
+        table.Columns.Add("Exclusive",typeof(bool));
+        var row=table.Rows.Add(1,2,3,1,2,6,0,new DateTime(2010,1,1),1200m,true);
+        var result=ContractSaveService.Display(row,new(2010,1,1),"DNA");
+        Assert.AreEqual("Exclusive Written",result.Type);
+        Assert.AreEqual("$1,200 / month",result.Pay);
+        Assert.AreEqual("01 Jul 2010",result.Expires);
+        Assert.IsFalse(result.KeyPoints.Any(x=>x.Contains("Employer")));
+        row["ExpiresIn"]=0;
+        Assert.IsNotNull(ContractSaveService.Display(row,new(2010,1,1),"DNA").Error);
+    }
+}

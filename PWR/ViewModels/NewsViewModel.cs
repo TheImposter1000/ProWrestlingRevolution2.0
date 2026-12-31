@@ -220,7 +220,8 @@ public class GameShellViewModel : ViewModelBase
                     ActiveOverlay = new CompanyProductViewModel(SavedDatabasePath!, companyUid, Close);
                 break;
             case "Roster":
-                ActiveOverlay = new OfficeRosterViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, News.Headlines);
+            case "Contracts":
+                ActiveOverlay = new OfficeRosterViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, News.Headlines, label == "Contracts");
                 break;
             case "Stables":
                 {
