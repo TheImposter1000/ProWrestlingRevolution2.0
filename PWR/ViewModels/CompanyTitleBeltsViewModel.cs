@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -165,8 +165,11 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
     public ICommand OpenLineageCommand { get; }
     public ICommand SuggestNameCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public CompanyTitleBeltsViewModel(string databasePath, object companyUid, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = databasePath;
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
@@ -422,12 +425,11 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
     }
 
     private void RefreshPicture() =>
-        BeltPicture = CompanyEditableField.TryLoadPicture(Picture?.Text, "Belts", "Titles", "Logos");
+        BeltPicture = CompanyEditableField.TryLoadPicture(_pictures, Picture?.Text, "Belts", "Titles", "Logos");
 
     private void BrowsePicture()
     {
-        var initialDir = Path.Combine(GamePaths.Pictures, "Belts");
-        if (!Directory.Exists(initialDir)) initialDir = GamePaths.Pictures;
+        var initialDir = _pictures.BrowseDirectory("Belts");
 
         var dialog = new OpenFileDialog
         {
@@ -435,8 +437,8 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
             Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif|All Files (*.*)|*.*",
             InitialDirectory = Directory.Exists(initialDir) ? initialDir : ""
         };
-        if (dialog.ShowDialog() == true)
-            Picture.Text = Path.GetFileName(dialog.FileName);
+        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Belts", out var name))
+            Picture.Text = name;
     }
 
     private void Save()

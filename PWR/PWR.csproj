@@ -15,26 +15,26 @@
   <ItemGroup>
     <!-- Embed the exact supplied FieldPack sprites so Worker Editor controls never
          silently fall back to WPF-drawn borders when runtime Skins are missing. -->
-    <Resource Include="../Skins/Buttons/PWR_TextField_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Buttons/PWR_Dropdown_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Buttons/PWR_NumberField_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Buttons/PWR_Multiline_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Buttons/PWR_Checkbox_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Buttons/PWR_Radio_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Buttons/PWR_TextField_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Buttons/PWR_Dropdown_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Buttons/PWR_NumberField_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Buttons/PWR_Multiline_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Buttons/PWR_Checkbox_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Buttons/PWR_Radio_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
     <!-- The designer can load the supplied worker artwork even when its host
          has a different working directory from the installed game. -->
-    <Resource Include="../Skins/Backgrounds/Worker_Editor.png;../Skins/Backgrounds/Skill_Editor.png;../Skins/Backgrounds/Popularity_Editor.png;../Skins/Backgrounds/BusinessSkills_Editor.png;../Skins/Backgrounds/History_Editor.png;../Skins/Backgrounds/AlterEgo_Editor.png;../Skins/Backgrounds/Attributes_Editor.png;../Skins/Backgrounds/Selection Screen.png;../Skins/Backgrounds/Generic_Screen #4.png;../Skins/Backgrounds/Avatar_Selection_Blank.png;../Skins/Backgrounds/New_Game_Avatar_Selection_Status.png;../Skins/Backgrounds/New_Game_Company.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Backgrounds/Website_Magazine.png" Link="Skins/Backgrounds/Website_Magazine.png" Condition="Exists('../Skins/Backgrounds/Website_Magazine.png')" />
-    <Resource Include="../Skins/Backgrounds/Website_Modern.png" Link="Skins/Backgrounds/Website_Modern.png" Condition="Exists('../Skins/Backgrounds/Website_Modern.png')" />
-    <Resource Include="../Skins/Backgrounds/Website_News.png;../Skins/Backgrounds/Website_Diary.png;../Skins/Backgrounds/Website_Awards.png;../Skins/Backgrounds/Website_OnThisDay.png;../Skins/Backgrounds/Website_Power_500.png;../Skins/Backgrounds/Website_HOF_Singles.png;../Skins/Backgrounds/Website_HOF_Tag.png;../Skins/Backgrounds/HOI_Singles.png;../Skins/Backgrounds/HOI_Tag.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
-	  <Resource Include="../Skins/Backgrounds/Website_Most_Popular.png;../Skins/Backgrounds/Website_Ranking.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
-	<Resource Include="../Skins/Backgrounds/Office_Main.png;../Skins/Backgrounds/Office_Main_PM.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Backgrounds/Companies.png" Link="Skins/Backgrounds/Companies.png" Condition="Exists('../Skins/Backgrounds/Companies.png')" />
-    <Resource Include="../Skins/TopBars/Main_Game_On.png" Link="Skins/TopBars/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/SideBars/AM_Mode.png;../Skins/SideBars/PM_Mode.png" Link="Skins/SideBars/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/LowerBars/Information.png" Link="Skins/LowerBars/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Graphics/Placeholder.png;../Skins/Graphics/Flag_*.png;../Skins/Graphics/PWR_Health_*.png" Link="Skins/Graphics/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Buttons/PWR_Button_Medium_*.png;../Skins/Buttons/PWR_*Glyph.png;../Skins/Buttons/PWR_Slider_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Backgrounds/Worker_Editor.png;../Skins/Default/Backgrounds/Skill_Editor.png;../Skins/Default/Backgrounds/Popularity_Editor.png;../Skins/Default/Backgrounds/BusinessSkills_Editor.png;../Skins/Default/Backgrounds/History_Editor.png;../Skins/Default/Backgrounds/AlterEgo_Editor.png;../Skins/Default/Backgrounds/Attributes_Editor.png;../Skins/Default/Backgrounds/Selection Screen.png;../Skins/Default/Backgrounds/Generic_Screen #4.png;../Skins/Default/Backgrounds/Avatar_Selection_Blank.png;../Skins/Default/Backgrounds/New_Game_Avatar_Selection_Status.png;../Skins/Default/Backgrounds/New_Game_Company.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Backgrounds/Website_Magazine.png" Link="Skins/Backgrounds/Website_Magazine.png" Condition="Exists('../Skins/Default/Backgrounds/Website_Magazine.png')" />
+    <Resource Include="../Skins/Default/Backgrounds/Website_Modern.png" Link="Skins/Backgrounds/Website_Modern.png" Condition="Exists('../Skins/Default/Backgrounds/Website_Modern.png')" />
+    <Resource Include="../Skins/Default/Backgrounds/Website_News.png;../Skins/Default/Backgrounds/Website_Diary.png;../Skins/Default/Backgrounds/Website_Awards.png;../Skins/Default/Backgrounds/Website_OnThisDay.png;../Skins/Default/Backgrounds/Website_Power_500.png;../Skins/Default/Backgrounds/Website_HOF_Singles.png;../Skins/Default/Backgrounds/Website_HOF_Tag.png;../Skins/Default/Backgrounds/HOI_Singles.png;../Skins/Default/Backgrounds/HOI_Tag.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+	  <Resource Include="../Skins/Default/Backgrounds/Website_Most_Popular.png;../Skins/Default/Backgrounds/Website_Ranking.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+	<Resource Include="../Skins/Default/Backgrounds/Office_Main.png;../Skins/Default/Backgrounds/Office_Main_PM.png" Link="Skins/Backgrounds/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Backgrounds/Companies.png" Link="Skins/Backgrounds/Companies.png" Condition="Exists('../Skins/Default/Backgrounds/Companies.png')" />
+    <Resource Include="../Skins/Default/TopBars/Main_Game_On.png" Link="Skins/TopBars/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/SideBars/AM_Mode.png;../Skins/Default/SideBars/PM_Mode.png" Link="Skins/SideBars/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/LowerBars/Information.png" Link="Skins/LowerBars/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Graphics/Placeholder.png;../Skins/Default/Graphics/Flag_*.png;../Skins/Default/Graphics/PWR_Health_*.png" Link="Skins/Graphics/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Buttons/PWR_Button_Medium_*.png;../Skins/Default/Buttons/PWR_*Glyph.png;../Skins/Default/Buttons/PWR_Slider_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
     <Resource Include="../System/Fonts/Brunson.ttf" Link="Fonts/Brunson.ttf" />
     <Resource Include="../System/Fonts/Archivo-Regular.otf" Link="Fonts/Archivo-Regular.otf" />
     <Resource Include="../System/Fonts/Archivo-Medium.otf" Link="Fonts/Archivo-Medium.otf" />
@@ -46,16 +46,20 @@
     <GameDataRoot>$(MSBuildProjectDirectory)/..</GameDataRoot>
   </PropertyGroup>
   <ItemGroup>
-    <GameDirectory Include="Database;Pictures;Pictures/Banners;Pictures/Belts;Pictures/Broadcasters;Pictures/Defaults;Pictures/Events;Pictures/Logo_Backdrops;Pictures/Logos;Pictures/People;Pictures/Random;Pictures/Stable_Backdrops;Pictures/Stables;Pictures/TV;Skins;Skins/Backgrounds;Skins/Buttons;Skins/Graphics;Skins/LowerBars;Skins/SideBars;Skins/TopBars;System;System/Fonts" />
-    <Content Include="$(GameDataRoot)/Database/**/*" Exclude="$(GameDataRoot)/Database/**/.gitkeep;$(GameDataRoot)/Database/Save Game/**/*;$(GameDataRoot)/Database/**/SaveGames/**/*;$(GameDataRoot)/Database/**/.pwr-create-*/**/*;$(GameDataRoot)/Database/**/*.ldb;$(GameDataRoot)/Database/**/*.laccdb" Link="Database/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="$(GameDataRoot)/Pictures/**/*" Exclude="$(GameDataRoot)/Pictures/**/.gitkeep" Link="Pictures/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="$(GameDataRoot)/Skins/**/*" Exclude="$(GameDataRoot)/Skins/**/.gitkeep" Link="Skins/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="$(GameDataRoot)/System/**/*" Exclude="$(GameDataRoot)/System/**/.gitkeep" Link="System/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <GameDirectory Include="Database;Pictures;Pictures/Default;Pictures/Default/Banners;Pictures/Default/Belts;Pictures/Default/Brand_Backdrops;Pictures/Default/Broadcasters;Pictures/Default/Defaults;Pictures/Default/Events;Pictures/Default/Logo_Backdrops;Pictures/Default/Logos;Pictures/Default/People;Pictures/Default/Random;Pictures/Default/Stable_Backdrops;Pictures/Default/Stables;Pictures/Default/TV;Skins;Skins/Default;Skins/Default/Backgrounds;Skins/Default/Buttons;Skins/Default/Graphics;Skins/Default/LowerBars;Skins/Default/SideBars;Skins/Default/TopBars;System;System/Fonts" />
+    <Content Include="$(GameDataRoot)/Database/**/*" Exclude="$(GameDataRoot)/Database/**/.gitkeep;$(GameDataRoot)/Database/Save Game/**/*;$(GameDataRoot)/Database/**/SaveGames/**/*;$(GameDataRoot)/Database/**/.pwr-create-*/**/*;$(GameDataRoot)/Database/**/*.ldb;$(GameDataRoot)/Database/**/*.laccdb;$(GameDataRoot)/Database/**/.active-database.txt" Link="Database/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(GameDataRoot)/Pictures/**/*" Exclude="$(GameDataRoot)/Pictures/**/.gitkeep;$(GameDataRoot)/Pictures/Banners/**/*;$(GameDataRoot)/Pictures/Belts/**/*;$(GameDataRoot)/Pictures/Brand_Backdrops/**/*;$(GameDataRoot)/Pictures/Broadcasters/**/*;$(GameDataRoot)/Pictures/Defaults/**/*;$(GameDataRoot)/Pictures/Events/**/*;$(GameDataRoot)/Pictures/Logo_Backdrops/**/*;$(GameDataRoot)/Pictures/Logos/**/*;$(GameDataRoot)/Pictures/People/**/*;$(GameDataRoot)/Pictures/Random/**/*;$(GameDataRoot)/Pictures/Stable_Backdrops/**/*;$(GameDataRoot)/Pictures/Stables/**/*;$(GameDataRoot)/Pictures/TV/**/*;$(GameDataRoot)/Pictures/Brands/**/*;$(GameDataRoot)/Pictures/Workers/**/*;$(GameDataRoot)/Pictures/Titles/**/*" Link="Pictures/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(GameDataRoot)/Skins/**/*" Exclude="$(GameDataRoot)/Skins/**/.gitkeep;$(GameDataRoot)/Skins/**/.active-skin.txt;$(GameDataRoot)/Skins/*.zip;$(GameDataRoot)/Skins/Backgrounds/**/*;$(GameDataRoot)/Skins/Buttons/**/*;$(GameDataRoot)/Skins/Graphics/**/*;$(GameDataRoot)/Skins/LowerBars/**/*;$(GameDataRoot)/Skins/SideBars/**/*;$(GameDataRoot)/Skins/TopBars/**/*;$(GameDataRoot)/Skins/Popups/**/*;$(GameDataRoot)/Skins/Flags/**/*" Link="Skins/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(GameDataRoot)/System/**/*" Exclude="$(GameDataRoot)/System/**/.gitkeep;$(GameDataRoot)/System/PWRSettings.mdb" Link="System/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="CreateGameOutputDirectories" AfterTargets="Build">
     <MakeDir Directories="@(GameDirectory->'$(TargetDir)%(Identity)')" />
+    <Copy SourceFiles="$(GameDataRoot)/System/PWRSettings.mdb" DestinationFiles="$(TargetDir)System/PWRSettings.mdb"
+          Condition="Exists('$(GameDataRoot)/System/PWRSettings.mdb') And !Exists('$(TargetDir)System/PWRSettings.mdb')" />
   </Target>
   <Target Name="CreateGamePublishDirectories" AfterTargets="Publish">
     <MakeDir Directories="@(GameDirectory->'$(PublishDir)%(Identity)')" />
+    <Copy SourceFiles="$(GameDataRoot)/System/PWRSettings.mdb" DestinationFiles="$(PublishDir)System/PWRSettings.mdb"
+          Condition="Exists('$(GameDataRoot)/System/PWRSettings.mdb') And !Exists('$(PublishDir)System/PWRSettings.mdb')" />
   </Target>
 </Project>

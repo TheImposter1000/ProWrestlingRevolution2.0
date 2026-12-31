@@ -210,7 +210,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
         try
         {
-            var folder = Path.Combine(GamePaths.Pictures, "People");
+            var folder = _pictures.DirectoryFor("People");
             Directory.CreateDirectory(folder);
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
@@ -249,7 +249,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             return;
         var name = Path.GetFileName(_alterEgoPictureField.Text);
         if (string.IsNullOrWhiteSpace(name)) return;
-        var path = Path.Combine(GamePaths.Pictures, "People", name);
+        var path = _pictures.Resolve(name, "People");
         if (!File.Exists(path)) return;
         try
         {
@@ -474,7 +474,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             if (!general.Values.TryGetValue("Picture", out var rawPicture)) return;
             var filename = Convert.ToString(rawPicture, CultureInfo.CurrentCulture);
             if (string.IsNullOrWhiteSpace(filename)) return;
-            var path = Path.Combine(GamePaths.Pictures, "People", Path.GetFileName(filename));
+            var path = _pictures.Resolve(filename, "People");
             if (!File.Exists(path)) return;
             using var stream = File.OpenRead(path);
             var portrait = BitmapFrame.Create(stream,
@@ -615,7 +615,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
         if (!_schema.EmployerLogos.TryGetValue(code.Value, out var storedFile)
             || string.IsNullOrWhiteSpace(storedFile)) return;
         var safeFile = Path.GetFileName(storedFile);
-        var path = Path.Combine(GamePaths.Pictures, "Logos", safeFile);
+        var path = _pictures.Resolve(safeFile, "Logos");
         if (!File.Exists(path)) return;
         try
         {
@@ -797,10 +797,13 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     public IReadOnlyList<WorkerEditorNavigationItem> Navigation { get; }
     public Action<string>? NavigateSection { get; set; }
 
+    private readonly PicturePack _pictures;
+
     public WorkerSectionViewModel(
         string databasePath, object workerUid, string sectionKey, Action back,
         bool companyMode = false)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = databasePath;
         _database = new WorkerSectionDatabaseService(databasePath);
         _workerUid = workerUid ?? throw new ArgumentNullException(nameof(workerUid));

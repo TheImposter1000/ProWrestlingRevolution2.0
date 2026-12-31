@@ -1,4 +1,4 @@
-﻿using PWR.Database;
+using PWR.Database;
 using PWR.Services;
 using PWR.Views;
 using System;
@@ -138,7 +138,6 @@ public sealed class DatabaseSelectorViewModel : ViewModelBase
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     };
 
-    private static readonly string ActiveMarkerPath = Path.Combine(GamePaths.Database, ".active-database.txt");
 
     private readonly EditorDatabaseService _databaseService;
     private readonly Func<EditorDatabase?> _createDatabase;
@@ -213,38 +212,23 @@ public sealed class DatabaseSelectorViewModel : ViewModelBase
 
     public static string LoadSavedActiveDatabasePath()
     {
-        try
-        {
-            if (File.Exists(ActiveMarkerPath))
-            {
-                var saved = File.ReadAllText(ActiveMarkerPath).Trim();
-                if (!string.IsNullOrWhiteSpace(saved) && Directory.Exists(saved))
-                    return saved;
-            }
-        }
-        catch { }
-        return "";
+        var installed = new EditorDatabaseService().ListDatabases();
+        var name = GameSelectionSettings.ResolveDatabase(candidate => installed.Any(db =>
+            string.Equals(db.Name, candidate, StringComparison.OrdinalIgnoreCase)));
+        return installed.FirstOrDefault(db => string.Equals(db.Name, name, StringComparison.OrdinalIgnoreCase))?.FolderPath ?? "";
     }
 
     public static void SaveActiveDatabasePath(string folderPath)
     {
-        try
-        {
-            Directory.CreateDirectory(GamePaths.Database);
-            File.WriteAllText(ActiveMarkerPath, folderPath ?? "");
-        }
-        catch { }
+        var name = string.IsNullOrWhiteSpace(folderPath) ? "" : Path.GetFileName(Path.TrimEndingDirectorySeparator(folderPath));
+        GameSelectionSettings.SelectDatabase(name);
     }
 
     public void Refresh(string? preferredFolderPath = null)
     {
         preferredFolderPath ??= _selectedDatabase?.Database.FolderPath;
-        if (string.IsNullOrWhiteSpace(_activeFolderPath))
-            _activeFolderPath = LoadSavedActiveDatabasePath();
-
+        _activeFolderPath = LoadSavedActiveDatabasePath();
         var installed = _databaseService.ListDatabases();
-        if (string.IsNullOrWhiteSpace(_activeFolderPath) && installed.Count > 0)
-            _activeFolderPath = installed[0].FolderPath;
 
         var list = new List<DatabaseCardItem>(installed.Count);
         foreach (var db in installed)
@@ -323,15 +307,15 @@ public sealed class DatabaseSelectorViewModel : ViewModelBase
 
         try
         {
+            if (string.Equals(_activeFolderPath, target.FolderPath, StringComparison.OrdinalIgnoreCase))
+            {
+                SaveActiveDatabasePath("");
+                _activeFolderPath = "";
+            }
+
             OleDbConnection.ReleaseObjectPool();
             if (Directory.Exists(target.FolderPath))
                 Directory.Delete(target.FolderPath, recursive: true);
-
-            if (string.Equals(_activeFolderPath, target.FolderPath, StringComparison.OrdinalIgnoreCase))
-            {
-                _activeFolderPath = "";
-                SaveActiveDatabasePath("");
-            }
 
             Refresh();
         }
@@ -346,8 +330,14 @@ public sealed class DatabaseSelectorViewModel : ViewModelBase
     {
         if (_selectedDatabase is null) return;
 
+        try { SaveActiveDatabasePath(_selectedDatabase.Database.FolderPath); }
+        catch (Exception ex)
+        {
+            _log.Write("Unable to save active database", ex);
+            PwrMessageBox.ShowError("Unable to save active database in PWRSettings.mdb.\n\n" + ex.Message, "Database Selector");
+            return;
+        }
         _activeFolderPath = _selectedDatabase.Database.FolderPath;
-        SaveActiveDatabasePath(_activeFolderPath);
 
         foreach (var item in _allDatabases)
             item.IsActive = string.Equals(item.Database.FolderPath, _activeFolderPath, StringComparison.OrdinalIgnoreCase);
@@ -388,6 +378,8 @@ public sealed class DatabaseSelectorViewModel : ViewModelBase
             using var conn = new OleDbConnection(builder.ConnectionString);
             conn.Open();
 
+            pictureFolder = PicturePack.ReadConfiguredName(conn);
+
             // Read tblInfo metadata
             try
             {
@@ -427,7 +419,6 @@ public sealed class DatabaseSelectorViewModel : ViewModelBase
                     title = ReadStr("DatabaseTitle", db.Name);
                     author = ReadStr("Author", "Unknown");
                     version = ReadStr("Version", "1.0.0");
-                    pictureFolder = ReadStr("PictureFolder", "Default");
                     description = ReadStr("Description", "No description provided for this database.");
                     startMonth = Math.Clamp(ReadInt("GameStartMonth", 1), 1, 12);
                     startYear = ReadInt("GameStartYear", 2026);

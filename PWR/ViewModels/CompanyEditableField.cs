@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -174,27 +174,9 @@ public sealed class CompanyEditableField : ViewModelBase
         return DateTime.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), out var parsed) ? parsed : null;
     }
 
-    public static BitmapSource? TryLoadPicture(string? filename, params string[] subfolders)
-    {
-        if (string.IsNullOrWhiteSpace(filename)) return null;
-        var name = Path.GetFileName(filename.Trim());
-        if (string.IsNullOrWhiteSpace(name)) return null;
+    public static BitmapSource? TryLoadPicture(PicturePack pictures, string? filename, params string[] subfolders) =>
+        pictures.Load(filename, subfolders);
 
-        foreach (var sub in subfolders)
-        {
-            var path = Path.Combine(GamePaths.Pictures, sub, name);
-            if (!File.Exists(path)) continue;
-            try
-            {
-                using var stream = File.OpenRead(path);
-                var bmp = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                bmp.Freeze();
-                return bmp;
-            }
-            catch (Exception) { }
-        }
-        return null;
-    }
 }
 
 public sealed record CompanyRecordPanel(string Title, IReadOnlyList<CompanyEditableField> Fields);

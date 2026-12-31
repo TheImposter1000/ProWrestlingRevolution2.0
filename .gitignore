@@ -17,3 +17,7 @@ TestResults/
 # Per-database runtime saves and interrupted creation staging folders.
 /Database/**/SaveGames/
 /Database/.pwr-create-*/
+
+# Obsolete selection markers; active selections are in System/PWRSettings.mdb.
+.active-database.txt
+.active-skin.txt

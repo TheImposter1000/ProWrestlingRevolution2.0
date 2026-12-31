@@ -44,12 +44,12 @@ The editor uses the supplied 1672 × 941 full screen background and a shared 162
 
 | Runtime path | Native dimensions |
 | --- | --- |
-| Skins/Backgrounds/Database_Background.png | 1672 × 941 |
-| Skins/SideBars/Navigation.png | 80 × 844 |
-| Skins/SideBars/NavigationBack.png | 80 × 844 |
-| Skins/TopBars/Navigation.png | 1540 × 64 |
-| Skins/LowerBars/Navigation.png | 1540 × 80 |
-| Skins/Backgrounds/Database_Editor.png | 1540 × 700 |
+| Skins/Default/Backgrounds/Database_Background.png | 1672 × 941 |
+| Skins/Default/SideBars/Navigation.png | 80 × 844 |
+| Skins/Default/SideBars/NavigationBack.png | 80 × 844 |
+| Skins/Default/TopBars/Navigation.png | 1540 × 64 |
+| Skins/Default/LowerBars/Navigation.png | 1540 × 80 |
+| Skins/Default/Backgrounds/Database_Editor.png | 1540 × 700 |
 
 NavigationFrame supplies a reusable workspace, contextual lower bar, title, help text and optional Back button. Icon hit targets assume the original skin icon coordinates; replacement skins must preserve them. The editor selects the back-enabled sidebar and the existing application commands drive navigation. The other sidebar variant is available for future pages.
 

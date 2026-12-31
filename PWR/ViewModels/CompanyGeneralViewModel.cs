@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
@@ -157,8 +157,12 @@ public sealed class CompanyGeneralViewModel : ViewModelBase
 
     public WorkerGeneralField BannerField => _companyFields["Banner"];
 
+    private readonly PicturePack _pictures;
+    public PicturePack Pictures => _pictures;
+
     public CompanyGeneralViewModel(string databasePath, object? companyUid, Action back, Action saved)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _back = back;
         _saved = saved;
         BackCommand = new RelayCommand(() => _back());
@@ -271,23 +275,7 @@ public sealed class CompanyGeneralViewModel : ViewModelBase
         }
     }
 
-    private static BitmapSource? LoadPicture(string subfolder, string? fileName)
-    {
-        if (string.IsNullOrWhiteSpace(fileName)) return null;
-        var path = Path.Combine(GamePaths.Pictures, subfolder, Path.GetFileName(fileName));
-        if (!File.Exists(path)) return null;
-        try
-        {
-            using var stream = File.OpenRead(path);
-            var bitmap = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            bitmap.Freeze();
-            return bitmap;
-        }
-        catch
-        {
-            return null;
-        }
-    }
+    private BitmapSource? LoadPicture(string subfolder, string? fileName) => _pictures.Load(fileName, subfolder);
 
     private void Load()
     {
