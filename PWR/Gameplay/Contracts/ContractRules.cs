@@ -28,7 +28,7 @@ public static class ContractRules
 {
     public static IReadOnlyList<int> FixedMonths { get; } = Array.AsReadOnly(new[] { 1,3,6,9,12,18,24,36,48,60,72,84,96,108,120 });
     private static readonly decimal[] AppearanceAnchors = [100,200,350,600,1000,2000,4000,8000,16000,35000];
-    private static readonly decimal[] MonthlyAnchors = [600,1200,2100,4200,8000,18000,40000,88000,192000,490000];
+    private const decimal MonthlyMarketMultiplier = 12m;
     public static decimal Money(decimal value) => decimal.Round(value, 2, MidpointRounding.AwayFromZero);
 
     public static void Validate(ContractTerms t)
@@ -45,17 +45,17 @@ public static class ContractRules
     }
 
     // One verified popularity value per region of the employer's home Game Area.
-    // The <=10 floor is the proposed initial tuning, not a confirmed balancing result.
+    // Approved automatic wage floor: $100 per appearance and twelve times that for monthly.
     public static decimal MarketValue(IEnumerable<decimal> regionalPopularity, ContractPay pay)
     {
         var values = regionalPopularity.ToArray();
         if (values.Length == 0 || values.Any(v => v < 0 || v > 100) || !Enum.IsDefined(pay))
             throw new ArgumentException("Market value requires complete regional popularity and a valid payment type.");
         var p = Math.Max(10m, values.Average());
-        var anchors = pay == ContractPay.Monthly ? MonthlyAnchors : AppearanceAnchors;
         var lower = (int)(p / 10m) - 1;
-        if (lower == 9) return anchors[9];
-        return Money(anchors[lower] + (anchors[lower + 1] - anchors[lower]) * (p % 10m) / 10m);
+        var appearance = lower == 9 ? AppearanceAnchors[9] :
+            Money(AppearanceAnchors[lower] + (AppearanceAnchors[lower + 1] - AppearanceAnchors[lower]) * (p % 10m) / 10m);
+        return pay == ContractPay.Monthly ? Money(appearance * MonthlyMarketMultiplier) : appearance;
     }
 
     public static bool CanRenew(ActiveContract c, DateOnly date) =>
