@@ -4,41 +4,13 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PWR.ViewModels"
-             xmlns:skin="clr-namespace:PWR.Resources"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:OfficeTitlesDesignData, IsDesignTimeCreatable=True}"
-             d:DesignWidth="1600" d:DesignHeight="900">
+             d:DesignWidth="1600" d:DesignHeight="900"
+             FontFamily="{StaticResource BodyFont}">
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-
-        <Style x:Key="TitlesTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Background" Value="#14161B"/>
-            <Setter Property="Foreground" Value="#F0F0F2"/>
-            <Setter Property="BorderBrush" Value="#3E424D"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CaretBrush" Value="#FFFFFF"/>
-            <Setter Property="Padding" Value="3,0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="TitlesComboBoxStyle" TargetType="ComboBox">
-            <Setter Property="Background" Value="#14161B"/>
-            <Setter Property="Foreground" Value="#F0F0F2"/>
-            <Setter Property="BorderBrush" Value="#3E424D"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="6,0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="TitlesCheckBoxStyle" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#E6E7EB"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
 
         <Style x:Key="TitlesListItemStyle" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="#DCDDE2"/>
@@ -94,19 +66,14 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <skin:PwrFieldSurface x:Name="Surface"
-                                                  Source="{x:Static skin:SkinAssets.MultilineNormal}"
-                                                  RightSlice="4"/>
-                            <Border x:Name="Tint" Background="#D8A81820" BorderBrush="#E03840"
-                                    BorderThickness="1" CornerRadius="2" Margin="1"/>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              Margin="8,2"/>
-                        </Grid>
+                        <Border x:Name="Tint" Background="#D8A81820" BorderBrush="#E03840"
+                                BorderThickness="1" CornerRadius="3" Padding="8,2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Source" Value="{x:Static skin:SkinAssets.MultilineFocused}"/>
                                 <Setter TargetName="Tint" Property="Background" Value="#E6C2202A"/>
+                                <Setter TargetName="Tint" Property="BorderBrush" Value="#FF525A"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Tint" Property="Background" Value="#CC881018"/>
@@ -160,7 +127,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBox Grid.Column="0" Height="26"
-                                     Style="{StaticResource TitlesTextBoxStyle}"
+                                     Style="{StaticResource PwrTextField}"
+                                     Padding="3,0" FontSize="13" VerticalContentAlignment="Center"
                                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
                             <Button Grid.Column="1" Content="X" Width="26" Height="26" Margin="4,0,0,0"
                                     Style="{StaticResource PwrBoxButton}"
@@ -349,7 +317,8 @@
                         <TextBlock Canvas.Left="24" Canvas.Top="139" Text="Title Name"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
                         <TextBox Canvas.Left="168" Canvas.Top="132" Width="278" Height="30"
-                                 Style="{StaticResource TitlesTextBoxStyle}"
+                                 Style="{StaticResource PwrTextField}"
+                                 Padding="3,0" FontSize="13" VerticalContentAlignment="Center"
                                  Text="{Binding DraftTitleName, UpdateSourceTrigger=PropertyChanged}"/>
 
                         <TextBlock Canvas.Left="24" Canvas.Top="184" Text="Picture"
@@ -359,60 +328,57 @@
 
                         <TextBlock Canvas.Left="24" Canvas.Top="304" Text="Type"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="298" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="168" Canvas.Top="298" Width="278" Height="28" FontSize="13"
                                   ItemsSource="{Binding TypeOptions}"
                                   SelectedItem="{Binding DraftType}"/>
 
                         <TextBlock Canvas.Left="24" Canvas.Top="338" Text="Matches"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="332" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="168" Canvas.Top="332" Width="278" Height="28" FontSize="13"
                                   ItemsSource="{Binding MatchLimitOptions}"
                                   SelectedItem="{Binding DraftMatches}"/>
 
                         <TextBlock Canvas.Left="24" Canvas.Top="372" Text="Gender Limit"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="366" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="168" Canvas.Top="366" Width="278" Height="28" FontSize="13"
                                   ItemsSource="{Binding GenderLimitOptions}"
                                   SelectedItem="{Binding DraftGenderLimit}"/>
 
                         <TextBlock Canvas.Left="24" Canvas.Top="406" Text="Division Limit"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="400" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="168" Canvas.Top="400" Width="278" Height="28" FontSize="13"
                                   ItemsSource="{Binding DivisionOptions}"
                                   SelectedItem="{Binding DraftDivisionLimit}"/>
 
                         <TextBlock Canvas.Left="24" Canvas.Top="440" Text="Minimum Weight"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
                         <TextBox Canvas.Left="168" Canvas.Top="434" Width="92" Height="28"
-                                 Style="{StaticResource TitlesTextBoxStyle}"
+                                 Style="{StaticResource PwrTextField}"
+                                 Padding="3,0" FontSize="13" VerticalContentAlignment="Center"
                                  Text="{Binding DraftMinWeight, UpdateSourceTrigger=PropertyChanged}"/>
 
                         <TextBlock Canvas.Left="24" Canvas.Top="474" Text="Maximum Weight"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
                         <TextBox Canvas.Left="168" Canvas.Top="468" Width="92" Height="28"
-                                 Style="{StaticResource TitlesTextBoxStyle}"
+                                 Style="{StaticResource PwrTextField}"
+                                 Padding="3,0" FontSize="13" VerticalContentAlignment="Center"
                                  Text="{Binding DraftMaxWeight, UpdateSourceTrigger=PropertyChanged}"/>
 
                         <CheckBox Canvas.Left="24" Canvas.Top="504"
                                   Content="Title Is Exclusive To Minis Division"
-                                  Style="{StaticResource TitlesCheckBoxStyle}"
+                                  Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold"
+                                  VerticalContentAlignment="Center"
                                   IsChecked="{Binding DraftMinisOnly}"/>
 
                         <TextBlock Canvas.Left="24" Canvas.Top="536" Text="Level"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="530" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="168" Canvas.Top="530" Width="278" Height="28" FontSize="13"
                                   ItemsSource="{Binding LevelOptions}"
                                   SelectedItem="{Binding DraftLevel}"/>
 
                         <TextBlock Canvas.Left="24" Canvas.Top="570" Text="Fix Area / Region"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="564" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="168" Canvas.Top="564" Width="278" Height="28" FontSize="13"
                                   ItemsSource="{Binding AreaRegionOptions}"
                                   SelectedItem="{Binding DraftFixAreaRegion}"/>
 
@@ -420,56 +386,53 @@
                         <TextBlock Canvas.Left="468" Canvas.Top="112" Text="Profile"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
                         <TextBox Canvas.Left="536" Canvas.Top="108" Width="338" Height="172"
-                                 Style="{StaticResource TitlesTextBoxStyle}"
+                                 Style="{StaticResource PwrTextField}"
                                  VerticalContentAlignment="Top"
-                                 Padding="3,4"
+                                 Padding="3,4" FontSize="13"
                                  AcceptsReturn="True" TextWrapping="Wrap"
                                  VerticalScrollBarVisibility="Auto"
                                  Text="{Binding DraftProfile, UpdateSourceTrigger=PropertyChanged}"/>
 
                         <TextBlock Canvas.Left="468" Canvas.Top="304" Text="Function"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="298" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="612" Canvas.Top="298" Width="262" Height="28" FontSize="13"
                                   ItemsSource="{Binding FunctionOptions}"
                                   SelectedItem="{Binding DraftFunction}"/>
 
                         <TextBlock Canvas.Left="468" Canvas.Top="338" Text="Brand"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="332" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="612" Canvas.Top="332" Width="262" Height="28" FontSize="13"
                                   ItemsSource="{Binding BrandOptions}"
                                   SelectedItem="{Binding DraftBrand}"/>
 
                         <TextBlock Canvas.Left="468" Canvas.Top="372" Text="Event Frequency"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="366" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="612" Canvas.Top="366" Width="262" Height="28" FontSize="13"
                                   ItemsSource="{Binding FrequencyOptions}"
                                   SelectedItem="{Binding DraftEventFreq}"/>
 
                         <TextBlock Canvas.Left="468" Canvas.Top="406" Text="Tour Frequency"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="400" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="612" Canvas.Top="400" Width="262" Height="28" FontSize="13"
                                   ItemsSource="{Binding FrequencyOptions}"
                                   SelectedItem="{Binding DraftTourFreq}"/>
 
                         <TextBlock Canvas.Left="468" Canvas.Top="440" Text="TV Frequency"
                                    Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="434" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Canvas.Left="612" Canvas.Top="434" Width="262" Height="28" FontSize="13"
                                   ItemsSource="{Binding FrequencyOptions}"
                                   SelectedItem="{Binding DraftTvFreq}"/>
 
                         <CheckBox Canvas.Left="468" Canvas.Top="474"
                                   Content="Title Is Considered An Achievement"
-                                  Style="{StaticResource TitlesCheckBoxStyle}"
+                                  Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold"
+                                  VerticalContentAlignment="Center"
                                   IsChecked="{Binding DraftIsAchievement}"/>
 
                         <CheckBox Canvas.Left="468" Canvas.Top="504"
                                   Content="Annual Competition"
-                                  Style="{StaticResource TitlesCheckBoxStyle}"
+                                  Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold"
+                                  VerticalContentAlignment="Center"
                                   IsChecked="{Binding DraftAnnualCompetition}"/>
 
                         <!-- SAVE Button (footer right) -->
@@ -499,11 +462,16 @@
                         <Image Canvas.Left="351" Canvas.Top="112" Width="197" Height="97"
                                Source="{Binding SelectedTitle.BeltImage}" Stretch="Uniform"/>
 
-                        <!-- Centered Portrait Frame below Belt -->
-                        <Border Canvas.Left="372" Canvas.Top="224" Width="156" Height="156"
-                                Background="#121419" BorderBrush="#3E424D" BorderThickness="1">
-                            <Image Source="{Binding CurrentRecord.Portrait}" Stretch="Uniform" Margin="2"/>
-                        </Border>
+                        <!-- Centered Portrait Frame below Belt with Red Corner Accents -->
+                        <Grid Canvas.Left="372" Canvas.Top="224" Width="156" Height="156">
+                            <Border Background="#121419" BorderBrush="#3E424D" BorderThickness="1">
+                                <Image Source="{Binding CurrentRecord.Portrait}" Stretch="Uniform" Margin="2"/>
+                            </Border>
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Width="18" Height="18"
+                                    BorderBrush="#E02830" BorderThickness="2,2,0,0" IsHitTestVisible="False"/>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Width="18" Height="18"
+                                    BorderBrush="#E02830" BorderThickness="0,0,2,2" IsHitTestVisible="False"/>
+                        </Grid>
 
                         <!-- Left / Right Arrow Hitboxes over red triangles -->
                         <Button Canvas.Left="22" Canvas.Top="464" Width="36" Height="52"
@@ -607,16 +575,13 @@
 
                         <!-- 3 Filter Dropdowns -->
                         <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0">
-                            <ComboBox Width="224" Height="30" Margin="0,0,12,0"
-                                      Style="{StaticResource TitlesComboBoxStyle}"
+                            <ComboBox Width="224" Height="30" Margin="0,0,12,0" FontSize="13"
                                       ItemsSource="{Binding CompareScopeOptions}"
                                       SelectedItem="{Binding CompareScopeFilter}"/>
-                            <ComboBox Width="250" Height="30" Margin="0,0,12,0"
-                                      Style="{StaticResource TitlesComboBoxStyle}"
+                            <ComboBox Width="250" Height="30" Margin="0,0,12,0" FontSize="13"
                                       ItemsSource="{Binding CompareAreaOptions}"
                                       SelectedItem="{Binding CompareAreaFilter}"/>
-                            <ComboBox Width="250" Height="30"
-                                      Style="{StaticResource TitlesComboBoxStyle}"
+                            <ComboBox Width="250" Height="30" FontSize="13"
                                       ItemsSource="{Binding CompareTypeOptions}"
                                       SelectedItem="{Binding CompareTypeFilter}"/>
                         </StackPanel>
@@ -710,18 +675,18 @@
                                    Foreground="#F4C542" Margin="0,0,0,14"/>
 
                         <TextBlock Text="Champion 1" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                        <ComboBox Height="30" Margin="0,0,0,10" Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Height="30" Margin="0,0,0,10" FontSize="13"
                                   ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding AlterHolder1}"/>
 
                         <StackPanel Visibility="{Binding ShowHolder2Picker, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="Champion 2" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <ComboBox Height="30" Margin="0,0,0,10" Style="{StaticResource TitlesComboBoxStyle}"
+                            <ComboBox Height="30" Margin="0,0,0,10" FontSize="13"
                                       ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding AlterHolder2}"/>
                         </StackPanel>
 
                         <StackPanel Visibility="{Binding ShowHolder3Picker, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="Champion 3" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <ComboBox Height="30" Margin="0,0,0,10" Style="{StaticResource TitlesComboBoxStyle}"
+                            <ComboBox Height="30" Margin="0,0,0,10" FontSize="13"
                                       ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding AlterHolder3}"/>
                         </StackPanel>
 
@@ -733,12 +698,14 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Reign Began (YYYY-MM-DD)" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                                <TextBox Height="30" Style="{StaticResource TitlesTextBoxStyle}"
+                                <TextBox Height="30" Style="{StaticResource PwrTextField}"
+                                         Padding="3,0" FontSize="13" VerticalContentAlignment="Center"
                                          Text="{Binding AlterReignBeganText, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Defences" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                                <TextBox Height="30" Style="{StaticResource TitlesTextBoxStyle}"
+                                <TextBox Height="30" Style="{StaticResource PwrTextField}"
+                                         Padding="3,0" FontSize="13" VerticalContentAlignment="Center"
                                          Text="{Binding AlterDefencesText, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                         </Grid>
@@ -816,7 +783,7 @@
                                    FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="20"
                                    Foreground="#F4C542" Margin="0,0,0,12"/>
                         <TextBlock Text="Assign Title To Brand" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <ComboBox Height="30" Margin="0,0,0,16" Style="{StaticResource TitlesComboBoxStyle}"
+                        <ComboBox Height="30" Margin="0,0,0,16" FontSize="13"
                                   ItemsSource="{Binding BrandOptions}" SelectedItem="{Binding MoveBrand}"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button Content="CANCEL" Width="104" Height="34" Margin="0,0,10,0"

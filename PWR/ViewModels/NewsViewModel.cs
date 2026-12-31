@@ -245,6 +245,7 @@ public class GameShellViewModel : ViewModelBase
                     break;
                 }
             case "Titles":
+            case "Title Belts":
                 ActiveOverlay = new OfficeTitlesViewModel(SavedDatabasePath, companyUid, PictureFolder, Close);
                 break;
         }
