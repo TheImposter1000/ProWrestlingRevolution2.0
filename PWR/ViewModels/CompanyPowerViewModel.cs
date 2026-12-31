@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -35,11 +35,7 @@ public sealed class CompanyPowerField : ViewModelBase
         Column = column;
         Label = label;
 
-        var list = options.ToList();
-        if (list.All(o => o.Code != initialCode))
-            list.Add(new WorkerOption(initialCode, "Existing value (" + initialCode.ToString(CultureInfo.InvariantCulture) + ")"));
-
-        Options = list;
+        Options = options;
         _selectedCode = initialCode;
         _initialCode = initialCode;
     }
@@ -214,10 +210,11 @@ public sealed class CompanyPowerViewModel : ViewModelBase
         try
         {
             var payload = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
-            foreach (var item in _allFields)
+            foreach (var item in _allFields.Where(item=>!_data.RowExists || item.IsDirty))
                 payload[item.Column] = item.SelectedCode;
 
             _database.Save(_companyUid, payload);
+            _data = _data with { RowExists = true };
             foreach (var item in _allFields)
                 item.MarkClean();
 

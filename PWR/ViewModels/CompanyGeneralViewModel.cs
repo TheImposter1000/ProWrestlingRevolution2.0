@@ -277,6 +277,14 @@ public sealed class CompanyGeneralViewModel : ViewModelBase
 
     private BitmapSource? LoadPicture(string subfolder, string? fileName) => _pictures.Load(fileName, subfolder);
 
+    public void RefreshContractedWorkers()
+    {
+        var options = _database.ReadContractedWorkers(_fedUid);
+        foreach (var column in new[] { "TheFace", "Heir", "CommentaryTeam1", "CommentaryTeam2", "CommentaryTeam3" })
+            if (_companyFields.TryGetValue(column,out var field) && field.Available)
+                field.UpdateCodeOptions(options,preserveCurrent:true);
+    }
+
     private void Load()
     {
         var record = _database.Read(_fedUid);

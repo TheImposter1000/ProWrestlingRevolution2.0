@@ -140,8 +140,7 @@ public sealed class WorkerHometownTests
         Assert.AreEqual(200, hometown.SelectedCode);
         Assert.AreEqual("200", hometown.Text);
         Assert.IsFalse(hometown.IsDirty);
-        Assert.IsTrue(hometown.CodeOptions.Any(x => x.Code == 200 &&
-            x.Label == "Existing value (200)"));
+        Assert.IsFalse(hometown.CodeOptions.Any(x => x.Code == 200));
     }
 
     [TestMethod]

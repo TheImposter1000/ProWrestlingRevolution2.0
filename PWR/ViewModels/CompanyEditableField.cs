@@ -89,10 +89,8 @@ public sealed class CompanyEditableField : ViewModelBase
             var code = initialValue is null || initialValue == DBNull.Value
                 ? defaultCode
                 : ParseInt(initialValue, defaultCode);
-            var list = (options ?? [new WorkerOption(0, "None")]).ToList();
-            if (list.All(o => o.Code != code))
-                list.Add(new WorkerOption(code, $"Existing value ({code})"));
-            Options = list;
+            // Unknown stored codes are retained, not invented as selectable options.
+            Options = options ?? [new WorkerOption(0, "None")];
             _selectedCode = code;
             _initialCode = code;
         }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
 using System.Globalization;
@@ -205,7 +205,9 @@ public sealed class CompanyEstimatedRosterViewModel : ViewModelBase
         var workerGender = new Dictionary<int, int>();
         using (var wCmd = connection.CreateCommand())
         {
-            wCmd.CommandText = "SELECT [WorkerUID], [Gender] FROM [tblWorker]";
+            wCmd.CommandText = "SELECT DISTINCT w.[WorkerUID], w.[Gender] FROM [tblWorker] AS w " +
+                "INNER JOIN [tblContract] AS c ON w.[WorkerUID] = c.[Employee] WHERE c.[Employer] = ?";
+            wCmd.Parameters.Add("?",OleDbType.Integer).Value = companyId;
             using var wr = wCmd.ExecuteReader();
             while (wr.Read())
             {
@@ -214,8 +216,16 @@ public sealed class CompanyEstimatedRosterViewModel : ViewModelBase
             }
         }
 
-        int total = 0, men = 0, women = 0, combined = 0;
-        int managers = 0, personalities = 0, pbp = 0, colour = 0, refs = 0, agents = 0;
+        var total = new HashSet<int>();
+        var men = new HashSet<int>();
+        var women = new HashSet<int>();
+        var combined = new HashSet<int>();
+        var managers = new HashSet<int>();
+        var personalities = new HashSet<int>();
+        var pbp = new HashSet<int>();
+        var colour = new HashSet<int>();
+        var refs = new HashSet<int>();
+        var agents = new HashSet<int>();
 
         using var cmd = connection.CreateCommand();
         cmd.CommandText = "SELECT * FROM [tblContract] WHERE [Employer] = ?";
@@ -232,30 +242,29 @@ public sealed class CompanyEstimatedRosterViewModel : ViewModelBase
         while (r.Read())
         {
             if (GetBool("Developmental")) continue;
-            total++;
-
             var employeeUid = GetInt("Employee");
-            var gender = workerGender.TryGetValue(employeeUid, out var g) ? g : 1;
+            if (!workerGender.TryGetValue(employeeUid,out var gender)) continue;
+            total.Add(employeeUid);
             var competesIn = GetInt("CompetesIn");
 
             if (GetBool("Wrestler"))
             {
-                combined++;
+                combined.Add(employeeUid);
                 if (competesIn == 2 || (competesIn != 1 && gender == 2))
-                    women++;
+                    women.Add(employeeUid);
                 else
-                    men++;
+                    men.Add(employeeUid);
             }
 
-            if (GetBool("RoleManager")) managers++;
-            if (GetBool("Personality")) personalities++;
-            if (GetBool("PlayByPlay")) pbp++;
-            if (GetBool("ColourCommentator")) colour++;
-            if (GetBool("Referee")) refs++;
-            if (GetBool("Producer")) agents++;
+            if (GetBool("RoleManager")) managers.Add(employeeUid);
+            if (GetBool("Personality")) personalities.Add(employeeUid);
+            if (GetBool("PlayByPlay")) pbp.Add(employeeUid);
+            if (GetBool("ColourCommentator")) colour.Add(employeeUid);
+            if (GetBool("Referee")) refs.Add(employeeUid);
+            if (GetBool("Producer")) agents.Add(employeeUid);
         }
 
-        return new RosterCounts(total, men, women, combined, managers, personalities, pbp, colour, refs, agents);
+        return new RosterCounts(total.Count, men.Count, women.Count, combined.Count, managers.Count, personalities.Count, pbp.Count, colour.Count, refs.Count, agents.Count);
     }
 
     private static readonly (int Min, int Max)[] WrestlerTable =

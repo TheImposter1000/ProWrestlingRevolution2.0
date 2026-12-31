@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.OleDb;
@@ -99,7 +99,7 @@ public sealed class CompanyRecordsDatabaseService
                 : companyCol;
 
             var companyName = ReadCompanyDisplayName(connection, companyUid);
-            var workers = ReadOptions(connection, "tblWorker", ["WorkerUID", "UID", "ID"], ["Name", "Short Name", "ShortName"], null, null);
+            var workers = CompanyContractWorkerOptions.Read(connection, companyUid);
             var brands = ReadOptions(connection, "tblCompanyBrand", ["UID", "ID"], ["BrandName", "Name"], "FedUID", companyUid);
             var venues = ReadOptions(connection, "tblVenuesAndLocations", ["UID", "VenueUID", "ID"], ["Name", "VenueName"], null, null, "Anywhere");
             var tvShows = ReadOptions(connection, "tblTVShow", ["UID", "ID"], ["Name"], "FedUID", companyUid);
