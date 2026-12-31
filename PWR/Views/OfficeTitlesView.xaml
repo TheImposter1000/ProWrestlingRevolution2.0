@@ -4,42 +4,20 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PWR.ViewModels"
-             xmlns:skin="clr-namespace:PWR.Resources"
-             xmlns:services="clr-namespace:PWR.Services"
              mc:Ignorable="d"
-             d:DataContext="{d:DesignInstance Type=vm:OfficeTitlesDesignData, IsDesignTimeCreatable=True}"
-             d:DesignWidth="1600" d:DesignHeight="900">
+             d:DataContext="{d:DesignInstance Type=vm:OfficeTitlesDefencesDesignData, IsDesignTimeCreatable=True}"
+             d:DesignWidth="1600" d:DesignHeight="900"
+             FontFamily="{StaticResource BodyFont}">
+    <!-- Designer preview options for d:DataContext above:
+         vm:OfficeTitlesDesignData         (Main Titles)
+         vm:OfficeTitlesAddEditDesignData  (Add / Edit Title modal)
+         vm:OfficeTitlesRecordsDesignData  (Belt Records modal)
+         vm:OfficeTitlesPrestigeDesignData (Track Prestige modal)
+         vm:OfficeTitlesCompareDesignData  (Compare Prestige / Global Rankings modal)
+         vm:OfficeTitlesDefencesDesignData (Full-screen Title Defences / Match History) -->
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-
-        <Style x:Key="TitlesTextBoxStyle" TargetType="TextBox">
-            <Setter Property="Background" Value="#14161B"/>
-            <Setter Property="Foreground" Value="#F0F0F2"/>
-            <Setter Property="BorderBrush" Value="#3E424D"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CaretBrush" Value="#FFFFFF"/>
-            <Setter Property="Padding" Value="3,0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="TitlesComboBoxStyle" TargetType="ComboBox">
-            <Setter Property="Background" Value="#14161B"/>
-            <Setter Property="Foreground" Value="#F0F0F2"/>
-            <Setter Property="BorderBrush" Value="#3E424D"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="6,0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="TitlesCheckBoxStyle" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#E6E7EB"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
 
         <Style x:Key="TitlesListItemStyle" TargetType="ListBoxItem">
             <Setter Property="Foreground" Value="#DCDDE2"/>
@@ -71,6 +49,36 @@
             </Setter>
         </Style>
 
+        <Style x:Key="DefencesRowItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#DCDDE2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Height" Value="36.7"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent" BorderThickness="3,0,0,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#242730"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#38181C"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#E03840"/>
+                                <Setter Property="Foreground" Value="#F4C542"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="TransparentHitButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -90,31 +98,40 @@
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
             <Setter Property="FontWeight" Value="Normal"/>
-            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontSize" Value="17"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Grid>
-                            <skin:PwrFieldSurface x:Name="Surface"
-                                                  Skin="{x:Static services:SkinAssets.MultilineNormal}"
-                                                  RightSlice="4"/>
-                            <Border x:Name="Tint" Background="#D8A81820" BorderBrush="#E03840"
-                                    BorderThickness="1" CornerRadius="2" Margin="1"/>
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
-                                              Margin="8,2"/>
-                        </Grid>
+                        <Border x:Name="RootBorder"
+                                CornerRadius="4"
+                                BorderBrush="#FF4C55"
+                                BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#C9222B" Offset="0"/>
+                                    <GradientStop Color="#8E1218" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
-                                <Setter TargetName="Tint" Property="Background" Value="#E6C2202A"/>
+                                <Setter TargetName="RootBorder" Property="BorderBrush" Value="#FF858B"/>
+                                <Setter TargetName="RootBorder" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#E02D37" Offset="0"/>
+                                            <GradientStop Color="#A81820" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Tint" Property="Background" Value="#CC881018"/>
+                                <Setter TargetName="RootBorder" Property="Opacity" Value="0.88"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Tint" Property="Opacity" Value="0.4"/>
-                                <Setter Property="Opacity" Value="0.5"/>
+                                <Setter TargetName="RootBorder" Property="Opacity" Value="0.45"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -125,630 +142,723 @@
 
     <Viewbox Stretch="Uniform">
         <Grid Width="1600" Height="900">
-            <!-- ========================================================= -->
-            <!-- 1. MAIN TITLES SCREEN (Office_Titles.png)                  -->
-            <!-- ========================================================= -->
-            <Image Source="{Binding BackgroundImage}" Stretch="Fill"/>
 
-            <Canvas Width="1600" Height="900">
-                <!-- Screen Title (top-left) -->
-                <TextBlock Canvas.Left="28" Canvas.Top="8"
+            <!-- ============================================================ -->
+            <!-- 1. MAIN OFFICE TITLES VIEW                                   -->
+            <!-- ============================================================ -->
+            <Canvas Width="1600" Height="900"
+                    Visibility="{Binding IsMainTitlesVisible, Converter={StaticResource BoolToVis}}">
+                <Image Source="{Binding BackgroundImage}"
+                       Width="1600" Height="900"
+                       Stretch="Fill"
+                       IsHitTestVisible="False"/>
+
+                <TextBlock Canvas.Left="27" Canvas.Top="8"
                            Text="TITLES"
                            FontFamily="{StaticResource HeaderFont}"
                            FontWeight="Normal"
-                           FontSize="22"
-                           Foreground="#F0F0F2"/>
+                           FontSize="26"
+                           Foreground="#FFFFFF"
+                           IsHitTestVisible="False"/>
 
-                <!-- Top-right Close Hitbox -->
-                <Button Canvas.Left="1552" Canvas.Top="6" Width="38" Height="30"
+                <Button Canvas.Left="1560" Canvas.Top="7"
+                        Width="30" Height="30"
                         Style="{StaticResource TransparentHitButton}"
-                        Command="{Binding CloseCommand}" ToolTip="Close"/>
+                        Command="{Binding CloseCommand}"
+                        ToolTip="Close Titles"/>
 
-                <!-- Left Titles List (x=27..377, y=57..830) -->
-                <Grid Canvas.Left="29" Canvas.Top="59" Width="346" Height="769">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
+                <ListBox Canvas.Left="29" Canvas.Top="59"
+                         Width="346" Height="769"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ItemsSource="{Binding FilteredTitles}"
+                         SelectedItem="{Binding SelectedTitle}"
+                         ItemContainerStyle="{StaticResource TitlesListItemStyle}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding ListLabel}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <!-- Inline Search Bar (toggled by SEARCH button) -->
-                    <Border Grid.Row="0" Background="#14161B" BorderBrush="#3E424D" BorderThickness="0,0,0,1"
-                            Padding="6,5"
-                            Visibility="{Binding IsSearchOpen, Converter={StaticResource BoolToVis}}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox Grid.Column="0" Height="26"
-                                     Style="{StaticResource TitlesTextBoxStyle}"
-                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
-                            <Button Grid.Column="1" Content="X" Width="26" Height="26" Margin="4,0,0,0"
-                                    Style="{StaticResource PwrBoxButton}"
-                                    Command="{Binding ClearSearchCommand}"/>
-                        </Grid>
-                    </Border>
+                <Border Canvas.Left="33" Canvas.Top="786"
+                        Width="338" Height="38"
+                        Background="#12141A"
+                        BorderBrush="#E03840"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="6,3"
+                        Visibility="{Binding IsSearchOpen, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0"
+                                 Style="{StaticResource PwrTextField}"
+                                 Padding="3,0"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="1"
+                                Content="X"
+                                Width="28" Height="28"
+                                Margin="4,0,0,0"
+                                Style="{StaticResource PwrBoxButton}"
+                                Command="{Binding ClearSearchCommand}"/>
+                    </Grid>
+                </Border>
 
-                    <ListBox Grid.Row="1"
-                             ItemsSource="{Binding FilteredTitles}"
-                             SelectedItem="{Binding SelectedTitle}"
-                             Background="Transparent" BorderThickness="0"
-                             ItemContainerStyle="{StaticResource TitlesListItemStyle}"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding ListLabel}" TextTrimming="CharacterEllipsis"/>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </Grid>
-
-                <!-- Bottom-left SEARCH button -->
-                <Button Canvas.Left="27" Canvas.Top="848" Width="350" Height="36"
+                <Button Canvas.Left="27" Canvas.Top="844"
+                        Width="350" Height="38"
                         Content="SEARCH"
                         Style="{StaticResource PwrBoxButton}"
                         Command="{Binding ToggleSearchCommand}"/>
 
-                <!-- Top-left Belt Frame (x=394..590, y=59..160) -->
-                <Image Canvas.Left="398" Canvas.Top="63" Width="188" Height="93"
+                <Image Canvas.Left="398" Canvas.Top="63"
+                       Width="188" Height="93"
                        Source="{Binding SelectedTitle.BeltImage}"
                        Stretch="Uniform"/>
 
-                <!-- Current Prestige below belt -->
-                <StackPanel Canvas.Left="394" Canvas.Top="170" Orientation="Horizontal"
-                            Visibility="{Binding HasSelectedTitle, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="Current prestige  " Foreground="#D4D5DB" FontSize="14" FontWeight="SemiBold"/>
+                <StackPanel Canvas.Left="394" Canvas.Top="170" Orientation="Horizontal">
+                    <TextBlock Text="Current prestige "
+                               Foreground="#E6E7EB"
+                               FontSize="14"
+                               FontWeight="SemiBold"/>
                     <TextBlock Text="{Binding SelectedTitle.Prestige}"
                                Foreground="{Binding SelectedTitle.PrestigeBrush}"
-                               FontSize="15" FontWeight="Bold"/>
+                               FontSize="14"
+                               FontWeight="Bold"/>
                 </StackPanel>
 
-                <!-- Current Champion Header + Portrait (x=1090..1236, y=79..226) + Name -->
-                <TextBlock Canvas.Left="1040" Canvas.Top="54" Width="246"
+                <TextBlock Canvas.Left="1038" Canvas.Top="54"
+                           Width="250"
                            Text="Current Champion"
                            TextAlignment="Center"
-                           Foreground="#F4C542" FontSize="14" FontWeight="Bold"/>
+                           Foreground="#F4C542"
+                           FontSize="14"
+                           FontWeight="Bold"/>
 
-                <Image Canvas.Left="1093" Canvas.Top="82" Width="140" Height="141"
+                <Image Canvas.Left="1094" Canvas.Top="83"
+                       Width="138" Height="139"
                        Source="{Binding SelectedTitle.Holder1Portrait}"
                        Stretch="Uniform"/>
 
-                <TextBlock Canvas.Left="960" Canvas.Top="232" Width="406"
+                <TextBlock Canvas.Left="963" Canvas.Top="233"
+                           Width="400"
                            Text="{Binding SelectedTitle.CurrentChampionDisplay}"
                            TextAlignment="Center"
-                           Foreground="#F0F0F2" FontSize="14" FontWeight="Bold"
+                           Foreground="#FFFFFF"
+                           FontSize="14"
+                           FontWeight="SemiBold"
                            TextTrimming="CharacterEllipsis"/>
 
-                <!-- Info Box 1: Profile (y=266..350) -->
-                <TextBlock Canvas.Left="408" Canvas.Top="274" Width="1152" Height="70"
-                           Text="{Binding SelectedTitle.ProfileDisplay}"
-                           Foreground="#E2E3E8" FontSize="13.5" TextWrapping="Wrap"
-                           TextTrimming="CharacterEllipsis"/>
+                <Grid Canvas.Left="410" Canvas.Top="272" Width="1148" Height="72">
+                    <TextBlock Text="{Binding SelectedTitle.ProfileDisplay}"
+                               Foreground="#E2E3E8"
+                               FontSize="13.5"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"/>
+                </Grid>
 
-                <!-- Info Box 2: Level / Type / Restrictions (y=350..411) -->
-                <TextBlock Canvas.Left="408" Canvas.Top="360" Width="1152" Height="44"
-                           Text="{Binding SelectedTitle.EligibilitySummaryText}"
-                           Foreground="#E2E3E8" FontSize="13.5" TextWrapping="Wrap"
-                           TextTrimming="CharacterEllipsis"/>
+                <Grid Canvas.Left="410" Canvas.Top="355" Width="1148" Height="51">
+                    <TextBlock Text="{Binding SelectedTitle.EligibilitySummaryText}"
+                               Foreground="#E2E3E8"
+                               FontSize="13.5"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"/>
+                </Grid>
 
-                <!-- Info Box 3: Current Reign & Defences (y=411..472) -->
-                <TextBlock Canvas.Left="408" Canvas.Top="420" Width="1152" Height="46"
-                           Text="{Binding SelectedTitle.ReignSummaryText}"
-                           Foreground="#E2E3E8" FontSize="13.5" TextWrapping="Wrap"
-                           TextTrimming="CharacterEllipsis"/>
+                <Grid Canvas.Left="410" Canvas.Top="416" Width="1148" Height="51">
+                    <TextBlock Text="{Binding SelectedTitle.ReignSummaryText}"
+                               Foreground="#E2E3E8"
+                               FontSize="13.5"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center"/>
+                </Grid>
 
-                <!-- 6 Mid Action Buttons (y=482..516) -->
-                <StackPanel Canvas.Left="444" Canvas.Top="482" Orientation="Horizontal">
-                    <Button Content="CREATE TITLE" Width="174" Height="34" Margin="0,0,10,0"
+                <UniformGrid Canvas.Left="444" Canvas.Top="482"
+                             Width="1078" Height="34"
+                             Rows="1" Columns="6">
+                    <Button Content="CREATE TITLE"
+                            Margin="0,0,10,0"
                             Style="{StaticResource PwrBoxButton}"
                             Command="{Binding OpenCreateTitleCommand}"/>
-                    <Button Content="EDIT TITLE" Width="166" Height="34" Margin="0,0,10,0"
+                    <Button Content="EDIT TITLE"
+                            Margin="0,0,10,0"
                             Style="{StaticResource PwrBoxButton}"
                             IsEnabled="{Binding HasSelectedTitle}"
                             Command="{Binding OpenEditTitleCommand}"/>
-                    <Button Content="{Binding SelectedTitle.RetireButtonText, FallbackValue='RETIRE TITLE'}"
-                            Width="168" Height="34" Margin="0,0,10,0"
+                    <Button Content="{Binding SelectedTitle.RetireButtonText, FallbackValue=RETIRE TITLE}"
+                            Margin="0,0,10,0"
                             Style="{StaticResource PwrBoxButton}"
                             IsEnabled="{Binding HasSelectedTitle}"
                             Command="{Binding ToggleRetireTitleCommand}"/>
-                    <Button Content="ALTER CHAMPION" Width="184" Height="34" Margin="0,0,10,0"
+                    <Button Content="ALTER CHAMPION"
+                            Margin="0,0,10,0"
                             Style="{StaticResource PwrBoxButton}"
                             IsEnabled="{Binding HasSelectedTitle}"
                             Command="{Binding OpenAlterChampionCommand}"/>
-                    <Button Content="VACATE TITLE" Width="170" Height="34" Margin="0,0,10,0"
+                    <Button Content="VACATE TITLE"
+                            Margin="0,0,10,0"
                             Style="{StaticResource PwrBoxButton}"
-                            IsEnabled="{Binding SelectedTitle.HasCurrentChampion, FallbackValue=False}"
+                            IsEnabled="{Binding HasSelectedTitle}"
                             Command="{Binding VacateTitleCommand}"/>
-                    <Button Content="MOVE TITLE" Width="164" Height="34"
+                    <Button Content="MOVE TITLE"
                             Style="{StaticResource PwrBoxButton}"
                             IsEnabled="{Binding HasSelectedTitle}"
                             Command="{Binding OpenMoveTitleCommand}"/>
-                </StackPanel>
+                </UniformGrid>
 
-                <!-- History Header (y=526..562) -->
-                <TextBlock Canvas.Left="408" Canvas.Top="535" Width="1140"
-                           Text="{Binding SelectedTitle.HistoryHeader, FallbackValue='Title History'}"
-                           Foreground="#F4C542" FontSize="14.5" FontWeight="Bold"/>
+                <Grid Canvas.Left="408" Canvas.Top="526" Width="1150" Height="36">
+                    <TextBlock Text="{Binding SelectedTitle.HistoryHeader}"
+                               Foreground="#F4C542"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                </Grid>
 
-                <!-- History Rows (y=564..828) -->
-                <ListBox Canvas.Left="396" Canvas.Top="564" Width="1175" Height="264"
-                         ItemsSource="{Binding SelectedTitle.Lineage}"
-                         Background="Transparent" BorderThickness="0"
+                <ScrollViewer Canvas.Left="398" Canvas.Top="564"
+                              Width="1171" Height="264"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding SelectedTitle.Lineage}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Height="29" Margin="10,0,14,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding ChampionDisplay}"
+                                               Foreground="#FFFFFF"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding DatesAndDefencesText}"
+                                               Foreground="#DCDDE2"
+                                               FontSize="13.5"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <UniformGrid Canvas.Left="828" Canvas.Top="844"
+                             Width="745" Height="38"
+                             Rows="1" Columns="4">
+                    <Button Content="TITLE RECORDS"
+                            Margin="0,0,14,0"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding HasSelectedTitle}"
+                            Command="{Binding OpenRecordsCommand}"/>
+                    <Button Content="VIEW DEFENCES"
+                            Margin="0,0,14,0"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding HasSelectedTitle}"
+                            Command="{Binding OpenDefencesCommand}"/>
+                    <Button Content="TRACK PRESTIGE"
+                            Margin="0,0,14,0"
+                            Style="{StaticResource PwrBoxButton}"
+                            IsEnabled="{Binding HasSelectedTitle}"
+                            Command="{Binding OpenPrestigeCommand}"/>
+                    <Button Content="COMPARE PRESTIGE"
+                            Style="{StaticResource PwrBoxButton}"
+                            Command="{Binding OpenCompareCommand}"/>
+                </UniformGrid>
+            </Canvas>
+
+            <!-- ============================================================ -->
+            <!-- 2. FULL-SCREEN VIEW DEFENCES (MATCH HISTORY SYSTEM)          -->
+            <!-- ============================================================ -->
+            <Canvas Width="1600" Height="900"
+                    Visibility="{Binding IsDefencesModalOpen, Converter={StaticResource BoolToVis}}">
+                <Image Source="{Binding MatchHistoryBackgroundImage}"
+                       Width="1600" Height="900"
+                       Stretch="Fill"
+                       IsHitTestVisible="False"/>
+
+                <TextBlock Canvas.Left="27" Canvas.Top="8"
+                           Text="TITLE DEFENCES"
+                           FontFamily="{StaticResource HeaderFont}"
+                           FontWeight="Normal"
+                           FontSize="26"
+                           Foreground="#FFFFFF"
+                           IsHitTestVisible="False"/>
+
+                <Button Canvas.Left="1560" Canvas.Top="7"
+                        Width="30" Height="30"
+                        Style="{StaticResource TransparentHitButton}"
+                        Command="{Binding CloseDefencesCommand}"
+                        ToolTip="Back to Titles"/>
+
+                <Grid Canvas.Left="27" Canvas.Top="56" Width="1546" Height="34">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="155"/>
+                        <ColumnDefinition Width="26"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="190"/>
+                        <ColumnDefinition Width="26"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="240"/>
+                        <ColumnDefinition Width="26"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="Year" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox Grid.Column="1" Height="30"
+                              ItemsSource="{Binding DefenceYearOptions}"
+                              SelectedItem="{Binding DefenceFilterYear}"/>
+
+                    <TextBlock Grid.Column="3" Text="Company" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox Grid.Column="4" Height="30"
+                              ItemsSource="{Binding DefenceCompanyOptions}"
+                              SelectedItem="{Binding DefenceFilterCompany}"/>
+
+                    <TextBlock Grid.Column="6" Text="Also involving" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox Grid.Column="7" Height="30"
+                              ItemsSource="{Binding DefenceInvolvingOptions}"
+                              SelectedItem="{Binding DefenceFilterAlsoInvolving}"/>
+
+                    <TextBlock Grid.Column="9" Text="Only title matches" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox Grid.Column="10" Height="30"
+                              ItemsSource="{Binding DefenceTitleOnlyOptions}"
+                              SelectedItem="{Binding DefenceFilterTitleOnly}"/>
+                </Grid>
+
+                <!-- Row 1 Header (y=96..133) -->
+                <Grid Canvas.Left="42" Canvas.Top="96" Width="1516" Height="37">
+                    <TextBlock Text="{Binding DefenceHistoryHeader}"
+                               Foreground="#F4C542"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- Full-Width Match History List (y=133..830, 36.7px per stripe) -->
+                <ListBox Canvas.Left="27" Canvas.Top="133"
+                         Width="1546" Height="697"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="0"
+                         ItemsSource="{Binding FilteredDefences}"
+                         SelectedItem="{Binding SelectedDefenceMatch}"
+                         ItemContainerStyle="{StaticResource DefencesRowItemStyle}"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                            <Setter Property="Padding" Value="12,5"/>
-                            <Setter Property="Background" Value="Transparent"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="95"/>
+                                    <ColumnDefinition Width="260"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="85"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding ChampionDisplay}"
-                                           Foreground="#F0F0F2" FontSize="13.5" FontWeight="Bold"/>
-                                <TextBlock Grid.Column="1" Text="{Binding DatesAndDefencesText}"
-                                           Foreground="#D4D5DB" FontSize="13" Margin="16,0,4,0"/>
+                                <TextBlock Grid.Column="0" Text="{Binding DateText}" Foreground="#DCDDE2" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding CompanyInitials}" Foreground="#B4B7C2" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="2" Text="{Binding ShowName}" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Summary}" Foreground="#E2E3E8" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="10,0"/>
+                                <TextBlock Grid.Column="4" Text="{Binding Rating}" Foreground="#F4C542" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
 
-                <!-- Bottom-right 4 Action Buttons (y=848..884) -->
-                <StackPanel Canvas.Left="828" Canvas.Top="848" Orientation="Horizontal">
-                    <Button Content="TITLE RECORDS" Width="176" Height="36" Margin="0,0,12,0"
+                <StackPanel Canvas.Left="27" Canvas.Top="844" Orientation="Horizontal">
+                    <Button Content="SEARCH"
+                            Width="170" Height="38"
                             Style="{StaticResource PwrBoxButton}"
-                            IsEnabled="{Binding HasSelectedTitle}"
-                            Command="{Binding OpenRecordsCommand}"/>
-                    <Button Content="VIEW DEFENCES" Width="176" Height="36" Margin="0,0,12,0"
+                            Command="{Binding ToggleDefenceSearchCommand}"/>
+                    <TextBox Width="250" Height="34"
+                             Margin="12,0,0,0"
+                             Style="{StaticResource PwrTextField}"
+                             Padding="3,0"
+                             VerticalAlignment="Center"
+                             Text="{Binding DefenceSearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding IsDefenceSearchOpen, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="VIEW MATCH DETAILS"
+                            Width="210" Height="38"
+                            Margin="12,0,0,0"
                             Style="{StaticResource PwrBoxButton}"
-                            IsEnabled="{Binding HasSelectedTitle}"
-                            Command="{Binding OpenDefencesCommand}"/>
-                    <Button Content="TRACK PRESTIGE" Width="176" Height="36" Margin="0,0,12,0"
-                            Style="{StaticResource PwrBoxButton}"
-                            IsEnabled="{Binding HasSelectedTitle}"
-                            Command="{Binding OpenPrestigeCommand}"/>
-                    <Button Content="COMPARE PRESTIGE" Width="181" Height="36"
-                            Style="{StaticResource PwrBoxButton}"
-                            Command="{Binding OpenCompareCommand}"/>
+                            Command="{Binding ViewDefenceDetailsCommand}"/>
                 </StackPanel>
             </Canvas>
 
-            <!-- ========================================================= -->
-            <!-- 2. ADD / EDIT TITLE MODAL (Office_Titles_Add_Edit.png)     -->
-            <!-- ========================================================= -->
-            <Grid Background="#B8000000"
+            <!-- ============================================================ -->
+            <!-- 3. ADD / EDIT TITLE MODAL (Office_Titles_Add_Edit.png 900x680) -->
+            <!-- ============================================================ -->
+            <Grid Background="#AA000000"
                   Visibility="{Binding IsAddEditModalOpen, Converter={StaticResource BoolToVis}}">
-                <Grid Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Image Source="{Binding AddEditBackgroundImage}" Stretch="Fill"/>
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Source="{Binding AddEditBackgroundImage}"
+                           Width="900" Height="680"
+                           Stretch="Fill"
+                           IsHitTestVisible="False"/>
 
-                    <Canvas Width="900" Height="680">
-                        <!-- Modal Close X -->
-                        <Button Canvas.Left="818" Canvas.Top="24" Width="56" Height="56"
-                                Style="{StaticResource TransparentHitButton}"
-                                Command="{Binding CancelAddEditCommand}"/>
+                    <Button Canvas.Left="818" Canvas.Top="24" Width="56" Height="56"
+                            Style="{StaticResource TransparentHitButton}"
+                            Command="{Binding CancelAddEditCommand}"
+                            ToolTip="Close"/>
 
-                        <!-- Gold Header -->
-                        <TextBlock Canvas.Left="24" Canvas.Top="104"
-                                   Text="{Binding AddEditModalTitle}"
-                                   Foreground="#F4C542" FontSize="16" FontWeight="Bold"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="104"
+                               Text="{Binding AddEditModalTitle}"
+                               Foreground="#F4C542"
+                               FontSize="16"
+                               FontWeight="Bold"/>
 
-                        <!-- LEFT COLUMN -->
-                        <TextBlock Canvas.Left="24" Canvas.Top="139" Text="Title Name"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <TextBox Canvas.Left="168" Canvas.Top="132" Width="278" Height="30"
-                                 Style="{StaticResource TitlesTextBoxStyle}"
-                                 Text="{Binding DraftTitleName, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="140" Text="Title Name" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <TextBox Canvas.Left="168" Canvas.Top="134" Width="278" Height="30"
+                             Style="{StaticResource PwrTextField}" Padding="3,0"
+                             Text="{Binding DraftTitleName, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="184" Text="Picture"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <Image Canvas.Left="172" Canvas.Top="178" Width="197" Height="97"
-                               Source="{Binding DraftBeltImage}" Stretch="Uniform"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="180" Text="Picture" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <Image Canvas.Left="172" Canvas.Top="178" Width="197" Height="97"
+                           Source="{Binding DraftBeltImage}"
+                           Stretch="Uniform"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="304" Text="Type"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="298" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding TypeOptions}"
-                                  SelectedItem="{Binding DraftType}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="306" Text="Type" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="168" Canvas.Top="300" Width="278" Height="28"
+                              ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding DraftType}"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="338" Text="Matches"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="332" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding MatchLimitOptions}"
-                                  SelectedItem="{Binding DraftMatches}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="340" Text="Matches" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="168" Canvas.Top="334" Width="278" Height="28"
+                              ItemsSource="{Binding MatchLimitOptions}" SelectedItem="{Binding DraftMatches}"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="372" Text="Gender Limit"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="366" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding GenderLimitOptions}"
-                                  SelectedItem="{Binding DraftGenderLimit}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="374" Text="Gender Limit" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="168" Canvas.Top="368" Width="278" Height="28"
+                              ItemsSource="{Binding GenderLimitOptions}" SelectedItem="{Binding DraftGenderLimit}"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="406" Text="Division Limit"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="400" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding DivisionOptions}"
-                                  SelectedItem="{Binding DraftDivisionLimit}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="408" Text="Division Limit" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="168" Canvas.Top="402" Width="278" Height="28"
+                              ItemsSource="{Binding DivisionOptions}" SelectedItem="{Binding DraftDivisionLimit}"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="440" Text="Minimum Weight"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <TextBox Canvas.Left="168" Canvas.Top="434" Width="92" Height="28"
-                                 Style="{StaticResource TitlesTextBoxStyle}"
-                                 Text="{Binding DraftMinWeight, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="442" Text="Minimum Weight" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <TextBox Canvas.Left="168" Canvas.Top="436" Width="92" Height="28"
+                             Style="{StaticResource PwrTextField}" Padding="3,0"
+                             Text="{Binding DraftMinWeight, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="474" Text="Maximum Weight"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <TextBox Canvas.Left="168" Canvas.Top="468" Width="92" Height="28"
-                                 Style="{StaticResource TitlesTextBoxStyle}"
-                                 Text="{Binding DraftMaxWeight, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="476" Text="Maximum Weight" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <TextBox Canvas.Left="168" Canvas.Top="470" Width="92" Height="28"
+                             Style="{StaticResource PwrTextField}" Padding="3,0"
+                             Text="{Binding DraftMaxWeight, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <CheckBox Canvas.Left="24" Canvas.Top="504"
-                                  Content="Title Is Exclusive To Minis Division"
-                                  Style="{StaticResource TitlesCheckBoxStyle}"
-                                  IsChecked="{Binding DraftMinisOnly}"/>
+                    <CheckBox Canvas.Left="24" Canvas.Top="506"
+                              Content="Title Is Exclusive To Minis Division"
+                              IsChecked="{Binding DraftMinisOnly}"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="536" Text="Level"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="530" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding LevelOptions}"
-                                  SelectedItem="{Binding DraftLevel}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="536" Text="Level" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="168" Canvas.Top="530" Width="278" Height="28"
+                              ItemsSource="{Binding LevelOptions}" SelectedItem="{Binding DraftLevel}"/>
 
-                        <TextBlock Canvas.Left="24" Canvas.Top="570" Text="Fix Area / Region"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="168" Canvas.Top="564" Width="278" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding AreaRegionOptions}"
-                                  SelectedItem="{Binding DraftFixAreaRegion}"/>
+                    <TextBlock Canvas.Left="24" Canvas.Top="570" Text="Fix Area / Region" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="168" Canvas.Top="564" Width="278" Height="28"
+                              ItemsSource="{Binding AreaRegionOptions}" SelectedItem="{Binding DraftFixAreaRegion}"/>
 
-                        <!-- RIGHT COLUMN -->
-                        <TextBlock Canvas.Left="468" Canvas.Top="112" Text="Profile"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <TextBox Canvas.Left="536" Canvas.Top="108" Width="338" Height="172"
-                                 Style="{StaticResource TitlesTextBoxStyle}"
-                                 VerticalContentAlignment="Top"
-                                 Padding="3,4"
-                                 AcceptsReturn="True" TextWrapping="Wrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 Text="{Binding DraftProfile, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Canvas.Left="468" Canvas.Top="112" Text="Profile" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <TextBox Canvas.Left="536" Canvas.Top="108" Width="340" Height="174"
+                             Style="{StaticResource PwrTextField}"
+                             Padding="6,5"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalContentAlignment="Top"
+                             VerticalScrollBarVisibility="Auto"
+                             Text="{Binding DraftProfile, UpdateSourceTrigger=PropertyChanged}"/>
 
-                        <TextBlock Canvas.Left="468" Canvas.Top="304" Text="Function"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="298" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding FunctionOptions}"
-                                  SelectedItem="{Binding DraftFunction}"/>
+                    <TextBlock Canvas.Left="468" Canvas.Top="306" Text="Function" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="612" Canvas.Top="300" Width="264" Height="28"
+                              ItemsSource="{Binding FunctionOptions}" SelectedItem="{Binding DraftFunction}"/>
 
-                        <TextBlock Canvas.Left="468" Canvas.Top="338" Text="Brand"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="332" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding BrandOptions}"
-                                  SelectedItem="{Binding DraftBrand}"/>
+                    <TextBlock Canvas.Left="468" Canvas.Top="340" Text="Brand" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="612" Canvas.Top="334" Width="264" Height="28"
+                              ItemsSource="{Binding BrandOptions}" SelectedItem="{Binding DraftBrand}"/>
 
-                        <TextBlock Canvas.Left="468" Canvas.Top="372" Text="Event Frequency"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="366" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding FrequencyOptions}"
-                                  SelectedItem="{Binding DraftEventFreq}"/>
+                    <TextBlock Canvas.Left="468" Canvas.Top="374" Text="Event Frequency" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="612" Canvas.Top="368" Width="264" Height="28"
+                              ItemsSource="{Binding FrequencyOptions}" SelectedItem="{Binding DraftEventFreq}"/>
 
-                        <TextBlock Canvas.Left="468" Canvas.Top="406" Text="Tour Frequency"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="400" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding FrequencyOptions}"
-                                  SelectedItem="{Binding DraftTourFreq}"/>
+                    <TextBlock Canvas.Left="468" Canvas.Top="408" Text="Tour Frequency" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="612" Canvas.Top="402" Width="264" Height="28"
+                              ItemsSource="{Binding FrequencyOptions}" SelectedItem="{Binding DraftTourFreq}"/>
 
-                        <TextBlock Canvas.Left="468" Canvas.Top="440" Text="TV Frequency"
-                                   Foreground="#DCDDE2" FontSize="13.5" FontWeight="Bold"/>
-                        <ComboBox Canvas.Left="612" Canvas.Top="434" Width="262" Height="28"
-                                  Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding FrequencyOptions}"
-                                  SelectedItem="{Binding DraftTvFreq}"/>
+                    <TextBlock Canvas.Left="468" Canvas.Top="442" Text="TV Frequency" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
+                    <ComboBox Canvas.Left="612" Canvas.Top="436" Width="264" Height="28"
+                              ItemsSource="{Binding FrequencyOptions}" SelectedItem="{Binding DraftTvFreq}"/>
 
-                        <CheckBox Canvas.Left="468" Canvas.Top="474"
-                                  Content="Title Is Considered An Achievement"
-                                  Style="{StaticResource TitlesCheckBoxStyle}"
-                                  IsChecked="{Binding DraftIsAchievement}"/>
+                    <CheckBox Canvas.Left="468" Canvas.Top="476"
+                              Content="Title Is Considered An Achievement"
+                              IsChecked="{Binding DraftIsAchievement}"/>
 
-                        <CheckBox Canvas.Left="468" Canvas.Top="504"
-                                  Content="Annual Competition"
-                                  Style="{StaticResource TitlesCheckBoxStyle}"
-                                  IsChecked="{Binding DraftAnnualCompetition}"/>
+                    <CheckBox Canvas.Left="468" Canvas.Top="508"
+                              Content="Annual Competition"
+                              IsChecked="{Binding DraftAnnualCompetition}"/>
 
-                        <!-- SAVE Button (footer right) -->
-                        <Button Canvas.Left="714" Canvas.Top="617" Width="160" Height="38"
-                                Content="SAVE"
-                                Style="{StaticResource RedSpriteActionButton}"
-                                Command="{Binding SaveTitleCommand}"/>
-                    </Canvas>
-                </Grid>
+                    <Button Canvas.Left="714" Canvas.Top="614" Width="160" Height="40"
+                            Content="SAVE"
+                            Style="{StaticResource RedSpriteActionButton}"
+                            Command="{Binding SaveTitleCommand}"/>
+                </Canvas>
             </Grid>
 
-            <!-- ========================================================= -->
-            <!-- 3. TITLE RECORDS MODAL (Belt_Records.png)                  -->
-            <!-- ========================================================= -->
-            <Grid Background="#B8000000"
+            <!-- ============================================================ -->
+            <!-- 4. BELT RECORDS MODAL (Belt_Records.png 900x680)             -->
+            <!-- ============================================================ -->
+            <Grid Background="#AA000000"
                   Visibility="{Binding IsRecordsModalOpen, Converter={StaticResource BoolToVis}}">
-                <Grid Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Image Source="{Binding BeltRecordsBackgroundImage}" Stretch="Fill"/>
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Source="{Binding BeltRecordsBackgroundImage}"
+                           Width="900" Height="680"
+                           Stretch="Fill"
+                           IsHitTestVisible="False"/>
 
-                    <Canvas Width="900" Height="680">
-                        <!-- Close X -->
-                        <Button Canvas.Left="818" Canvas.Top="24" Width="56" Height="56"
-                                Style="{StaticResource TransparentHitButton}"
-                                Command="{Binding CloseRecordsCommand}"/>
+                    <Button Canvas.Left="818" Canvas.Top="24" Width="56" Height="56"
+                            Style="{StaticResource TransparentHitButton}"
+                            Command="{Binding CloseRecordsCommand}"
+                            ToolTip="Close"/>
 
-                        <!-- Centered Belt Frame (x=347..552, y=108..213) -->
-                        <Image Canvas.Left="351" Canvas.Top="112" Width="197" Height="97"
-                               Source="{Binding SelectedTitle.BeltImage}" Stretch="Uniform"/>
+                    <Image Canvas.Left="351" Canvas.Top="112" Width="197" Height="97"
+                           Source="{Binding SelectedTitle.BeltImage}"
+                           Stretch="Uniform"/>
 
-                        <!-- Centered Portrait Frame below Belt -->
-                        <Border Canvas.Left="372" Canvas.Top="224" Width="156" Height="156"
-                                Background="#121419" BorderBrush="#3E424D" BorderThickness="1">
-                            <Image Source="{Binding CurrentRecord.Portrait}" Stretch="Uniform" Margin="2"/>
-                        </Border>
+                    <Border Canvas.Left="372" Canvas.Top="224" Width="156" Height="156"
+                            Background="#14161B" BorderBrush="#3E424D" BorderThickness="1">
+                        <Image Source="{Binding CurrentRecord.Portrait}"
+                               Margin="3"
+                               Stretch="Uniform"/>
+                    </Border>
 
-                        <!-- Left / Right Arrow Hitboxes over red triangles -->
-                        <Button Canvas.Left="22" Canvas.Top="464" Width="36" Height="52"
-                                Style="{StaticResource TransparentHitButton}"
-                                Command="{Binding PreviousRecordCommand}" ToolTip="Previous Record"/>
-                        <Button Canvas.Left="842" Canvas.Top="464" Width="36" Height="52"
-                                Style="{StaticResource TransparentHitButton}"
-                                Command="{Binding NextRecordCommand}" ToolTip="Next Record"/>
+                    <Grid Canvas.Left="96" Canvas.Top="394" Width="708" Height="44">
+                        <TextBlock Text="{Binding CurrentRecord.Title}"
+                                   Foreground="#F4C542"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
 
-                        <!-- Record Header (y=394..438) -->
-                        <TextBlock Canvas.Left="74" Canvas.Top="406" Width="752"
-                                   Text="{Binding CurrentRecord.Title}"
-                                   Foreground="#F4C542" FontSize="15.5" FontWeight="Bold"/>
+                    <StackPanel Canvas.Left="96" Canvas.Top="452" Width="708">
+                        <TextBlock Text="{Binding CurrentRecord.Line1}"
+                                   Foreground="#FFFFFF"
+                                   FontSize="14.5"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding CurrentRecord.Line2}"
+                                   Foreground="#DCDDE2"
+                                   FontSize="14"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,10"/>
+                        <TextBlock Text="{Binding CurrentRecord.Line3}"
+                                   Foreground="#B8BCC8"
+                                   FontSize="14"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
 
-                        <!-- Record Body (y=438..586) -->
-                        <StackPanel Canvas.Left="74" Canvas.Top="454" Width="752">
-                            <TextBlock Text="{Binding CurrentRecord.Line1}" Foreground="#F0F0F2" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                            <TextBlock Text="{Binding CurrentRecord.Line2}" Foreground="#DCDDE2" FontSize="14" TextWrapping="Wrap" Margin="0,0,0,12"/>
-                            <TextBlock Text="{Binding CurrentRecord.Line3}" Foreground="#DCDDE2" FontSize="14" TextWrapping="Wrap"/>
-                        </StackPanel>
+                    <Button Canvas.Left="20" Canvas.Top="460" Width="46" Height="60"
+                            Style="{StaticResource TransparentHitButton}"
+                            Command="{Binding PreviousRecordCommand}"
+                            ToolTip="Previous Record"/>
+                    <Button Canvas.Left="834" Canvas.Top="460" Width="46" Height="60"
+                            Style="{StaticResource TransparentHitButton}"
+                            Command="{Binding NextRecordCommand}"
+                            ToolTip="Next Record"/>
 
-                        <!-- Footer Counter -->
-                        <TextBlock Canvas.Left="0" Canvas.Top="625" Width="900"
-                                   Text="{Binding RecordCounterText}"
-                                   TextAlignment="Center"
-                                   Foreground="#A8ABB5" FontSize="13.5" FontWeight="SemiBold"/>
-                    </Canvas>
-                </Grid>
+                    <TextBlock Canvas.Left="0" Canvas.Top="622" Width="900"
+                               Text="{Binding RecordCounterText}"
+                               TextAlignment="Center"
+                               Foreground="#9FA3AF"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"/>
+                </Canvas>
             </Grid>
 
-            <!-- ========================================================= -->
-            <!-- 4. TRACK PRESTIGE MODAL (Title_Prestige.png)               -->
-            <!-- ========================================================= -->
-            <Grid Background="#B8000000"
+            <!-- ============================================================ -->
+            <!-- 5. TRACK PRESTIGE MODAL (Title_Prestige.png 900x216)         -->
+            <!-- ============================================================ -->
+            <Grid Background="#AA000000"
                   Visibility="{Binding IsPrestigeModalOpen, Converter={StaticResource BoolToVis}}">
-                <Grid Width="900" Height="216" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Image Source="{Binding TitlePrestigeBackgroundImage}" Stretch="Fill"/>
+                <Canvas Width="900" Height="216" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Source="{Binding TitlePrestigeBackgroundImage}"
+                           Width="900" Height="216"
+                           Stretch="Fill"
+                           IsHitTestVisible="False"/>
 
-                    <Canvas Width="900" Height="216">
-                        <!-- Close X -->
-                        <Button Canvas.Left="818" Canvas.Top="24" Width="56" Height="56"
-                                Style="{StaticResource TransparentHitButton}"
-                                Command="{Binding ClosePrestigeCommand}"/>
+                    <Button Canvas.Left="818" Canvas.Top="24" Width="56" Height="56"
+                            Style="{StaticResource TransparentHitButton}"
+                            Command="{Binding ClosePrestigeCommand}"
+                            ToolTip="Close"/>
 
-                        <!-- 13-Month Grid (x=24..876, y=114..192) -->
-                        <ItemsControl Canvas.Left="24" Canvas.Top="114" Width="852" Height="78"
-                                      ItemsSource="{Binding SelectedTitle.MonthlyPrestige}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <UniformGrid Columns="13"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
+                    <ItemsControl Canvas.Left="24" Canvas.Top="114" Width="852" Height="78"
+                                  ItemsSource="{Binding SelectedTitle.MonthlyPrestige}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" Columns="13"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="38"/>
+                                        <RowDefinition Height="40"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0"
+                                               Text="{Binding MonthLabel}"
+                                               Foreground="#F4C542"
+                                               FontSize="12.5"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="1"
+                                               Text="{Binding ValueText}"
+                                               Foreground="{Binding ValueBrush}"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Canvas>
+            </Grid>
+
+            <!-- ============================================================ -->
+            <!-- 6. COMPARE PRESTIGE MODAL (Global_Title_Rankings.png 900x680)-->
+            <!-- ============================================================ -->
+            <Grid Background="#AA000000"
+                  Visibility="{Binding IsCompareModalOpen, Converter={StaticResource BoolToVis}}">
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Source="{Binding GlobalTitleRankingsBackgroundImage}"
+                           Width="900" Height="680"
+                           Stretch="Fill"
+                           IsHitTestVisible="False"/>
+
+                    <Button Canvas.Left="818" Canvas.Top="24" Width="56" Height="56"
+                            Style="{StaticResource TransparentHitButton}"
+                            Command="{Binding CloseCompareCommand}"
+                            ToolTip="Close"/>
+
+                    <ComboBox Canvas.Left="24" Canvas.Top="108" Width="224" Height="30"
+                              ItemsSource="{Binding CompareScopeOptions}"
+                              SelectedItem="{Binding CompareScopeFilter}"/>
+                    <ComboBox Canvas.Left="260" Canvas.Top="108" Width="248" Height="30"
+                              ItemsSource="{Binding CompareAreaOptions}"
+                              SelectedItem="{Binding CompareAreaFilter}"/>
+                    <ComboBox Canvas.Left="520" Canvas.Top="108" Width="248" Height="30"
+                              ItemsSource="{Binding CompareTypeOptions}"
+                              SelectedItem="{Binding CompareTypeFilter}"/>
+
+                    <Grid Canvas.Left="38" Canvas.Top="150" Width="824" Height="39">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="68"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="96"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Pos" Foreground="#F4C542" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="Title" Foreground="#F4C542" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="Company" Foreground="#F4C542" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="Prestige" Foreground="#F4C542" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <ScrollViewer Canvas.Left="24" Canvas.Top="190" Width="852" Height="392"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding CompareRows}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="38"/>
-                                            <RowDefinition Height="40"/>
-                                        </Grid.RowDefinitions>
-                                        <TextBlock Grid.Row="0" Text="{Binding MonthLabel}"
-                                                   Foreground="#F0F0F2" FontSize="13" FontWeight="Bold"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Row="1" Text="{Binding ValueText}"
-                                                   Foreground="{Binding ValueBrush}" FontSize="15" FontWeight="Bold"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Grid Height="26" Margin="14,0,14,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="68"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="96"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding PositionText}" Foreground="#DCDDE2" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding TitleName}" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding CompanyInitials}" Foreground="#B8BCC8" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Prestige}" Foreground="{Binding PrestigeBrush}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </Canvas>
-                </Grid>
+                    </ScrollViewer>
+                </Canvas>
             </Grid>
 
-            <!-- ========================================================= -->
-            <!-- 5. COMPARE PRESTIGE MODAL                                  -->
-            <!-- ========================================================= -->
-            <Grid Background="#B8000000"
-                  Visibility="{Binding IsCompareModalOpen, Converter={StaticResource BoolToVis}}">
-                <Border Width="900" Height="680" Background="#101216"
-                        BorderBrush="#3A3E48" BorderThickness="1"
-                        HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="74"/>
-                            <RowDefinition Height="54"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="58"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- Header Bar -->
-                        <Border Grid.Row="0" Background="#15181E" BorderBrush="#E02830" BorderThickness="0,0,0,2" Padding="24,0">
-                            <Grid>
-                                <TextBlock Text="COMPARE TITLE PRESTIGE"
-                                           FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="22"
-                                           Foreground="#F0F0F2" VerticalAlignment="Center"/>
-                                <Button Content="X" Width="40" Height="40" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                        Style="{StaticResource PwrBoxButton}"
-                                        Command="{Binding CloseCompareCommand}"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- 3 Filter Dropdowns -->
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0">
-                            <ComboBox Width="224" Height="30" Margin="0,0,12,0"
-                                      Style="{StaticResource TitlesComboBoxStyle}"
-                                      ItemsSource="{Binding CompareScopeOptions}"
-                                      SelectedItem="{Binding CompareScopeFilter}"/>
-                            <ComboBox Width="250" Height="30" Margin="0,0,12,0"
-                                      Style="{StaticResource TitlesComboBoxStyle}"
-                                      ItemsSource="{Binding CompareAreaOptions}"
-                                      SelectedItem="{Binding CompareAreaFilter}"/>
-                            <ComboBox Width="250" Height="30"
-                                      Style="{StaticResource TitlesComboBoxStyle}"
-                                      ItemsSource="{Binding CompareTypeOptions}"
-                                      SelectedItem="{Binding CompareTypeFilter}"/>
-                        </StackPanel>
-
-                        <!-- Ranked Prestige Table -->
-                        <Border Grid.Row="2" Margin="24,0,24,14" Background="#14161B" BorderBrush="#353944" BorderThickness="1">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="36"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-
-                                <Border Grid.Row="0" Background="#1E2129" BorderBrush="#353944" BorderThickness="0,0,0,1" Padding="14,0">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="58"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="210"/>
-                                            <ColumnDefinition Width="110"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Pos" Foreground="#F4C542" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="1" Text="Title Name" Foreground="#F4C542" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="2" Text="Company" Foreground="#F4C542" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="3" Text="Prestige" Foreground="#F4C542" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Grid>
-                                </Border>
-
-                                <ListBox Grid.Row="1" ItemsSource="{Binding CompareRows}"
-                                         Background="Transparent" BorderThickness="0"
-                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                    <ListBox.ItemContainerStyle>
-                                        <Style TargetType="ListBoxItem">
-                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                            <Setter Property="Padding" Value="14,6"/>
-                                            <Setter Property="BorderBrush" Value="#232630"/>
-                                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="ListBoxItem">
-                                                        <Border Background="{TemplateBinding Background}"
-                                                                BorderBrush="{TemplateBinding BorderBrush}"
-                                                                BorderThickness="{TemplateBinding BorderThickness}"
-                                                                Padding="{TemplateBinding Padding}">
-                                                            <ContentPresenter/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </ListBox.ItemContainerStyle>
-                                    <ListBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="58"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="210"/>
-                                                    <ColumnDefinition Width="110"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{Binding PositionText}" Foreground="#F0F0F2" FontSize="13.5" FontWeight="Bold"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding TitleName}" Foreground="#DCDDE2" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Grid.Column="2" Text="{Binding CompanyInitials}" Foreground="#F0F0F2" FontSize="13.5" FontWeight="Bold"/>
-                                                <TextBlock Grid.Column="3" Text="{Binding Prestige}" Foreground="{Binding PrestigeBrush}" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ListBox.ItemTemplate>
-                                </ListBox>
-                            </Grid>
-                        </Border>
-
-                        <!-- Footer -->
-                        <Border Grid.Row="3" Background="#15181E" BorderBrush="#E02830" BorderThickness="0,1,0,0" Padding="24,0">
-                            <Button Content="CLOSE" Width="130" Height="34" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Style="{StaticResource PwrBoxButton}"
-                                    Command="{Binding CloseCompareCommand}"/>
-                        </Border>
-                    </Grid>
-                </Border>
-            </Grid>
-
-            <!-- ========================================================= -->
-            <!-- 6. ALTER CHAMPION MODAL                                    -->
-            <!-- ========================================================= -->
-            <Grid Background="#B8000000"
+            <!-- ============================================================ -->
+            <!-- 7. ALTER CHAMPION MODAL                                      -->
+            <!-- ============================================================ -->
+            <Grid Background="#AA000000"
                   Visibility="{Binding IsAlterChampionModalOpen, Converter={StaticResource BoolToVis}}">
-                <Border Width="520" Background="#121419" BorderBrush="#E02830" BorderThickness="1"
-                        Padding="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Width="520"
+                        Background="#14161B"
+                        BorderBrush="#E03840"
+                        BorderThickness="1.5"
+                        CornerRadius="4"
+                        Padding="22"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
                     <StackPanel>
                         <TextBlock Text="ALTER CHAMPION"
-                                   FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="20"
-                                   Foreground="#F4C542" Margin="0,0,0,14"/>
+                                   FontFamily="{StaticResource HeaderFont}"
+                                   FontWeight="Normal"
+                                   FontSize="22"
+                                   Foreground="#F4C542"
+                                   Margin="0,0,0,14"/>
 
-                        <TextBlock Text="Champion 1" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                        <ComboBox Height="30" Margin="0,0,0,10" Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding AlterHolder1}"/>
+                        <TextBlock Text="Champion 1" Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                        <ComboBox Height="30" Margin="0,0,0,10"
+                                  ItemsSource="{Binding RosterWorkers}"
+                                  SelectedItem="{Binding AlterHolder1}"
+                                  DisplayMemberPath="Name"/>
 
                         <StackPanel Visibility="{Binding ShowHolder2Picker, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Champion 2" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <ComboBox Height="30" Margin="0,0,0,10" Style="{StaticResource TitlesComboBoxStyle}"
-                                      ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding AlterHolder2}"/>
+                            <TextBlock Text="Champion 2" Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <ComboBox Height="30" Margin="0,0,0,10"
+                                      ItemsSource="{Binding RosterWorkers}"
+                                      SelectedItem="{Binding AlterHolder2}"
+                                      DisplayMemberPath="Name"/>
                         </StackPanel>
 
                         <StackPanel Visibility="{Binding ShowHolder3Picker, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="Champion 3" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                            <ComboBox Height="30" Margin="0,0,0,10" Style="{StaticResource TitlesComboBoxStyle}"
-                                      ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding AlterHolder3}"/>
+                            <TextBlock Text="Champion 3" Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <ComboBox Height="30" Margin="0,0,0,10"
+                                      ItemsSource="{Binding RosterWorkers}"
+                                      SelectedItem="{Binding AlterHolder3}"
+                                      DisplayMemberPath="Name"/>
                         </StackPanel>
 
-                        <Grid Margin="0,0,0,16">
+                        <Grid Margin="0,4,0,16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="14"/>
-                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="130"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Reign Began (YYYY-MM-DD)" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                                <TextBox Height="30" Style="{StaticResource TitlesTextBoxStyle}"
+                                <TextBlock Text="Reign Began (YYYY-MM-DD)" Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox Height="30" Style="{StaticResource PwrTextField}" Padding="3,0"
                                          Text="{Binding AlterReignBeganText, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Defences" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,4"/>
-                                <TextBox Height="30" Style="{StaticResource TitlesTextBoxStyle}"
+                                <TextBlock Text="Defences" Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                <TextBox Height="30" Style="{StaticResource PwrTextField}" Padding="3,0"
                                          Text="{Binding AlterDefencesText, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
                         </Grid>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="CANCEL" Width="110" Height="34" Margin="0,0,10,0"
+                            <Button Content="CANCEL" Width="110" Height="36" Margin="0,0,10,0"
                                     Style="{StaticResource PwrBoxButton}"
                                     Command="{Binding CancelAlterChampionCommand}"/>
-                            <Button Content="SAVE" Width="120" Height="34"
+                            <Button Content="SAVE" Width="120" Height="36"
                                     Style="{StaticResource RedSpriteActionButton}"
                                     Command="{Binding SaveAlterChampionCommand}"/>
                         </StackPanel>
@@ -756,80 +866,44 @@
                 </Border>
             </Grid>
 
-            <!-- ========================================================= -->
-            <!-- 7. VIEW DEFENCES MODAL                                     -->
-            <!-- ========================================================= -->
-            <Grid Background="#B8000000"
-                  Visibility="{Binding IsDefencesModalOpen, Converter={StaticResource BoolToVis}}">
-                <Border Width="700" MaxHeight="560" Background="#121419" BorderBrush="#E02830" BorderThickness="1"
-                        Padding="22" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0" Text="TITLE DEFENCES"
-                                   FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="20"
-                                   Foreground="#F4C542" Margin="0,0,0,10"/>
-
-                        <Border Grid.Row="1" Background="#181B22" BorderBrush="#353944" BorderThickness="1" Padding="12" Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="{Binding SelectedTitle.CurrentChampionDisplay}" Foreground="#F0F0F2" FontSize="14.5" FontWeight="Bold"/>
-                                <TextBlock Text="{Binding SelectedTitle.ReignSummaryText}" Foreground="#DCDDE2" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-
-                        <ListBox Grid.Row="2" ItemsSource="{Binding SelectedTitle.Lineage}"
-                                 Background="#14161B" BorderBrush="#353944" BorderThickness="1" Margin="0,0,0,14">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="4,3">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="220"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding ChampionDisplay}" Foreground="#F0F0F2" FontWeight="Bold" FontSize="13"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding DatesAndDefencesText}" Foreground="#D4D5DB" FontSize="13"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-
-                        <Button Grid.Row="3" Content="CLOSE" Width="120" Height="34" HorizontalAlignment="Right"
-                                Style="{StaticResource PwrBoxButton}"
-                                Command="{Binding CloseDefencesCommand}"/>
-                    </Grid>
-                </Border>
-            </Grid>
-
-            <!-- ========================================================= -->
-            <!-- 8. MOVE TITLE (BRAND) MODAL                                -->
-            <!-- ========================================================= -->
-            <Grid Background="#B8000000"
+            <!-- ============================================================ -->
+            <!-- 8. MOVE TITLE BRAND MODAL                                    -->
+            <!-- ============================================================ -->
+            <Grid Background="#AA000000"
                   Visibility="{Binding IsMoveTitleModalOpen, Converter={StaticResource BoolToVis}}">
-                <Border Width="420" Background="#121419" BorderBrush="#E02830" BorderThickness="1"
-                        Padding="22" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Width="440"
+                        Background="#14161B"
+                        BorderBrush="#E03840"
+                        BorderThickness="1.5"
+                        CornerRadius="4"
+                        Padding="22"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
                     <StackPanel>
-                        <TextBlock Text="MOVE TITLE"
-                                   FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="20"
-                                   Foreground="#F4C542" Margin="0,0,0,12"/>
-                        <TextBlock Text="Assign Title To Brand" Foreground="#DCDDE2" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
-                        <ComboBox Height="30" Margin="0,0,0,16" Style="{StaticResource TitlesComboBoxStyle}"
-                                  ItemsSource="{Binding BrandOptions}" SelectedItem="{Binding MoveBrand}"/>
+                        <TextBlock Text="MOVE TITLE BRAND"
+                                   FontFamily="{StaticResource HeaderFont}"
+                                   FontWeight="Normal"
+                                   FontSize="22"
+                                   Foreground="#F4C542"
+                                   Margin="0,0,0,14"/>
+
+                        <TextBlock Text="Assigned Brand" Foreground="#E6E7EB" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <ComboBox Height="32" Margin="0,0,0,18"
+                                  ItemsSource="{Binding BrandOptions}"
+                                  SelectedItem="{Binding MoveBrand}"/>
+
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="CANCEL" Width="104" Height="34" Margin="0,0,10,0"
+                            <Button Content="CANCEL" Width="110" Height="36" Margin="0,0,10,0"
                                     Style="{StaticResource PwrBoxButton}"
                                     Command="{Binding CancelMoveTitleCommand}"/>
-                            <Button Content="SAVE" Width="110" Height="34"
+                            <Button Content="SAVE" Width="120" Height="36"
                                     Style="{StaticResource RedSpriteActionButton}"
                                     Command="{Binding SaveMoveTitleCommand}"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
             </Grid>
+
         </Grid>
     </Viewbox>
 </UserControl>

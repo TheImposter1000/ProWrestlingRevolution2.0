@@ -154,6 +154,7 @@ public static class SkinAssets
     public static BitmapSource? NavigationTopBar => Load("TopBars", "TitleScreen.png");
     public static BitmapSource? NavigationLowerBar => Load("LowerBars", "TitleScreen.png");
     public static BitmapSource? DatabaseEditor => Load("Backgrounds", "Database_Editor.png");
+    public static ImageSource? PicturePickerBackground => Load("Backgrounds", "Picture_Picker.png");
     public static BitmapSource? DatabaseDetailsBackground => Load("Backgrounds", "DatabaseDetails_Editor.png") ?? Load("Backgrounds", "DatabaseDetails_Editor.jpg");
     public static BitmapSource? WorkerEditor => Load("Backgrounds", "Worker_Editor.png");
     public static BitmapSource? CompanyEditor => Load("Backgrounds", "Company_Editor.png");
@@ -237,6 +238,7 @@ public static class SkinAssets
     public static ImageSource? OfficeTitlesAddEditBackground => Load("Backgrounds", "Office_Titles_Add_Edit.png");
     public static ImageSource? BeltRecordsBackground => Load("Backgrounds", "Belt_Records.png");
     public static ImageSource? TitlePrestigeBackground => Load("Backgrounds", "Title_Prestige.png");
+    public static ImageSource? GlobalTitleRankingsBackground => Load("Backgrounds", "Global_Title_Rankings.png");
     public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
     public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
     public static BitmapSource? GameplayPmBackground => Load("SideBars", "PM_Mode.png");

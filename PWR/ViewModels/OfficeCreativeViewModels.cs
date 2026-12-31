@@ -3624,6 +3624,7 @@ public class TitleBeltItem : ViewModelBase
     public ObservableCollection<TitleReignItem> Lineage { get; } = [];
     public ObservableCollection<TitleRecordItem> Records { get; } = [];
     public ObservableCollection<TitlePrestigeMonthItem> MonthlyPrestige { get; } = [];
+    public ObservableCollection<TagTeamMatchHistoryItem> DefenceMatches { get; } = [];
 
     public string ListLabel => IsRetired ? $"{TitleName} (Retired)" : TitleName;
     public string HistoryHeader => $"The history of the {TitleName}";
@@ -3899,10 +3900,21 @@ public class OfficeTitlesViewModel : ViewModelBase
     private string _compareAreaFilter = "Anywhere";
     private string _compareTypeFilter = "Any Type";
 
+    // View Defences (Match History style) Filters
+    private TagTeamMatchHistoryItem? _selectedDefenceMatch;
+    private string _defenceSearchText = string.Empty;
+    private bool _isDefenceSearchOpen;
+    private string _defenceFilterYear = "All";
+    private string _defenceFilterCompany = "All";
+    private string _defenceFilterAlsoInvolving = "All";
+    private string _defenceFilterTitleOnly = "Yes";
+
     public ImageSource? BackgroundImage => SkinAssets.OfficeTitlesBackground;
     public ImageSource? AddEditBackgroundImage => SkinAssets.OfficeTitlesAddEditBackground;
     public ImageSource? BeltRecordsBackgroundImage => SkinAssets.BeltRecordsBackground;
     public ImageSource? TitlePrestigeBackgroundImage => SkinAssets.TitlePrestigeBackground;
+    public ImageSource? GlobalTitleRankingsBackgroundImage => SkinAssets.GlobalTitleRankingsBackground;
+    public ImageSource? MatchHistoryBackgroundImage => SkinAssets.WorkerProfileMatchHistoryBackground;
 
     public ObservableCollection<TitleBeltItem> CompanyTitles { get; } = [];
     public ObservableCollection<TitleBeltItem> FilteredTitles { get; } = [];
@@ -3911,6 +3923,11 @@ public class OfficeTitlesViewModel : ViewModelBase
     public ObservableCollection<string> BrandOptions { get; } = ["None"];
     public ObservableCollection<string> DivisionOptions { get; } = ["No Limit"];
     public ObservableCollection<ComparePrestigeRowItem> CompareRows { get; } = [];
+    public ObservableCollection<TagTeamMatchHistoryItem> FilteredDefences { get; } = [];
+    public ObservableCollection<string> DefenceYearOptions { get; } = ["All"];
+    public ObservableCollection<string> DefenceCompanyOptions { get; } = ["All"];
+    public ObservableCollection<string> DefenceInvolvingOptions { get; } = ["All"];
+    public IReadOnlyList<string> DefenceTitleOnlyOptions { get; } = ["Yes", "No"];
 
     public IReadOnlyList<string> TypeOptions { get; } = ["Singles", "Tag Team", "Trios"];
     public IReadOnlyList<string> MatchLimitOptions { get; } = ["Any", "Regular", "Hardcore", "Submission", "Cage"];
@@ -3958,7 +3975,27 @@ public class OfficeTitlesViewModel : ViewModelBase
     public bool IsPrestigeModalOpen { get => _isPrestigeModalOpen; set => Set(ref _isPrestigeModalOpen, value); }
     public bool IsCompareModalOpen { get => _isCompareModalOpen; set => Set(ref _isCompareModalOpen, value); }
     public bool IsAlterChampionModalOpen { get => _isAlterChampionModalOpen; set => Set(ref _isAlterChampionModalOpen, value); }
-    public bool IsDefencesModalOpen { get => _isDefencesModalOpen; set => Set(ref _isDefencesModalOpen, value); }
+    public bool IsDefencesModalOpen
+    {
+        get => _isDefencesModalOpen;
+        set
+        {
+            if (Set(ref _isDefencesModalOpen, value))
+                OnPropertyChanged(nameof(IsMainTitlesVisible));
+        }
+    }
+    public bool IsMainTitlesVisible => !IsDefencesModalOpen;
+
+    public TagTeamMatchHistoryItem? SelectedDefenceMatch { get => _selectedDefenceMatch; set => Set(ref _selectedDefenceMatch, value); }
+    public string DefenceSearchText { get => _defenceSearchText; set { if (Set(ref _defenceSearchText, value)) RefreshFilteredDefences(); } }
+    public bool IsDefenceSearchOpen { get => _isDefenceSearchOpen; set => Set(ref _isDefenceSearchOpen, value); }
+    public string DefenceFilterYear { get => _defenceFilterYear; set { if (Set(ref _defenceFilterYear, value)) RefreshFilteredDefences(); } }
+    public string DefenceFilterCompany { get => _defenceFilterCompany; set { if (Set(ref _defenceFilterCompany, value)) RefreshFilteredDefences(); } }
+    public string DefenceFilterAlsoInvolving { get => _defenceFilterAlsoInvolving; set { if (Set(ref _defenceFilterAlsoInvolving, value)) RefreshFilteredDefences(); } }
+    public string DefenceFilterTitleOnly { get => _defenceFilterTitleOnly; set { if (Set(ref _defenceFilterTitleOnly, value)) RefreshFilteredDefences(); } }
+    public string DefenceHistoryHeader => SelectedTitle is null
+        ? "Title Defences"
+        : $"{SelectedTitle.TitleName} — Title Defences ({FilteredDefences.Count} recorded matches)";
     public bool IsMoveTitleModalOpen { get => _isMoveTitleModalOpen; set => Set(ref _isMoveTitleModalOpen, value); }
 
     public bool ShowHolder2Picker => SelectedTitle is not null && (SelectedTitle.TitleType == "Tag Team" || SelectedTitle.TitleType == "Trios");
@@ -4018,6 +4055,8 @@ public class OfficeTitlesViewModel : ViewModelBase
     public ICommand NextRecordCommand { get; }
     public ICommand OpenDefencesCommand { get; }
     public ICommand CloseDefencesCommand { get; }
+    public ICommand ToggleDefenceSearchCommand { get; }
+    public ICommand ViewDefenceDetailsCommand { get; }
     public ICommand OpenPrestigeCommand { get; }
     public ICommand ClosePrestigeCommand { get; }
     public ICommand OpenCompareCommand { get; }
@@ -4071,8 +4110,26 @@ public class OfficeTitlesViewModel : ViewModelBase
             OnPropertyChanged(nameof(RecordCounterText));
         });
 
-        OpenDefencesCommand = new RelayCommand(() => { if (SelectedTitle is not null) IsDefencesModalOpen = true; });
-        CloseDefencesCommand = new RelayCommand(() => IsDefencesModalOpen = false);
+        OpenDefencesCommand = new RelayCommand(() =>
+        {
+            if (SelectedTitle is null) return;
+            RebuildDefenceFilterOptions();
+            RefreshFilteredDefences();
+            IsDefencesModalOpen = true;
+        });
+        CloseDefencesCommand = new RelayCommand(() => { IsDefencesModalOpen = false; IsDefenceSearchOpen = false; });
+        ToggleDefenceSearchCommand = new RelayCommand(() => IsDefenceSearchOpen = !IsDefenceSearchOpen);
+        ViewDefenceDetailsCommand = new RelayCommand(() =>
+        {
+            if (SelectedDefenceMatch is null)
+            {
+                PwrMessageBox.ShowMessage("Select a match to view its details.", "Title Defences");
+                return;
+            }
+            PwrMessageBox.ShowMessage(
+                $"{SelectedDefenceMatch.ShowName} ({SelectedDefenceMatch.DateText})\n{SelectedDefenceMatch.Summary}\nRating: {SelectedDefenceMatch.Rating}",
+                "Match Details");
+        });
         OpenPrestigeCommand = new RelayCommand(() => { if (SelectedTitle is not null) IsPrestigeModalOpen = true; });
         ClosePrestigeCommand = new RelayCommand(() => IsPrestigeModalOpen = false);
         OpenCompareCommand = new RelayCommand(() => { RefreshCompareRows(); IsCompareModalOpen = true; });
@@ -4114,6 +4171,8 @@ public class OfficeTitlesViewModel : ViewModelBase
         NextRecordCommand = OfficeBindingCommands.Unavailable;
         OpenDefencesCommand = OfficeBindingCommands.Unavailable;
         CloseDefencesCommand = OfficeBindingCommands.Unavailable;
+        ToggleDefenceSearchCommand = OfficeBindingCommands.Unavailable;
+        ViewDefenceDetailsCommand = OfficeBindingCommands.Unavailable;
         OpenPrestigeCommand = OfficeBindingCommands.Unavailable;
         ClosePrestigeCommand = OfficeBindingCommands.Unavailable;
         OpenCompareCommand = OfficeBindingCommands.Unavailable;
@@ -4458,6 +4517,63 @@ public class OfficeTitlesViewModel : ViewModelBase
             });
         }
     }
+
+    private void RebuildDefenceFilterOptions()
+    {
+        DefenceYearOptions.Clear();
+        DefenceYearOptions.Add("All");
+        DefenceCompanyOptions.Clear();
+        DefenceCompanyOptions.Add("All");
+        DefenceInvolvingOptions.Clear();
+        DefenceInvolvingOptions.Add("All");
+
+        if (SelectedTitle is not null)
+        {
+            foreach (var y in SelectedTitle.DefenceMatches.Select(m => m.YearText).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().OrderByDescending(s => s))
+                DefenceYearOptions.Add(y);
+            foreach (var c in SelectedTitle.DefenceMatches.Select(m => m.CompanyInitials).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().OrderBy(s => s))
+                DefenceCompanyOptions.Add(c);
+            foreach (var w in RosterWorkers.Where(r => r.WorkerUid > 0).Select(r => r.Name).Distinct())
+                DefenceInvolvingOptions.Add(w);
+        }
+
+        _defenceFilterYear = "All";
+        _defenceFilterCompany = "All";
+        _defenceFilterAlsoInvolving = "All";
+        _defenceFilterTitleOnly = "Yes";
+        _defenceSearchText = string.Empty;
+        OnPropertyChanged(nameof(DefenceFilterYear));
+        OnPropertyChanged(nameof(DefenceFilterCompany));
+        OnPropertyChanged(nameof(DefenceFilterAlsoInvolving));
+        OnPropertyChanged(nameof(DefenceFilterTitleOnly));
+        OnPropertyChanged(nameof(DefenceSearchText));
+    }
+
+    private void RefreshFilteredDefences()
+    {
+        FilteredDefences.Clear();
+        if (SelectedTitle is null) return;
+        var q = (DefenceSearchText ?? string.Empty).Trim();
+        foreach (var m in SelectedTitle.DefenceMatches)
+        {
+            if (DefenceFilterYear != "All" && !string.Equals(m.YearText, DefenceFilterYear, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (DefenceFilterCompany != "All" && !string.Equals(m.CompanyInitials, DefenceFilterCompany, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (DefenceFilterAlsoInvolving != "All" && !m.Summary.Contains(DefenceFilterAlsoInvolving, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (DefenceFilterTitleOnly == "Yes" && !m.IsTitleMatch)
+                continue;
+            if (q.Length > 0 &&
+                !m.Summary.Contains(q, StringComparison.OrdinalIgnoreCase) &&
+                !m.ShowName.Contains(q, StringComparison.OrdinalIgnoreCase) &&
+                !m.DateText.Contains(q, StringComparison.OrdinalIgnoreCase))
+                continue;
+            FilteredDefences.Add(m);
+        }
+        SelectedDefenceMatch = FilteredDefences.FirstOrDefault();
+        OnPropertyChanged(nameof(DefenceHistoryHeader));
+    }
 }
 
 public class OfficeTitlesDesignData : OfficeTitlesViewModel
@@ -4475,5 +4591,55 @@ public class OfficeTitlesDesignData : OfficeTitlesViewModel
                 }
             ])
     {
+        CompareRows.Add(new ComparePrestigeRowItem { PositionText = "1", TitleName = "CPW Heavyweight Championship", CompanyInitials = "CPW", Prestige = 82, PrestigeBrush = TitleBeltItem.ResolvePrestigeBrush(82) });
+        CompareRows.Add(new ComparePrestigeRowItem { PositionText = "2", TitleName = "FCW World Championship", CompanyInitials = "FCW", Prestige = 76, PrestigeBrush = TitleBeltItem.ResolvePrestigeBrush(76) });
+        CompareRows.Add(new ComparePrestigeRowItem { PositionText = "3", TitleName = "DNA World Heavyweight", CompanyInitials = "DNA", Prestige = 71, PrestigeBrush = TitleBeltItem.ResolvePrestigeBrush(71) });
+        CompareRows.Add(new ComparePrestigeRowItem { PositionText = "=", TitleName = "HLW Championship", CompanyInitials = "HLW", Prestige = 71, PrestigeBrush = TitleBeltItem.ResolvePrestigeBrush(71) });
+        CompareRows.Add(new ComparePrestigeRowItem { PositionText = "5", TitleName = "CPW Women's Championship", CompanyInitials = "CPW", Prestige = 64, PrestigeBrush = TitleBeltItem.ResolvePrestigeBrush(64) });
+
+        FilteredDefences.Add(new TagTeamMatchHistoryItem { DateText = "30 Jul 2022", YearText = "2022", CompanyInitials = "DNA", ShowName = "DNA Saturday Night", Summary = "Azul Fenix defeated Malachi King to retain the DNA Elite title.", Rating = "78", IsTitleMatch = true });
+        FilteredDefences.Add(new TagTeamMatchHistoryItem { DateText = "04 Jul 2022", YearText = "2022", CompanyInitials = "DNA", ShowName = "DNA Independence Showdown", Summary = "Azul Fenix defeated Malachi King to win the DNA Elite title.", Rating = "81", IsTitleMatch = true });
+    }
+}
+
+public class OfficeTitlesAddEditDesignData : OfficeTitlesDesignData
+{
+    public OfficeTitlesAddEditDesignData()
+    {
+        DraftTitleName = "DNA Elite";
+        DraftProfile = "This title was created on 01 August 2022.";
+        IsAddEditModalOpen = true;
+    }
+}
+
+public class OfficeTitlesRecordsDesignData : OfficeTitlesDesignData
+{
+    public OfficeTitlesRecordsDesignData()
+    {
+        IsRecordsModalOpen = true;
+    }
+}
+
+public class OfficeTitlesPrestigeDesignData : OfficeTitlesDesignData
+{
+    public OfficeTitlesPrestigeDesignData()
+    {
+        IsPrestigeModalOpen = true;
+    }
+}
+
+public class OfficeTitlesCompareDesignData : OfficeTitlesDesignData
+{
+    public OfficeTitlesCompareDesignData()
+    {
+        IsCompareModalOpen = true;
+    }
+}
+
+public class OfficeTitlesDefencesDesignData : OfficeTitlesDesignData
+{
+    public OfficeTitlesDefencesDesignData()
+    {
+        IsDefencesModalOpen = true;
     }
 }
