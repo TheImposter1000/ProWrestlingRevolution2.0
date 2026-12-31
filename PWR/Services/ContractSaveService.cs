@@ -167,13 +167,42 @@ public static class ContractSaveService
         return WorkerSpecializedLayouts.PopularityRegions.FirstOrDefault(r => r.Region == label).Area
             ?? throw new InvalidDataException("The employer has no recognized home region.");
     }
-    private static decimal Market(OleDbConnection c,OleDbTransaction? tx,int worker,int company,ContractPay pay)
+    // The worker editor defaults popularity to zero. A new worker may never have opened
+    // their popularity page, leaving no related row at all. Initialize that missing row
+    // only in the staged save, not in PWRDefault.mdb and not during an ordinary roster read.
+    internal static IReadOnlyDictionary<string,object> StartingPopularityDefaults(int worker)
     {
-        var area = HomeArea(Number(CompanyRow(c,tx,company),"Based_In"));
-        var row = One(Read(c,tx,"SELECT * FROM [tblWorkerPopularity] WHERE [WorkerUID]=?",worker),"worker popularity");
+        if (worker <= 0) throw new ArgumentOutOfRangeException(nameof(worker));
+        var values = new Dictionary<string,object>(StringComparer.OrdinalIgnoreCase) { ["WorkerUID"] = worker };
+        foreach (var column in WorkerSpecializedLayouts.PopularityColumns) values[column] = (byte)0;
+        return values;
+    }
+    private static DataRow ReadPopularity(OleDbConnection c,OleDbTransaction? tx,int worker,bool initializeMissing)
+    {
+        var rows = Read(c,tx,"SELECT * FROM [tblWorkerPopularity] WHERE [WorkerUID]=?",worker);
+        if (rows.Rows.Count == 0 && initializeMissing)
+        {
+            if (tx is null) throw new InvalidOperationException("Starting popularity must be initialized inside the save transaction.");
+            if (!WorkerSpecializedLayouts.HasCompletePopularitySchema(rows.Columns.Cast<DataColumn>().Select(col=>col.ColumnName)))
+                throw new InvalidDataException("The worker popularity table lacks the verified regional columns.");
+            _ = One(Read(c,tx,"SELECT [WorkerUID] FROM [tblWorker] WHERE [WorkerUID]=?",worker),"worker");
+            var defaults = StartingPopularityDefaults(worker);
+            ExpectOne(Execute(c,tx,$"INSERT INTO [tblWorkerPopularity] ({string.Join(",",defaults.Keys.Select(col=>$"[{col}]"))}) VALUES ({string.Join(",",defaults.Keys.Select(_=>"?"))})",defaults.Values.ToArray()));
+            rows = Read(c,tx,"SELECT * FROM [tblWorkerPopularity] WHERE [WorkerUID]=?",worker);
+        }
+        return One(rows,"worker popularity");
+    }
+    internal static decimal RegionalMarket(DataRow row,string area,ContractPay pay)
+    {
         var values = WorkerSpecializedLayouts.PopularityRegions.Where(r => r.Area == area)
             .Select(r => Amount(row,r.Column) ?? throw new InvalidDataException($"Missing popularity for {r.Region}."));
         return ContractRules.MarketValue(values,pay);
+    }
+    private static decimal Market(OleDbConnection c,OleDbTransaction? tx,int worker,int company,ContractPay pay,
+        bool initializeMissing = false)
+    {
+        var area = HomeArea(Number(CompanyRow(c,tx,company),"Based_In"));
+        return RegionalMarket(ReadPopularity(c,tx,worker,initializeMissing),area,pay);
     }
 
     // Pure starting-row planning: explicitly preserve supplied dates, wages, and fixed durations.
@@ -215,7 +244,7 @@ public static class ContractSaveService
         foreach (DataRow row in rows.Rows)
         {
             IReadOnlyDictionary<string,object> planned;
-            try { planned = StartingUpdates(row,date,(worker,company,pay)=>Market(c,tx,worker,company,pay)); }
+            try { planned = StartingUpdates(row,date,(worker,company,pay)=>Market(c,tx,worker,company,pay,initializeMissing:true)); }
             catch (InvalidDataException ex)
             {
                 new DiagnosticLog().Write("Contract initialization skipped unreconciled starting data.",ex);
@@ -437,7 +466,9 @@ public static class ContractSaveService
         var name = Column(t,"RecordName","Record Name","Name"); var employment = Column(t,"EmploymentType");
         var rows = Read(c,tx,$"SELECT * FROM [tblJobHistory] WHERE [{worker}]=? AND [{company}]=? AND [{end}] IS NULL AND [{employment}]=1",
             contract.WorkerUid,contract.CompanyUid);
-        var initials = Text(CompanyRow(c,tx,contract.CompanyUid),"Initials");
+        var employer = CompanyRow(c,tx,contract.CompanyUid);
+        var initials = Text(employer,"Initals");
+        if (string.IsNullOrWhiteSpace(initials)) initials = Text(employer,"Initials");
         if (string.IsNullOrWhiteSpace(initials)) throw new InvalidDataException("The employer has no initials for job history.");
         if (rows.Rows.Count > 1) throw new InvalidDataException("Multiple open employment records need reconciliation.");
         if (rows.Rows.Count == 1)
@@ -451,9 +482,12 @@ public static class ContractSaveService
             // Starting databases may omit an active history row. Use the known contract start, not an invented earlier date.
             var next = Read(c,tx,$"SELECT MAX([{id}]) AS [MaxUID] FROM [tblJobHistory]").Rows[0];
             var uid = checked(Number(next,"MaxUID")+1);
-            ExpectOne(Execute(c,tx,$"INSERT INTO [tblJobHistory] ([{id}],[{worker}],[{company}],[{begin}],[{end}],[{name}],[{employment}]) VALUES (?,?,?,?,?,?,?)",
-                uid,contract.WorkerUid,contract.CompanyUid,DbDate(contract.Begins),DbDate(date),
-                $"{initials} ({contract.Begins.Year} – {date.Year})",1));
+            var initialsField = new[]{"EmployerIntials","EmployerInitials"}.FirstOrDefault(t.Columns.Contains);
+            var fields = new List<string>{id,worker,company,begin,end,name,employment};
+            var values = new List<object>{uid,contract.WorkerUid,contract.CompanyUid,DbDate(contract.Begins),DbDate(date),
+                $"{initials} ({contract.Begins.Year} – {date.Year})",1};
+            if (initialsField is not null) { fields.Add(initialsField); values.Add(initials); }
+            ExpectOne(Execute(c,tx,$"INSERT INTO [tblJobHistory] ({string.Join(",",fields.Select(f=>$"[{f}]"))}) VALUES ({string.Join(",",fields.Select(_=>"?"))})",values.ToArray()));
         }
     }
 
@@ -466,7 +500,7 @@ public static class ContractSaveService
         var positions = Enumerable.Range(1,5).Select(i=>$"BookingTeam{i}")
             .Concat(Enumerable.Range(1,5).Select(i=>$"LockerRoomLeader{i}"))
             .Concat(Enumerable.Range(1,3).Select(i=>$"ChiefEnforcer{i}"))
-            .Concat(new[]{"HeadOfTalentRelations","MoraleOfficer","SeniorProducer","SeniorReferee","HeadMensTrainer",
+            .Concat(new[]{"Owner","HeadBooker","HeadOfTalentRelations","MoraleOfficer","SeniorProducer","SeniorReferee","HeadMensTrainer",
                 "HeadWomensTrainer","TravelOrganiser","Stooge","HeadOfTalentDevelopment"});
         if (power.Rows.Cast<DataRow>().Any(r=>positions.Any(f=>Number(r,f)==contract.WorkerUid)))
             throw new InvalidOperationException("Resolve the worker's company appointments before releasing them.");

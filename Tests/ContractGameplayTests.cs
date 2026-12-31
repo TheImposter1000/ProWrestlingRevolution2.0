@@ -236,4 +236,30 @@ public class ContractGameplayTests
         Assert.AreEqual("2010-12-31",imported["ExpiresIn"]);
         StringAssert.Contains(ContractSaveService.Display(imported,start,"DNA").Error!, "ExpiresIn");
     }
+
+    [TestMethod]
+    public void NewWorkerWithoutPopularityRowReceivesZeroDefaultsAndMarketWage()
+    {
+        // The editor does not always create a related popularity row when creating a worker.
+        var defaults=ContractSaveService.StartingPopularityDefaults(2203);
+        Assert.AreEqual(73,defaults.Count);
+        Assert.AreEqual(2203,defaults["WorkerUID"]);
+        var popularity=new DataTable();
+        popularity.Columns.Add("WorkerUID",typeof(int));
+        foreach(var column in WorkerSpecializedLayouts.PopularityColumns)
+        {
+            Assert.AreEqual((byte)0,defaults[column]);
+            popularity.Columns.Add(column,typeof(byte));
+        }
+        var row=popularity.NewRow();
+        foreach(var field in defaults) row[field.Key]=field.Value;
+        popularity.Rows.Add(row);
+        var market=ContractSaveService.RegionalMarket(row,ContractSaveService.HomeArea(16),ContractPay.Monthly);
+        Assert.AreEqual(600m,market);
+        var contracts=StartingTable();
+        var draft=contracts.Rows.Add(1382,2203,92,1,2,0,0,new DateTime(2010,1,1),DBNull.Value);
+        var updates=ContractSaveService.StartingUpdates(draft,new DateOnly(2010,1,1),(_,_,_)=>market);
+        Assert.AreEqual(600m,updates["Wage"]);
+        Assert.IsTrue(ContractRules.FixedMonths.Contains((int)updates["ExpiresIn"]));
+    }
 }

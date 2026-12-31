@@ -219,25 +219,34 @@ public static class NewGameService
         int year = Convert.ToInt32(details.Values["GameStartYear"], CultureInfo.InvariantCulture);
         var date = new DateTime(year, month, 1);
         var hasContracts = TableExists(conn,"tblContract");
+        // The default metadata already stores GameStartMonth and GameStartYear.
+        // A runtime date is initialized on the independent staged copy, never on the editor database.
+        var dateColumns = new List<string>();
+        var hasPictureFolder = false;
+        using (var inspect = new OleDbCommand("SELECT * FROM [tblInfo] WHERE 1=0", conn))
+        using (var reader = inspect.ExecuteReader())
+        {
+            for (int i = 0; i < reader.FieldCount; i++)
+            {
+                if (reader.GetName(i).Equals("GameStartDate", StringComparison.OrdinalIgnoreCase) ||
+                    reader.GetName(i).Equals("CurrentGameDate", StringComparison.OrdinalIgnoreCase))
+                    dateColumns.Add(reader.GetName(i));
+                if (reader.GetName(i).Equals("PictureFolder", StringComparison.OrdinalIgnoreCase))
+                    hasPictureFolder = true;
+            }
+        }
+        // The verified editor MDB stores only its start month/year. The independent
+        // game save owns its current clock. Do the schema change before starting the DML
+        // transaction; a failed staged copy will be discarded by CreateSaveCopy.
+        if (!dateColumns.Contains("CurrentGameDate",StringComparer.OrdinalIgnoreCase))
+        {
+            using var addDate = new OleDbCommand("ALTER TABLE [tblInfo] ADD COLUMN [CurrentGameDate] DATETIME",conn);
+            addDate.ExecuteNonQuery();
+            dateColumns.Add("CurrentGameDate");
+        }
         using var tx = conn.BeginTransaction();
         try
         {
-            // The default metadata already stores GameStartMonth and GameStartYear.
-            // Only initialize runtime date columns if the installed schema has them.
-            var dateColumns = new List<string>();
-            var hasPictureFolder = false;
-            using (var inspect = new OleDbCommand("SELECT * FROM [tblInfo] WHERE 1=0", conn, tx))
-            using (var reader = inspect.ExecuteReader())
-            {
-                for (int i = 0; i < reader.FieldCount; i++)
-                {
-                    if (reader.GetName(i).Equals("GameStartDate", StringComparison.OrdinalIgnoreCase) ||
-                        reader.GetName(i).Equals("CurrentGameDate", StringComparison.OrdinalIgnoreCase))
-                        dateColumns.Add(reader.GetName(i));
-                    if (reader.GetName(i).Equals("PictureFolder", StringComparison.OrdinalIgnoreCase))
-                        hasPictureFolder = true;
-                }
-            }
             if (dateColumns.Count > 0)
             {
                 using var cmd = new OleDbCommand("UPDATE [tblInfo] SET " +
