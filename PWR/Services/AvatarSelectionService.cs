@@ -129,20 +129,17 @@ namespace PWR.Services
     {
         public static List<AvatarWorkerData> LoadWorkers(string mdbPath, string databaseFolderName)
         {
-            AccessDatabaseService.ValidateMdbPath(mdbPath);
+            mdbPath = SaveDatabase.ValidatePath(mdbPath);
 
             var workers = new Dictionary<int, AvatarWorkerData>();
             var companyNames = new Dictionary<int, string>();
             var companyInitials = new Dictionary<int, string>();
             var injuryNames = new Dictionary<int, string>();
 
-            string connStr = $"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={mdbPath};Persist Security Info=False;";
-
-            using var conn = new OleDbConnection(connStr);
-            conn.Open();
+            using var conn = SaveDatabase.Open(mdbPath, readOnly: true);
 
             var pictures = PicturePack.ForDatabase(conn, save: true, sourceDatabaseName: databaseFolderName);
-            DateTime gameStartDate = ReadGameStartDate(conn);
+            DateTime gameStartDate = SaveDatabase.RequireGameDate(conn);
 
             // 1. Companies lookup
             TryReadTable(conn, "SELECT FedUID, Name, Initals FROM tblCompany", r =>
@@ -448,26 +445,6 @@ namespace PWR.Services
                 map[uid] = list;
             }
             list.Add(text);
-        }
-
-        private static DateTime ReadGameStartDate(OleDbConnection conn)
-        {
-            DateTime fallback = new(2026, 1, 1);
-            TryReadTable(conn, "SELECT TOP 1 * FROM tblDatabaseInfo", r =>
-            {
-                for (int i = 0; i < r.FieldCount; i++)
-                {
-                    string col = r.GetName(i);
-                    if (col.IndexOf("Start", StringComparison.OrdinalIgnoreCase) >= 0 &&
-                        col.IndexOf("Date", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        var dt = SafeDate(r, col);
-                        if (dt.HasValue && dt.Value.Year > 1900)
-                            fallback = dt.Value;
-                    }
-                }
-            });
-            return fallback;
         }
 
         internal static string ResolveWorkerPicturePath(string pictureName, string pictureFolder) =>

@@ -44,10 +44,13 @@ public partial class NewGameBuilderWindow : Window
 
             SetProgress(45, "Copying Database...", "Current Step: Copying active database into PWRsave.mdb...");
             _createdSaveDbPath = await Task.Run(() =>
-                NewGameService.CreateSaveCopy(_dbInfo.DatabasePath, _dbInfo.DatabaseFolder, _setup.SaveName));
-
-            SetProgress(80, "Preparing Game World...", $"Current Step: Configuring {_setup.ActiveAreaIds.Count} active game area(s)...");
-            await Task.Run(() => NewGameService.InitializeSave(_createdSaveDbPath!, _setup.ActiveAreaIds));
+                NewGameService.CreateSaveCopy(_dbInfo.DatabasePath, _dbInfo.DatabaseFolder, _setup.SaveName,
+                    stagedSave =>
+                    {
+                        Dispatcher.Invoke(() => SetProgress(80, "Preparing Game World...",
+                            $"Current Step: Configuring {_setup.ActiveAreaIds.Count} active game area(s)..."));
+                        NewGameService.InitializeSave(stagedSave, _setup.ActiveAreaIds);
+                    }));
 
             SetProgress(100, "Creation Complete", "Current Step: Save file PWRsave.mdb ready.");
             await Task.Delay(150);

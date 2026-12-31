@@ -8,6 +8,8 @@ Database/
     PWRDefault.mdb
     Intros/
     SaveGames/
+      <save name>/
+        PWRsave.mdb
 Pictures/
   PWRUniverse/
     People/
@@ -67,3 +69,21 @@ Database Details owns PictureFolder for each database. It is copied to the new s
 All shipped skin graphics live in Skins/Default. Custom skins sit beside Default; missing artwork falls back to Default, then embedded designer resources where available. Restart after selecting a skin so application-level WPF resources are reloaded.
 
 Existing loose asset folders are intentionally not automatically deleted or merged. Back up the existing installation, move any custom loose skin artwork into Skins/Default (resolve collisions manually), and move any loose picture files into the correct pack/category. Remove only verified empty obsolete folders. Keep the current runtime PWRSettings.mdb, PWRUniverse picture pack, game databases and saves. Do not replace them with repository templates.
+
+
+## Save database isolation
+
+New Game copies the selected installed database's `PWRDefault.mdb` to
+`Database/<database>/SaveGames/<save name>/PWRsave.mdb`. Initialization runs on
+the staged copy before the save folder is published. Settings and the System
+master template are not gameplay databases.
+
+Load Game discovers saves across every installed database, including the former
+`Database/Intros/<database>/SaveGames` and `Databases/<database>/SaveGames`
+layouts. A save is identified by its full database path, not just its display
+name. The selected MDB supplies the runtime date, player identity, news,
+Companies and Office data throughout gameplay. Returning to the main menu or
+changing the editor's active database does not redirect a saved game's
+database path. A missing, mismatched or externally linked save fails rather
+than falling back to another MDB. A recovery backup is only used when explicitly
+restored to the selected save folder.

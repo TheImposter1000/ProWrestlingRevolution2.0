@@ -164,7 +164,7 @@ public class CompanySelectionViewModel : ViewModelBase
         try
         {
             PlayerAssignmentService.SavePlayerAssignment(
-                Session.SaveDatabasePath,
+                SaveDatabase.ValidateSession(Session),
                 Avatar,
                 savedRole,
                 companyUid,

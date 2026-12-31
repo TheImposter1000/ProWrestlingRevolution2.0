@@ -53,34 +53,18 @@ public static class NewGameService
 
     public static NewGameDatabaseInfo? ResolveActiveDatabase(string? savedActivePath, string? fallbackMdbPath)
     {
-        string? mdbPath = null;
-        string? dbFolder = null;
-
-        if (!string.IsNullOrWhiteSpace(savedActivePath))
-        {
-            if (File.Exists(savedActivePath) && savedActivePath.EndsWith(".mdb", StringComparison.OrdinalIgnoreCase))
-            {
-                mdbPath = savedActivePath;
-                dbFolder = Path.GetDirectoryName(savedActivePath);
-            }
-            else if (Directory.Exists(savedActivePath))
-            {
-                dbFolder = savedActivePath;
-                var defaultMdb = Path.Combine(savedActivePath, "PWRDefault.mdb");
-                mdbPath = File.Exists(defaultMdb)
-                    ? defaultMdb
-                    : Directory.GetFiles(savedActivePath, "*.mdb").FirstOrDefault();
-            }
-        }
-
-        if (string.IsNullOrWhiteSpace(mdbPath) && !string.IsNullOrWhiteSpace(fallbackMdbPath) && File.Exists(fallbackMdbPath))
-        {
-            mdbPath = fallbackMdbPath;
-            dbFolder = Path.GetDirectoryName(fallbackMdbPath);
-        }
-
-        if (string.IsNullOrWhiteSpace(mdbPath) || string.IsNullOrWhiteSpace(dbFolder))
+        // An expressly selected database may never fall back to a different MDB.
+        var selected = !string.IsNullOrWhiteSpace(savedActivePath) ? savedActivePath : fallbackMdbPath;
+        if (string.IsNullOrWhiteSpace(selected)) return null;
+        var mdbPath = Directory.Exists(selected)
+            ? Path.Combine(selected, "PWRDefault.mdb")
+            : selected;
+        mdbPath = Path.GetFullPath(mdbPath);
+        if (!File.Exists(mdbPath) ||
+            !Path.GetFileName(mdbPath).Equals("PWRDefault.mdb", StringComparison.OrdinalIgnoreCase) ||
+            SaveDatabase.SamePath(mdbPath, GamePaths.DefaultDatabaseTemplate))
             return null;
+        var dbFolder = Path.GetDirectoryName(mdbPath)!;
 
         var title = Path.GetFileName(dbFolder);
         var version = "";
@@ -149,8 +133,10 @@ public static class NewGameService
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
+            new DiagnosticLog().Write("Unable to read the selected new-game database: " + mdbPath, ex);
+            return null;
         }
 
         if (activeAreas.Count == 0)
@@ -169,8 +155,8 @@ public static class NewGameService
             return "Enter a save game name.";
         if (name.Length > 12)
             return "Save game name must be 12 characters or fewer.";
-        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || name.EndsWith(".", StringComparison.Ordinal))
-            return "Save game name contains invalid folder characters.";
+        try { EditorDatabaseService.ValidateDatabaseName(name); }
+        catch (ArgumentException) { return "Save game name contains invalid folder characters."; }
 
         var saveFolder = GetSaveFolderPath(databaseFolder, name);
         if (Directory.Exists(saveFolder))
@@ -180,16 +166,44 @@ public static class NewGameService
     }
 
     public static string GetSaveFolderPath(string databaseFolder, string saveName) =>
-        Path.Combine(databaseFolder, "SaveGames", saveName.Trim());
+        Path.GetFullPath(Path.Combine(databaseFolder, SaveDatabase.FolderName,
+            EditorDatabaseService.ValidateDatabaseName(saveName)));
 
-    public static string CreateSaveCopy(string sourceDatabasePath, string databaseFolder, string saveName)
+    public static string CreateSaveCopy(string sourceDatabasePath, string databaseFolder, string saveName,
+        Action<string>? initialize = null)
     {
+        var source = AccessDatabaseService.ValidateMdbPath(sourceDatabasePath);
+        var expected = Path.Combine(Path.GetFullPath(databaseFolder), "PWRDefault.mdb");
+        if (!SaveDatabase.SamePath(source, expected) ||
+            SaveDatabase.SamePath(source, GamePaths.DefaultDatabaseTemplate))
+            throw new InvalidOperationException("The source MDB does not belong to the selected database folder.");
+        var validation = ValidateSaveName(databaseFolder, saveName);
+        if (validation is not null) throw new IOException(validation);
         var saveFolder = GetSaveFolderPath(databaseFolder, saveName);
-        Directory.CreateDirectory(saveFolder);
-
-        var destinationPath = Path.Combine(saveFolder, "PWRsave.mdb");
-        File.Copy(sourceDatabasePath, destinationPath, overwrite: false);
-        return destinationPath;
+        var parent = Path.GetDirectoryName(saveFolder)!;
+        Directory.CreateDirectory(parent);
+        var staged = Path.Combine(parent, $".pwr-save-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(staged);
+        try
+        {
+            var stagedPath = SaveDatabase.PathForFolder(staged);
+            // Copy from the exact selected editor database; never overwrite an existing save.
+            using (var input = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var output = new FileStream(stagedPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                input.CopyTo(output);
+                output.Flush(true);
+            }
+            // Runtime callers initialize the staged copy before making it discoverable.
+            // If that fails, there is no partially initialized published save.
+            initialize?.Invoke(stagedPath);
+            Directory.Move(staged, saveFolder);
+            return SaveDatabase.PathForFolder(saveFolder);
+        }
+        finally
+        {
+            if (Directory.Exists(staged)) Directory.Delete(staged, true);
+        }
     }
 
     // Initialize only the copied save, never the editable source database.
@@ -199,13 +213,7 @@ public static class NewGameService
         if (selected.Count == 0 || selected.Any(id => id < 1 || id > 11))
             throw new ArgumentException("Select valid active game areas.", nameof(activeAreaIds));
 
-        var builder = new OleDbConnectionStringBuilder
-        {
-            Provider = "Microsoft.ACE.OLEDB.12.0",
-            DataSource = AccessDatabaseService.ValidateMdbPath(savePath)
-        };
-        using var conn = new OleDbConnection(builder.ConnectionString);
-        conn.Open();
+        using var conn = SaveDatabase.Open(savePath);
         var details = DatabaseDetailsStorage.Read(conn);
         int month = Convert.ToInt32(details.Values["GameStartMonth"], CultureInfo.InvariantCulture);
         int year = Convert.ToInt32(details.Values["GameStartYear"], CultureInfo.InvariantCulture);

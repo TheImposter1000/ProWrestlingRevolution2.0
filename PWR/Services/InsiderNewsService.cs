@@ -39,6 +39,7 @@ public sealed record InsiderSnapshot(string DateText, IReadOnlyList<InsiderStory
     IReadOnlyList<InsiderResult> Results)
 {
     public string PictureFolder { get; init; } = "";
+    public string? SourceSavePath { get; init; }
     public InsiderWebsiteArchive Archive { get; init; } = InsiderWebsiteArchive.Empty;
     public OfficeDashboardSnapshot Office { get; init; } = OfficeDashboardSnapshot.NoCompany();
     public CompanyDirectorySnapshot Companies { get; init; } = CompanyDirectorySnapshot.Empty;
@@ -57,14 +58,8 @@ public static partial class InsiderNewsService
         IEnumerable<InsiderMidyearReport>? midyearReports = null, OfficeReadContext? officeContext = null,
         bool restorePlayerAssignment = false)
     {
-        var builder = new OleDbConnectionStringBuilder
-        {
-            Provider = "Microsoft.ACE.OLEDB.12.0",
-            DataSource = saveDatabasePath
-        };
-        builder["Mode"] = "Read";
-        using var connection = new OleDbConnection(builder.ConnectionString);
-        connection.Open();
+        saveDatabasePath = SaveDatabase.ValidatePath(saveDatabasePath);
+        using var connection = SaveDatabase.Open(saveDatabasePath, readOnly: true);
         var schema = connection.GetSchema("Tables").Rows.Cast<DataRow>()
             .Select(r => Convert.ToString(r["TABLE_NAME"]) ?? "")
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -88,24 +83,11 @@ public static partial class InsiderNewsService
             return rows;
         }
 
-        // CurrentGameDate is a date, not a logical phase ordinal. GamePhase mapping
-        // remains subject to PWR-GA-01; never guess whether the save is AM or PM.
-        var gameInfo = Read("tblInfo").FirstOrDefault();
-        // These are the supported metadata tables used by the existing Database Details editor.
-        var info = Read("tblDatabaseInfo").FirstOrDefault()
-            ?? Read("tblInfo").FirstOrDefault()
-            ?? Read("tblDatabaseDetails").FirstOrDefault();
-        DateTime? startDate = Date(gameInfo, "GameStartDate");
-        foreach (var metadata in new[] { info, gameInfo, Read("tblDatabaseDetails").FirstOrDefault() })
-        {
-            if (startDate.HasValue) break;
-            startDate = Date(metadata, "GameStartDate");
-            var month = Int(metadata, "GameStartMonth");
-            var year = Int(metadata, "GameStartYear");
-            if (startDate is null && month is >= 1 and <= 12 && year is >= 1900 and <= 2500)
-                startDate = new DateTime(year.Value, month.Value, 1);
-        }
-        DateTime? date = Date(gameInfo, "CurrentGameDate") ?? startDate;
+        // CurrentGameDate belongs to the copied save, not the active editor.
+        // Its logical AM/PM phase is deliberately not inferred from this date.
+        var clock = SaveDatabase.ReadClock(connection);
+        var startDate = clock.StartDate;
+        var date = clock.CurrentDate;
 
         var workers = Read("tblWorker");
         var companies = Read("tblCompany");
@@ -383,6 +365,7 @@ public static partial class InsiderNewsService
         }
         return new InsiderSnapshot(dateText, stories, results)
         {
+            SourceSavePath = saveDatabasePath,
             PictureFolder = pictureFolder,
             Archive = archive,
             Office = assignment is { Context: null }

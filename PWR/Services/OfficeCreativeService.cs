@@ -1446,7 +1446,7 @@ public static class OfficeCreativeService
             return false;
         try
         {
-            var db = new PWR.Database.CompanyRecordsDatabaseService(databasePath);
+            var db = new PWR.Database.CompanyRecordsDatabaseService(SaveDatabase.ValidatePath(databasePath));
             var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
             {
                 ["Name"] = name.Trim(),
@@ -1626,20 +1626,8 @@ public static class OfficeCreativeService
         return new CompanyMeta(companyUid, "Company", 0, 0, 0, 0);
     }
 
-    private static DateTime ResolveGameDate(OleDbConnection conn, HashSet<string> tables)
-    {
-        var table = FirstTable(tables, "tblInfo", "tblDatabaseInfo", "tblDatabaseDetails", "tblSaveInfo", "tblWorld");
-        if (table is not null)
-        {
-            var first = ReadTable(conn, table).FirstOrDefault();
-            var dt = Date(first, "CurrentGameDate", "GameStartDate", "CurrentDate", "GameDate", "Date", "StartDate");
-            if (dt.HasValue) return dt.Value;
-            var month = FirstInt(first, "GameStartMonth");
-            var year = FirstInt(first, "GameStartYear");
-            if (month is >= 1 and <= 12 && year is >= 1900 and <= 2500) return new DateTime(year, month, 1);
-        }
-        return new DateTime(2026, 1, 1);
-    }
+    private static DateTime ResolveGameDate(OleDbConnection conn, HashSet<string> tables) =>
+        SaveDatabase.RequireGameDate(conn);
 
     private static Dictionary<int, DataRow> ReadWorkerLookup(OleDbConnection conn, HashSet<string> tables)
     {
@@ -1835,12 +1823,8 @@ public static class OfficeCreativeService
 
 
 
-    private static OleDbConnection Open(string databasePath)
-    {
-        var conn = new OleDbConnection($"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={databasePath};Persist Security Info=False;");
-        conn.Open();
-        return conn;
-    }
+    private static OleDbConnection Open(string databasePath) =>
+        SaveDatabase.Open(databasePath);
 
     private static HashSet<string> GetTables(OleDbConnection conn)
     {

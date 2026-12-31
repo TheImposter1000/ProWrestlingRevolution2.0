@@ -120,7 +120,7 @@ public class GameShellViewModel : ViewModelBase
     public ICommand OpenChemistryCommand { get; }
     public ICommand HelpCommand { get; }
 
-    private string? SavedDatabasePath => Session?.SaveDatabasePath ?? LoadedSave?.SaveDatabasePath;
+    public string? SavedDatabasePath { get; }
     private readonly string? _configuredPictureFolder;
     private string PictureFolder => _configuredPictureFolder ?? PicturePack.SelectConfiguredName(null,
         LoadedSave?.DatabaseFolderName ?? (Session?.SourceDatabaseFolder is { Length: > 0 } folder
@@ -135,6 +135,15 @@ public class GameShellViewModel : ViewModelBase
         _configuredPictureFolder = string.IsNullOrWhiteSpace(snapshot.PictureFolder) ? null : snapshot.PictureFolder;
         Session = session;
         LoadedSave = loadedSave;
+        // Preview models can have no database. Real gameplay binds to exactly one
+        // verified save and rejects a snapshot built from a different file.
+        if (session is not null && loadedSave is not null)
+            throw new InvalidOperationException("A gameplay session must have exactly one save source.");
+        SavedDatabasePath = loadedSave is not null ? SaveDatabase.ValidateSelection(loadedSave)
+            : session is { SaveDatabasePath.Length: > 0 } ? SaveDatabase.ValidateSession(session)
+            : null;
+        if (SavedDatabasePath is not null && !SaveDatabase.SamePath(SavedDatabasePath, snapshot.SourceSavePath))
+            throw new InvalidOperationException("The gameplay snapshot was not read from the selected save database.");
         Avatar = avatar;
         StartingChoice = startingChoice;
         _phase = phase;
@@ -171,6 +180,11 @@ public class GameShellViewModel : ViewModelBase
     private void OpenOfficeSection(string label)
     {
         if (!Office.Data.HasCompany || Office.Data.CompanyUid is not int companyUid) return;
+        if (SavedDatabasePath is not null && !File.Exists(SavedDatabasePath))
+        {
+            PwrMessageBox.ShowError("The selected save database is missing. Return to the main menu and reload the save.", "Save Game");
+            return;
+        }
         void Close() => ActiveOverlay = null;
         switch (label)
         {

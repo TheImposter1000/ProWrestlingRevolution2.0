@@ -203,7 +203,7 @@ namespace PWR.ViewModels
         private static List<AvatarWorkerData> LoadSessionWorkers(NewGameSession session)
         {
             var databaseFolderName = Path.GetFileName(Path.TrimEndingDirectorySeparator(session.SourceDatabaseFolder));
-            return AvatarSelectionService.LoadWorkers(session.SaveDatabasePath, databaseFolderName);
+            return AvatarSelectionService.LoadWorkers(SaveDatabase.ValidateSession(session), databaseFolderName);
         }
 
         public ImageSource? CurrentBackground =>

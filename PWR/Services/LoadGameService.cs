@@ -47,56 +47,62 @@ public static class LoadGameService
         [11] = "Continental Asia"
     };
 
-    public static IReadOnlyList<SavedGameInfo> DiscoverSaves(string? activeDatabasePath = null)
+    internal sealed record SaveFolder(string DatabaseName, string SaveName, string FolderPath);
+
+    public static IReadOnlyList<SavedGameInfo> DiscoverSaves(string? activeDatabasePath = null) =>
+        DiscoverSaveFolders(GamePaths.Database, Path.Combine(GamePaths.Root, "Databases"), activeDatabasePath)
+            .Select(folder => InspectSaveFolder(folder.DatabaseName, folder.SaveName, folder.FolderPath))
+            .OrderByDescending(s => s.LastAccessedUtc)
+            .ThenBy(s => s.SaveName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(s => s.SaveDatabasePath, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    internal static IReadOnlyList<SaveFolder> DiscoverSaveFolders(
+        string databaseRoot, string legacyRoot, string? activeDatabasePath = null)
     {
-        var dbRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        // Editor databases are installed under Database/Intros, not Databases.
-        // Keep the legacy folder as a read-only compatibility location.
-        if (Directory.Exists(GamePaths.Intros))
-            dbRoots.Add(GamePaths.Intros);
-        var legacyRoot = Path.Combine(GamePaths.Root, "Databases");
-        if (Directory.Exists(legacyRoot))
-            dbRoots.Add(legacyRoot);
-
+        // The current editor installs directly under Database/<database>. Legacy
+        // Intros and Databases installations remain discoverable independently of
+        // whichever editor database happens to be selected in Settings.
+        var roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void AddRoot(string? root)
+        {
+            if (!string.IsNullOrWhiteSpace(root) && Directory.Exists(root))
+                roots.Add(Path.GetFullPath(root));
+        }
+        AddRoot(databaseRoot);
+        AddRoot(Path.Combine(databaseRoot, "Intros"));
+        AddRoot(legacyRoot);
         if (!string.IsNullOrWhiteSpace(activeDatabasePath))
         {
             var activeFolder = File.Exists(activeDatabasePath)
-                ? Path.GetDirectoryName(activeDatabasePath)
-                : activeDatabasePath;
-            var parent = string.IsNullOrWhiteSpace(activeFolder) ? null : Path.GetDirectoryName(activeFolder);
-            if (!string.IsNullOrWhiteSpace(parent) && Directory.Exists(parent))
-                dbRoots.Add(parent);
+                ? Path.GetDirectoryName(activeDatabasePath) : activeDatabasePath;
+            if (!string.IsNullOrWhiteSpace(activeFolder)) AddRoot(Path.GetDirectoryName(activeFolder));
         }
 
-        var results = new List<SavedGameInfo>();
-
-        foreach (var dbRoot in dbRoots)
+        var found = new List<SaveFolder>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var root in roots)
+        foreach (var dbDir in Directory.EnumerateDirectories(root))
         {
-            foreach (var dbDir in Directory.GetDirectories(dbRoot))
+            if (Path.GetFileName(dbDir).StartsWith(".pwr-", StringComparison.OrdinalIgnoreCase)) continue;
+            var saveGames = Path.Combine(dbDir, SaveDatabase.FolderName);
+            if (!Directory.Exists(saveGames)) continue;
+            foreach (var saveDir in Directory.EnumerateDirectories(saveGames))
             {
-                var saveGamesDir = Path.Combine(dbDir, "SaveGames");
-                if (!Directory.Exists(saveGamesDir)) continue;
-
-                var dbFolderName = Path.GetFileName(dbDir);
-                foreach (var saveDir in Directory.GetDirectories(saveGamesDir))
-                {
-                    var saveName = Path.GetFileName(saveDir);
-                    results.Add(InspectSaveFolder(dbFolderName, saveName, saveDir));
-                }
+                if (Path.GetFileName(saveDir).StartsWith(".pwr-save-", StringComparison.OrdinalIgnoreCase)) continue;
+                var path = Path.GetFullPath(saveDir);
+                if (seen.Add(path))
+                    found.Add(new SaveFolder(Path.GetFileName(dbDir), Path.GetFileName(path), path));
             }
         }
-
-        return results
-            .OrderByDescending(s => s.LastAccessedUtc)
-            .ThenBy(s => s.SaveName, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        return found;
     }
 
     public static SavedGameInfo InspectSaveFolder(string dbFolderName, string saveName, string saveFolderPath)
     {
-        var mdbPath = Path.Combine(saveFolderPath, "PWRsave.mdb");
-        var relPath = $"Databases / {dbFolderName} / SaveGames / {saveName}";
+        saveFolderPath = Path.GetFullPath(saveFolderPath);
+        var mdbPath = SaveDatabase.PathForFolder(saveFolderPath);
+        var relPath = saveFolderPath;
 
         var recoveryPath = GetRecoveryFilePath(saveFolderPath);
         var hasRecovery = recoveryPath is not null;
@@ -147,17 +153,11 @@ public static class LoadGameService
 
         try
         {
-            var builder = new OleDbConnectionStringBuilder
-            {
-                Provider = "Microsoft.ACE.OLEDB.12.0",
-                DataSource = AccessDatabaseService.ValidateMdbPath(mdbPath)
-            };
-            builder["Mode"] = "Read";
-
-            using var conn = new OleDbConnection(builder.ConnectionString);
-            conn.Open();
-
+            using var conn = SaveDatabase.Open(mdbPath, readOnly: true);
             var schema = InspectTables(conn);
+            foreach (var required in new[] { "tblWorker", "tblCompany", "tblGameAreaStatus" })
+                if (!schema.ContainsKey(required))
+                    throw new InvalidDataException($"The save database is missing {required}.");
 
             foreach (var infoTable in new[] { "tblDatabaseInfo", "tblInfo", "tblDatabaseDetails" })
             {
@@ -205,20 +205,16 @@ public static class LoadGameService
                 break;
             }
 
-            // A saved game is authoritative: report its actual current date and player,
-            // never a fixed afternoon phase or a fabricated single-player assignment.
-            if (schema.ContainsKey("tblInfo"))
+            // Use the selected save's clock, not the active editor's start date.
+            var clock = SaveDatabase.ReadClock(conn);
+            if (clock.StartDate is DateTime start)
             {
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT TOP 1 * FROM [tblInfo]";
-                using var r = cmd.ExecuteReader();
-                if (r.Read())
-                {
-                    var dateValue = ReadColumn(r, "CurrentGameDate");
-                    if (dateValue is DateTime day && day.Year >= 1900)
-                        currentGameDate = day;
-                }
+                startMonth = start.Month;
+                startYear = start.Year;
             }
+            currentGameDate = clock.RecordedCurrentDate;
+            if (clock.CurrentDate is null)
+                throw new InvalidDataException("The save does not contain a valid game date.");
 
             if (schema.ContainsKey("tblPlayerInfo"))
             {
@@ -349,31 +345,36 @@ public static class LoadGameService
         return candidates.FirstOrDefault(File.Exists);
     }
 
-    public static void RenameSave(SavedGameInfo save, string newName)
+    public static string RenameSave(SavedGameInfo save, string newName)
     {
-        var trimmed = newName.Trim();
+        var trimmed = EditorDatabaseService.ValidateDatabaseName(newName);
         var parent = Path.GetDirectoryName(save.SaveFolderPath)!;
         var target = Path.Combine(parent, trimmed);
         if (Directory.Exists(target))
             throw new IOException($"A save named \"{trimmed}\" already exists.");
         Directory.Move(save.SaveFolderPath, target);
+        return SaveDatabase.PathForFolder(target);
     }
 
-    public static void CopySave(SavedGameInfo save, string newName)
+    public static string CopySave(SavedGameInfo save, string newName)
     {
-        var trimmed = newName.Trim();
+        var trimmed = EditorDatabaseService.ValidateDatabaseName(newName);
         var parent = Path.GetDirectoryName(save.SaveFolderPath)!;
         var target = Path.Combine(parent, trimmed);
         if (Directory.Exists(target))
             throw new IOException($"A save named \"{trimmed}\" already exists.");
         CopyDirectory(save.SaveFolderPath, target);
+        return SaveDatabase.PathForFolder(target);
     }
 
     public static void RestoreRecovery(SavedGameInfo save)
     {
         var recovery = GetRecoveryFilePath(save.SaveFolderPath)
             ?? throw new FileNotFoundException("No recovery file exists for this save.");
-        File.Copy(recovery, save.SaveDatabasePath, overwrite: true);
+        var target = SaveDatabase.PathForFolder(save.SaveFolderPath);
+        if (!SaveDatabase.SamePath(target, save.SaveDatabasePath))
+            throw new InvalidOperationException("Recovery does not match the selected save folder.");
+        File.Copy(recovery, target, overwrite: true);
     }
 
     public static void DeleteSave(SavedGameInfo save)

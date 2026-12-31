@@ -22,14 +22,7 @@ public static class PlayerAssignmentService
         if (avatar is null)
             throw new ArgumentNullException(nameof(avatar));
 
-        var builder = new OleDbConnectionStringBuilder
-        {
-            Provider = "Microsoft.ACE.OLEDB.12.0",
-            DataSource = AccessDatabaseService.ValidateMdbPath(saveDatabasePath)
-        };
-
-        using var conn = new OleDbConnection(builder.ConnectionString);
-        conn.Open();
+        using var conn = SaveDatabase.Open(saveDatabasePath);
 
         int resolvedWorkerUid = EnsureWorkerExists(conn, avatar);
         int resolvedCompanyUid = role == SavedPlayerRole.Unemployed ? 0 : (companyUid ?? 0);

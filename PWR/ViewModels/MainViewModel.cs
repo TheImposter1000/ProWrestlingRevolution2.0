@@ -726,7 +726,7 @@ public sealed class MainViewModel : ViewModelBase
                 var loadPage = CurrentPage;
                 try
                 {
-                    var snapshot = InsiderNewsService.Load(selectedSave.SaveDatabasePath, selectedSave.DatabaseFolderName,
+                    var snapshot = InsiderNewsService.Load(SaveDatabase.ValidateSelection(selectedSave), selectedSave.DatabaseFolderName,
                         restorePlayerAssignment: true);
                     CurrentPage = new GameShellViewModel(selectedSave.SaveName, snapshot,
                         () => CurrentPage = loadPage, () => CurrentPage = _home, loadedSave: selectedSave);
@@ -775,7 +775,7 @@ public sealed class MainViewModel : ViewModelBase
             var dbInfo = NewGameService.ResolveActiveDatabase(activePath, null);
             if (dbInfo is null)
             {
-                PwrMessageBox.ShowMessage("Select an active database first.", "New Game");
+                PwrMessageBox.ShowMessage("Select an active database with a readable PWRDefault.mdb first.", "New Game");
                 return;
             }
 
@@ -814,7 +814,7 @@ public sealed class MainViewModel : ViewModelBase
                                         // Company selection has already persisted tblPlayerInfo.
                                         // Read it back exactly as Load Game does, so the first
                                         // gameplay screen cannot mask a broken save with a temporary context.
-                                        var snapshot = InsiderNewsService.Load(chosenSession.SaveDatabasePath,
+                                        var snapshot = InsiderNewsService.Load(SaveDatabase.ValidateSession(chosenSession),
                                             System.IO.Path.GetFileName(System.IO.Path.TrimEndingDirectorySeparator(chosenSession.SourceDatabaseFolder)),
                                             restorePlayerAssignment: true);
                                         if (choice?.Role is StartingCompanyRole.Owner or StartingCompanyRole.Booker &&

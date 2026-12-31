@@ -57,14 +57,7 @@ public static class CompanySelectionService
 
     public static IReadOnlyList<CompanySelectionData> Load(NewGameSession session)
     {
-        var builder = new OleDbConnectionStringBuilder
-        {
-            Provider = "Microsoft.ACE.OLEDB.12.0",
-            DataSource = session.SaveDatabasePath
-        };
-        builder["Mode"] = "Read";
-        using var connection = new OleDbConnection(builder.ConnectionString);
-        connection.Open();
+        using var connection = SaveDatabase.Open(SaveDatabase.ValidateSession(session), readOnly: true);
         var schema = connection.GetSchema("Tables");
         var tables = schema.Rows.Cast<DataRow>()
             .Select(r => Convert.ToString(r["TABLE_NAME"]) ?? "")
@@ -91,12 +84,7 @@ public static class CompanySelectionService
         var companies = Read("tblCompany", true)!;
         if (companies.Count > 0 && (!companies[0].ContainsKey("FedUID") || !companies[0].ContainsKey("Name")))
             throw new InvalidOperationException("tblCompany is missing FedUID or Name.");
-        var date = (Read("tblDatabaseInfo") ?? []).SelectMany(row => row)
-            .Where(pair => pair.Key.Contains("Start", StringComparison.OrdinalIgnoreCase)
-                && pair.Key.Contains("Date", StringComparison.OrdinalIgnoreCase))
-            .Select(pair => pair.Value).OfType<DateTime>().FirstOrDefault(d => d.Year > 1900);
-        // Same legacy fallback as Avatar Selection when the database has no start date.
-        if (date == default) date = new DateTime(2026, 1, 1);
+        var date = SaveDatabase.RequireGameDate(connection);
         var workers = (Read("tblWorker") ?? []).Where(r => Number(r, "WorkerUID") > 0)
             .GroupBy(r => Number(r, "WorkerUID")!.Value)
             .ToDictionary(g => g.Key, g => Text(g.First(), "Name"));

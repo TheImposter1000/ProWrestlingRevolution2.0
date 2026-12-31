@@ -67,7 +67,7 @@ public sealed class LoadGameViewModel : ViewModelBase
             {
                 LoadGameService.RestoreRecovery(SelectedSave);
                 PwrMessageBox.ShowMessage($"Restored recovery backup for '{SelectedSave.SaveName}'.", "Recovery");
-                Refresh(SelectedSave.SaveName);
+                Refresh(SelectedSave.SaveDatabasePath);
             }
             catch (Exception ex)
             {
@@ -107,11 +107,11 @@ public sealed class LoadGameViewModel : ViewModelBase
             }
             try
             {
-                var report = DataCheckService.Run(SelectedSave.SaveDatabasePath);
+                var report = DataCheckService.Run(SaveDatabase.ValidateSelection(SelectedSave));
                 PwrMessageBox.ShowMessage(
                     $"Save '{SelectedSave.SaveName}' verification complete.\n\n{report.Summary}",
                     "Repair / Verify Save");
-                Refresh(SelectedSave.SaveName);
+                Refresh(SelectedSave.SaveDatabasePath);
             }
             catch (Exception ex)
             {
@@ -123,8 +123,9 @@ public sealed class LoadGameViewModel : ViewModelBase
         BackCommand = new RelayCommand(_onBack);
     }
 
-    public void Refresh(string? selectSaveName = null)
+    public void Refresh(string? preferredSavePath = null)
     {
+        var pathToKeep = preferredSavePath ?? SelectedSave?.SaveDatabasePath;
         var activePath = DatabaseSelectorViewModel.LoadSavedActiveDatabasePath();
         var saves = LoadGameService.DiscoverSaves(activePath);
 
@@ -132,19 +133,20 @@ public sealed class LoadGameViewModel : ViewModelBase
         foreach (var s in saves)
             SavedGames.Add(s);
 
-        SelectedSave = (!string.IsNullOrWhiteSpace(selectSaveName)
-                           ? SavedGames.FirstOrDefault(s => s.SaveName.Equals(selectSaveName, StringComparison.OrdinalIgnoreCase))
-                           : null)
-                       ?? SavedGames.FirstOrDefault();
+        SelectedSave = FindSaveByPath(SavedGames, pathToKeep) ?? SavedGames.FirstOrDefault();
     }
+
+    internal static SavedGameInfo? FindSaveByPath(
+        System.Collections.Generic.IEnumerable<SavedGameInfo> saves, string? path) =>
+        saves.FirstOrDefault(save => SaveDatabase.SamePath(save.SaveDatabasePath, path));
 
     public void RenameSelected(string newName)
     {
         if (SelectedSave is null) return;
         try
         {
-            LoadGameService.RenameSave(SelectedSave, newName);
-            Refresh(newName.Trim());
+            var renamedPath = LoadGameService.RenameSave(SelectedSave, newName);
+            Refresh(renamedPath);
         }
         catch (Exception ex)
         {
@@ -158,8 +160,8 @@ public sealed class LoadGameViewModel : ViewModelBase
         if (SelectedSave is null) return;
         try
         {
-            LoadGameService.CopySave(SelectedSave, newName);
-            Refresh(newName.Trim());
+            var copiedPath = LoadGameService.CopySave(SelectedSave, newName);
+            Refresh(copiedPath);
         }
         catch (Exception ex)
         {
