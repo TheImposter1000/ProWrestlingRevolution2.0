@@ -2061,11 +2061,7 @@ public class OfficeRosterViewModel : ViewModelBase
         _companyUid = companyUid;
         _pictureFolder = pictureFolder;
         _news = news;
-        if (!string.IsNullOrWhiteSpace(databasePath))
-        {
-            try { ContractSaveService.PrepareRoster(databasePath,companyUid); }
-            catch (Exception ex) { PwrMessageBox.ShowWarning(ex.Message,"Contract Data"); }
-        }
+        // Opening the roster is read-only. Contract initialization happens on a staged new save.
         _snapshot = OfficeCreativeService.LoadRoster(databasePath, companyUid, pictureFolder, news);
         SelectTabCommand = new ParameterRelayCommand<string>(SelectTab);
         OverviewCommand = new RelayCommand(() => SelectTab("CompanyStatus"));

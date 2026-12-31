@@ -168,4 +168,53 @@ public class ContractGameplayTests
         row["ExpiresIn"]=0;
         Assert.IsNotNull(ContractSaveService.Display(row,new(2010,1,1),"DNA").Error);
     }
+
+    private static DataTable StartingTable()
+    {
+        var t=new DataTable();
+        foreach(var field in new[]{"UID","Employee","Employer","ContractType","Pay","ExpiresIn","ShowsControl"})
+            t.Columns.Add(field,typeof(int));
+        t.Columns.Add("ContractBegins",typeof(DateTime));
+        t.Columns.Add("Wage",typeof(decimal));
+        return t;
+    }
+
+    [TestMethod]
+    public void NewGameResolvesRandomAndBlankWageUsingSelectedEmployerAndPaymentType()
+    {
+        var t=StartingTable();
+        var row=t.Rows.Add(23,5,2,1,2,0,0,DBNull.Value,DBNull.Value);
+        var start=new DateOnly(2010,1,1);
+        var updates=ContractSaveService.StartingUpdates(row,start,(worker,company,pay)=>
+        {
+            Assert.AreEqual(5,worker);
+            Assert.AreEqual(2,company);
+            Assert.AreEqual(ContractPay.Monthly,pay);
+            return ContractRules.MarketValue([30m],pay);
+        });
+        Assert.AreEqual(new DateTime(2010,1,1),updates["ContractBegins"]);
+        Assert.AreEqual(2100m,updates["Wage"]);
+        Assert.IsTrue(ContractRules.FixedMonths.Contains((int)updates["ExpiresIn"]));
+        // Planning is not a write to the editor row; only the save transaction applies it.
+        Assert.AreEqual(DBNull.Value,row["Wage"]);
+        Assert.AreEqual(0,row["ExpiresIn"]);
+        foreach(var field in updates) row[field.Key]=field.Value;
+        Assert.AreEqual(0,ContractSaveService.StartingUpdates(row,start,(_,_,_)=>throw new AssertFailedException("Existing wages must not reroll.")).Count);
+        Assert.AreEqual(2100m,ContractSaveService.FromRow(row).Terms.Wage);
+        Assert.IsNotNull(ContractSaveService.FromRow(row).Expires);
+    }
+
+    [TestMethod]
+    public void StartingHandshakeIsOngoingAndExplicitWagesAndDatesDoNotChange()
+    {
+        var t=StartingTable();
+        var row=t.Rows.Add(24,5,2,2,1,0,0,new DateTime(2009,10,1),500m);
+        var changes=ContractSaveService.StartingUpdates(row,new DateOnly(2010,1,1),(_,_,_)=>throw new AssertFailedException("Explicit wage must be kept."));
+        Assert.AreEqual(1,changes.Count);
+        Assert.AreEqual(-1,changes["ExpiresIn"]);
+        Assert.AreEqual(500m,row["Wage"]);
+        Assert.AreEqual(new DateTime(2009,10,1),row["ContractBegins"]);
+        row["ExpiresIn"]=-1;
+        Assert.AreEqual(0,ContractSaveService.StartingUpdates(row,new DateOnly(2010,1,1),(_,_,_)=>0m).Count);
+    }
 }

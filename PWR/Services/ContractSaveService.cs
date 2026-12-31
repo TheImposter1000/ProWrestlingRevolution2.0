@@ -154,58 +154,58 @@ public static class ContractSaveService
         return ContractRules.MarketValue(values,pay);
     }
 
-    // Initialize only unresolved editor values; preserve explicitly specified wages, identities and dates.
-    // For a random duration, choose a deterministic permitted term that includes the starting game date.
-    // This uniform selection is provisional; it is never rerolled on a later load.
-    public static void InitializeStartingContracts(OleDbConnection c,OleDbTransaction tx,DateOnly date,int? companyUid = null)
+    // Pure starting-row planning: explicitly preserve supplied dates, wages, and fixed durations.
+    // A deterministic random term is used only for an editor Random code in a new game.
+    internal static IReadOnlyDictionary<string,object> StartingUpdates(DataRow row,DateOnly date,
+        Func<int,int,ContractPay,decimal> market)
     {
-        var sql = "SELECT * FROM [tblContract]" + (companyUid.HasValue ? " WHERE [Employer]=?" : "");
-        var rows = Read(c,tx,sql,companyUid.HasValue ? [companyUid.Value] : []);
+        var updates = new Dictionary<string,object>(StringComparer.OrdinalIgnoreCase);
+        var uid = Number(row,"UID"); var company = Number(row,"Employer");
+        var worker = Number(row,"Employee"); var kind = (ContractKind)Number(row,"ContractType");
+        if (uid <= 0 || worker <= 0 || company <= 0 || !Enum.IsDefined(kind)) return updates;
+        var begins = Date(row,"ContractBegins") ?? date;
+        var months = Number(row,"ExpiresIn");
+        if (Date(row,"ContractBegins") is null) updates["ContractBegins"] = DbDate(begins);
+        if (months == 0)
+        {
+            if (kind == ContractKind.Handshake) updates["ExpiresIn"] = -1;
+            else
+            {
+                var possible = ContractRules.FixedMonths.Where(m => begins.AddMonths(m) > date).ToArray();
+                if (possible.Length == 0)
+                    throw new InvalidDataException("Random written duration cannot cover the selected starting date.");
+                updates["ExpiresIn"] = possible[new Random(unchecked(uid * 397 ^ begins.DayNumber)).Next(possible.Length)];
+            }
+        }
+        var pay = (ContractPay)Number(row,"Pay");
+        if (Amount(row,"Wage") is null && Enum.IsDefined(pay))
+            updates["Wage"] = market(worker,company,pay);
+        return updates;
+    }
+
+    public static void InitializeStartingContracts(OleDbConnection c,OleDbTransaction tx,DateOnly date)
+    {
+        // This internal operation is called only by NewGameService during the staged save transaction.
+        // It does not run when an existing roster is opened.
+        var rows = Read(c,tx,"SELECT * FROM [tblContract]");
         foreach (DataRow row in rows.Rows)
         {
-            var uid = Number(row,"UID"); var company = Number(row,"Employer");
-            var worker = Number(row,"Employee"); var kind = (ContractKind)Number(row,"ContractType");
-            if (uid <= 0 || worker <= 0 || company <= 0 || !Enum.IsDefined(kind)) continue;
-            var begins = Date(row,"ContractBegins") ?? date;
-            var months = Number(row,"ExpiresIn");
-            var updates = new List<string>(); var args = new List<object>();
-            void Set(string column,object value) { updates.Add($"[{column}]=?"); args.Add(value); }
-            if (Date(row,"ContractBegins") is null) Set("ContractBegins",DbDate(begins));
-            if (months == 0)
-            {
-                if (kind == ContractKind.Handshake) Set("ExpiresIn",-1);
-                else
-                {
-                    var possible = ContractRules.FixedMonths.Where(m => begins.AddMonths(m) > date).ToArray();
-                    if (possible.Length == 0) continue;
-                    Set("ExpiresIn",possible[new Random(unchecked(uid * 397 ^ begins.DayNumber)).Next(possible.Length)]);
-                }
-            }
-            var pay = (ContractPay)Number(row,"Pay");
-            try
-            {
-                if (Amount(row,"Wage") is null && Enum.IsDefined(pay)) Set("Wage",Market(c,tx,worker,company,pay));
-            }
+            IReadOnlyDictionary<string,object> planned;
+            try { planned = StartingUpdates(row,date,(worker,company,pay)=>Market(c,tx,worker,company,pay)); }
             catch (InvalidDataException ex)
             {
-                // Retain invalid imported fields for repair rather than overwrite them or stop all other workers.
-                new DiagnosticLog().Write("Contract initialization skipped unverified wage or popularity data.",ex);
+                new DiagnosticLog().Write("Contract initialization skipped unreconciled starting data.",ex);
+                continue;
             }
-            if (updates.Count == 0) continue;
-            args.Add(uid); args.Add(company);
-            ExpectOne(Execute(c,tx,"UPDATE [tblContract] SET "+string.Join(",",updates)+" WHERE [UID]=? AND [Employer]=?",args.ToArray()));
+            if (planned.Count == 0) continue;
+            var args = planned.Values.Concat(new object[]{Number(row,"UID"),Number(row,"Employer")}).ToArray();
+            ExpectOne(Execute(c,tx,"UPDATE [tblContract] SET "+string.Join(",",planned.Keys.Select(column=>$"[{column}]=?"))+
+                " WHERE [UID]=? AND [Employer]=?",args));
         }
     }
 
-    // Existing saves may have been created before starting contract initialization was available.
-    public static void PrepareRoster(string path,int company)
-    {
-        using var c = SaveDatabase.Open(path);
-        var date = DateOnly.FromDateTime(SaveDatabase.RequireGameDate(c));
-        using var tx = c.BeginTransaction();
-        InitializeStartingContracts(c,tx,date,company);
-        tx.Commit();
-    }
+    // Older saves are not reinitialized when opened. A future explicit migration must preserve
+    // their actual dated terms and compensation and make a backup before changing any data.
 
     private static decimal Demand(OleDbConnection c,OleDbTransaction? tx,int worker,int company,ContractPay pay)
     {
