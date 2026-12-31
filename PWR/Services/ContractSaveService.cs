@@ -170,25 +170,27 @@ public static class ContractSaveService
     // The worker editor defaults popularity to zero. A new worker may never have opened
     // their popularity page, leaving no related row at all. Initialize that missing row
     // only in the staged save, not in PWRDefault.mdb and not during an ordinary roster read.
-    internal static IReadOnlyDictionary<string,object> StartingPopularityDefaults(int worker)
+    internal static IReadOnlyDictionary<string,object> StartingPopularityDefaults(int worker, string identity = "WorkerUID")
     {
         if (worker <= 0) throw new ArgumentOutOfRangeException(nameof(worker));
-        var values = new Dictionary<string,object>(StringComparer.OrdinalIgnoreCase) { ["WorkerUID"] = worker };
+        var values = new Dictionary<string,object>(StringComparer.OrdinalIgnoreCase) { [identity] = worker };
         foreach (var column in WorkerSpecializedLayouts.PopularityColumns) values[column] = (byte)0;
         return values;
     }
-    private static DataRow ReadPopularity(OleDbConnection c,OleDbTransaction? tx,int worker,bool initializeMissing)
+    private static DataRow ReadPopularity(OleDbConnection c,OleDbTransaction? tx,int worker,bool initializeMissing, bool company = false)
     {
-        var rows = Read(c,tx,"SELECT * FROM [tblWorkerPopularity] WHERE [WorkerUID]=?",worker);
+        var table = company ? "tblCompanyPopularity" : "tblWorkerPopularity";
+        var identity = company ? "FedUID" : "WorkerUID";
+        var rows = Read(c,tx,$"SELECT * FROM [{table}] WHERE [{identity}]=?",worker);
         if (rows.Rows.Count == 0 && initializeMissing)
         {
             if (tx is null) throw new InvalidOperationException("Starting popularity must be initialized inside the save transaction.");
             if (!WorkerSpecializedLayouts.HasCompletePopularitySchema(rows.Columns.Cast<DataColumn>().Select(col=>col.ColumnName)))
                 throw new InvalidDataException("The worker popularity table lacks the verified regional columns.");
-            _ = One(Read(c,tx,"SELECT [WorkerUID] FROM [tblWorker] WHERE [WorkerUID]=?",worker),"worker");
-            var defaults = StartingPopularityDefaults(worker);
-            ExpectOne(Execute(c,tx,$"INSERT INTO [tblWorkerPopularity] ({string.Join(",",defaults.Keys.Select(col=>$"[{col}]"))}) VALUES ({string.Join(",",defaults.Keys.Select(_=>"?"))})",defaults.Values.ToArray()));
-            rows = Read(c,tx,"SELECT * FROM [tblWorkerPopularity] WHERE [WorkerUID]=?",worker);
+            _ = company ? CompanyRow(c,tx,worker) : One(Read(c,tx,"SELECT [WorkerUID] FROM [tblWorker] WHERE [WorkerUID]=?",worker),"worker");
+            var defaults = StartingPopularityDefaults(worker,identity);
+            ExpectOne(Execute(c,tx,$"INSERT INTO [{table}] ({string.Join(",",defaults.Keys.Select(col=>$"[{col}]"))}) VALUES ({string.Join(",",defaults.Keys.Select(_=>"?"))})",defaults.Values.ToArray()));
+            rows = Read(c,tx,$"SELECT * FROM [{table}] WHERE [{identity}]=?",worker);
         }
         return One(rows,"worker popularity");
     }
@@ -206,9 +208,9 @@ public static class ContractSaveService
     }
 
     // Pure starting-row planning: explicitly preserve supplied dates, wages, and fixed durations.
-    // A deterministic random term is used only for an editor Random code in a new game.
+    // A fresh weighted term is used only for the editor Random code in a new game.
     internal static IReadOnlyDictionary<string,object> StartingUpdates(DataRow row,DateOnly date,
-        Func<int,int,ContractPay,decimal> market)
+        Func<int,int,ContractPay,decimal> market, Random? random = null)
     {
         var updates = new Dictionary<string,object>(StringComparer.OrdinalIgnoreCase);
         var uid = Number(row,"UID"); var company = Number(row,"Employer");
@@ -225,10 +227,7 @@ public static class ContractSaveService
             if (kind == ContractKind.Handshake) updates["ExpiresIn"] = -1;
             else
             {
-                var possible = ContractRules.FixedMonths.Where(m => begins.AddMonths(m) > date).ToArray();
-                if (possible.Length == 0)
-                    throw new InvalidDataException("Random written duration cannot cover the selected starting date.");
-                updates["ExpiresIn"] = possible[new Random(unchecked(uid * 397 ^ begins.DayNumber)).Next(possible.Length)];
+                updates["ExpiresIn"] = StartingContractRules.WrittenDuration(begins,date,random ?? Random.Shared);
             }
         }
         if (Amount(row,"Wage") is null)
@@ -236,22 +235,136 @@ public static class ContractSaveService
         return updates;
     }
 
+    // These are save-owned state columns; the source editor continues to store its classifications.
+    // DDL is performed before the staged save transaction, never on the source or an existing save.
+    public static void EnsureStartingSchema(OleDbConnection c)
+    {
+        foreach (var (table,column,sql,type) in new (string,string,string,Type)[]
+        {
+            ("tblWorker","LastTurnDate","DATETIME",typeof(DateTime)),
+            ("tblContract","ShortTermMomentum","DOUBLE",typeof(double)),
+            ("tblContract","LongTermMomentum","DOUBLE",typeof(double))
+        })
+        {
+            var schema = Read(c,null,$"SELECT * FROM [{table}] WHERE 1=0");
+            if (!schema.Columns.Contains(column))
+                Execute(c,null,$"ALTER TABLE [{table}] ADD COLUMN [{column}] {sql}");
+            else if (schema.Columns[column]!.DataType != type)
+                throw new InvalidDataException($"The starting save column {table}.{column} has an incompatible type.");
+        }
+    }
+
+    private static decimal Popularity(DataRow row,string column) =>
+        Amount(row,column) ?? throw new InvalidDataException($"Missing regional popularity {column}.");
+
+    private static int Push(OleDbConnection c,OleDbTransaction tx,int worker,int company)
+    {
+        var location = Number(CompanyRow(c,tx,company),"Based_In");
+        var label = DatabaseClassificationCatalog.CompanyGeneral.Location.FirstOrDefault(o=>o.Code==location)?.Label;
+        var column = WorkerSpecializedLayouts.PopularityRegions.FirstOrDefault(r=>r.Region==label).Column
+            ?? throw new InvalidDataException("The employer has no recognized home region.");
+        return StartingContractRules.AutomaticPush(Popularity(ReadPopularity(c,tx,worker,true),column),
+            Popularity(ReadPopularity(c,tx,company,true,company:true),column));
+    }
+
+    private static int Merchandise(OleDbConnection c,OleDbTransaction tx,int worker,bool initializeMissing)
+    {
+        var popularity = ReadPopularity(c,tx,worker,initializeMissing);
+        return StartingContractRules.AutomaticMerchandiseCut(WorkerSpecializedLayouts.PopularityColumns.Select(col=>Popularity(popularity,col)));
+    }
+
+    private static bool IsRandom(DataRow row,string column) => Value(row,column) is not null && Number(row,column)==0;
+
+    // A missing or invalid legacy term is not a Random setting. Individual presentation
+    // settings can still be initialized independently of an unreconciled wage or duration.
+    internal static IReadOnlyDictionary<string,object> StartingPresentationUpdates(DataRow row,
+        Func<int> push, Func<int> merchandise, int? turnCode, Random random)
+    {
+        var updates = new Dictionary<string,object>(StringComparer.OrdinalIgnoreCase);
+        if (IsRandom(row,"Push") && (Flag(row,"Wrestler") || Flag(row,"PartTime"))
+            && Number(row,"RosterUsage") is 0 or 1)
+            updates["Push"] = push();
+        if (IsRandom(row,"LastTurn") && turnCode is int turn)
+            updates["LastTurn"] = turn;
+        if (IsRandom(row,"GimmickRating"))
+            updates["GimmickRating"] = StartingContractRules.RandomGimmickRating(random);
+        if (IsRandom(row,"GimmickStatus"))
+            updates["GimmickStatus"] = StartingContractRules.RandomGimmickStatus(random);
+        var momentum = Number(row,"Momentum");
+        if (IsRandom(row,"Momentum"))
+            updates["Momentum"] = momentum = StartingContractRules.RandomMomentum(random);
+        if (momentum is >=1 and <=10)
+        {
+            var score = (double)StartingContractRules.MomentumScore(momentum);
+            if (row.Table.Columns.Contains("ShortTermMomentum") && Value(row,"ShortTermMomentum") is null)
+                updates["ShortTermMomentum"] = score;
+            if (row.Table.Columns.Contains("LongTermMomentum") && Value(row,"LongTermMomentum") is null)
+                updates["LongTermMomentum"] = score;
+        }
+        if (IsRandom(row,"MerchandiseCut"))
+            updates["MerchandiseCut"] = merchandise();
+        return updates;
+    }
+
+    private static void LogStartingData(string subject,Exception ex) =>
+        new DiagnosticLog().Write($"Starting contract data requires review: {subject}.",ex);
+
     public static void InitializeStartingContracts(OleDbConnection c,OleDbTransaction tx,DateOnly date)
     {
-        // This internal operation is called only by NewGameService during the staged save transaction.
-        // It does not run when an existing roster is opened.
+        // NewGameService calls this only on the selected database's staged independent save.
         var rows = Read(c,tx,"SELECT * FROM [tblContract]");
+        var random = Random.Shared;
+        var turns = new Dictionary<int,int>();
+        var workers = Read(c,tx,"SELECT [WorkerUID],[Debut],[LastTurnDate] FROM [tblWorker]");
+        var byWorker = workers.Rows.Cast<DataRow>().ToLookup(row=>Number(row,"WorkerUID"));
+        foreach (var group in rows.Rows.Cast<DataRow>().Where(row=>Value(row,"LastTurn") is not null)
+                     .GroupBy(row=>Number(row,"Employee")))
+        {
+            try
+            {
+                var worker = group.Key;
+                var w = byWorker[worker].SingleOrDefault()
+                    ?? throw new InvalidDataException("Missing worker record.");
+                var debut = Date(w,"Debut");
+                var codes = group.Select(row=>Number(row,"LastTurn")).Where(code=>code is >=1 and <=7).Distinct().ToArray();
+                var existing = Date(w,"LastTurnDate");
+                if (existing is DateOnly prior)
+                {
+                    if (debut is DateOnly d && prior<d) throw new InvalidDataException("Last turn predates debut.");
+                    turns[worker] = StartingContractRules.TurnCode(date,prior);
+                    continue;
+                }
+                var turn = StartingContractRules.CareerTurn(date,debut,codes,random);
+                if (turn is null) continue; // Future debut: a career turn cannot exist yet.
+                if (codes.Length>1 || codes.Any(code=>code!=turn.Code))
+                    LogStartingData($"worker {worker} manual LastTurn values",new InvalidDataException("Conflicting or ineligible manual classifications preserved; one feasible career date was selected."));
+                ExpectOne(Execute(c,tx,"UPDATE [tblWorker] SET [LastTurnDate]=? WHERE [WorkerUID]=?",DbDate(turn.Date),worker));
+                turns[worker] = turn.Code;
+            }
+            catch (InvalidDataException ex) { LogStartingData($"worker {group.Key} LastTurn",ex); }
+        }
         foreach (DataRow row in rows.Rows)
         {
-            IReadOnlyDictionary<string,object> planned;
-            try { planned = StartingUpdates(row,date,(worker,company,pay)=>Market(c,tx,worker,company,pay,initializeMissing:true)); }
-            catch (InvalidDataException ex)
+            var uid = Number(row,"UID");
+            var worker = Number(row,"Employee");
+            var company = Number(row,"Employer");
+            if (uid<=0 || worker<=0 || company<=0) continue;
+            var planned = new Dictionary<string,object>(StringComparer.OrdinalIgnoreCase);
+            try
             {
-                new DiagnosticLog().Write("Contract initialization skipped unreconciled starting data.",ex);
-                continue;
+                foreach(var field in StartingUpdates(row,date,(w,e,pay)=>Market(c,tx,w,e,pay,initializeMissing:true),random))
+                    planned[field.Key] = field.Value;
             }
+            catch (InvalidDataException ex) { LogStartingData($"contract {uid} terms",ex); }
+            try
+            {
+                foreach(var field in StartingPresentationUpdates(row,()=>Push(c,tx,worker,company),
+                    ()=>Merchandise(c,tx,worker,true),turns.TryGetValue(worker,out var turn)?turn:null,random))
+                    planned[field.Key] = field.Value;
+            }
+            catch (InvalidDataException ex) { LogStartingData($"contract {uid} presentation",ex); }
             if (planned.Count == 0) continue;
-            var args = planned.Values.Concat(new object[]{Number(row,"UID"),Number(row,"Employer")}).ToArray();
+            var args = planned.Values.Concat(new object[]{uid,company}).ToArray();
             ExpectOne(Execute(c,tx,"UPDATE [tblContract] SET "+string.Join(",",planned.Keys.Select(column=>$"[{column}]=?"))+
                 " WHERE [UID]=? AND [Employer]=?",args));
         }
@@ -422,6 +535,13 @@ public static class ContractSaveService
                 CurrentInterest(row,attrs,offer.Terms),offer.Attempts,eligible,attrs.Contains(469));
             if (evaluation.Response == OfferResponse.Accepted)
             {
+                if (offer.Terms.MerchandiseCut==0)
+                {
+                    offer = offer with { Terms = offer.Terms with
+                        { MerchandiseCut = Merchandise(c,tx,offer.WorkerUid,false) } };
+                    ExpectOne(Execute(c,tx,"UPDATE ["+Offers+"] SET [TermsJson]=? WHERE [UID]=?",
+                        JsonSerializer.Serialize(offer.Terms),offer.Uid));
+                }
                 // Starting a replacement retains identity and all non-term fields, including morale.
                 var earned = settleEarnedCompensation(current,pmDate);
                 if (earned < 0) throw new InvalidOperationException("Invalid accrued contract compensation.");
