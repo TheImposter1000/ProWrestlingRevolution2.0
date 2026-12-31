@@ -238,7 +238,18 @@
         <Path Canvas.Left="17" Canvas.Top="16" Data="M0,0 L93,0 L85,4 L12,4 L0,14 Z" Fill="#D5121C"/>
         <TextBlock Canvas.Left="30" Canvas.Top="22" Width="398" Height="27" Text="{Binding ContractPanels[6].Title}" FontFamily="{StaticResource HeaderFont}" FontSize="19" Foreground="White" TextAlignment="Center"/>
 
-        <Border Canvas.Left="28" Canvas.Top="78" Width="150" Height="150" BorderBrush="#44454D" BorderThickness="1" Background="#101115">
+        <Border Canvas.Left="28" Canvas.Top="78" Width="150" Height="150" BorderBrush="#44454D" BorderThickness="1" Background="#101115"
+                MouseLeftButtonUp="ContractPicture_Click">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding CanPickContractPicture}" Value="True">
+                            <Setter Property="Cursor" Value="Hand"/>
+                            <Setter Property="ToolTip" Value="Click to select contract picture"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
             <Grid>
                 <Image Stretch="UniformToFill" IsHitTestVisible="False">
                     <Image.Style>

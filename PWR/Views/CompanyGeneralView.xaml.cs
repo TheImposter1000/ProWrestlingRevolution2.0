@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Microsoft.Win32;
 using PWR.Editor;
 using PWR.Services;
 using PWR.ViewModels;
@@ -48,7 +46,7 @@ public partial class CompanyGeneralView : UserControl
             return;
         }
 
-        var chosen = PickPicture(company.Pictures, "Select Company Logo", "Logos");
+        var chosen = PickPicture(company.Pictures, "Select Company Logo", "Logos", company.LogoName);
         if (chosen is null) return;
         company.LogoName = chosen;
         e.Handled = true;
@@ -68,7 +66,7 @@ public partial class CompanyGeneralView : UserControl
             return;
         }
 
-        var chosen = PickPicture(company.Pictures, "Select Company Backdrop", "Logo_Backdrops");
+        var chosen = PickPicture(company.Pictures, "Select Company Backdrop", "Logo_Backdrops", company.BackdropName);
         if (chosen is null) return;
         company.BackdropName = chosen;
         e.Handled = true;
@@ -80,30 +78,20 @@ public partial class CompanyGeneralView : UserControl
             || DataContext is not CompanyGeneralViewModel company)
             return;
 
-        var chosen = PickPicture(company.Pictures, "Select Company Banner", "Banners");
+        if (!company.BannerField.Available) return;
+
+        var chosen = PickPicture(company.Pictures, "Select Company Banner", "Banners", company.BannerField.Text);
         if (chosen is null) return;
         company.BannerField.Text = chosen;
     }
 
-    private string? PickPicture(PicturePack pictures, string title, string subfolder)
+    private string? PickPicture(PicturePack pictures, string title, string subfolder, string currentPicture)
     {
         try
         {
-            string folder = pictures.DirectoryFor(subfolder);
-            Directory.CreateDirectory(folder);
-            var chooser = new OpenFileDialog
-            {
-                Title = title,
-                Filter = "Supported pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif|All files (*.*)|*.*",
-                FilterIndex = 1,
-                InitialDirectory = folder,
-                CheckFileExists = true,
-                Multiselect = false
-            };
-            if (chooser.ShowDialog(Window.GetWindow(this)) != true)
-                return null;
-
-            return WorkerPortraitFiles.Import(chooser.FileName, folder);
+            var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker(
+                subfolder, currentPicture, pictures.Name, Window.GetWindow(this));
+            return confirmed ? fileName ?? string.Empty : null;
         }
         catch (Exception ex)
         {

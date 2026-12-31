@@ -6,7 +6,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -294,19 +293,11 @@ public sealed class CompanyTVShowsViewModel : ViewModelBase
     private void BrowseLogo()
     {
         if (_logoField is null) return;
-        var folder = _pictures.BrowseDirectory("TV");
-        var dialog = new OpenFileDialog
-        {
-            Title = "Select TV Show Logo",
-            Filter = "Pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif",
-            InitialDirectory = Directory.Exists(folder) ? folder : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-            CheckFileExists = true
-        };
-        if (dialog.ShowDialog() != true) return;
-        if (!_pictures.TryImport(dialog.FileName, "TV", out var name)) return;
-        _logoField.Text = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("TV", _logoField.Text, _pictures.Name);
+        if (!confirmed) return;
+        _logoField.Text = fileName ?? string.Empty;
         LogoImage = CompanyEditableField.TryLoadPicture(_pictures, _logoField.Text, "TV", "Events", "Logos");
-        Status = "Logo selected. Click Save to store it.";
+        Status = string.IsNullOrEmpty(_logoField.Text) ? "Logo cleared. Click Save to store the change." : "Logo selected. Click Save to store it.";
     }
 
     private void Save()

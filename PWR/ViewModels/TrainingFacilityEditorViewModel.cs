@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -190,14 +189,9 @@ public sealed class TrainingFacilityEditorViewModel : ViewModelBase
 
     private void PickLogo()
     {
-        var dlg = new OpenFileDialog
-        {
-            InitialDirectory = _pictures.BrowseDirectory("Logos"),
-            Title = "Select Training Facility Logo",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|All Files (*.*)|*.*"
-        };
-        if (dlg.ShowDialog() == true && _pictures.TryImport(dlg.FileName, "Logos", out var name))
-            Logo = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Logos", Logo, _pictures.Name);
+        if (confirmed)
+            Logo = fileName ?? string.Empty;
     }
 
     private void LoadLogoPreview() => LogoPreview = _pictures.Load(_logo, "Logos");

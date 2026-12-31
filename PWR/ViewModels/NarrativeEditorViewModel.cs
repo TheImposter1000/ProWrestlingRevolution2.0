@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -243,14 +242,9 @@ public sealed class NarrativeEditorViewModel : ViewModelBase
 
     private void PickPicture()
     {
-        var dialog = new OpenFileDialog
-        {
-            Title = "Select News Graphic",
-            InitialDirectory = _pictures.BrowseDirectory("Logos"),
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif"
-        };
-        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Logos", out var name))
-            NewsPicture = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Logos", NewsPicture, _pictures.Name);
+        if (confirmed)
+            NewsPicture = fileName ?? string.Empty;
     }
 
     private void LoadPicturePreview() => NewsPicturePreview = _pictures.Load(_newsPicture, "Logos");

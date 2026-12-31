@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.IO;
 using System.ComponentModel;
-using Microsoft.Win32;
 using PWR.Services;
 using System.Windows;
 using System.Windows.Controls;
@@ -50,24 +48,10 @@ public partial class WorkerGeneralView : UserControl
 
         try
         {
-            string peopleFolder = worker.Pictures.DirectoryFor("People");
-            Directory.CreateDirectory(peopleFolder);
-            var chooser = new OpenFileDialog
-            {
-                Title = "Select Worker Portrait",
-                Filter = "Supported pictures (*.png;*.jpg;*.jpeg;*.bmp;*.gif)|*.png;*.jpg;*.jpeg;*.bmp;*.gif|All files (*.*)|*.*",
-                FilterIndex = 1,
-                InitialDirectory = peopleFolder,
-                CheckFileExists = true,
-                Multiselect = false
-            };
-            if (chooser.ShowDialog(Window.GetWindow(this)) != true)
-                return;
-
-            // Preserve existing portraits rather than overwriting a different
-            // worker's file with the same filename.
-            string chosenName = WorkerPortraitFiles.Import(chooser.FileName, peopleFolder);
-            worker.PictureName = chosenName;
+            var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker(
+                "People", worker.PictureName, worker.Pictures.Name, Window.GetWindow(this));
+            if (!confirmed) return;
+            worker.PictureName = fileName ?? string.Empty;
             e.Handled = true;
         }
         catch (Exception ex)

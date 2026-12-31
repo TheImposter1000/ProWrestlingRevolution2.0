@@ -7,7 +7,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -429,16 +428,9 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
 
     private void BrowsePicture()
     {
-        var initialDir = _pictures.BrowseDirectory("Belts");
-
-        var dialog = new OpenFileDialog
-        {
-            Title = "Select Title Belt Picture",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif|All Files (*.*)|*.*",
-            InitialDirectory = Directory.Exists(initialDir) ? initialDir : ""
-        };
-        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Belts", out var name))
-            Picture.Text = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Belts", Picture.Text, _pictures.Name);
+        if (confirmed)
+            Picture.Text = fileName ?? string.Empty;
     }
 
     private void Save()

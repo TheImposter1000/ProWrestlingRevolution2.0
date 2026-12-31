@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -193,14 +192,9 @@ public sealed class BroadcasterEditorViewModel : ViewModelBase
 
     private void PickLogo()
     {
-        var dialog = new OpenFileDialog
-        {
-            InitialDirectory = _pictures.BrowseDirectory("Broadcasters"),
-            Title = "Select Broadcaster Logo",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp|All Files (*.*)|*.*"
-        };
-        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Broadcasters", out var name))
-            Logo = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Broadcasters", Logo, _pictures.Name);
+        if (confirmed)
+            Logo = fileName ?? string.Empty;
     }
 
     private void LoadLogoPreview() => LogoPreview = _pictures.Load(_logo, "Broadcasters", "Logos");

@@ -45,19 +45,27 @@ public partial class PwrPicturePickerWindow : Window
         string? pictureFolder = null,
         Window? owner = null)
     {
-        var dialog = new PwrPicturePickerWindow(categoryFolder, currentFileName, pictureFolder);
-        var resolvedOwner = owner ?? Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
-                            ?? Application.Current?.MainWindow;
-        if (resolvedOwner is not null && resolvedOwner != dialog)
-            dialog.Owner = resolvedOwner;
-        else
-            dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        try
+        {
+            var dialog = new PwrPicturePickerWindow(categoryFolder, currentFileName, pictureFolder);
+            var resolvedOwner = owner ?? Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
+                                ?? Application.Current?.MainWindow;
+            if (resolvedOwner is not null && resolvedOwner != dialog)
+                dialog.Owner = resolvedOwner;
+            else
+                dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;
 
-        var ok = dialog.ShowDialog() == true;
-        if (!ok)
+            var ok = dialog.ShowDialog() == true;
+            if (!ok)
+                return (false, null);
+
+            return (true, dialog.ClearedPicture ? string.Empty : (dialog.SelectedFileName ?? string.Empty));
+        }
+        catch (Exception ex)
+        {
+            PwrMessageBox.ShowError("Unable to select picture.\n\n" + ex.Message, "Select Picture");
             return (false, null);
-
-        return (true, dialog.ClearedPicture ? string.Empty : (dialog.SelectedFileName ?? string.Empty));
+        }
     }
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -69,7 +77,6 @@ public partial class PwrPicturePickerWindow : Window
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
         DialogResult = false;
-        Close();
     }
 
     private void SearchButton_Click(object sender, RoutedEventArgs e)
@@ -88,7 +95,6 @@ public partial class PwrPicturePickerWindow : Window
         ClearedPicture = true;
         SelectedFileName = string.Empty;
         DialogResult = true;
-        Close();
     }
 
     private void FilesListBox_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -102,7 +108,6 @@ public partial class PwrPicturePickerWindow : Window
         if (e.Key == Key.Escape)
         {
             DialogResult = false;
-            Close();
             e.Handled = true;
         }
         else if (e.Key == Key.Enter && SearchBox.IsKeyboardFocused)
@@ -120,7 +125,6 @@ public partial class PwrPicturePickerWindow : Window
         ClearedPicture = false;
         SelectedFileName = _vm.SelectedFile.FileName;
         DialogResult = true;
-        Close();
     }
 }
 
@@ -187,14 +191,21 @@ public class PwrPicturePickerViewModel : INotifyPropertyChanged
     }
 
     public PwrPicturePickerViewModel(string categoryFolder, string? currentFileName, string? pictureFolder)
+        : this(categoryFolder, currentFileName, new PicturePack(pictureFolder))
     {
-        var packName = string.IsNullOrWhiteSpace(pictureFolder) ? "Default" : pictureFolder.Trim();
+    }
+
+    internal PwrPicturePickerViewModel(string categoryFolder, string? currentFileName, PicturePack pictures)
+    {
+        var packName = pictures.Name;
         var category = string.IsNullOrWhiteSpace(categoryFolder) ? "People" : categoryFolder.Trim();
 
         LookingInText = $"Looking In Pictures \\ {packName} \\ {category}";
 
-        var resolvedDir = ResolvePictureDirectory(packName, category);
-        if (resolvedDir is not null && Directory.Exists(resolvedDir))
+        // Use the same directory as the editor's record preview. Never offer a
+        // file from another pack (including Default) that cannot be loaded here.
+        var resolvedDir = pictures.DirectoryFor(category);
+        if (Directory.Exists(resolvedDir))
         {
             foreach (var file in Directory.EnumerateFiles(resolvedDir)
                          .Where(f => ImageExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
@@ -212,8 +223,10 @@ public class PwrPicturePickerViewModel : INotifyPropertyChanged
 
         if (!string.IsNullOrWhiteSpace(currentFileName))
         {
+            var currentPath = pictures.Resolve(currentFileName, category);
             var match = FilteredFiles.FirstOrDefault(f =>
-                string.Equals(f.FileName, currentFileName.Trim(), StringComparison.OrdinalIgnoreCase));
+                string.Equals(f.FileName, currentFileName.Trim(), StringComparison.OrdinalIgnoreCase)
+                || string.Equals(f.FullPath, currentPath, StringComparison.OrdinalIgnoreCase));
             if (match is not null)
                 SelectedFile = match;
         }
@@ -273,26 +286,6 @@ public class PwrPicturePickerViewModel : INotifyPropertyChanged
         {
             PreviewImage = null;
         }
-    }
-
-    private static string? ResolvePictureDirectory(string packName, string category)
-    {
-        var baseDir = AppContext.BaseDirectory;
-        var candidates = new List<string>
-        {
-            Path.Combine(baseDir, "Pictures", packName, category),
-            Path.Combine(baseDir, "Pictures", "Default", category)
-        };
-
-        var dir = new DirectoryInfo(baseDir);
-        for (var i = 0; i < 6 && dir is not null; i++)
-        {
-            candidates.Add(Path.Combine(dir.FullName, "Pictures", packName, category));
-            candidates.Add(Path.Combine(dir.FullName, "Pictures", "Default", category));
-            dir = dir.Parent;
-        }
-
-        return candidates.FirstOrDefault(Directory.Exists);
     }
 
     protected void OnPropertyChanged([CallerMemberName] string? name = null)

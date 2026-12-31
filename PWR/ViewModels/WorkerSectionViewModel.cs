@@ -67,6 +67,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private BitmapSource? _contractCompanyLogo;
     private BitmapSource? _contractWorkerPortrait;
     private WorkerGeneralRecord? _contractWorkerGeneral;
+    private WorkerGeneralField? _contractPictureField;
+    public bool CanPickContractPicture => _contractPictureField is { Available: true, IsPlainText: true };
     public BitmapSource? ContractWorkerPortrait
     {
         get => _contractWorkerPortrait;
@@ -102,6 +104,7 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 LoadContractWorkerIdentity(value);
                 if (SelectedRecord is null)
                     ApplySelectedWorkerSharedFields();
+                RefreshContractWorkerPortrait();
                 OnPropertyChanged(nameof(IsDirty));
             }
         }
@@ -210,22 +213,16 @@ public sealed class WorkerSectionViewModel : ViewModelBase
 
         try
         {
-            var folder = _pictures.DirectoryFor("People");
-            Directory.CreateDirectory(folder);
-            var dialog = new Microsoft.Win32.OpenFileDialog
-            {
-                Title = "Select Alter Ego Portrait",
-                Filter = "Pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif",
-                InitialDirectory = folder,
-                CheckFileExists = true,
-                Multiselect = false
-            };
-            if (dialog.ShowDialog() != true) return;
-            _alterEgoPictureField.Text = WorkerPortraitFiles.Import(dialog.FileName, folder);
+            var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker(
+                "People", _alterEgoPictureField.Text, _pictures.Name);
+            if (!confirmed) return;
+            _alterEgoPictureField.Text = fileName ?? string.Empty;
             // Refresh immediately, even before Save. A saved record is still required
             // to persist the portrait filename in the selected Access database.
             LoadAlterEgoPortrait();
-            Status = "Alter ego portrait selected. Save to store the filename in the selected database.";
+            Status = string.IsNullOrEmpty(_alterEgoPictureField.Text)
+                ? "Alter ego portrait cleared. Save to store the change."
+                : "Alter ego portrait selected. Save to store the filename in the selected database.";
         }
         catch (Exception ex)
         {
@@ -358,6 +355,16 @@ public sealed class WorkerSectionViewModel : ViewModelBase
             if (_alterEgoPictureField is not null)
                 _alterEgoPictureField.PropertyChanged += AlterEgoPictureChanged;
             LoadAlterEgoPortrait();
+            if (_contractPictureField is not null)
+                _contractPictureField.PropertyChanged -= ContractPictureChanged;
+            _contractPictureField = Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
+                ? value.FirstOrDefault(item => item.Column.Equals("Picture", StringComparison.OrdinalIgnoreCase))
+                : null;
+            if (_contractPictureField is not null)
+                _contractPictureField.PropertyChanged += ContractPictureChanged;
+            OnPropertyChanged(nameof(CanPickContractPicture));
+            if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase))
+                RefreshContractWorkerPortrait();
             OnPropertyChanged(nameof(BusinessOwnerFields));
             OnPropertyChanged(nameof(BusinessBookerFields));
             OnPropertyChanged(nameof(AlterEgoIdentityFields));
@@ -464,25 +471,46 @@ public sealed class WorkerSectionViewModel : ViewModelBase
     private void LoadContractWorkerIdentity(int? employeeUid)
     {
         _contractWorkerGeneral = null;
-        ContractWorkerPortrait = null;
-        if (employeeUid is not int uid) return;
-
-        try
+        if (employeeUid is int uid)
         {
-            var general = new WorkerGeneralDatabaseService(_databasePath).Read(uid);
-            _contractWorkerGeneral = general;
-            if (!general.Values.TryGetValue("Picture", out var rawPicture)) return;
-            var filename = Convert.ToString(rawPicture, CultureInfo.CurrentCulture);
-            if (string.IsNullOrWhiteSpace(filename)) return;
-            var path = _pictures.Resolve(filename, "People");
-            if (!File.Exists(path)) return;
-            using var stream = File.OpenRead(path);
-            var portrait = BitmapFrame.Create(stream,
-                BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            portrait.Freeze();
-            ContractWorkerPortrait = portrait;
+            try
+            {
+                _contractWorkerGeneral = new WorkerGeneralDatabaseService(_databasePath).Read(uid);
+            }
+            catch (Exception) { /* Missing worker record must not block contract editing. */ }
         }
-        catch (Exception) { /* Missing worker record or portrait must not block contract editing. */ }
+        RefreshContractWorkerPortrait();
+    }
+
+    private void ContractPictureChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(WorkerGeneralField.Text))
+            RefreshContractWorkerPortrait();
+    }
+
+    private void RefreshContractWorkerPortrait()
+    {
+        // Use the contract-specific picture whenever its schema supports one.
+        // A cleared picture remains empty; older schemas without Picture are read-only.
+        var filename = _contractPictureField?.Text;
+        if (_contractPictureField is null &&
+            _contractWorkerGeneral?.Values.TryGetValue("Picture", out var rawPicture) == true)
+            filename = Convert.ToString(rawPicture, CultureInfo.CurrentCulture);
+        ContractWorkerPortrait = _pictures.Load(filename, "People");
+    }
+
+    public void ChooseContractPicture()
+    {
+        if (!Available || !CanPickContractPicture || _contractPictureField is not { } field)
+            return;
+
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("People", field.Text, _pictures.Name);
+        if (!confirmed) return;
+        field.Text = fileName ?? string.Empty;
+        RefreshContractWorkerPortrait();
+        Status = string.IsNullOrEmpty(field.Text)
+            ? "Contract picture cleared. Save to store the change."
+            : "Contract picture selected. Save to store the change.";
     }
 
     private void ApplySelectedWorkerSharedFields()
@@ -1051,7 +1079,8 @@ public sealed class WorkerSectionViewModel : ViewModelBase
                 // Only inherit missing shared fields. Never replace a contract's
                 // existing values or its independent employment terms.
                 if (Section.Key.Equals("contracts", StringComparison.OrdinalIgnoreCase)
-                    && (value is null || value is string text && text.Length == 0))
+                    && (value is null || value is string text && text.Length == 0)
+                    && (record is null || !column.Name.Equals("Picture", StringComparison.OrdinalIgnoreCase)))
                     value = SharedContractValue(column.Name);
                 var coded = _schema.ReferenceOptions.TryGetValue(column.Name, out var references)
                     ? references : ApprovedOptions(Section.Table, column.Name);

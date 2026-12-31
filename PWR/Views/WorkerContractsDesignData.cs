@@ -22,6 +22,7 @@ public sealed class WorkerContractsDesignData
     public string ContractCompanyName => "Dynamic National Alliance";
     public BitmapSource? ContractCompanyLogo => SkinAssets.Placeholder;
     public BitmapSource? ContractWorkerPortrait => SkinAssets.Placeholder;
+    public bool CanPickContractPicture => true;
     public string NavigationButtonLabel => "WORKER SECTIONS";
     public string ContractSelectionColumnHeader => "COMPANY";
     public IReadOnlyList<WorkerOption> EmployeeOptions { get; } =

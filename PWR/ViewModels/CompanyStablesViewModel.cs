@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -326,20 +325,13 @@ public sealed class CompanyStablesViewModel : ViewModelBase
     {
         var target = isBackdrop ? _backdropField : _logoField;
         if (target is null) return;
-        var folder = _pictures.BrowseDirectory(isBackdrop ? "Stable_Backdrops" : "Stables");
-        var dialog = new OpenFileDialog
-        {
-            Title = isBackdrop ? "Select Stable Backdrop" : "Select Stable Logo",
-            Filter = "Pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif",
-            InitialDirectory = Directory.Exists(folder) ? folder : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-            CheckFileExists = true
-        };
-        if (dialog.ShowDialog() != true) return;
-        if (!_pictures.TryImport(dialog.FileName, isBackdrop ? "Stable_Backdrops" : "Stables", out var name)) return;
-        target.Text = name;
+        var category = isBackdrop ? "Stable_Backdrops" : "Stables";
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker(category, target.Text, _pictures.Name);
+        if (!confirmed) return;
+        target.Text = fileName ?? string.Empty;
         LogoImage = CompanyEditableField.TryLoadPicture(_pictures, _logoField?.Text, "Stables", "Logos", "Banners");
         BackdropImage = CompanyEditableField.TryLoadPicture(_pictures, _backdropField?.Text, "Stable_Backdrops", "Banners", "Stables", "Logos");
-        Status = "Image selected. Click Save to store it.";
+        Status = string.IsNullOrEmpty(target.Text) ? "Image cleared. Click Save to store the change." : "Image selected. Click Save to store it.";
     }
 
     private void Save()

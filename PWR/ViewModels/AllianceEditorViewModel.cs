@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Services;
 using PWR.Views;
@@ -215,35 +214,18 @@ public sealed class AllianceEditorViewModel : ViewModelBase
 
     private void BrowseLogo()
     {
-        var folder = _pictures.BrowseDirectory("Logos");
-        var dialog = new OpenFileDialog
-        {
-            Title = "Select Alliance Logo",
-            Filter = "Pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif",
-            InitialDirectory = Directory.Exists(folder) ? folder : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-            CheckFileExists = true
-        };
-        if (dialog.ShowDialog() != true) return;
-        if (!_pictures.TryImport(dialog.FileName, "Logos", out var name)) return;
-        Logo = name;
-        Status = $"Selected logo: {Logo}";
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Logos", Logo, _pictures.Name);
+        if (!confirmed) return;
+        Logo = fileName ?? string.Empty;
+        Status = string.IsNullOrEmpty(Logo) ? "Logo cleared." : $"Selected logo: {Logo}";
     }
 
     private void BrowseBackdrop()
     {
-        var folder = _pictures.BrowseDirectory("Banners");
-        if (!Directory.Exists(folder)) folder = _pictures.BrowseDirectory("Logos");
-        var dialog = new OpenFileDialog
-        {
-            Title = "Select Alliance Backdrop",
-            Filter = "Pictures (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif",
-            InitialDirectory = Directory.Exists(folder) ? folder : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
-            CheckFileExists = true
-        };
-        if (dialog.ShowDialog() != true) return;
-        if (!_pictures.TryImport(dialog.FileName, "Banners", out var name)) return;
-        Backdrop = name;
-        Status = $"Selected backdrop: {Backdrop}";
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Banners", Backdrop, _pictures.Name);
+        if (!confirmed) return;
+        Backdrop = fileName ?? string.Empty;
+        Status = string.IsNullOrEmpty(Backdrop) ? "Backdrop cleared." : $"Selected backdrop: {Backdrop}";
     }
 
     private void SetAllEligibility(bool value)

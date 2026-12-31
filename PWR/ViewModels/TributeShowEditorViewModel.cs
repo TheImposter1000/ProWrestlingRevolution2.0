@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -157,14 +156,9 @@ public sealed class TributeShowEditorViewModel : ViewModelBase
 
     private void PickLogo()
     {
-        var dlg = new OpenFileDialog
-        {
-            InitialDirectory = _pictures.BrowseDirectory("Events"),
-            Title = "Select Tribute Show Logo",
-            Filter = "Images|*.png;*.jpg;*.jpeg;*.gif;*.bmp|All Files|*.*"
-        };
-        if (dlg.ShowDialog() == true && _pictures.TryImport(dlg.FileName, "Events", out var name))
-            Logo = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Events", Logo, _pictures.Name);
+        if (confirmed)
+            Logo = fileName ?? string.Empty;
     }
 
     private void LoadLogoPreview() => LogoPreview = _pictures.Load(_logo, "Events", "Logos");

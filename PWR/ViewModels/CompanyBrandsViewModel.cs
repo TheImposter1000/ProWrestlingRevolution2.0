@@ -6,10 +6,11 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
+
+using PWR.Views;
 
 namespace PWR.ViewModels;
 
@@ -219,28 +220,16 @@ public sealed class CompanyBrandsViewModel : ViewModelBase
 
     private void BrowseLogo()
     {
-        var initialDir = _pictures.BrowseDirectory("Logos");
-        var dialog = new OpenFileDialog
-        {
-            Title = "Select Brand Logo",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif|All Files (*.*)|*.*",
-            InitialDirectory = Directory.Exists(initialDir) ? initialDir : ""
-        };
-        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Logos", out var name))
-            Logo.Text = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Logos", Logo.Text, _pictures.Name);
+        if (confirmed)
+            Logo.Text = fileName ?? string.Empty;
     }
 
     private void BrowseBackdrop()
     {
-        var initialDir = _pictures.BrowseDirectory("Brand_Backdrops");
-        var dialog = new OpenFileDialog
-        {
-            Title = "Select Brand Backdrop",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif|All Files (*.*)|*.*",
-            InitialDirectory = Directory.Exists(initialDir) ? initialDir : ""
-        };
-        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Brand_Backdrops", out var name))
-            Backdrop.Text = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Brand_Backdrops", Backdrop.Text, _pictures.Name);
+        if (confirmed)
+            Backdrop.Text = fileName ?? string.Empty;
     }
 
     private void Save()

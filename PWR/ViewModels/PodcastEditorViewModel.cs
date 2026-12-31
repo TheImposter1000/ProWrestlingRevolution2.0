@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 using PWR.Database;
 using PWR.Editor;
 using PWR.Services;
@@ -135,14 +134,9 @@ public sealed class PodcastEditorViewModel : ViewModelBase
 
     private void PickLogo()
     {
-        var dialog = new OpenFileDialog
-        {
-            InitialDirectory = _pictures.BrowseDirectory("Logos"),
-            Title = "Select Podcast Artwork",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp|All Files (*.*)|*.*"
-        };
-        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Logos", out var name))
-            Logo = name;
+        var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Logos", Logo, _pictures.Name);
+        if (confirmed)
+            Logo = fileName ?? string.Empty;
     }
 
     private void LoadLogoPreview() => LogoPreview = _pictures.Load(_logo, "Logos");
