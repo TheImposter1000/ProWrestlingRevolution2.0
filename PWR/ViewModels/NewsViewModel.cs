@@ -107,7 +107,7 @@ public class GameShellViewModel : ViewModelBase
         }
     }
     public bool HasActiveOverlay => ActiveOverlay is not null;
-    public ImageSource? TopTopBackground => SkinAssets.GameplayTopBackground;
+    public ImageSource? TopBackground => SkinAssets.GameplayTopBackground;
     public ImageSource? AmBackground => IsPm ? SkinAssets.GameplayPmBackground : SkinAssets.GameplayAmBackground;
     public ImageSource? InformationBackground => SkinAssets.GameplayInformationBackground;
     public ICommand BackCommand { get; }
@@ -122,7 +122,9 @@ public class GameShellViewModel : ViewModelBase
 
     private string? SavedDatabasePath => Session?.SaveDatabasePath ?? LoadedSave?.SaveDatabasePath;
     private readonly string? _configuredPictureFolder;
-    private string PictureFolder => _configuredPictureFolder ?? PicturePack.DefaultName;
+    private string PictureFolder => _configuredPictureFolder ?? PicturePack.SelectConfiguredName(null,
+        LoadedSave?.DatabaseFolderName ?? (Session?.SourceDatabaseFolder is { Length: > 0 } folder
+            ? Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)) : null), GamePaths.Pictures);
 
     public GameShellViewModel(string saveName, InsiderSnapshot snapshot, Action back, Action returnToMainMenu,
         NewGameSession? session = null, SavedGameInfo? loadedSave = null,

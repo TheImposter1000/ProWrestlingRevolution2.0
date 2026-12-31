@@ -141,7 +141,7 @@ namespace PWR.Services
             using var conn = new OleDbConnection(connStr);
             conn.Open();
 
-            var pictures = PicturePack.ForDatabase(conn, save: true);
+            var pictures = PicturePack.ForDatabase(conn, save: true, sourceDatabaseName: databaseFolderName);
             DateTime gameStartDate = ReadGameStartDate(conn);
 
             // 1. Companies lookup

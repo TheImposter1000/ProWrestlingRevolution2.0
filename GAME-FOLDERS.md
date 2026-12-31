@@ -62,7 +62,7 @@ The replacement title screen background is 1620 × 844. The title menu uses two 
 
 The two selection fields in tblSettings, SelectedDatabase and SelectedSkin, store installed directory names, not absolute paths. An existing valid settings value wins over the former text marker. A valid legacy marker can be migrated once if the settings value does not resolve; the obsolete marker is removed after a successful settings save. PWRSettings.mdb is seeded into a new output or publish installation only if it does not already exist.
 
-Database Details owns PictureFolder for each database. It is copied to the new save and read by all editor/gameplay picture consumers. Packs may be shared between databases. No image is sought in loose Pictures categories or in another pack, and image imports are copied into the selected pack without replacing existing files.
+Database Details owns PictureFolder for each database. It is copied to the new save and read by all editor/gameplay picture consumers. Packs may be shared between databases. A legacy blank PictureFolder uses the originating database’s installed same-named pack if available; an empty Default pack can also recover to that source pack if it contains database artwork. An explicitly selected non-default pack or a populated shared Default pack remains authoritative. No image is sought in loose Pictures categories or in another pack, and image imports are copied into the selected pack without replacing existing files.
 
 All shipped skin graphics live in Skins/Default. Custom skins sit beside Default; missing artwork falls back to Default, then embedded designer resources where available. Restart after selecting a skin so application-level WPF resources are reloaded.
 

@@ -27,6 +27,17 @@ public sealed class InsiderNativeGeometryTests
     }
 
     [TestMethod]
+    public void GameplayFrameImageBindingsResolveToViewModelProperties()
+    {
+        var images = Root("GameShellView").Elements(Wpf + "Canvas").Single().Elements(Wpf + "Image");
+        foreach (var binding in new[] { "TopBackground", "AmBackground", "InformationBackground" })
+        {
+            Assert.IsTrue(images.Any(i => (string?)i.Attribute("Source") == "{Binding " + binding + "}"), binding);
+            Assert.IsNotNull(typeof(GameShellViewModel).GetProperty(binding), binding + " must exist on the view model.");
+        }
+    }
+
+    [TestMethod]
     public void FrameworkUsesNativeRegionsWithoutAnInnerViewbox()
     {
         var shell = Root("GameShellView");
