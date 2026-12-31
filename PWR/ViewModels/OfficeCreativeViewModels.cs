@@ -2547,6 +2547,7 @@ public class OfficeStorylinesViewModel : ViewModelBase
     public ICommand RemoveWorkerCommand { get; }
     public ICommand EndStorylineCommand { get; }
     public ICommand ChangeAlignmentCommand { get; }
+    public ICommand UpdateProgressionCommand { get; }
 
     public OfficeStorylinesViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
     {
@@ -2573,6 +2574,7 @@ public class OfficeStorylinesViewModel : ViewModelBase
         RemoveWorkerCommand = new RelayCommand(RemoveSelectedWorker);
         EndStorylineCommand = new RelayCommand(EndSelectedStoryline);
         ChangeAlignmentCommand = new RelayCommand(ApplyAlignmentSwitch);
+        UpdateProgressionCommand = new RelayCommand(ApplyProgressionStatus);
 
         Reload();
     }
@@ -2596,6 +2598,7 @@ public class OfficeStorylinesViewModel : ViewModelBase
         RemoveWorkerCommand = OfficeBindingCommands.Unavailable;
         EndStorylineCommand = OfficeBindingCommands.Unavailable;
         ChangeAlignmentCommand = OfficeBindingCommands.Unavailable;
+        UpdateProgressionCommand = OfficeBindingCommands.Unavailable;
         SelectedStoryline = Storylines.FirstOrDefault();
     }
 
@@ -2749,6 +2752,27 @@ public class OfficeStorylinesViewModel : ViewModelBase
         if (SelectedParticipant is null || SwitchAlignmentTarget is null) return;
         SelectedParticipant.AlignedWith = SwitchAlignmentTarget.Name;
     }
+
+    private void ApplyProgressionStatus()
+    {
+        if (SelectedStoryline is null || string.IsNullOrWhiteSpace(SelectedStoryline.ProgressionStatus)) return;
+        if (OfficeCreativeService.UpdateStoryline(
+            _databasePath,
+            SelectedStoryline.StorylineUid,
+            SelectedStoryline.Name,
+            SelectedStoryline.StorylineType,
+            SelectedStoryline.Description,
+            SelectedStoryline.ProgressionStatus))
+        {
+            PwrMessageBox.ShowMessage(
+                $"Progression status for \"{SelectedStoryline.Name}\" updated to {SelectedStoryline.ProgressionStatus}.",
+                "Storylines");
+        }
+        else
+        {
+            PwrMessageBox.ShowError("Could not update progression status in tblStartStoryline.", "Storylines");
+        }
+    }
 }
 
 public class OfficeStorylinesDesignData : OfficeStorylinesViewModel
@@ -2785,6 +2809,1670 @@ public class OfficeStorylinesDesignData : OfficeStorylinesViewModel
             [
                 new StorylineParticipantItem { WorkerUid = 1, Name = "Aaron Knight", Alignment = "Heel", Perception = "Star" },
                 new StorylineParticipantItem { WorkerUid = 2, Name = "Kristopher Kash", Alignment = "Face", Perception = "Star" }
+            ])
+    {
+    }
+}
+
+// =============================================================================
+// 11. TEAMS (Office_Teams.png, Office_Tag_Add.png, Office_Tag_Global.png, Worker_Profile_Match_History.png)
+// =============================================================================
+public class TagTeamWorkerItem
+{
+    public int WorkerUid { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Alignment { get; set; } = "Face";
+    public string Push { get; set; } = "Midcarder";
+    public ImageSource? Portrait { get; set; }
+    public override string ToString() => WorkerUid <= 0 ? "None" : Name;
+}
+
+public class TagTeamMatchHistoryItem
+{
+    public string DateText { get; set; } = string.Empty;
+    public string YearText { get; set; } = string.Empty;
+    public string CompanyInitials { get; set; } = string.Empty;
+    public string ShowName { get; set; } = string.Empty;
+    public string Summary { get; set; } = string.Empty;
+    public string Rating { get; set; } = string.Empty;
+    public bool IsTitleMatch { get; set; }
+}
+
+public class TagTeamItem : ViewModelBase
+{
+    private string _teamName = string.Empty;
+    private string _teamType = "Permanent Unit";
+    private string _formedText = string.Empty;
+    private string _finisher = string.Empty;
+    private string _finisherDescription = string.Empty;
+    private string _biography = string.Empty;
+
+    public int TeamUid { get; set; }
+    public int FedUid { get; set; }
+    public string TeamName { get => _teamName; set => Set(ref _teamName, value); }
+    public string RecordName { get; set; } = string.Empty;
+    public int Partner1Uid { get; set; }
+    public string Partner1Name { get; set; } = string.Empty;
+    public string Partner1Alignment { get; set; } = "Face";
+    public string Partner1Push { get; set; } = "Midcarder";
+    public ImageSource? Partner1Portrait { get; set; }
+    public int Partner2Uid { get; set; }
+    public string Partner2Name { get; set; } = string.Empty;
+    public string Partner2Alignment { get; set; } = "Face";
+    public string Partner2Push { get; set; } = "Midcarder";
+    public ImageSource? Partner2Portrait { get; set; }
+    public string TeamType { get => _teamType; set => Set(ref _teamType, value); }
+    public string FormedText { get => _formedText; set => Set(ref _formedText, value); }
+    public string DisbandedText { get; set; } = string.Empty;
+    public string ReformedText { get; set; } = string.Empty;
+    public bool IsDisbanded { get; set; }
+    public int ManagerUid { get; set; }
+    public string ManagerName { get; set; } = "None";
+    public string Finisher { get => _finisher; set => Set(ref _finisher, value); }
+    public string FinisherDescription { get => _finisherDescription; set => Set(ref _finisherDescription, value); }
+    public string Biography { get => _biography; set => Set(ref _biography, value); }
+    public int Experience { get; set; }
+    public string CompanyName { get; set; } = string.Empty;
+    public string CompanyInitials { get; set; } = string.Empty;
+    public ObservableCollection<string> TitlesHeld { get; } = [];
+    public ObservableCollection<TagTeamMatchHistoryItem> MatchHistory { get; } = [];
+
+    public string MembersPairText => $"{Partner1Name} & {Partner2Name}";
+    public string CompanyColumnText =>
+        FedUid > 0 && !string.IsNullOrWhiteSpace(CompanyInitials) ? CompanyInitials : "No company";
+
+    public string GlobalListLabel =>
+        FedUid > 0 && !string.IsNullOrWhiteSpace(CompanyInitials)
+            ? $"{TeamName} ({CompanyInitials})"
+            : TeamName;
+
+    public string MembersSummaryLine
+    {
+        get
+        {
+            var a1 = Partner1Alignment.ToLowerInvariant();
+            var a2 = Partner2Alignment.ToLowerInvariant();
+            if (a1 == a2 && Partner1Push.Equals(Partner2Push, StringComparison.OrdinalIgnoreCase))
+                return $"{Partner1Name} and {Partner2Name} ({a1}s, both pushed as {Partner1Push})";
+            return $"{Partner1Name} ({Partner1Push}, {Partner1Alignment}) and {Partner2Name} ({Partner2Push}, {Partner2Alignment})";
+        }
+    }
+
+    public string ExperienceText => $"{Experience}";
+
+    public string GlobalStatusLine
+    {
+        get
+        {
+            var where = FedUid > 0 && !string.IsNullOrWhiteSpace(CompanyName)
+                ? $"currently active in {CompanyName}" + (!string.IsNullOrWhiteSpace(CompanyInitials) ? $" ({CompanyInitials})" : "")
+                : "currently a free agent unit";
+            return $"{Partner1Name} and {Partner2Name} — {TeamType} {where}.";
+        }
+    }
+
+    public string GlobalFormedLine
+    {
+        get
+        {
+            var dateStr = DateTime.TryParse(FormedText, out var dt) ? dt.ToString("d MMMM yyyy") : (string.IsNullOrWhiteSpace(FormedText) ? "an unknown date" : FormedText);
+            return $"Formed on {dateStr} with {Experience} tag team experience.";
+        }
+    }
+
+    public string GlobalFinisherLine
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Finisher)) return "Tag Finisher: None recorded.";
+            return string.IsNullOrWhiteSpace(FinisherDescription)
+                ? $"Tag Finisher: {Finisher}."
+                : $"Tag Finisher: {Finisher} ({FinisherDescription}).";
+        }
+    }
+}
+
+public class OfficeTeamsViewModel : ViewModelBase
+{
+    private readonly string? _databasePath;
+    private readonly int _companyUid;
+    private readonly string? _pictureFolder;
+    private readonly Action? _openChemistry;
+
+    private string _companyName = "CPW";
+    private bool _isGlobalMode;
+    private bool _isMatchHistoryOpen;
+    private bool _isAddModalOpen;
+    private bool _isSearchOpen;
+    private TagTeamItem? _selectedTeam;
+    private TagTeamItem? _selectedGlobalTeam;
+    private TagTeamItem? _matchHistoryTeam;
+    private TagTeamMatchHistoryItem? _selectedMatch;
+    private TagTeamItem? _selectedUnpairedTeam;
+    private string _searchText = string.Empty;
+    private string _matchSearchText = string.Empty;
+    private bool _isMatchSearchOpen;
+    private string _matchFilterYear = "All";
+    private string _matchFilterCompany = "All";
+    private string _matchFilterAlsoInvolving = "All";
+    private string _matchFilterTitleOnly = "No";
+
+    private string _draftTeamName = string.Empty;
+    private string _draftType = "Permanent Unit";
+    private string _draftFinisher = string.Empty;
+    private string _draftFinisherDesc = string.Empty;
+    private TagTeamWorkerItem? _draftPartner1;
+    private TagTeamWorkerItem? _draftPartner2;
+
+    public ImageSource? BackgroundImage => SkinAssets.OfficeTeamsBackground;
+    public ImageSource? AddModalBackgroundImage => SkinAssets.OfficeTagAddBackground;
+    public ImageSource? GlobalBackgroundImage => SkinAssets.OfficeTagGlobalBackground;
+    public ImageSource? MatchHistoryBackgroundImage => SkinAssets.WorkerProfileMatchHistoryBackground;
+
+    public string CompanyName { get => _companyName; private set { if (Set(ref _companyName, value)) OnPropertyChanged(nameof(DraftMembersStatusText)); } }
+    public string SearchText
+    {
+        get => _searchText;
+        set { if (Set(ref _searchText, value)) ApplyFilter(); }
+    }
+    public bool IsSearchOpen { get => _isSearchOpen; set => Set(ref _isSearchOpen, value); }
+
+    public string MatchSearchText
+    {
+        get => _matchSearchText;
+        set { if (Set(ref _matchSearchText, value)) RefreshFilteredMatches(); }
+    }
+    public bool IsMatchSearchOpen { get => _isMatchSearchOpen; set => Set(ref _isMatchSearchOpen, value); }
+
+    public ObservableCollection<string> MatchYearOptions { get; } = ["All"];
+    public ObservableCollection<string> MatchCompanyOptions { get; } = ["All"];
+    public ObservableCollection<string> MatchInvolvingOptions { get; } = ["All"];
+    public IReadOnlyList<string> MatchTitleOnlyOptions { get; } = ["No", "Yes"];
+
+    public string MatchFilterYear { get => _matchFilterYear; set { if (Set(ref _matchFilterYear, value)) RefreshFilteredMatches(); } }
+    public string MatchFilterCompany { get => _matchFilterCompany; set { if (Set(ref _matchFilterCompany, value)) RefreshFilteredMatches(); } }
+    public string MatchFilterAlsoInvolving { get => _matchFilterAlsoInvolving; set { if (Set(ref _matchFilterAlsoInvolving, value)) RefreshFilteredMatches(); } }
+    public string MatchFilterTitleOnly { get => _matchFilterTitleOnly; set { if (Set(ref _matchFilterTitleOnly, value)) RefreshFilteredMatches(); } }
+
+    public ObservableCollection<TagTeamItem> CompanyTeams { get; } = [];
+    public ObservableCollection<TagTeamItem> FilteredCompanyTeams { get; } = [];
+    public ObservableCollection<TagTeamItem> GlobalTeams { get; } = [];
+    public ObservableCollection<TagTeamItem> FilteredGlobalTeams { get; } = [];
+    public ObservableCollection<TagTeamItem> AvailableExistingTeams { get; } = [];
+    public ObservableCollection<TagTeamWorkerItem> RosterWorkers { get; } = [];
+    public ObservableCollection<TagTeamMatchHistoryItem> FilteredMatches { get; } = [];
+
+    public IReadOnlyList<string> TeamTypes { get; } =
+    [
+        "Permanent Unit",
+        "Regular",
+        "Occasional",
+        "Inactive",
+        "Trio"
+    ];
+
+    public bool IsGlobalMode
+    {
+        get => _isGlobalMode;
+        set
+        {
+            if (Set(ref _isGlobalMode, value))
+                OnPropertyChanged(nameof(IsCompanyMode));
+        }
+    }
+    public bool IsCompanyMode => !IsGlobalMode && !IsMatchHistoryOpen;
+
+    public bool IsMatchHistoryOpen
+    {
+        get => _isMatchHistoryOpen;
+        set
+        {
+            if (Set(ref _isMatchHistoryOpen, value))
+                OnPropertyChanged(nameof(IsCompanyMode));
+        }
+    }
+
+    public bool IsAddModalOpen { get => _isAddModalOpen; set => Set(ref _isAddModalOpen, value); }
+
+    public TagTeamItem? SelectedTeam
+    {
+        get => _selectedTeam;
+        set { if (Set(ref _selectedTeam, value)) OnPropertyChanged(nameof(HasSelectedTeam)); }
+    }
+    public bool HasSelectedTeam => SelectedTeam is not null;
+
+    public TagTeamItem? SelectedGlobalTeam { get => _selectedGlobalTeam; set => Set(ref _selectedGlobalTeam, value); }
+
+    public TagTeamItem? MatchHistoryTeam
+    {
+        get => _matchHistoryTeam;
+        set
+        {
+            if (Set(ref _matchHistoryTeam, value))
+            {
+                RebuildMatchFilterOptions();
+                OnPropertyChanged(nameof(MatchHistoryHeader));
+                RefreshFilteredMatches();
+            }
+        }
+    }
+    public string MatchHistoryHeader => MatchHistoryTeam is null
+        ? "Tag Team Match History"
+        : $"{MatchHistoryTeam.TeamName} — Tag Team Match History ({FilteredMatches.Count} recorded matches)";
+
+    public TagTeamMatchHistoryItem? SelectedMatch { get => _selectedMatch; set => Set(ref _selectedMatch, value); }
+
+    public TagTeamItem? SelectedUnpairedTeam
+    {
+        get => _selectedUnpairedTeam;
+        set
+        {
+            if (Set(ref _selectedUnpairedTeam, value) && value is not null)
+            {
+                DraftTeamName = value.TeamName;
+                DraftPartner1 = RosterWorkers.FirstOrDefault(w => w.WorkerUid == value.Partner1Uid) ?? DraftPartner1;
+                DraftPartner2 = RosterWorkers.FirstOrDefault(w => w.WorkerUid == value.Partner2Uid) ?? DraftPartner2;
+                DraftType = TeamTypes.Contains(value.TeamType) ? value.TeamType : "Permanent Unit";
+                DraftFinisher = value.Finisher;
+                DraftFinisherDesc = value.FinisherDescription;
+            }
+        }
+    }
+
+    public string DraftTeamName { get => _draftTeamName; set => Set(ref _draftTeamName, value); }
+    public string DraftType { get => _draftType; set => Set(ref _draftType, value); }
+    public string DraftFinisher { get => _draftFinisher; set => Set(ref _draftFinisher, value); }
+    public string DraftFinisherDesc { get => _draftFinisherDesc; set => Set(ref _draftFinisherDesc, value); }
+    public TagTeamWorkerItem? DraftPartner1
+    {
+        get => _draftPartner1;
+        set { if (Set(ref _draftPartner1, value)) OnPropertyChanged(nameof(DraftMembersStatusText)); }
+    }
+    public TagTeamWorkerItem? DraftPartner2
+    {
+        get => _draftPartner2;
+        set { if (Set(ref _draftPartner2, value)) OnPropertyChanged(nameof(DraftMembersStatusText)); }
+    }
+
+    private static string FormatPushBlurb(TagTeamWorkerItem w, string company)
+    {
+        var push = string.IsNullOrWhiteSpace(w.Push) ? "Unpushed" : w.Push;
+        var article = "AEIOUaeiou".Contains(push[0]) ? "an" : "a";
+        return $"{w.Name} is pushed as {article} {push} in {company} and is currently a {w.Alignment.ToLowerInvariant()}.";
+    }
+
+    public string DraftMembersStatusText
+    {
+        get
+        {
+            var lines = new List<string>();
+            if (DraftPartner1 is not null)
+                lines.Add(FormatPushBlurb(DraftPartner1, CompanyName));
+            if (DraftPartner2 is not null && DraftPartner2.WorkerUid != DraftPartner1?.WorkerUid)
+                lines.Add(FormatPushBlurb(DraftPartner2, CompanyName));
+            return string.Join("\n\n", lines);
+        }
+    }
+
+    public ICommand CloseCommand { get; }
+    public ICommand ToggleSearchCommand { get; }
+    public ICommand ClearSearchCommand { get; }
+    public ICommand SaveSelectedTeamCommand { get; }
+    public ICommand DeleteTeamCommand { get; }
+    public ICommand OpenAddTeamCommand { get; }
+    public ICommand CancelAddModalCommand { get; }
+    public ICommand ConfirmAddModalCommand { get; }
+    public ICommand FillInFinisherCommand { get; }
+    public ICommand AutoNameCommand { get; }
+    public ICommand SuggestNameCommand { get; }
+    public ICommand SetFormedTodayCommand { get; }
+    public ICommand FormedHelpCommand { get; }
+    public ICommand ChemistryCommand { get; }
+    public ICommand OpenMatchHistoryCommand { get; }
+    public ICommand CloseMatchHistoryCommand { get; }
+    public ICommand ToggleMatchSearchCommand { get; }
+    public ICommand ViewMatchDetailsCommand { get; }
+    public ICommand OpenGlobalViewCommand { get; }
+    public ICommand CloseGlobalViewCommand { get; }
+
+    public OfficeTeamsViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close, Action? openChemistry = null)
+    {
+        _databasePath = databasePath;
+        _companyUid = companyUid;
+        _pictureFolder = pictureFolder;
+        _openChemistry = openChemistry;
+
+        CloseCommand = new RelayCommand(close);
+        ToggleSearchCommand = new RelayCommand(() => IsSearchOpen = !IsSearchOpen);
+        ClearSearchCommand = new RelayCommand(() => { SearchText = string.Empty; IsSearchOpen = false; });
+        SaveSelectedTeamCommand = new RelayCommand(SaveSelectedTeam);
+        DeleteTeamCommand = new RelayCommand(DeleteSelectedTeam);
+        OpenAddTeamCommand = new RelayCommand(OpenAddModal);
+        CancelAddModalCommand = new RelayCommand(() => IsAddModalOpen = false);
+        ConfirmAddModalCommand = new RelayCommand(ConfirmAddModal);
+        FillInFinisherCommand = new RelayCommand(() =>
+        {
+            if (string.IsNullOrWhiteSpace(DraftFinisher)) DraftFinisher = "Double Impact";
+            if (string.IsNullOrWhiteSpace(DraftFinisherDesc)) DraftFinisherDesc = "Coordinated tandem finisher.";
+        });
+        AutoNameCommand = new RelayCommand(AutoTeamName);
+        SuggestNameCommand = new RelayCommand(SuggestTeamName);
+        SetFormedTodayCommand = new RelayCommand(() =>
+        {
+            if (SelectedTeam is not null)
+                SelectedTeam.FormedText = DateTime.Today.ToString("yyyy-MM-dd");
+        });
+        FormedHelpCommand = new RelayCommand(() =>
+            PwrMessageBox.ShowMessage("Enter the date this tag team was formed (YYYY-MM-DD), or click CAL to set today's date.", "Formed Date"));
+        ChemistryCommand = new RelayCommand(() =>
+        {
+            if (_openChemistry is not null)
+            {
+                _openChemistry();
+                return;
+            }
+            if (SelectedTeam is null) return;
+            PwrMessageBox.ShowMessage($"Tag team chemistry for \"{SelectedTeam.TeamName}\" ({SelectedTeam.Partner1Name} & {SelectedTeam.Partner2Name}) is available in Office Chemistry.", "Chemistry");
+        });
+        OpenMatchHistoryCommand = new RelayCommand(() =>
+        {
+            var target = IsGlobalMode ? SelectedGlobalTeam : SelectedTeam;
+            if (target is null) return;
+            MatchHistoryTeam = target;
+            MatchSearchText = string.Empty;
+            IsMatchSearchOpen = false;
+            IsMatchHistoryOpen = true;
+        });
+        CloseMatchHistoryCommand = new RelayCommand(() => IsMatchHistoryOpen = false);
+        ToggleMatchSearchCommand = new RelayCommand(() => IsMatchSearchOpen = !IsMatchSearchOpen);
+        ViewMatchDetailsCommand = new RelayCommand(() =>
+        {
+            if (SelectedMatch is null)
+            {
+                PwrMessageBox.ShowMessage("Select a recorded match to view details.", "Match Details");
+                return;
+            }
+            PwrMessageBox.ShowMessage($"{SelectedMatch.DateText} — {SelectedMatch.ShowName}\n{SelectedMatch.Summary}\nRating: {SelectedMatch.Rating}", "Match Details");
+        });
+        OpenGlobalViewCommand = new RelayCommand(() => IsGlobalMode = true);
+        CloseGlobalViewCommand = new RelayCommand(() => IsGlobalMode = false);
+
+        Reload();
+    }
+
+    protected OfficeTeamsViewModel(string companyName, IReadOnlyList<TagTeamItem> sampleTeams, IReadOnlyList<TagTeamWorkerItem> sampleWorkers)
+    {
+        _companyName = companyName;
+        foreach (var t in sampleTeams)
+        {
+            CompanyTeams.Add(t);
+            FilteredCompanyTeams.Add(t);
+            GlobalTeams.Add(t);
+            FilteredGlobalTeams.Add(t);
+        }
+        foreach (var w in sampleWorkers) RosterWorkers.Add(w);
+
+        CloseCommand = OfficeBindingCommands.Unavailable;
+        ToggleSearchCommand = OfficeBindingCommands.Unavailable;
+        ClearSearchCommand = OfficeBindingCommands.Unavailable;
+        SaveSelectedTeamCommand = OfficeBindingCommands.Unavailable;
+        DeleteTeamCommand = OfficeBindingCommands.Unavailable;
+        OpenAddTeamCommand = OfficeBindingCommands.Unavailable;
+        CancelAddModalCommand = OfficeBindingCommands.Unavailable;
+        ConfirmAddModalCommand = OfficeBindingCommands.Unavailable;
+        FillInFinisherCommand = OfficeBindingCommands.Unavailable;
+        AutoNameCommand = OfficeBindingCommands.Unavailable;
+        SuggestNameCommand = OfficeBindingCommands.Unavailable;
+        SetFormedTodayCommand = OfficeBindingCommands.Unavailable;
+        FormedHelpCommand = OfficeBindingCommands.Unavailable;
+        ChemistryCommand = OfficeBindingCommands.Unavailable;
+        OpenMatchHistoryCommand = OfficeBindingCommands.Unavailable;
+        CloseMatchHistoryCommand = OfficeBindingCommands.Unavailable;
+        ToggleMatchSearchCommand = OfficeBindingCommands.Unavailable;
+        ViewMatchDetailsCommand = OfficeBindingCommands.Unavailable;
+        OpenGlobalViewCommand = OfficeBindingCommands.Unavailable;
+        CloseGlobalViewCommand = OfficeBindingCommands.Unavailable;
+        SelectedTeam = CompanyTeams.FirstOrDefault();
+        SelectedGlobalTeam = GlobalTeams.FirstOrDefault();
+    }
+
+    private void Reload(int? selectTeamUid = null)
+    {
+        var snap = OfficeCreativeService.LoadTagTeams(_databasePath, _companyUid, _pictureFolder);
+        CompanyName = snap.CompanyName;
+
+        var workerLookup = snap.RosterWorkers.ToDictionary(w => w.WorkerUid);
+
+        TagTeamItem Map(OfficeCreativeService.TagTeamData t)
+        {
+            workerLookup.TryGetValue(t.Partner1Uid, out var w1);
+            workerLookup.TryGetValue(t.Partner2Uid, out var w2);
+            var formedIso = DateTime.TryParse(t.FormedText, out var fdt) ? fdt.ToString("yyyy-MM-dd") : t.FormedText;
+            var typeLabel = t.TeamType == "Regular" ? "Permanent Unit" : t.TeamType;
+            return new TagTeamItem
+            {
+                TeamUid = t.TeamUid,
+                FedUid = t.FedUid,
+                TeamName = t.TeamName,
+                RecordName = t.RecordName,
+                Partner1Uid = t.Partner1Uid,
+                Partner1Name = w1?.Name ?? t.Partner1Name,
+                Partner1Alignment = w1?.Alignment ?? "Face",
+                Partner1Push = w1?.Push ?? "Midcarder",
+                Partner1Portrait = t.Partner1Portrait,
+                Partner2Uid = t.Partner2Uid,
+                Partner2Name = w2?.Name ?? t.Partner2Name,
+                Partner2Alignment = w2?.Alignment ?? "Face",
+                Partner2Push = w2?.Push ?? "Midcarder",
+                Partner2Portrait = t.Partner2Portrait,
+                TeamType = typeLabel,
+                FormedText = formedIso,
+                DisbandedText = t.DisbandedText,
+                ReformedText = t.ReformedText,
+                IsDisbanded = t.IsDisbanded,
+                ManagerUid = t.ManagerUid,
+                ManagerName = t.ManagerName,
+                Finisher = t.Finisher,
+                FinisherDescription = t.FinisherDescription,
+                Biography = t.Biography,
+                Experience = t.Experience,
+                CompanyName = t.CompanyName,
+                CompanyInitials = t.CompanyInitials
+            };
+        }
+
+        CompanyTeams.Clear();
+        foreach (var t in snap.CompanyTeams) CompanyTeams.Add(Map(t));
+
+        GlobalTeams.Clear();
+        foreach (var t in snap.GlobalTeams) GlobalTeams.Add(Map(t));
+
+        RosterWorkers.Clear();
+        foreach (var w in snap.RosterWorkers)
+        {
+            RosterWorkers.Add(new TagTeamWorkerItem
+            {
+                WorkerUid = w.WorkerUid,
+                Name = w.Name,
+                Alignment = w.Alignment,
+                Push = w.Push,
+                Portrait = w.Portrait
+            });
+        }
+
+        var companyPairs = new HashSet<(int, int)>(CompanyTeams.Select(t =>
+            t.Partner1Uid < t.Partner2Uid ? (t.Partner1Uid, t.Partner2Uid) : (t.Partner2Uid, t.Partner1Uid)));
+        AvailableExistingTeams.Clear();
+        foreach (var t in GlobalTeams)
+        {
+            if (t.FedUid == _companyUid) continue;
+            if (!workerLookup.ContainsKey(t.Partner1Uid) || !workerLookup.ContainsKey(t.Partner2Uid)) continue;
+            var key = t.Partner1Uid < t.Partner2Uid ? (t.Partner1Uid, t.Partner2Uid) : (t.Partner2Uid, t.Partner1Uid);
+            if (!companyPairs.Contains(key))
+                AvailableExistingTeams.Add(t);
+        }
+
+        ApplyFilter(selectTeamUid);
+    }
+
+    private void ApplyFilter(int? selectTeamUid = null)
+    {
+        var q = (SearchText ?? string.Empty).Trim();
+
+        FilteredCompanyTeams.Clear();
+        foreach (var t in CompanyTeams.Where(t => q.Length == 0 ||
+            t.TeamName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+            t.Partner1Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+            t.Partner2Name.Contains(q, StringComparison.OrdinalIgnoreCase)))
+        {
+            FilteredCompanyTeams.Add(t);
+        }
+
+        FilteredGlobalTeams.Clear();
+        foreach (var t in GlobalTeams.Where(t => q.Length == 0 ||
+            t.TeamName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+            t.Partner1Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+            t.Partner2Name.Contains(q, StringComparison.OrdinalIgnoreCase)))
+        {
+            FilteredGlobalTeams.Add(t);
+        }
+
+        SelectedTeam = (selectTeamUid.HasValue
+            ? FilteredCompanyTeams.FirstOrDefault(t => t.TeamUid == selectTeamUid.Value)
+            : null) ?? FilteredCompanyTeams.FirstOrDefault();
+
+        SelectedGlobalTeam ??= FilteredGlobalTeams.FirstOrDefault();
+    }
+
+    private void RebuildMatchFilterOptions()
+    {
+        MatchYearOptions.Clear();
+        MatchYearOptions.Add("All");
+        MatchCompanyOptions.Clear();
+        MatchCompanyOptions.Add("All");
+        MatchInvolvingOptions.Clear();
+        MatchInvolvingOptions.Add("All");
+
+        if (MatchHistoryTeam is not null)
+        {
+            foreach (var y in MatchHistoryTeam.MatchHistory.Select(m => m.YearText).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().OrderByDescending(s => s))
+                MatchYearOptions.Add(y);
+            foreach (var c in MatchHistoryTeam.MatchHistory.Select(m => m.CompanyInitials).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().OrderBy(s => s))
+                MatchCompanyOptions.Add(c);
+        }
+        foreach (var w in RosterWorkers.Select(w => w.Name).Distinct())
+            MatchInvolvingOptions.Add(w);
+
+        _matchFilterYear = "All";
+        _matchFilterCompany = "All";
+        _matchFilterAlsoInvolving = "All";
+        _matchFilterTitleOnly = "No";
+        OnPropertyChanged(nameof(MatchFilterYear));
+        OnPropertyChanged(nameof(MatchFilterCompany));
+        OnPropertyChanged(nameof(MatchFilterAlsoInvolving));
+        OnPropertyChanged(nameof(MatchFilterTitleOnly));
+    }
+
+    private void RefreshFilteredMatches()
+    {
+        FilteredMatches.Clear();
+        if (MatchHistoryTeam is null) return;
+        var q = (MatchSearchText ?? string.Empty).Trim();
+        foreach (var m in MatchHistoryTeam.MatchHistory)
+        {
+            if (MatchFilterYear != "All" && !string.Equals(m.YearText, MatchFilterYear, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (MatchFilterCompany != "All" && !string.Equals(m.CompanyInitials, MatchFilterCompany, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (MatchFilterAlsoInvolving != "All" && !m.Summary.Contains(MatchFilterAlsoInvolving, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (MatchFilterTitleOnly == "Yes" && !m.IsTitleMatch)
+                continue;
+            if (q.Length > 0 &&
+                !m.Summary.Contains(q, StringComparison.OrdinalIgnoreCase) &&
+                !m.ShowName.Contains(q, StringComparison.OrdinalIgnoreCase) &&
+                !m.DateText.Contains(q, StringComparison.OrdinalIgnoreCase))
+                continue;
+            FilteredMatches.Add(m);
+        }
+        SelectedMatch = FilteredMatches.FirstOrDefault();
+        OnPropertyChanged(nameof(MatchHistoryHeader));
+    }
+
+    private void AutoTeamName()
+    {
+        var p1 = DraftPartner1?.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "Alpha";
+        var p2 = DraftPartner2?.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? "Omega";
+        DraftTeamName = p1.Equals(p2, StringComparison.OrdinalIgnoreCase)
+            ? $"The {p1} Brothers"
+            : $"{p1} & {p2}";
+    }
+
+    private void SuggestTeamName()
+    {
+        var suggested = OfficeCreativeService.SuggestTagTeamName(
+            _databasePath,
+            _companyUid,
+            DraftPartner1?.WorkerUid ?? 0,
+            DraftPartner2?.WorkerUid ?? 0,
+            DraftTeamName);
+
+        if (!string.IsNullOrWhiteSpace(suggested))
+        {
+            DraftTeamName = suggested;
+            return;
+        }
+
+        PwrMessageBox.ShowMessage("No tag team names were found in tblGenerateTeam.", "Suggest Name");
+    }
+
+    private void SaveSelectedTeam()
+    {
+        if (SelectedTeam is null) return;
+        if (string.IsNullOrWhiteSpace(SelectedTeam.TeamName))
+        {
+            PwrMessageBox.ShowError("Please enter a team name.", "Teams");
+            return;
+        }
+
+        if (OfficeCreativeService.UpdateTagTeam(
+            _databasePath,
+            SelectedTeam.TeamUid,
+            _companyUid,
+            SelectedTeam.TeamName,
+            SelectedTeam.RecordName,
+            SelectedTeam.Partner1Uid,
+            SelectedTeam.Partner2Uid,
+            SelectedTeam.TeamType,
+            SelectedTeam.ManagerUid,
+            SelectedTeam.Finisher,
+            SelectedTeam.FinisherDescription,
+            SelectedTeam.Biography))
+        {
+            PwrMessageBox.ShowMessage($"Saved changes to \"{SelectedTeam.TeamName}\".", "Teams");
+            Reload(SelectedTeam.TeamUid);
+        }
+        else
+        {
+            PwrMessageBox.ShowError("Could not save tag team to tblTagTeam.", "Teams");
+        }
+    }
+
+    private void OpenAddModal()
+    {
+        DraftTeamName = string.Empty;
+        DraftType = "Permanent Unit";
+        DraftFinisher = string.Empty;
+        DraftFinisherDesc = string.Empty;
+        DraftPartner1 = RosterWorkers.FirstOrDefault();
+        DraftPartner2 = RosterWorkers.ElementAtOrDefault(1) ?? RosterWorkers.FirstOrDefault();
+        SelectedUnpairedTeam = null;
+        IsAddModalOpen = true;
+    }
+
+    private void ConfirmAddModal()
+    {
+        if (string.IsNullOrWhiteSpace(DraftTeamName))
+        {
+            PwrMessageBox.ShowError("Please enter a team name.", "Teams");
+            return;
+        }
+        var p1 = DraftPartner1?.WorkerUid ?? 0;
+        var p2 = DraftPartner2?.WorkerUid ?? 0;
+        if (p1 <= 0 || p2 <= 0 || p1 == p2)
+        {
+            PwrMessageBox.ShowError("Please select two different partners for the team.", "Teams");
+            return;
+        }
+
+        var newId = OfficeCreativeService.CreateTagTeam(
+            _databasePath, _companyUid,
+            DraftTeamName, DraftTeamName, p1, p2, DraftType, 0,
+            DraftFinisher, DraftFinisherDesc, string.Empty);
+        if (newId > 0)
+            Reload(newId);
+        else
+            PwrMessageBox.ShowError("Could not create tag team in tblTagTeam.", "Teams");
+
+        IsAddModalOpen = false;
+    }
+
+    private void DeleteSelectedTeam()
+    {
+        if (SelectedTeam is null) return;
+        if (!PwrMessageBox.Confirm($"Permanently delete \"{SelectedTeam.TeamName}\"?", "Delete Team"))
+            return;
+
+        if (OfficeCreativeService.DeleteTagTeam(_databasePath, SelectedTeam.TeamUid))
+            Reload();
+        else
+            PwrMessageBox.ShowError("Could not delete team from tblTagTeam.", "Teams");
+    }
+}
+
+public class OfficeTeamsDesignData : OfficeTeamsViewModel
+{
+    public OfficeTeamsDesignData()
+        : base(
+            "DNA",
+            [
+                new TagTeamItem
+                {
+                    TeamUid = 1, FedUid = 1, TeamName = "Aussie Express", RecordName = "Aussie Express",
+                    Partner1Uid = 1, Partner1Name = "Brody Hart", Partner1Alignment = "Face", Partner1Push = "Midcarder",
+                    Partner2Uid = 2, Partner2Name = "Flynn Hart", Partner2Alignment = "Face", Partner2Push = "Midcarder",
+                    TeamType = "Permanent Unit", Experience = 37, FormedText = "2018-01-01",
+                    Finisher = "Aussie Rush", FinisherDescription = "Spanish Fly into Frog Splash",
+                    CompanyName = "Dynamic National Alliance", CompanyInitials = "DNA"
+                }
+            ],
+            [
+                new TagTeamWorkerItem { WorkerUid = 1, Name = "Brody Hart", Alignment = "Face", Push = "Midcarder" },
+                new TagTeamWorkerItem { WorkerUid = 2, Name = "Flynn Hart", Alignment = "Face", Push = "Midcarder" }
+            ])
+    {
+    }
+}
+
+// =============================================================================
+// Office -> Titles
+// =============================================================================
+
+public class TitleReignItem
+{
+    public int OrderNumber { get; set; }
+    public string ChampionDisplay { get; set; } = string.Empty;
+    public int Holder1Uid { get; set; }
+    public int Holder2Uid { get; set; }
+    public int Holder3Uid { get; set; }
+    public ImageSource? Holder1Portrait { get; set; }
+    public DateTime? ReignBegan { get; set; }
+    public DateTime? ReignEnded { get; set; }
+    public int Days { get; set; }
+    public int Defences { get; set; }
+    public string DatesAndDefencesText { get; set; } = string.Empty;
+}
+
+public class TitleRecordItem
+{
+    public string Title { get; set; } = string.Empty;
+    public string Line1 { get; set; } = string.Empty;
+    public string Line2 { get; set; } = string.Empty;
+    public string Line3 { get; set; } = string.Empty;
+    public ImageSource? Portrait { get; set; }
+}
+
+public class TitlePrestigeMonthItem
+{
+    public string MonthLabel { get; set; } = string.Empty;
+    public string ValueText { get; set; } = string.Empty;
+    public Brush ValueBrush { get; set; } = Brushes.White;
+}
+
+public class ComparePrestigeRowItem
+{
+    public string PositionText { get; set; } = string.Empty;
+    public string TitleName { get; set; } = string.Empty;
+    public string CompanyInitials { get; set; } = string.Empty;
+    public int Prestige { get; set; }
+    public Brush PrestigeBrush { get; set; } = Brushes.White;
+}
+
+public class TitleBeltItem : ViewModelBase
+{
+    public int Uid { get; set; }
+    public string TitleName { get; set; } = string.Empty;
+    public int FedUid { get; set; }
+    public string CompanyInitials { get; set; } = string.Empty;
+    public string CompanyArea { get; set; } = string.Empty;
+    public string PictureFile { get; set; } = string.Empty;
+    public ImageSource? BeltImage { get; set; }
+    public string Profile { get; set; } = string.Empty;
+    public bool IsRetired { get; set; }
+    public string TitleType { get; set; } = "Singles";
+    public string MatchLimit { get; set; } = "Any";
+    public string GenderLimit { get; set; } = "No Limit";
+    public int DivisionLimitCode { get; set; }
+    public string DivisionLimitName { get; set; } = "No Limit";
+    public int MinimumWeight { get; set; }
+    public int MaximumWeight { get; set; }
+    public bool MinisOnly { get; set; }
+    public string TitleLevel { get; set; } = "Primary";
+    public int Prestige { get; set; }
+    public string FixAreaRegion { get; set; } = "Unrestricted";
+    public string TitleFunction { get; set; } = "Normal";
+    public int BrandSlot { get; set; }
+    public string BrandName { get; set; } = "None";
+    public string EventFrequency { get; set; } = "Normal";
+    public string TourFrequency { get; set; } = "Normal";
+    public string TVFrequency { get; set; } = "Normal";
+    public int Holder1Uid { get; set; }
+    public int Holder2Uid { get; set; }
+    public int Holder3Uid { get; set; }
+    public string Holder1Name { get; set; } = string.Empty;
+    public string Holder2Name { get; set; } = string.Empty;
+    public string Holder3Name { get; set; } = string.Empty;
+    public ImageSource? Holder1Portrait { get; set; }
+    public ImageSource? Holder2Portrait { get; set; }
+    public ImageSource? Holder3Portrait { get; set; }
+    public DateTime? ReignBegan { get; set; }
+    public int Defences { get; set; }
+    public bool IsAchievement { get; set; }
+    public bool AnnualCompetition { get; set; }
+    public DateTime GameDate { get; set; } = DateTime.Today;
+
+    public ObservableCollection<TitleReignItem> Lineage { get; } = [];
+    public ObservableCollection<TitleRecordItem> Records { get; } = [];
+    public ObservableCollection<TitlePrestigeMonthItem> MonthlyPrestige { get; } = [];
+
+    public string ListLabel => IsRetired ? $"{TitleName} (Retired)" : TitleName;
+    public string HistoryHeader => $"The history of the {TitleName}";
+    public string RetireButtonText => IsRetired ? "UNRETIRE TITLE" : "RETIRE TITLE";
+
+    public string CurrentChampionDisplay
+    {
+        get
+        {
+            var names = new[] { Holder1Name, Holder2Name, Holder3Name }
+                .Where(n => !string.IsNullOrWhiteSpace(n)).ToArray();
+            return names.Length > 0 ? string.Join(" & ", names) : "Vacant";
+        }
+    }
+
+    public bool HasCurrentChampion => Holder1Uid > 0 || Holder2Uid > 0 || Holder3Uid > 0;
+
+    public Brush PrestigeBrush => ResolvePrestigeBrush(Prestige);
+
+    public string ProfileDisplay => string.IsNullOrWhiteSpace(Profile)
+        ? $"{TitleName} is a championship contested in {CompanyInitials}."
+        : Profile;
+
+    public string EligibilitySummaryText
+    {
+        get
+        {
+            var levelText = TitleLevel.ToLowerInvariant();
+            var kindText = IsAchievement ? "achievement" : "title";
+            var typeText = TitleType switch
+            {
+                "Tag Team" => "tag teams",
+                "Trios" => "trios",
+                _ => "singles wrestlers"
+            };
+            var parts = new List<string>
+            {
+                $"The {TitleName} is a {levelText} level {kindText} for {typeText}."
+            };
+            if (MinimumWeight > 0 && MaximumWeight > 0 && MaximumWeight < 800)
+                parts.Add($"There are weight limits for contenders, who must weigh between {MinimumWeight}lbs and {MaximumWeight}lbs.");
+            else if (MaximumWeight > 0 && MaximumWeight < 800)
+                parts.Add($"There are weight limits for contenders, who must be no heavier than {MaximumWeight}lbs.");
+            else if (MinimumWeight > 80)
+                parts.Add($"Contenders must weigh at least {MinimumWeight}lbs.");
+            if (!string.Equals(GenderLimit, "No Limit", StringComparison.OrdinalIgnoreCase))
+                parts.Add($"Restricted to {GenderLimit.ToLowerInvariant()} competitors.");
+            if (!string.Equals(DivisionLimitName, "No Limit", StringComparison.OrdinalIgnoreCase))
+                parts.Add($"Limited to the {DivisionLimitName} division.");
+            if (!string.Equals(BrandName, "None", StringComparison.OrdinalIgnoreCase))
+                parts.Add($"Exclusive to the {BrandName} brand.");
+            if (IsRetired)
+                parts.Add("This title is currently retired.");
+            return string.Join(" ", parts);
+        }
+    }
+
+    public string ReignSummaryText
+    {
+        get
+        {
+            if (!HasCurrentChampion)
+                return "This title is currently vacant.";
+
+            var began = ReignBegan ?? GameDate;
+            var days = Math.Max(0, (int)(GameDate.Date - began.Date).TotalDays);
+            var dayWord = days == 1 ? "day" : "days";
+            var defPhrase = Defences switch
+            {
+                0 => "There have been no successful title defences so far.",
+                1 => "There has been one successful title defence so far.",
+                _ => $"There have been {Defences} successful title defences so far."
+            };
+            return $"This reign began on {began:dddd dd MMMM yyyy}. It has been going for {days} {dayWord}. {defPhrase}";
+        }
+    }
+
+    public static Brush ResolvePrestigeBrush(int prestige)
+    {
+        var hex = prestige switch
+        {
+            >= 85 => "#4ECDC4",
+            >= 70 => "#5CD65C",
+            >= 50 => "#E5C158",
+            >= 30 => "#E88D4F",
+            _ => "#E84848"
+        };
+        var brush = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+        brush.Freeze();
+        return brush;
+    }
+
+    public void BuildDerivedData()
+    {
+        // 1. Build 13-month Prestige grid ending on GameDate
+        MonthlyPrestige.Clear();
+        var startMonth = new DateTime(GameDate.Year, GameDate.Month, 1).AddMonths(-12);
+        var activeStart = ReignBegan ?? GameDate.AddMonths(-1);
+        var earliestLineage = Lineage.Where(l => l.ReignBegan.HasValue).Select(l => l.ReignBegan!.Value).DefaultIfEmpty(activeStart).Min();
+        var firstVisible = earliestLineage < activeStart ? earliestLineage : activeStart;
+        var firstMonth = new DateTime(firstVisible.Year, firstVisible.Month, 1);
+
+        for (var i = 0; i < 13; i++)
+        {
+            var m = startMonth.AddMonths(i);
+            var showVal = m >= firstMonth || i >= 11;
+            MonthlyPrestige.Add(new TitlePrestigeMonthItem
+            {
+                MonthLabel = m.ToString("MMM yy"),
+                ValueText = showVal ? Prestige.ToString() : string.Empty,
+                ValueBrush = PrestigeBrush
+            });
+        }
+
+        // 2. Build Title Records
+        Records.Clear();
+        var allReigns = new List<(string Name, ImageSource? Portrait, DateTime? Began, DateTime? Ended, int Days, int Defences, bool IsCurrent)>();
+        foreach (var l in Lineage)
+            allReigns.Add((l.ChampionDisplay, l.Holder1Portrait, l.ReignBegan, l.ReignEnded, l.Days, l.Defences, false));
+        if (HasCurrentChampion)
+        {
+            var began = ReignBegan ?? GameDate;
+            var days = Math.Max(0, (int)(GameDate.Date - began.Date).TotalDays);
+            allReigns.Add((CurrentChampionDisplay, Holder1Portrait, began, null, days, Defences, true));
+        }
+
+        if (allReigns.Count == 0)
+        {
+            Records.Add(new TitleRecordItem
+            {
+                Title = "No Records Yet",
+                Line1 = $"No championship reigns have been recorded for the {TitleName} yet.",
+                Line2 = "Assign a champion or book title matches to begin building this title's lineage.",
+                Line3 = string.Empty
+            });
+            return;
+        }
+
+        var longest = allReigns.OrderByDescending(r => r.Days).ThenByDescending(r => r.Defences).First();
+        Records.Add(new TitleRecordItem
+        {
+            Title = "Longest Single Reign",
+            Portrait = longest.Portrait,
+            Line1 = $"{longest.Name} held the {TitleName} for {longest.Days} days.",
+            Line2 = longest.IsCurrent
+                ? $"Reign: {longest.Began:dd MMMM yyyy} to present ({longest.Defences} successful defences)."
+                : $"Reign: {longest.Began:dd MMMM yyyy} to {longest.Ended:dd MMMM yyyy} ({longest.Defences} successful defences).",
+            Line3 = longest.IsCurrent ? "Active championship reign." : "Completed championship reign."
+        });
+
+        var mostCombined = allReigns
+            .GroupBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new { Name = g.First().Name, Portrait = g.First().Portrait, Days = g.Sum(x => x.Days), Count = g.Count(), Defences = g.Sum(x => x.Defences) })
+            .OrderByDescending(x => x.Days)
+            .First();
+        Records.Add(new TitleRecordItem
+        {
+            Title = "Most Combined Days",
+            Portrait = mostCombined.Portrait,
+            Line1 = $"{mostCombined.Name} has held the {TitleName} for a combined {mostCombined.Days} days.",
+            Line2 = $"Accumulated across {mostCombined.Count} {(mostCombined.Count == 1 ? "reign" : "reigns")} with {mostCombined.Defences} total defences.",
+            Line3 = string.Empty
+        });
+
+        var mostReigns = allReigns
+            .GroupBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new { Name = g.First().Name, Portrait = g.First().Portrait, Count = g.Count(), Days = g.Sum(x => x.Days) })
+            .OrderByDescending(x => x.Count).ThenByDescending(x => x.Days)
+            .First();
+        Records.Add(new TitleRecordItem
+        {
+            Title = "Most Title Reigns",
+            Portrait = mostReigns.Portrait,
+            Line1 = $"{mostReigns.Name} has won the {TitleName} {mostReigns.Count} {(mostReigns.Count == 1 ? "time" : "times")}.",
+            Line2 = $"Combined time as champion: {mostReigns.Days} days.",
+            Line3 = string.Empty
+        });
+
+        var mostDefences = allReigns.OrderByDescending(r => r.Defences).ThenByDescending(r => r.Days).First();
+        Records.Add(new TitleRecordItem
+        {
+            Title = "Most Successful Defences (Single Reign)",
+            Portrait = mostDefences.Portrait,
+            Line1 = $"{mostDefences.Name} recorded {mostDefences.Defences} successful {(mostDefences.Defences == 1 ? "defence" : "defences")} in one reign.",
+            Line2 = mostDefences.IsCurrent
+                ? $"Reign began on {mostDefences.Began:dd MMMM yyyy} ({mostDefences.Days} days and counting)."
+                : $"Reign lasted {mostDefences.Days} days ({mostDefences.Began:dd MMMM yyyy} to {mostDefences.Ended:dd MMMM yyyy}).",
+            Line3 = string.Empty
+        });
+
+        var shortest = allReigns.OrderBy(r => r.Days).First();
+        Records.Add(new TitleRecordItem
+        {
+            Title = "Shortest Single Reign",
+            Portrait = shortest.Portrait,
+            Line1 = $"{shortest.Name} held the {TitleName} for {shortest.Days} {(shortest.Days == 1 ? "day" : "days")}.",
+            Line2 = shortest.IsCurrent
+                ? $"Current reign began on {shortest.Began:dd MMMM yyyy}."
+                : $"Reign: {shortest.Began:dd MMMM yyyy} to {shortest.Ended:dd MMMM yyyy}.",
+            Line3 = string.Empty
+        });
+
+        var first = allReigns.OrderBy(r => r.Began ?? DateTime.MaxValue).First();
+        Records.Add(new TitleRecordItem
+        {
+            Title = "Inaugural Champion",
+            Portrait = first.Portrait,
+            Line1 = $"{first.Name} was the first recorded champion of the {TitleName}.",
+            Line2 = first.Began.HasValue ? $"Reign began on {first.Began:dd MMMM yyyy} ({first.Days} days, {first.Defences} defences)." : string.Empty,
+            Line3 = string.Empty
+        });
+    }
+}
+
+public class OfficeTitlesViewModel : ViewModelBase
+{
+    private readonly string? _databasePath;
+    private readonly int _companyUid;
+    private readonly string? _pictureFolder;
+
+    private string _companyName = "Company";
+    private string _companyInitials = "CPW";
+    private DateTime _gameDate = DateTime.Today;
+    private string _searchText = string.Empty;
+    private bool _isSearchOpen;
+    private TitleBeltItem? _selectedTitle;
+
+    // Modals
+    private bool _isAddEditModalOpen;
+    private bool _isEditingTitle;
+    private bool _isRecordsModalOpen;
+    private int _currentRecordIndex;
+    private bool _isPrestigeModalOpen;
+    private bool _isCompareModalOpen;
+    private bool _isAlterChampionModalOpen;
+    private bool _isDefencesModalOpen;
+    private bool _isMoveTitleModalOpen;
+
+    // Add/Edit Draft fields
+    private string _draftTitleName = string.Empty;
+    private string _draftPictureFile = string.Empty;
+    private ImageSource? _draftBeltImage;
+    private string _draftProfile = string.Empty;
+    private string _draftType = "Singles";
+    private string _draftMatches = "Any";
+    private string _draftGenderLimit = "No Limit";
+    private string _draftDivisionLimit = "No Limit";
+    private string _draftMinWeight = "60";
+    private string _draftMaxWeight = "850";
+    private bool _draftMinisOnly;
+    private string _draftLevel = "Primary";
+    private string _draftFixAreaRegion = "Unrestricted";
+    private string _draftFunction = "Normal";
+    private string _draftBrand = "None";
+    private string _draftEventFreq = "Normal";
+    private string _draftTourFreq = "Normal";
+    private string _draftTvFreq = "Normal";
+    private bool _draftIsAchievement;
+    private bool _draftAnnualCompetition;
+
+    // Alter Champion Draft
+    private TagTeamWorkerItem? _alterHolder1;
+    private TagTeamWorkerItem? _alterHolder2;
+    private TagTeamWorkerItem? _alterHolder3;
+    private string _alterReignBeganText = string.Empty;
+    private string _alterDefencesText = "0";
+
+    // Move Title Draft
+    private string _moveBrand = "None";
+
+    // Compare Prestige Filters
+    private string _compareScopeFilter = "Active Titles";
+    private string _compareAreaFilter = "Anywhere";
+    private string _compareTypeFilter = "Any Type";
+
+    public ImageSource? BackgroundImage => SkinAssets.OfficeTitlesBackground;
+    public ImageSource? AddEditBackgroundImage => SkinAssets.OfficeTitlesAddEditBackground;
+    public ImageSource? BeltRecordsBackgroundImage => SkinAssets.BeltRecordsBackground;
+    public ImageSource? TitlePrestigeBackgroundImage => SkinAssets.TitlePrestigeBackground;
+
+    public ObservableCollection<TitleBeltItem> CompanyTitles { get; } = [];
+    public ObservableCollection<TitleBeltItem> FilteredTitles { get; } = [];
+    public ObservableCollection<TitleBeltItem> AllTitles { get; } = [];
+    public ObservableCollection<TagTeamWorkerItem> RosterWorkers { get; } = [];
+    public ObservableCollection<string> BrandOptions { get; } = ["None"];
+    public ObservableCollection<string> DivisionOptions { get; } = ["No Limit"];
+    public ObservableCollection<ComparePrestigeRowItem> CompareRows { get; } = [];
+
+    public IReadOnlyList<string> TypeOptions { get; } = ["Singles", "Tag Team", "Trios"];
+    public IReadOnlyList<string> MatchLimitOptions { get; } = ["Any", "Regular", "Hardcore", "Submission", "Cage"];
+    public IReadOnlyList<string> GenderLimitOptions { get; } = ["No Limit", "Male Only", "Female Only"];
+    public IReadOnlyList<string> LevelOptions { get; } = ["Primary", "Secondary", "Tertiary", "Floating"];
+    public IReadOnlyList<string> AreaRegionOptions { get; } = ["Unrestricted", "USA", "Canada", "Mexico", "British Isles", "Japan", "Europe", "Oceania", "India", "South America", "Africa", "Continental Asia"];
+    public IReadOnlyList<string> FunctionOptions { get; } = ["Normal", "Tournament", "MitB / Contract"];
+    public IReadOnlyList<string> FrequencyOptions { get; } = ["Never", "Normal", "Often", "Always"];
+    public IReadOnlyList<string> CompareScopeOptions { get; } = ["Active Titles", "Retired Titles", "All Titles"];
+    public IReadOnlyList<string> CompareAreaOptions { get; } = ["Anywhere", "USA", "Canada", "Mexico", "British Isles", "Japan", "Europe", "Oceania", "India", "South America", "Africa", "Continental Asia"];
+    public IReadOnlyList<string> CompareTypeOptions { get; } = ["Any Type", "Singles", "Tag Team", "Trios"];
+
+    public string SearchText { get => _searchText; set { if (Set(ref _searchText, value)) ApplyFilter(); } }
+    public bool IsSearchOpen { get => _isSearchOpen; set => Set(ref _isSearchOpen, value); }
+
+    public TitleBeltItem? SelectedTitle
+    {
+        get => _selectedTitle;
+        set
+        {
+            if (Set(ref _selectedTitle, value))
+            {
+                OnPropertyChanged(nameof(HasSelectedTitle));
+                OnPropertyChanged(nameof(CurrentRecord));
+                OnPropertyChanged(nameof(RecordCounterText));
+            }
+        }
+    }
+    public bool HasSelectedTitle => SelectedTitle is not null;
+
+    public bool IsAddEditModalOpen { get => _isAddEditModalOpen; set => Set(ref _isAddEditModalOpen, value); }
+    public bool IsEditingTitle { get => _isEditingTitle; set { if (Set(ref _isEditingTitle, value)) OnPropertyChanged(nameof(AddEditModalTitle)); } }
+    public string AddEditModalTitle => IsEditingTitle ? "Editing Title" : "Adding New Title";
+
+    public bool IsRecordsModalOpen { get => _isRecordsModalOpen; set => Set(ref _isRecordsModalOpen, value); }
+    public TitleRecordItem? CurrentRecord =>
+        SelectedTitle is not null && SelectedTitle.Records.Count > 0
+            ? SelectedTitle.Records[Math.Clamp(_currentRecordIndex, 0, SelectedTitle.Records.Count - 1)]
+            : null;
+    public string RecordCounterText =>
+        SelectedTitle is not null && SelectedTitle.Records.Count > 0
+            ? $"Record {Math.Clamp(_currentRecordIndex, 0, SelectedTitle.Records.Count - 1) + 1} of {SelectedTitle.Records.Count}"
+            : "Record 0 of 0";
+
+    public bool IsPrestigeModalOpen { get => _isPrestigeModalOpen; set => Set(ref _isPrestigeModalOpen, value); }
+    public bool IsCompareModalOpen { get => _isCompareModalOpen; set => Set(ref _isCompareModalOpen, value); }
+    public bool IsAlterChampionModalOpen { get => _isAlterChampionModalOpen; set => Set(ref _isAlterChampionModalOpen, value); }
+    public bool IsDefencesModalOpen { get => _isDefencesModalOpen; set => Set(ref _isDefencesModalOpen, value); }
+    public bool IsMoveTitleModalOpen { get => _isMoveTitleModalOpen; set => Set(ref _isMoveTitleModalOpen, value); }
+
+    public bool ShowHolder2Picker => SelectedTitle is not null && (SelectedTitle.TitleType == "Tag Team" || SelectedTitle.TitleType == "Trios");
+    public bool ShowHolder3Picker => SelectedTitle is not null && SelectedTitle.TitleType == "Trios";
+
+    // Draft properties
+    public string DraftTitleName { get => _draftTitleName; set => Set(ref _draftTitleName, value); }
+    public string DraftPictureFile { get => _draftPictureFile; set => Set(ref _draftPictureFile, value); }
+    public ImageSource? DraftBeltImage { get => _draftBeltImage; set => Set(ref _draftBeltImage, value); }
+    public string DraftProfile { get => _draftProfile; set => Set(ref _draftProfile, value); }
+    public string DraftType { get => _draftType; set => Set(ref _draftType, value); }
+    public string DraftMatches { get => _draftMatches; set => Set(ref _draftMatches, value); }
+    public string DraftGenderLimit { get => _draftGenderLimit; set => Set(ref _draftGenderLimit, value); }
+    public string DraftDivisionLimit { get => _draftDivisionLimit; set => Set(ref _draftDivisionLimit, value); }
+    public string DraftMinWeight { get => _draftMinWeight; set => Set(ref _draftMinWeight, value); }
+    public string DraftMaxWeight { get => _draftMaxWeight; set => Set(ref _draftMaxWeight, value); }
+    public bool DraftMinisOnly { get => _draftMinisOnly; set => Set(ref _draftMinisOnly, value); }
+    public string DraftLevel { get => _draftLevel; set => Set(ref _draftLevel, value); }
+    public string DraftFixAreaRegion { get => _draftFixAreaRegion; set => Set(ref _draftFixAreaRegion, value); }
+    public string DraftFunction { get => _draftFunction; set => Set(ref _draftFunction, value); }
+    public string DraftBrand { get => _draftBrand; set => Set(ref _draftBrand, value); }
+    public string DraftEventFreq { get => _draftEventFreq; set => Set(ref _draftEventFreq, value); }
+    public string DraftTourFreq { get => _draftTourFreq; set => Set(ref _draftTourFreq, value); }
+    public string DraftTvFreq { get => _draftTvFreq; set => Set(ref _draftTvFreq, value); }
+    public bool DraftIsAchievement { get => _draftIsAchievement; set => Set(ref _draftIsAchievement, value); }
+    public bool DraftAnnualCompetition { get => _draftAnnualCompetition; set => Set(ref _draftAnnualCompetition, value); }
+
+    public TagTeamWorkerItem? AlterHolder1 { get => _alterHolder1; set => Set(ref _alterHolder1, value); }
+    public TagTeamWorkerItem? AlterHolder2 { get => _alterHolder2; set => Set(ref _alterHolder2, value); }
+    public TagTeamWorkerItem? AlterHolder3 { get => _alterHolder3; set => Set(ref _alterHolder3, value); }
+    public string AlterReignBeganText { get => _alterReignBeganText; set => Set(ref _alterReignBeganText, value); }
+    public string AlterDefencesText { get => _alterDefencesText; set => Set(ref _alterDefencesText, value); }
+    public string MoveBrand { get => _moveBrand; set => Set(ref _moveBrand, value); }
+
+    public string CompareScopeFilter { get => _compareScopeFilter; set { if (Set(ref _compareScopeFilter, value)) RefreshCompareRows(); } }
+    public string CompareAreaFilter { get => _compareAreaFilter; set { if (Set(ref _compareAreaFilter, value)) RefreshCompareRows(); } }
+    public string CompareTypeFilter { get => _compareTypeFilter; set { if (Set(ref _compareTypeFilter, value)) RefreshCompareRows(); } }
+
+    public ICommand CloseCommand { get; }
+    public ICommand ToggleSearchCommand { get; }
+    public ICommand ClearSearchCommand { get; }
+    public ICommand OpenCreateTitleCommand { get; }
+    public ICommand OpenEditTitleCommand { get; }
+    public ICommand SaveTitleCommand { get; }
+    public ICommand CancelAddEditCommand { get; }
+    public ICommand ToggleRetireTitleCommand { get; }
+    public ICommand OpenAlterChampionCommand { get; }
+    public ICommand SaveAlterChampionCommand { get; }
+    public ICommand CancelAlterChampionCommand { get; }
+    public ICommand VacateTitleCommand { get; }
+    public ICommand OpenMoveTitleCommand { get; }
+    public ICommand SaveMoveTitleCommand { get; }
+    public ICommand CancelMoveTitleCommand { get; }
+    public ICommand OpenRecordsCommand { get; }
+    public ICommand CloseRecordsCommand { get; }
+    public ICommand PreviousRecordCommand { get; }
+    public ICommand NextRecordCommand { get; }
+    public ICommand OpenDefencesCommand { get; }
+    public ICommand CloseDefencesCommand { get; }
+    public ICommand OpenPrestigeCommand { get; }
+    public ICommand ClosePrestigeCommand { get; }
+    public ICommand OpenCompareCommand { get; }
+    public ICommand CloseCompareCommand { get; }
+
+    public OfficeTitlesViewModel(string? databasePath, int companyUid, string? pictureFolder, Action close)
+    {
+        _databasePath = databasePath;
+        _companyUid = companyUid;
+        _pictureFolder = pictureFolder;
+
+        CloseCommand = new RelayCommand(close);
+        ToggleSearchCommand = new RelayCommand(() => IsSearchOpen = !IsSearchOpen);
+        ClearSearchCommand = new RelayCommand(() => { SearchText = string.Empty; IsSearchOpen = false; });
+
+        OpenCreateTitleCommand = new RelayCommand(OpenCreateModal);
+        OpenEditTitleCommand = new RelayCommand(OpenEditModal);
+        SaveTitleCommand = new RelayCommand(SaveTitle);
+        CancelAddEditCommand = new RelayCommand(() => IsAddEditModalOpen = false);
+
+        ToggleRetireTitleCommand = new RelayCommand(ToggleRetireTitle);
+        OpenAlterChampionCommand = new RelayCommand(OpenAlterChampionModal);
+        SaveAlterChampionCommand = new RelayCommand(SaveAlterChampion);
+        CancelAlterChampionCommand = new RelayCommand(() => IsAlterChampionModalOpen = false);
+        VacateTitleCommand = new RelayCommand(VacateSelectedTitle);
+        OpenMoveTitleCommand = new RelayCommand(OpenMoveTitleModal);
+        SaveMoveTitleCommand = new RelayCommand(SaveMoveTitle);
+        CancelMoveTitleCommand = new RelayCommand(() => IsMoveTitleModalOpen = false);
+
+        OpenRecordsCommand = new RelayCommand(() =>
+        {
+            if (SelectedTitle is null) return;
+            _currentRecordIndex = 0;
+            OnPropertyChanged(nameof(CurrentRecord));
+            OnPropertyChanged(nameof(RecordCounterText));
+            IsRecordsModalOpen = true;
+        });
+        CloseRecordsCommand = new RelayCommand(() => IsRecordsModalOpen = false);
+        PreviousRecordCommand = new RelayCommand(() =>
+        {
+            if (SelectedTitle is null || SelectedTitle.Records.Count == 0) return;
+            _currentRecordIndex = (_currentRecordIndex - 1 + SelectedTitle.Records.Count) % SelectedTitle.Records.Count;
+            OnPropertyChanged(nameof(CurrentRecord));
+            OnPropertyChanged(nameof(RecordCounterText));
+        });
+        NextRecordCommand = new RelayCommand(() =>
+        {
+            if (SelectedTitle is null || SelectedTitle.Records.Count == 0) return;
+            _currentRecordIndex = (_currentRecordIndex + 1) % SelectedTitle.Records.Count;
+            OnPropertyChanged(nameof(CurrentRecord));
+            OnPropertyChanged(nameof(RecordCounterText));
+        });
+
+        OpenDefencesCommand = new RelayCommand(() => { if (SelectedTitle is not null) IsDefencesModalOpen = true; });
+        CloseDefencesCommand = new RelayCommand(() => IsDefencesModalOpen = false);
+        OpenPrestigeCommand = new RelayCommand(() => { if (SelectedTitle is not null) IsPrestigeModalOpen = true; });
+        ClosePrestigeCommand = new RelayCommand(() => IsPrestigeModalOpen = false);
+        OpenCompareCommand = new RelayCommand(() => { RefreshCompareRows(); IsCompareModalOpen = true; });
+        CloseCompareCommand = new RelayCommand(() => IsCompareModalOpen = false);
+
+        Reload();
+    }
+
+    protected OfficeTitlesViewModel(string companyInitials, IEnumerable<TitleBeltItem> sampleTitles)
+    {
+        _companyInitials = companyInitials;
+        foreach (var t in sampleTitles)
+        {
+            t.BuildDerivedData();
+            CompanyTitles.Add(t);
+            FilteredTitles.Add(t);
+            AllTitles.Add(t);
+        }
+        SelectedTitle = CompanyTitles.FirstOrDefault();
+
+        CloseCommand = OfficeBindingCommands.Unavailable;
+        ToggleSearchCommand = OfficeBindingCommands.Unavailable;
+        ClearSearchCommand = OfficeBindingCommands.Unavailable;
+        OpenCreateTitleCommand = OfficeBindingCommands.Unavailable;
+        OpenEditTitleCommand = OfficeBindingCommands.Unavailable;
+        SaveTitleCommand = OfficeBindingCommands.Unavailable;
+        CancelAddEditCommand = OfficeBindingCommands.Unavailable;
+        ToggleRetireTitleCommand = OfficeBindingCommands.Unavailable;
+        OpenAlterChampionCommand = OfficeBindingCommands.Unavailable;
+        SaveAlterChampionCommand = OfficeBindingCommands.Unavailable;
+        CancelAlterChampionCommand = OfficeBindingCommands.Unavailable;
+        VacateTitleCommand = OfficeBindingCommands.Unavailable;
+        OpenMoveTitleCommand = OfficeBindingCommands.Unavailable;
+        SaveMoveTitleCommand = OfficeBindingCommands.Unavailable;
+        CancelMoveTitleCommand = OfficeBindingCommands.Unavailable;
+        OpenRecordsCommand = OfficeBindingCommands.Unavailable;
+        CloseRecordsCommand = OfficeBindingCommands.Unavailable;
+        PreviousRecordCommand = OfficeBindingCommands.Unavailable;
+        NextRecordCommand = OfficeBindingCommands.Unavailable;
+        OpenDefencesCommand = OfficeBindingCommands.Unavailable;
+        CloseDefencesCommand = OfficeBindingCommands.Unavailable;
+        OpenPrestigeCommand = OfficeBindingCommands.Unavailable;
+        ClosePrestigeCommand = OfficeBindingCommands.Unavailable;
+        OpenCompareCommand = OfficeBindingCommands.Unavailable;
+        CloseCompareCommand = OfficeBindingCommands.Unavailable;
+    }
+
+    private void Reload(int? selectTitleUid = null)
+    {
+        var snap = OfficeCreativeService.LoadOfficeTitles(_databasePath, _companyUid, _pictureFolder);
+        _companyName = snap.CompanyName;
+        _companyInitials = snap.CompanyInitials;
+        _gameDate = snap.GameDate;
+
+        BrandOptions.Clear();
+        foreach (var b in snap.Brands) BrandOptions.Add(b);
+        DivisionOptions.Clear();
+        foreach (var d in snap.Divisions) DivisionOptions.Add(d);
+
+        RosterWorkers.Clear();
+        RosterWorkers.Add(new TagTeamWorkerItem { WorkerUid = 0, Name = "None" });
+        foreach (var w in snap.RosterWorkers)
+        {
+            RosterWorkers.Add(new TagTeamWorkerItem
+            {
+                WorkerUid = w.WorkerUid,
+                Name = w.Name,
+                Alignment = w.Alignment,
+                Push = w.Push,
+                Portrait = w.Portrait
+            });
+        }
+
+        TitleBeltItem Map(OfficeCreativeService.TitleBeltData d)
+        {
+            var item = new TitleBeltItem
+            {
+                Uid = d.Uid,
+                TitleName = d.TitleName,
+                FedUid = d.FedUid,
+                CompanyInitials = d.CompanyInitials,
+                CompanyArea = d.CompanyArea,
+                PictureFile = d.PictureFile,
+                BeltImage = d.BeltImage,
+                Profile = d.Profile,
+                IsRetired = d.IsRetired,
+                TitleType = d.TitleType,
+                MatchLimit = d.MatchLimit,
+                GenderLimit = d.GenderLimit,
+                DivisionLimitCode = d.DivisionLimitCode,
+                DivisionLimitName = d.DivisionLimitName,
+                MinimumWeight = d.MinimumWeight,
+                MaximumWeight = d.MaximumWeight,
+                MinisOnly = d.MinisOnly,
+                TitleLevel = d.TitleLevel,
+                Prestige = d.Prestige,
+                FixAreaRegion = d.FixAreaRegion,
+                TitleFunction = d.TitleFunction,
+                BrandSlot = d.BrandSlot,
+                BrandName = d.BrandName,
+                EventFrequency = d.EventFrequency,
+                TourFrequency = d.TourFrequency,
+                TVFrequency = d.TVFrequency,
+                Holder1Uid = d.Holder1Uid,
+                Holder2Uid = d.Holder2Uid,
+                Holder3Uid = d.Holder3Uid,
+                Holder1Name = d.Holder1Name,
+                Holder2Name = d.Holder2Name,
+                Holder3Name = d.Holder3Name,
+                Holder1Portrait = d.Holder1Portrait,
+                Holder2Portrait = d.Holder2Portrait,
+                Holder3Portrait = d.Holder3Portrait,
+                ReignBegan = d.ReignBegan,
+                Defences = d.Defences,
+                IsAchievement = d.IsAchievement,
+                AnnualCompetition = d.AnnualCompetition,
+                GameDate = snap.GameDate
+            };
+            foreach (var l in d.Lineage)
+            {
+                item.Lineage.Add(new TitleReignItem
+                {
+                    OrderNumber = l.OrderNumber,
+                    ChampionDisplay = l.ChampionDisplay,
+                    Holder1Uid = l.Holder1Uid,
+                    Holder2Uid = l.Holder2Uid,
+                    Holder3Uid = l.Holder3Uid,
+                    Holder1Portrait = l.Holder1Portrait,
+                    ReignBegan = l.ReignBegan,
+                    ReignEnded = l.ReignEnded,
+                    Days = l.Days,
+                    Defences = l.Defences,
+                    DatesAndDefencesText = l.DatesAndDefencesText
+                });
+            }
+            item.BuildDerivedData();
+            return item;
+        }
+
+        CompanyTitles.Clear();
+        foreach (var d in snap.CompanyTitles) CompanyTitles.Add(Map(d));
+
+        AllTitles.Clear();
+        foreach (var d in snap.AllTitles) AllTitles.Add(Map(d));
+
+        ApplyFilter(selectTitleUid ?? SelectedTitle?.Uid);
+    }
+
+    private void ApplyFilter(int? preferredUid = null)
+    {
+        var q = (SearchText ?? string.Empty).Trim();
+        FilteredTitles.Clear();
+        foreach (var t in CompanyTitles)
+        {
+            if (q.Length > 0 &&
+                !t.TitleName.Contains(q, StringComparison.OrdinalIgnoreCase) &&
+                !t.CurrentChampionDisplay.Contains(q, StringComparison.OrdinalIgnoreCase))
+                continue;
+            FilteredTitles.Add(t);
+        }
+
+        if (preferredUid.HasValue)
+            SelectedTitle = FilteredTitles.FirstOrDefault(t => t.Uid == preferredUid.Value) ?? FilteredTitles.FirstOrDefault();
+        else if (SelectedTitle is null || !FilteredTitles.Contains(SelectedTitle))
+            SelectedTitle = FilteredTitles.FirstOrDefault();
+    }
+
+    private void OpenCreateModal()
+    {
+        IsEditingTitle = false;
+        DraftTitleName = _companyInitials + " ";
+        DraftPictureFile = string.Empty;
+        DraftBeltImage = null;
+        DraftProfile = $"This title was created on {_gameDate:dd MMMM yyyy}.";
+        DraftType = "Singles";
+        DraftMatches = "Any";
+        DraftGenderLimit = "No Limit";
+        DraftDivisionLimit = "No Limit";
+        DraftMinWeight = "60";
+        DraftMaxWeight = "850";
+        DraftMinisOnly = false;
+        DraftLevel = "Primary";
+        DraftFixAreaRegion = "Unrestricted";
+        DraftFunction = "Normal";
+        DraftBrand = "None";
+        DraftEventFreq = "Normal";
+        DraftTourFreq = "Normal";
+        DraftTvFreq = "Normal";
+        DraftIsAchievement = false;
+        DraftAnnualCompetition = false;
+        IsAddEditModalOpen = true;
+    }
+
+    private void OpenEditModal()
+    {
+        if (SelectedTitle is null) return;
+        IsEditingTitle = true;
+        DraftTitleName = SelectedTitle.TitleName;
+        DraftPictureFile = SelectedTitle.PictureFile;
+        DraftBeltImage = SelectedTitle.BeltImage;
+        DraftProfile = SelectedTitle.Profile;
+        DraftType = TypeOptions.Contains(SelectedTitle.TitleType) ? SelectedTitle.TitleType : "Singles";
+        DraftMatches = MatchLimitOptions.Contains(SelectedTitle.MatchLimit) ? SelectedTitle.MatchLimit : "Any";
+        DraftGenderLimit = GenderLimitOptions.Contains(SelectedTitle.GenderLimit) ? SelectedTitle.GenderLimit : "No Limit";
+        DraftDivisionLimit = DivisionOptions.Contains(SelectedTitle.DivisionLimitName) ? SelectedTitle.DivisionLimitName : "No Limit";
+        DraftMinWeight = SelectedTitle.MinimumWeight > 0 ? SelectedTitle.MinimumWeight.ToString() : "60";
+        DraftMaxWeight = SelectedTitle.MaximumWeight > 0 ? SelectedTitle.MaximumWeight.ToString() : "850";
+        DraftMinisOnly = SelectedTitle.MinisOnly;
+        DraftLevel = LevelOptions.Contains(SelectedTitle.TitleLevel) ? SelectedTitle.TitleLevel : "Primary";
+        DraftFixAreaRegion = AreaRegionOptions.Contains(SelectedTitle.FixAreaRegion) ? SelectedTitle.FixAreaRegion : "Unrestricted";
+        DraftFunction = FunctionOptions.Contains(SelectedTitle.TitleFunction) ? SelectedTitle.TitleFunction : "Normal";
+        DraftBrand = BrandOptions.Contains(SelectedTitle.BrandName) ? SelectedTitle.BrandName : "None";
+        DraftEventFreq = FrequencyOptions.Contains(SelectedTitle.EventFrequency) ? SelectedTitle.EventFrequency : "Normal";
+        DraftTourFreq = FrequencyOptions.Contains(SelectedTitle.TourFrequency) ? SelectedTitle.TourFrequency : "Normal";
+        DraftTvFreq = FrequencyOptions.Contains(SelectedTitle.TVFrequency) ? SelectedTitle.TVFrequency : "Normal";
+        DraftIsAchievement = SelectedTitle.IsAchievement;
+        DraftAnnualCompetition = SelectedTitle.AnnualCompetition;
+        IsAddEditModalOpen = true;
+    }
+
+    private void SaveTitle()
+    {
+        if (string.IsNullOrWhiteSpace(DraftTitleName))
+        {
+            PwrMessageBox.ShowError("Please enter a Title Name.", "Titles");
+            return;
+        }
+        int.TryParse(DraftMinWeight, out var minW);
+        int.TryParse(DraftMaxWeight, out var maxW);
+        var brandSlot = Math.Max(0, BrandOptions.IndexOf(DraftBrand));
+        var divSlot = Math.Max(0, DivisionOptions.IndexOf(DraftDivisionLimit));
+
+        if (IsEditingTitle && SelectedTitle is not null)
+        {
+            if (OfficeCreativeService.UpdateTitleBelt(
+                _databasePath, SelectedTitle.Uid, DraftTitleName, DraftPictureFile, DraftProfile,
+                DraftType, DraftMatches, DraftGenderLimit, divSlot, minW, maxW,
+                DraftLevel, DraftFixAreaRegion, DraftFunction, brandSlot,
+                DraftEventFreq, DraftTourFreq, DraftTvFreq, DraftIsAchievement, DraftAnnualCompetition))
+            {
+                IsAddEditModalOpen = false;
+                Reload(SelectedTitle.Uid);
+            }
+            else
+            {
+                PwrMessageBox.ShowError("Could not update title in tblTitleBelt.", "Titles");
+            }
+        }
+        else
+        {
+            var newUid = OfficeCreativeService.CreateTitleBelt(
+                _databasePath, _companyUid, DraftTitleName, DraftPictureFile, DraftProfile,
+                DraftType, DraftMatches, DraftGenderLimit, divSlot, minW, maxW,
+                DraftLevel, DraftFixAreaRegion, DraftFunction, brandSlot,
+                DraftEventFreq, DraftTourFreq, DraftTvFreq, DraftIsAchievement, DraftAnnualCompetition);
+            if (newUid > 0)
+            {
+                IsAddEditModalOpen = false;
+                Reload(newUid);
+            }
+            else
+            {
+                PwrMessageBox.ShowError("Could not create title in tblTitleBelt.", "Titles");
+            }
+        }
+    }
+
+    private void ToggleRetireTitle()
+    {
+        if (SelectedTitle is null) return;
+        var nextRetired = !SelectedTitle.IsRetired;
+        var actionWord = nextRetired ? "retire" : "reactivate";
+        if (!PwrMessageBox.Confirm($"Are you sure you want to {actionWord} \"{SelectedTitle.TitleName}\"?", "Titles"))
+            return;
+
+        if (OfficeCreativeService.SetTitleRetired(_databasePath, SelectedTitle.Uid, nextRetired))
+            Reload(SelectedTitle.Uid);
+        else
+            PwrMessageBox.ShowError("Could not update title status in tblTitleBelt.", "Titles");
+    }
+
+    private void OpenAlterChampionModal()
+    {
+        if (SelectedTitle is null) return;
+        AlterHolder1 = RosterWorkers.FirstOrDefault(w => w.WorkerUid == SelectedTitle.Holder1Uid) ?? RosterWorkers.FirstOrDefault();
+        AlterHolder2 = RosterWorkers.FirstOrDefault(w => w.WorkerUid == SelectedTitle.Holder2Uid) ?? RosterWorkers.FirstOrDefault();
+        AlterHolder3 = RosterWorkers.FirstOrDefault(w => w.WorkerUid == SelectedTitle.Holder3Uid) ?? RosterWorkers.FirstOrDefault();
+        AlterReignBeganText = (SelectedTitle.ReignBegan ?? _gameDate).ToString("yyyy-MM-dd");
+        AlterDefencesText = SelectedTitle.Defences.ToString();
+        OnPropertyChanged(nameof(ShowHolder2Picker));
+        OnPropertyChanged(nameof(ShowHolder3Picker));
+        IsAlterChampionModalOpen = true;
+    }
+
+    private void SaveAlterChampion()
+    {
+        if (SelectedTitle is null) return;
+        var h1 = AlterHolder1?.WorkerUid ?? 0;
+        var h2 = ShowHolder2Picker ? (AlterHolder2?.WorkerUid ?? 0) : 0;
+        var h3 = ShowHolder3Picker ? (AlterHolder3?.WorkerUid ?? 0) : 0;
+        var began = DateTime.TryParse(AlterReignBeganText, out var dt) ? dt : _gameDate;
+        int.TryParse(AlterDefencesText, out var defs);
+
+        var sameChampion = h1 == SelectedTitle.Holder1Uid && h2 == SelectedTitle.Holder2Uid && h3 == SelectedTitle.Holder3Uid;
+        if (OfficeCreativeService.AlterTitleChampion(_databasePath, SelectedTitle.Uid, h1, h2, h3, began, defs, !sameChampion))
+        {
+            IsAlterChampionModalOpen = false;
+            Reload(SelectedTitle.Uid);
+        }
+        else
+        {
+            PwrMessageBox.ShowError("Could not update champion in tblTitleBelt.", "Alter Champion");
+        }
+    }
+
+    private void VacateSelectedTitle()
+    {
+        if (SelectedTitle is null || !SelectedTitle.HasCurrentChampion) return;
+        if (!PwrMessageBox.Confirm($"Vacate \"{SelectedTitle.TitleName}\" and archive the current reign?", "Vacate Title"))
+            return;
+
+        if (OfficeCreativeService.VacateTitle(_databasePath, SelectedTitle.Uid, _gameDate))
+            Reload(SelectedTitle.Uid);
+        else
+            PwrMessageBox.ShowError("Could not vacate title in tblTitleBelt.", "Vacate Title");
+    }
+
+    private void OpenMoveTitleModal()
+    {
+        if (SelectedTitle is null) return;
+        MoveBrand = BrandOptions.Contains(SelectedTitle.BrandName) ? SelectedTitle.BrandName : "None";
+        IsMoveTitleModalOpen = true;
+    }
+
+    private void SaveMoveTitle()
+    {
+        if (SelectedTitle is null) return;
+        var brandSlot = Math.Max(0, BrandOptions.IndexOf(MoveBrand));
+        if (OfficeCreativeService.MoveTitleBrand(_databasePath, SelectedTitle.Uid, brandSlot))
+        {
+            IsMoveTitleModalOpen = false;
+            Reload(SelectedTitle.Uid);
+        }
+        else
+        {
+            PwrMessageBox.ShowError("Could not move title brand in tblTitleBelt.", "Move Title");
+        }
+    }
+
+    private void RefreshCompareRows()
+    {
+        CompareRows.Clear();
+        var filtered = AllTitles.Where(t =>
+        {
+            if (CompareScopeFilter == "Active Titles" && t.IsRetired) return false;
+            if (CompareScopeFilter == "Retired Titles" && !t.IsRetired) return false;
+            if (CompareAreaFilter != "Anywhere" &&
+                !string.Equals(t.CompanyArea, CompareAreaFilter, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(t.FixAreaRegion, CompareAreaFilter, StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (CompareTypeFilter != "Any Type" &&
+                !string.Equals(t.TitleType, CompareTypeFilter, StringComparison.OrdinalIgnoreCase))
+                return false;
+            return true;
+        })
+        .OrderByDescending(t => t.Prestige)
+        .ThenBy(t => t.TitleName, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+        int? prevPrestige = null;
+        for (var i = 0; i < filtered.Count; i++)
+        {
+            var t = filtered[i];
+            var posText = (prevPrestige.HasValue && prevPrestige.Value == t.Prestige) ? "=" : (i + 1).ToString();
+            prevPrestige = t.Prestige;
+            CompareRows.Add(new ComparePrestigeRowItem
+            {
+                PositionText = posText,
+                TitleName = t.TitleName,
+                CompanyInitials = string.IsNullOrWhiteSpace(t.CompanyInitials) ? "-" : t.CompanyInitials,
+                Prestige = t.Prestige,
+                PrestigeBrush = t.PrestigeBrush
+            });
+        }
+    }
+}
+
+public class OfficeTitlesDesignData : OfficeTitlesViewModel
+{
+    public OfficeTitlesDesignData()
+        : base("DNA",
+            [
+                new TitleBeltItem
+                {
+                    Uid = 1, TitleName = "DNA Elite", CompanyInitials = "DNA",
+                    Profile = "The identity belt of the XGEN/Elite style — fast, innovative, and high-risk without being reckless.",
+                    TitleType = "Singles", TitleLevel = "Tertiary", MaximumWeight = 210, Prestige = 17,
+                    IsAchievement = true, Holder1Uid = 1, Holder1Name = "Azul Fenix",
+                    ReignBegan = new DateTime(2022, 7, 4), GameDate = new DateTime(2022, 8, 1), Defences = 1
+                }
             ])
     {
     }

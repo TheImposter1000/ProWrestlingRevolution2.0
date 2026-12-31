@@ -107,7 +107,7 @@ public class GameShellViewModel : ViewModelBase
         }
     }
     public bool HasActiveOverlay => ActiveOverlay is not null;
-    public ImageSource? TopBackground => SkinAssets.GameplayTopBackground;
+    public ImageSource? TopTopBackground => SkinAssets.GameplayTopBackground;
     public ImageSource? AmBackground => IsPm ? SkinAssets.GameplayPmBackground : SkinAssets.GameplayAmBackground;
     public ImageSource? InformationBackground => SkinAssets.GameplayInformationBackground;
     public ICommand BackCommand { get; }
@@ -120,7 +120,7 @@ public class GameShellViewModel : ViewModelBase
     public ICommand OpenChemistryCommand { get; }
     public ICommand HelpCommand { get; }
 
-    private string? SaveDatabasePath => Session?.SaveDatabasePath ?? LoadedSave?.SaveDatabasePath;
+    private string? SavedDatabasePath => Session?.SaveDatabasePath ?? LoadedSave?.SaveDatabasePath;
     private readonly string? _configuredPictureFolder;
     private string? PictureFolder => _configuredPictureFolder ?? LoadedSave?.DatabaseFolderName
         ?? (Session?.SourceDatabaseFolder is { Length: > 0 } folder
@@ -176,57 +176,77 @@ public class GameShellViewModel : ViewModelBase
         switch (label)
         {
             case "Booking Team":
-                ActiveOverlay = new OfficeBookingTeamViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                ActiveOverlay = new OfficeBookingTeamViewModel(SavedDatabasePath, companyUid, PictureFolder, Close);
                 break;
             case "Brand Split":
-                ActiveOverlay = new OfficeBrandSplitViewModel(SaveDatabasePath, companyUid,
+                ActiveOverlay = new OfficeBrandSplitViewModel(SavedDatabasePath, companyUid,
                     Office.Data.CompanyName, Office.Data.Initials, Close, PictureFolder);
                 break;
             case "Chemistry":
-                ActiveOverlay = new OfficeChemistryViewModel(SaveDatabasePath, companyUid, Close);
+                ActiveOverlay = new OfficeChemistryViewModel(SavedDatabasePath, companyUid, Close);
                 break;
             case "Creative":
-                ActiveOverlay = new OfficeCreativeViewModel(SaveDatabasePath, companyUid,
+                ActiveOverlay = new OfficeCreativeViewModel(SavedDatabasePath, companyUid,
                     Office.Data.CompanyName, Office.Data.Initials, Office.Data.Logo, PictureFolder, Close);
                 break;
             case "Divisions":
-                if (!string.IsNullOrWhiteSpace(SaveDatabasePath))
-                    ActiveOverlay = new CompanyDivisionsViewModel(SaveDatabasePath!, companyUid, Close);
+                if (!string.IsNullOrWhiteSpace(SavedDatabasePath))
+                    ActiveOverlay = new CompanyDivisionsViewModel(SavedDatabasePath!, companyUid, Close);
                 break;
             case "End of Year Awards":
-                ActiveOverlay = new OfficeAwardsViewModel(SaveDatabasePath, companyUid, Close);
+                ActiveOverlay = new OfficeAwardsViewModel(SavedDatabasePath, companyUid, Close);
                 break;
             case "Figurehead":
-                ActiveOverlay = new OfficeFigureheadViewModel(SaveDatabasePath, companyUid, PictureFolder, Close);
+                ActiveOverlay = new OfficeFigureheadViewModel(SavedDatabasePath, companyUid, PictureFolder, Close);
                 break;
             case "Inner Circle":
-                ActiveOverlay = new OfficeInnerCircleViewModel(SaveDatabasePath, companyUid, PictureFolder, Close, Office.Data.Logo);
+                ActiveOverlay = new OfficeInnerCircleViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, Office.Data.Logo);
                 break;
             case "Product":
-                if (!string.IsNullOrWhiteSpace(SaveDatabasePath))
-                    ActiveOverlay = new CompanyProductViewModel(SaveDatabasePath!, companyUid, Close);
+                if (!string.IsNullOrWhiteSpace(SavedDatabasePath))
+                    ActiveOverlay = new CompanyProductViewModel(SavedDatabasePath!, companyUid, Close);
                 break;
             case "Roster":
-                ActiveOverlay = new OfficeRosterViewModel(SaveDatabasePath, companyUid, PictureFolder, Close, News.Headlines);
+                ActiveOverlay = new OfficeRosterViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, News.Headlines);
                 break;
             case "Stables":
-            {
-                OfficeStablesViewModel? stables = null;
-                void Modify(int stableUid)
                 {
-                    if (string.IsNullOrWhiteSpace(SaveDatabasePath) || stables is null) return;
-                    var editor = new CompanyStablesViewModel(SaveDatabasePath, companyUid, () =>
+                    OfficeStablesViewModel? stables = null;
+                    void Modify(int stableUid)
                     {
-                        stables.Reload();
-                        ActiveOverlay = stables;
-                    });
-                    editor.OpenSolo(stableUid);
-                    ActiveOverlay = editor;
+                        if (string.IsNullOrWhiteSpace(SavedDatabasePath) || stables is null) return;
+                        var editor = new CompanyStablesViewModel(SavedDatabasePath, companyUid, () =>
+                        {
+                            stables.Reload();
+                            ActiveOverlay = stables;
+                        });
+                        editor.OpenSolo(stableUid);
+                        ActiveOverlay = editor;
+                    }
+                    stables = new OfficeStablesViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, Modify);
+                    ActiveOverlay = stables;
+                    break;
                 }
-                stables = new OfficeStablesViewModel(SaveDatabasePath, companyUid, PictureFolder, Close, Modify);
-                ActiveOverlay = stables;
+            case "Storylines":
+                ActiveOverlay = new OfficeStorylinesViewModel(SavedDatabasePath, companyUid, PictureFolder, Close);
                 break;
-            }
+            case "Teams":
+                {
+                    OfficeTeamsViewModel? teams = null;
+                    void OpenChemistryFromTeams()
+                    {
+                        ActiveOverlay = new OfficeChemistryViewModel(SavedDatabasePath, companyUid, () =>
+                        {
+                            ActiveOverlay = teams;
+                        });
+                    }
+                    teams = new OfficeTeamsViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, OpenChemistryFromTeams);
+                    ActiveOverlay = teams;
+                    break;
+                }
+            case "Titles":
+                ActiveOverlay = new OfficeTitlesViewModel(SavedDatabasePath, companyUid, PictureFolder, Close);
+                break;
         }
     }
 

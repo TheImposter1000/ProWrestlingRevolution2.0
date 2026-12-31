@@ -20,7 +20,8 @@ public class OfficeViewModel : ViewModelBase
     private static readonly HashSet<string> ConnectedSlotLabels = new(StringComparer.OrdinalIgnoreCase)
     {
         "Booking Team", "Brand Split", "Chemistry", "Creative", "Divisions",
-        "End of Year Awards", "Figurehead", "Inner Circle", "Product", "Roster", "Stables", "Storylines"
+        "End of Year Awards", "Figurehead", "Inner Circle", "Product", "Roster",
+        "Stables", "Storylines", "Teams"
     };
 
     private readonly OfficeDashboardSnapshot _data;

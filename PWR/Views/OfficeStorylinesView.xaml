@@ -282,6 +282,11 @@
                           ItemsSource="{Binding ProgressionOptions}"
                           SelectedItem="{Binding SelectedStoryline.ProgressionStatus, Mode=TwoWay}"
                           Background="#18181D" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                <Button Grid.Row="2" Grid.Column="3" Height="32"
+                        Content="SET PROGRESSION"
+                        Style="{StaticResource PwrBoxButton}"
+                        FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
+                        Command="{Binding UpdateProgressionCommand}"/>
             </Grid>
 
             <!-- Bottom Action Bar (y=848..884) -->
@@ -329,10 +334,12 @@
                                Foreground="#DCDCE4" FontSize="12.5" LineHeight="18" TextWrapping="Wrap"/>
 
                     <TextBlock Canvas.Left="24" Canvas.Top="180" Text="Name" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
-                    <TextBox Canvas.Left="146" Canvas.Top="173" Width="304" Height="34"
+                    <TextBox Canvas.Left="146" Canvas.Top="172" Width="304" Height="36"
                              Text="{Binding DraftName, UpdateSourceTrigger=PropertyChanged}"
-                             Background="#121216" Foreground="#F2F2F5" CaretBrush="#F2F2F5"
-                             BorderBrush="#40404A" BorderThickness="1" Padding="8,6" FontSize="13"/>
+                             Background="#121216" Foreground="#FFFFFF" CaretBrush="#FFFFFF"
+                             BorderBrush="#555562" BorderThickness="1"
+                             Padding="10,0" FontSize="15"
+                             VerticalContentAlignment="Center"/>
 
                     <TextBlock Canvas.Left="24" Canvas.Top="226" Text="Storyline Type" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
                     <ComboBox Canvas.Left="146" Canvas.Top="219" Width="304" Height="34"
@@ -343,8 +350,10 @@
                     <TextBox Canvas.Left="146" Canvas.Top="267" Width="304" Height="138"
                              Text="{Binding DraftDescription, UpdateSourceTrigger=PropertyChanged}"
                              TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
-                             Background="#121216" Foreground="#F2F2F5" CaretBrush="#F2F2F5"
-                             BorderBrush="#40404A" BorderThickness="1" Padding="8,6" FontSize="13"/>
+                             VerticalContentAlignment="Top"
+                             Background="#121216" Foreground="#FFFFFF" CaretBrush="#FFFFFF"
+                             BorderBrush="#555562" BorderThickness="1"
+                             Padding="10,8" FontSize="14"/>
 
                     <TextBlock Canvas.Left="24" Canvas.Top="424" Text="Protagonists" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
 

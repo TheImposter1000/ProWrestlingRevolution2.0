@@ -246,6 +246,14 @@ public static class SkinAssets
     public static ImageSource? OfficeStorylinesMainBackground => Load("Backgrounds", "Office_Storylines_Main.png");
     public static ImageSource? OfficeStorylinesNewBackground => Load("Backgrounds", "Office_Storylines_New.png");
     public static BitmapSource? OfficeStablesBackground => Load("Backgrounds", "Company_Profile_Stables.png") ?? Load("Backgrounds", "Company_Profile_Stables.jpg");
+    public static ImageSource? OfficeTeamsBackground => Load("Backgrounds", "Office_Teams.png");
+    public static ImageSource? OfficeTagAddBackground => Load("Backgrounds", "Office_Tag_Add.png");
+    public static ImageSource? OfficeTagGlobalBackground => Load("Backgrounds", "Office_Tag_Global.png");
+    public static ImageSource? WorkerProfileMatchHistoryBackground => Load("Backgrounds", "Worker_Profile_Match_History.png");
+    public static ImageSource? OfficeTitlesBackground => Load("Backgrounds", "Office_Titles.png");
+    public static ImageSource? OfficeTitlesAddEditBackground => Load("Backgrounds", "Office_Titles_Add_Edit.png");
+    public static ImageSource? BeltRecordsBackground => Load("Backgrounds", "Belt_Records.png");
+    public static ImageSource? TitlePrestigeBackground => Load("Backgrounds", "Title_Prestige.png");
     public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
     public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
     public static BitmapSource? GameplayPmBackground => Load("SideBars", "PM_Mode.png");

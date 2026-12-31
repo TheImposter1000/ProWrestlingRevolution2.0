@@ -2034,6 +2034,58 @@ public static class OfficeCreativeService
         IReadOnlyList<StorylineData> Storylines,
         IReadOnlyList<StorylineParticipantData> AvailableWorkers);
 
+    private static string FormatStorylineRole(string? raw)
+    {
+        var v = (raw ?? string.Empty).Trim();
+        return v switch
+        {
+            "" or "1" => "Major Role",
+            "2" => "Supporting Role",
+            "3" => "Minor Role",
+            _ => v.Contains("Role", StringComparison.OrdinalIgnoreCase) ? v : $"{v} Role"
+        };
+    }
+
+    private static string FormatStorylineStage(string? raw)
+    {
+        var v = (raw ?? string.Empty).Trim();
+        return v switch
+        {
+            "" or "0" or "1" => "Build",
+            "2" => "Escalation",
+            "3" => "Peak",
+            "4" => "Wind Down",
+            "5" => "Blow Off",
+            _ => v
+        };
+    }
+
+    private static string FormatStorylineStatus(string? raw)
+    {
+        var v = (raw ?? string.Empty).Trim();
+        return v switch
+        {
+            "0" => "Inactive",
+            "" or "1" => "Active",
+            "2" => "Paused",
+            "3" => "Ended",
+            _ => v
+        };
+    }
+
+    private static string FormatStorylineImportance(string? raw)
+    {
+        var v = (raw ?? string.Empty).Trim();
+        return v switch
+        {
+            "1" => "Minor",
+            "2" => "Standard",
+            "" or "3" => "Major",
+            "4" or "5" => "Main Event",
+            _ => v
+        };
+    }
+
     public static StorylineSnapshot LoadStorylines(string? databasePath, int companyUid, string? pictureFolder)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
@@ -2085,8 +2137,7 @@ public static class OfficeCreativeService
                 var name = r?.Name ?? Text(wRow, "Name");
                 if (string.IsNullOrWhiteSpace(name)) continue;
 
-                var role = Text(row, "ParticipantRole");
-                if (string.IsNullOrWhiteSpace(role)) role = "Major Role";
+                var role = FormatStorylineRole(Text(row, "ParticipantRole"));
                 var joinDate = Date(row, "JoinDate")?.ToString("dddd dd MMMM yyyy") ?? Text(row, "JoinDate");
                 var fanSuccess = Text(row, "FanSuccess");
                 if (string.IsNullOrWhiteSpace(fanSuccess)) fanSuccess = "Neutral";
@@ -2122,12 +2173,9 @@ public static class OfficeCreativeService
                 if (string.IsNullOrWhiteSpace(type)) type = "Personal Feud";
                 var startDate = Date(row, "StartDate")?.ToString("dddd dd MMMM yyyy") ?? Text(row, "StartDate");
                 var heat = FirstInt(row, "Heat");
-                var stage = Text(row, "ProgressionStage");
-                if (string.IsNullOrWhiteSpace(stage)) stage = "Build";
-                var status = Text(row, "StorylineStatus");
-                if (string.IsNullOrWhiteSpace(status)) status = "Active";
-                var importance = Text(row, "Importance");
-                if (string.IsNullOrWhiteSpace(importance)) importance = "Major";
+                var stage = FormatStorylineStage(Text(row, "ProgressionStage"));
+                var status = FormatStorylineStatus(Text(row, "StorylineStatus"));
+                var importance = FormatStorylineImportance(Text(row, "Importance"));
 
                 participantsByStoryline.TryGetValue(uid, out var plist);
                 storylines.Add(new StorylineData(
@@ -2273,6 +2321,1210 @@ public static class OfficeCreativeService
             using var cmd = conn.CreateCommand();
             cmd.CommandText = "DELETE FROM [tblStartStoryline] WHERE [UID] = ?";
             cmd.Parameters.AddWithValue("@p1", storylineUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    // =========================================================================
+    // TEAMS (tblTagTeam + tblTagTeamExperience)
+    // =========================================================================
+    public sealed record TagTeamWorkerOption(
+        int WorkerUid,
+        string Name,
+        string Alignment,
+        string Push,
+        ImageSource? Portrait);
+
+    public sealed record TagTeamData(
+        int TeamUid,
+        int FedUid,
+        string TeamName,
+        string RecordName,
+        int Partner1Uid,
+        string Partner1Name,
+        ImageSource? Partner1Portrait,
+        int Partner2Uid,
+        string Partner2Name,
+        ImageSource? Partner2Portrait,
+        string TeamType,
+        string FormedText,
+        string DisbandedText,
+        string ReformedText,
+        bool IsDisbanded,
+        int ManagerUid,
+        string ManagerName,
+        string Finisher,
+        string FinisherDescription,
+        string Biography,
+        int Experience,
+        string CompanyName,
+        string CompanyInitials);
+
+    public sealed record TagTeamSnapshot(
+        string CompanyName,
+        IReadOnlyList<TagTeamData> CompanyTeams,
+        IReadOnlyList<TagTeamData> GlobalTeams,
+        IReadOnlyList<TagTeamWorkerOption> RosterWorkers);
+
+    private static string FormatTagTeamType(string? raw)
+    {
+        var v = (raw ?? string.Empty).Trim();
+        return v switch
+        {
+            "" or "0" or "1" => "Permanent Unit",
+            "2" => "Occasional",
+            "3" => "Inactive",
+            "4" => "Trio",
+            _ => v
+        };
+    }
+
+    public static TagTeamSnapshot LoadTagTeams(string? databasePath, int companyUid, string? pictureFolder)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
+            return new TagTeamSnapshot("Company", [], [], []);
+
+        using var conn = Open(databasePath);
+        var tables = GetTables(conn);
+        var company = ReadCompanyInfo(conn, tables, companyUid);
+        var workers = ReadWorkerLookup(conn, tables);
+        var contracts = ReadCompanyContracts(conn, tables, companyUid);
+
+        var companyInfoMap = new Dictionary<int, (string Name, string Initials)>();
+        if (tables.Contains("tblCompany"))
+        {
+            foreach (var c in ReadTable(conn, "tblCompany"))
+            {
+                var cid = FirstInt(c, "FedUID", "CompanyUID", "UID");
+                var cname = Text(c, "Name");
+                var cinit = Text(c, "Initials");
+                if (string.IsNullOrWhiteSpace(cinit) && !string.IsNullOrWhiteSpace(cname))
+                    cinit = ResolveCompanyInitials(cname);
+                if (cid > 0 && !string.IsNullOrWhiteSpace(cname))
+                    companyInfoMap[cid] = (cname, cinit);
+            }
+        }
+
+        var expMap = new Dictionary<(int A, int B), int>();
+        if (tables.Contains("tblTagTeamExperience"))
+        {
+            foreach (var row in ReadTable(conn, "tblTagTeamExperience"))
+            {
+                var w1 = FirstInt(row, "Worker1");
+                var w2 = FirstInt(row, "Worker2");
+                if (w1 <= 0 || w2 <= 0) continue;
+                var key = w1 < w2 ? (w1, w2) : (w2, w1);
+                expMap[key] = FirstInt(row, "Experience");
+            }
+        }
+
+        var rosterWorkers = new List<TagTeamWorkerOption>();
+        var rosterNames = new Dictionary<int, string>();
+        var portraitCache = new Dictionary<int, ImageSource?>();
+
+        foreach (var c in contracts)
+        {
+            var uid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
+            if (uid <= 0) continue;
+            workers.TryGetValue(uid, out var w);
+            var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
+            if (string.IsNullOrWhiteSpace(name)) continue;
+
+            var alignment = Coded(c, "Alignment", DatabaseClassificationCatalog.ContractAlignment);
+            if (string.IsNullOrWhiteSpace(alignment)) alignment = "Face";
+
+            var push = Coded(c, "Push", DatabaseClassificationCatalog.Contract.PushOptions);
+            if (string.IsNullOrWhiteSpace(push)) push = "Unpushed";
+
+            var pic = Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture");
+            var portrait = LoadWorkerPortrait(pictureFolder, pic);
+            portraitCache[uid] = portrait;
+            rosterNames[uid] = name;
+
+            rosterWorkers.Add(new TagTeamWorkerOption(uid, name, alignment, push, portrait));
+        }
+
+        ImageSource? GetPortrait(int uid)
+        {
+            if (uid <= 0) return null;
+            if (portraitCache.TryGetValue(uid, out var cached)) return cached;
+            workers.TryGetValue(uid, out var w);
+            var img = LoadWorkerPortrait(pictureFolder, Text(w, "Picture"));
+            portraitCache[uid] = img;
+            return img;
+        }
+
+        string GetWorkerName(int uid)
+        {
+            if (uid <= 0) return string.Empty;
+            if (rosterNames.TryGetValue(uid, out var rn)) return rn;
+            return workers.TryGetValue(uid, out var w) ? Text(w, "Name") : $"Worker #{uid}";
+        }
+
+        var companyTeams = new List<TagTeamData>();
+        var globalTeams = new List<TagTeamData>();
+
+        if (tables.Contains("tblTagTeam"))
+        {
+            foreach (var row in ReadTable(conn, "tblTagTeam"))
+            {
+                var teamUid = FirstInt(row, "UID");
+                var teamName = Text(row, "TeamName");
+                var recordName = Text(row, "RecordName");
+                if (string.IsNullOrWhiteSpace(teamName)) teamName = recordName;
+                if (string.IsNullOrWhiteSpace(teamName)) continue;
+
+                var fedUid = FirstInt(row, "FedUID");
+                var p1 = FirstInt(row, "Partner1");
+                var p2 = FirstInt(row, "Partner2");
+                var mgr = FirstInt(row, "Manager");
+
+                var formedDt = Date(row, "Formed");
+                var disbandedDt = Date(row, "Disbanded");
+                var reformedDt = Date(row, "Reformed");
+                var isDisbanded = disbandedDt.HasValue && (!reformedDt.HasValue || disbandedDt.Value > reformedDt.Value);
+
+                var key = p1 < p2 ? (p1, p2) : (p2, p1);
+                var exp = (p1 > 0 && p2 > 0 && expMap.TryGetValue(key, out var eVal)) ? eVal : 0;
+
+                var fedName = string.Empty;
+                var fedInit = string.Empty;
+                if (fedUid > 0 && companyInfoMap.TryGetValue(fedUid, out var fedInfo))
+                {
+                    fedName = fedInfo.Name;
+                    fedInit = fedInfo.Initials;
+                }
+
+                var item = new TagTeamData(
+                    teamUid,
+                    fedUid,
+                    teamName,
+                    recordName,
+                    p1,
+                    GetWorkerName(p1),
+                    GetPortrait(p1),
+                    p2,
+                    GetWorkerName(p2),
+                    GetPortrait(p2),
+                    FormatTagTeamType(Text(row, "TeamType")),
+                    formedDt?.ToString("yyyy-MM-dd") ?? string.Empty,
+                    disbandedDt?.ToString("yyyy-MM-dd") ?? string.Empty,
+                    reformedDt?.ToString("yyyy-MM-dd") ?? string.Empty,
+                    isDisbanded,
+                    mgr,
+                    mgr > 0 ? GetWorkerName(mgr) : "None",
+                    Text(row, "Finisher"),
+                    Text(row, "FinisherDescription"),
+                    Text(row, "Biography"),
+                    exp,
+                    fedName,
+                    fedInit);
+
+                globalTeams.Add(item);
+                if (companyUid > 0 && fedUid == companyUid)
+                    companyTeams.Add(item);
+            }
+        }
+
+        return new TagTeamSnapshot(
+            ResolveCompanyInitials(company.Name),
+            companyTeams.OrderBy(t => t.TeamName, StringComparer.OrdinalIgnoreCase).ToList(),
+            globalTeams.OrderBy(t => t.TeamName, StringComparer.OrdinalIgnoreCase).ToList(),
+            rosterWorkers.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
+    public static int CreateTagTeam(
+        string? databasePath,
+        int companyUid,
+        string teamName,
+        string recordName,
+        int partner1Uid,
+        int partner2Uid,
+        string teamType,
+        int managerUid,
+        string finisher,
+        string finisherDescription,
+        string biography)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || string.IsNullOrWhiteSpace(teamName))
+            return 0;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO [tblTagTeam] ([RecordName], [TeamName], [Partner1], [Partner2], [FedUID], [TeamType], [Formed], [Manager], [Finisher], [FinisherDescription], [Biography]) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            cmd.Parameters.AddWithValue("@p1", string.IsNullOrWhiteSpace(recordName) ? teamName.Trim() : recordName.Trim());
+            cmd.Parameters.AddWithValue("@p2", teamName.Trim());
+            cmd.Parameters.AddWithValue("@p3", partner1Uid);
+            cmd.Parameters.AddWithValue("@p4", partner2Uid);
+            cmd.Parameters.AddWithValue("@p5", companyUid);
+            cmd.Parameters.AddWithValue("@p6", teamType.Trim());
+            cmd.Parameters.AddWithValue("@p7", DateTime.Today);
+            cmd.Parameters.AddWithValue("@p8", managerUid > 0 ? managerUid : DBNull.Value);
+            cmd.Parameters.AddWithValue("@p9", finisher.Trim());
+            cmd.Parameters.AddWithValue("@p10", finisherDescription.Trim());
+            cmd.Parameters.AddWithValue("@p11", biography.Trim());
+            cmd.ExecuteNonQuery();
+
+            using var idCmd = conn.CreateCommand();
+            idCmd.CommandText = "SELECT @@IDENTITY";
+            var raw = idCmd.ExecuteScalar();
+            return raw is null || raw == DBNull.Value ? 0 : Convert.ToInt32(raw);
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    public static bool UpdateTagTeam(
+        string? databasePath,
+        int teamUid,
+        int companyUid,
+        string teamName,
+        string recordName,
+        int partner1Uid,
+        int partner2Uid,
+        string teamType,
+        int managerUid,
+        string finisher,
+        string finisherDescription,
+        string biography)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || teamUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "UPDATE [tblTagTeam] SET [RecordName] = ?, [TeamName] = ?, [Partner1] = ?, [Partner2] = ?, [FedUID] = ?, [TeamType] = ?, [Manager] = ?, [Finisher] = ?, [FinisherDescription] = ?, [Biography] = ? WHERE [UID] = ?";
+            cmd.Parameters.AddWithValue("@p1", string.IsNullOrWhiteSpace(recordName) ? teamName.Trim() : recordName.Trim());
+            cmd.Parameters.AddWithValue("@p2", teamName.Trim());
+            cmd.Parameters.AddWithValue("@p3", partner1Uid);
+            cmd.Parameters.AddWithValue("@p4", partner2Uid);
+            cmd.Parameters.AddWithValue("@p5", companyUid);
+            cmd.Parameters.AddWithValue("@p6", teamType.Trim());
+            cmd.Parameters.AddWithValue("@p7", managerUid > 0 ? managerUid : DBNull.Value);
+            cmd.Parameters.AddWithValue("@p8", finisher.Trim());
+            cmd.Parameters.AddWithValue("@p9", finisherDescription.Trim());
+            cmd.Parameters.AddWithValue("@p10", biography.Trim());
+            cmd.Parameters.AddWithValue("@p11", teamUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool SetTagTeamDisbanded(string? databasePath, int teamUid, bool disband)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || teamUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = disband
+                ? "UPDATE [tblTagTeam] SET [Disbanded] = ? WHERE [UID] = ?"
+                : "UPDATE [tblTagTeam] SET [Reformed] = ? WHERE [UID] = ?";
+            cmd.Parameters.AddWithValue("@p1", DateTime.Today);
+            cmd.Parameters.AddWithValue("@p2", teamUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool DeleteTagTeam(string? databasePath, int teamUid)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || teamUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "DELETE FROM [tblTagTeam] WHERE [UID] = ?";
+            cmd.Parameters.AddWithValue("@p1", teamUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static string? ResolveGenerateTeamRegionColumn(string? regionText)
+    {
+        var r = (regionText ?? string.Empty).Trim().ToLowerInvariant();
+        if (r.Length == 0) return null;
+        if (r.Contains("usa") || r.Contains("united states") || r.Contains("america") && !r.Contains("south")) return "USA";
+        if (r.Contains("canada")) return "Canada";
+        if (r.Contains("mexico")) return "Mexico";
+        if (r.Contains("british") || r.Contains("united kingdom") || r == "uk") return "BritishIsles";
+        if (r.Contains("japan")) return "Japan";
+        if (r.Contains("europe")) return "Europe";
+        if (r.Contains("oceania") || r.Contains("australia")) return "Oceania";
+        if (r.Contains("india")) return "India";
+        if (r.Contains("south america")) return "SouthAmerica";
+        if (r.Contains("africa")) return "Africa";
+        if (r.Contains("continental asia") || r.Contains("asia")) return "ContinentalAsia";
+        return null;
+    }
+
+    public static string? SuggestTagTeamName(
+        string? databasePath,
+        int companyUid,
+        int partner1Uid,
+        int partner2Uid,
+        string? currentName = null)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
+            return null;
+
+        using var conn = Open(databasePath);
+        var tables = GetTables(conn);
+        var genTable = FirstTable(tables, "tblGenerateTeam", "tblgenerateteam");
+        if (genTable is null) return null;
+
+        var rows = ReadTable(conn, genTable);
+        if (rows.Count == 0) return null;
+
+        // Resolve company region
+        string? regionCol = null;
+        var companyTable = FirstTable(tables, "tblCompany", "tblFed", "tblCompanies", "tblPromotion");
+        if (companyTable is not null)
+        {
+            var compRow = ReadTable(conn, companyTable)
+                .FirstOrDefault(r => FirstInt(r, "FedUID", "UID", "CompanyUID", "ID") == companyUid);
+            if (compRow is not null)
+            {
+                var regionLabel = Coded(compRow, "BasedIn", DatabaseClassificationCatalog.WorkerProfile.BasedIn);
+                if (string.IsNullOrWhiteSpace(regionLabel))
+                    regionLabel = Coded(compRow, "Area", DatabaseClassificationCatalog.WorkerProfile.BasedIn);
+                if (string.IsNullOrWhiteSpace(regionLabel))
+                    regionLabel = Text(compRow, "BasedIn", "Area", "Region");
+                regionCol = ResolveGenerateTeamRegionColumn(regionLabel);
+            }
+        }
+
+        // Resolve partner genders and ages
+        var gameDate = ResolveGameDate(conn, tables);
+        var workers = ReadWorkerLookup(conn, tables);
+        workers.TryGetValue(partner1Uid, out var w1);
+        workers.TryGetValue(partner2Uid, out var w2);
+
+        bool? needFemale = null;
+        bool needMixed = false;
+        if (w1 is not null && w2 is not null)
+        {
+            var f1 = ResolveIsFemale(w1);
+            var f2 = ResolveIsFemale(w2);
+            if (f1 && f2) needFemale = true;
+            else if (!f1 && !f2) needFemale = false;
+            else needMixed = true;
+        }
+        else if (w1 is not null)
+        {
+            needFemale = ResolveIsFemale(w1);
+        }
+
+        var age1 = w1 is not null ? ResolveAge(w1, gameDate) : 0;
+        var age2 = w2 is not null ? ResolveAge(w2, gameDate) : 0;
+
+        // Collect already-used tag team names
+        var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (tables.Contains("tblTagTeam"))
+        {
+            foreach (var r in ReadTable(conn, "tblTagTeam"))
+            {
+                var tn = Text(r, "TeamName");
+                if (!string.IsNullOrWhiteSpace(tn)) usedNames.Add(tn);
+            }
+        }
+
+        var tier1 = new List<string>(); // unused + gender + region + age
+        var tier2 = new List<string>(); // unused + gender + region
+        var tier3 = new List<string>(); // unused + gender
+        var tier4 = new List<string>(); // unused
+        var tier5 = new List<string>(); // all
+
+        foreach (var row in rows)
+        {
+            var name = Text(row, "Name");
+            if (string.IsNullOrWhiteSpace(name)) continue;
+
+            var unused = !usedNames.Contains(name);
+            bool genderOk = true;
+            if (needMixed)
+                genderOk = Bool(row, "TeamNameMixed");
+            else if (needFemale == true)
+                genderOk = Bool(row, "TeamNameFemale");
+            else if (needFemale == false)
+                genderOk = Bool(row, "TeamNameMale");
+
+            bool regionOk = string.IsNullOrWhiteSpace(regionCol) || Bool(row, regionCol);
+
+            var minAge = FirstInt(row, "MinAge");
+            var maxAge = FirstInt(row, "MaxAge");
+            bool ageOk = true;
+            if (minAge > 0)
+            {
+                if (age1 > 0 && age1 < minAge) ageOk = false;
+                if (age2 > 0 && age2 < minAge) ageOk = false;
+            }
+            if (maxAge > 0)
+            {
+                if (age1 > 0 && age1 > maxAge) ageOk = false;
+                if (age2 > 0 && age2 > maxAge) ageOk = false;
+            }
+
+            tier5.Add(name);
+            if (!unused) continue;
+            tier4.Add(name);
+            if (!genderOk) continue;
+            tier3.Add(name);
+            if (!regionOk) continue;
+            tier2.Add(name);
+            if (ageOk) tier1.Add(name);
+        }
+
+        var pool = tier1.Count > 0 ? tier1
+            : tier2.Count > 0 ? tier2
+            : tier3.Count > 0 ? tier3
+            : tier4.Count > 0 ? tier4
+            : tier5;
+
+        if (pool.Count == 0) return null;
+
+        var filtered = !string.IsNullOrWhiteSpace(currentName) && pool.Count > 1
+            ? pool.Where(n => !string.Equals(n, currentName.Trim(), StringComparison.OrdinalIgnoreCase)).ToList()
+            : pool;
+        if (filtered.Count == 0) filtered = pool;
+
+        return filtered[Random.Shared.Next(filtered.Count)];
+    }
+
+    // =========================================================================
+    // Office -> Titles
+    // =========================================================================
+
+    public sealed record TitleReignData(
+        int OrderNumber,
+        string ChampionDisplay,
+        int Holder1Uid,
+        int Holder2Uid,
+        int Holder3Uid,
+        ImageSource? Holder1Portrait,
+        DateTime? ReignBegan,
+        DateTime? ReignEnded,
+        int Days,
+        int Defences,
+        string DatesAndDefencesText);
+
+    public sealed record TitleBeltData(
+        int Uid,
+        string TitleName,
+        int FedUid,
+        string CompanyInitials,
+        string CompanyArea,
+        string PictureFile,
+        ImageSource? BeltImage,
+        string Profile,
+        int StatusCode,
+        bool IsRetired,
+        string TitleType,
+        string MatchLimit,
+        string GenderLimit,
+        int DivisionLimitCode,
+        string DivisionLimitName,
+        int MinimumWeight,
+        int MaximumWeight,
+        bool MinisOnly,
+        string TitleLevel,
+        int Prestige,
+        string FixAreaRegion,
+        string TitleFunction,
+        int BrandSlot,
+        string BrandName,
+        string EventFrequency,
+        string TourFrequency,
+        string TVFrequency,
+        int Holder1Uid,
+        int Holder2Uid,
+        int Holder3Uid,
+        string Holder1Name,
+        string Holder2Name,
+        string Holder3Name,
+        ImageSource? Holder1Portrait,
+        ImageSource? Holder2Portrait,
+        ImageSource? Holder3Portrait,
+        DateTime? ReignBegan,
+        int Defences,
+        bool IsAchievement,
+        bool AnnualCompetition,
+        IReadOnlyList<TitleReignData> Lineage);
+
+    public sealed record TitleBeltSnapshot(
+        string CompanyName,
+        string CompanyInitials,
+        DateTime GameDate,
+        IReadOnlyList<TitleBeltData> CompanyTitles,
+        IReadOnlyList<TitleBeltData> AllTitles,
+        IReadOnlyList<TagTeamWorkerOption> RosterWorkers,
+        IReadOnlyList<string> Brands,
+        IReadOnlyList<string> Divisions);
+
+    private static ImageSource? LoadBeltPicture(string? pictureFolder, string? pictureName)
+    {
+        if (string.IsNullOrWhiteSpace(pictureName)) return null;
+        var fileName = Path.GetFileName(pictureName);
+        var candidates = new List<string?>();
+        if (!string.IsNullOrWhiteSpace(pictureFolder))
+        {
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Belts", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Titles", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, fileName));
+            candidates.Add(Path.Combine(pictureFolder, "Belts", fileName));
+            candidates.Add(Path.Combine(pictureFolder, "Titles", fileName));
+        }
+        candidates.Add(Path.Combine(GamePaths.Pictures, "Belts", fileName));
+        candidates.Add(Path.Combine(GamePaths.Pictures, "Titles", fileName));
+
+        string[] exts = ["", ".png", ".jpg", ".jpeg", ".gif", ".bmp"];
+        foreach (var basePath in candidates)
+        {
+            if (string.IsNullOrWhiteSpace(basePath)) continue;
+            var hasExt = Path.HasExtension(basePath);
+            foreach (var ext in hasExt ? new[] { "" } : exts)
+            {
+                var full = basePath + ext;
+                if (!File.Exists(full)) continue;
+                try
+                {
+                    var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    bmp.UriSource = new Uri(full, UriKind.Absolute);
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    return bmp;
+                }
+                catch { }
+            }
+        }
+        return CompanyEditableField.TryLoadPicture(pictureName, "Belts", "Titles");
+    }
+
+    private static string DecodeTitleType(string? raw) => (raw ?? string.Empty).Trim() switch
+    {
+        "" or "0" or "1" => "Singles",
+        "2" => "Tag Team",
+        "3" => "Trios",
+        _ => raw!.Trim()
+    };
+
+    private static int EncodeTitleType(string? label) => (label ?? string.Empty).Trim() switch
+    {
+        "Tag Team" => 2,
+        "Trios" => 3,
+        _ => 1
+    };
+
+    private static string DecodeTitleLevel(string? raw) => (raw ?? string.Empty).Trim() switch
+    {
+        "" or "0" or "1" => "Primary",
+        "2" => "Secondary",
+        "3" => "Tertiary",
+        "4" => "Floating",
+        _ => raw!.Trim()
+    };
+
+    private static int EncodeTitleLevel(string? label) => (label ?? string.Empty).Trim() switch
+    {
+        "Secondary" => 2,
+        "Tertiary" => 3,
+        "Floating" => 4,
+        _ => 1
+    };
+
+    private static string DecodeGenderLimit(string? raw) => (raw ?? string.Empty).Trim() switch
+    {
+        "" or "0" => "No Limit",
+        "1" => "Male Only",
+        "2" => "Female Only",
+        _ => raw!.Trim()
+    };
+
+    private static int EncodeGenderLimit(string? label) => (label ?? string.Empty).Trim() switch
+    {
+        "Male Only" => 1,
+        "Female Only" => 2,
+        _ => 0
+    };
+
+    private static string DecodeMatchLimit(string? raw) => (raw ?? string.Empty).Trim() switch
+    {
+        "" or "0" => "Any",
+        "1" => "Regular",
+        "2" => "Hardcore",
+        "3" => "Submission",
+        "4" => "Cage",
+        _ => raw!.Trim()
+    };
+
+    private static int EncodeMatchLimit(string? label) => (label ?? string.Empty).Trim() switch
+    {
+        "Regular" => 1,
+        "Hardcore" => 2,
+        "Submission" => 3,
+        "Cage" => 4,
+        _ => 0
+    };
+
+    private static string DecodeTitleFunction(string? raw) => (raw ?? string.Empty).Trim() switch
+    {
+        "" or "0" or "1" => "Normal",
+        "2" => "Tournament",
+        "3" => "MitB / Contract",
+        _ => raw!.Trim()
+    };
+
+    private static int EncodeTitleFunction(string? label) => (label ?? string.Empty).Trim() switch
+    {
+        "Tournament" => 2,
+        "MitB / Contract" => 3,
+        _ => 1
+    };
+
+    private static string DecodeTitleFrequency(string? raw) => (raw ?? string.Empty).Trim() switch
+    {
+        "" or "0" or "2" => "Normal",
+        "1" => "Never",
+        "3" => "Often",
+        "4" => "Always",
+        _ => raw!.Trim()
+    };
+
+    private static int EncodeTitleFrequency(string? label) => (label ?? string.Empty).Trim() switch
+    {
+        "Never" => 1,
+        "Often" => 3,
+        "Always" => 4,
+        _ => 2
+    };
+
+    public static TitleBeltSnapshot LoadOfficeTitles(string? databasePath, int companyUid, string? pictureFolder)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
+            return new TitleBeltSnapshot("Company", "CPW", DateTime.Today, [], [], [], ["None"], ["No Limit"]);
+
+        using var conn = Open(databasePath);
+        var tables = GetTables(conn);
+        var company = ReadCompanyInfo(conn, tables, companyUid);
+        var companyInitials = ResolveCompanyInitials(company.Name);
+        var gameDate = ResolveGameDate(conn, tables);
+        var workers = ReadWorkerLookup(conn, tables);
+        var contracts = ReadCompanyContracts(conn, tables, companyUid);
+
+        // Company info map (initials + area)
+        var companyMap = new Dictionary<int, (string Name, string Initials, string Area)>();
+        var companyTable = FirstTable(tables, "tblCompany", "tblFed", "tblCompanies", "tblPromotion");
+        if (companyTable is not null)
+        {
+            foreach (var c in ReadTable(conn, companyTable))
+            {
+                var cid = FirstInt(c, "FedUID", "CompanyUID", "UID", "ID");
+                var cname = Text(c, "Name", "FedName", "CompanyName");
+                var cinit = Text(c, "Initials");
+                if (string.IsNullOrWhiteSpace(cinit) && !string.IsNullOrWhiteSpace(cname))
+                    cinit = ResolveCompanyInitials(cname);
+                var area = Coded(c, "BasedIn", DatabaseClassificationCatalog.WorkerProfile.BasedIn);
+                if (string.IsNullOrWhiteSpace(area)) area = Text(c, "BasedIn", "Area", "Region");
+                if (cid > 0)
+                {
+                    companyMap[cid] = (cname, cinit, area);
+                    if (cid == companyUid && !string.IsNullOrWhiteSpace(cinit))
+                        companyInitials = cinit;
+                }
+            }
+        }
+
+        // Brands & Divisions for this company
+        var brands = ReadBrands(conn, tables, companyUid);
+        var brandBySlot = brands.ToDictionary(b => b.SlotIndex, b => b.Name);
+        var brandNames = new List<string> { "None" };
+        brandNames.AddRange(brands.Select(b => b.Name));
+
+        var divisionNames = new List<string> { "No Limit" };
+        var divisionBySlot = new Dictionary<int, string>();
+        if (tables.Contains("tblCompanyProduct"))
+        {
+            var prod = ReadTable(conn, "tblCompanyProduct").FirstOrDefault(r => FirstInt(r, "FedUID") == companyUid);
+            if (prod is not null)
+            {
+                for (var i = 1; i <= 10; i++)
+                {
+                    var dn = Text(prod, $"Division{i}");
+                    if (!string.IsNullOrWhiteSpace(dn))
+                    {
+                        divisionBySlot[i] = dn;
+                        divisionNames.Add(dn);
+                    }
+                }
+            }
+        }
+
+        // Roster workers (prefer contract name)
+        var rosterWorkers = new List<TagTeamWorkerOption>();
+        var rosterNames = new Dictionary<int, string>();
+        var portraitCache = new Dictionary<int, ImageSource?>();
+
+        foreach (var c in contracts)
+        {
+            var uid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
+            if (uid <= 0) continue;
+            workers.TryGetValue(uid, out var w);
+            var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
+            if (string.IsNullOrWhiteSpace(name)) continue;
+
+            var alignment = Coded(c, "Alignment", DatabaseClassificationCatalog.ContractAlignment);
+            if (string.IsNullOrWhiteSpace(alignment)) alignment = "Face";
+            var push = Coded(c, "Push", DatabaseClassificationCatalog.Contract.PushOptions);
+            if (string.IsNullOrWhiteSpace(push)) push = "Unpushed";
+            var pic = Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture");
+            var portrait = LoadWorkerPortrait(pictureFolder, pic);
+
+            portraitCache[uid] = portrait;
+            rosterNames[uid] = name;
+            rosterWorkers.Add(new TagTeamWorkerOption(uid, name, alignment, push, portrait));
+        }
+
+        string ResolveWorkerName(int uid, string fallback = "")
+        {
+            if (uid <= 0) return fallback;
+            if (rosterNames.TryGetValue(uid, out var rn)) return rn;
+            if (workers.TryGetValue(uid, out var w))
+            {
+                var wn = Text(w, "Name");
+                if (!string.IsNullOrWhiteSpace(wn)) return wn;
+            }
+            return string.IsNullOrWhiteSpace(fallback) ? $"Worker #{uid}" : fallback;
+        }
+
+        ImageSource? ResolvePortrait(int uid)
+        {
+            if (uid <= 0) return null;
+            if (portraitCache.TryGetValue(uid, out var cached)) return cached;
+            workers.TryGetValue(uid, out var w);
+            var img = LoadWorkerPortrait(pictureFolder, Text(w, "Picture"));
+            portraitCache[uid] = img;
+            return img;
+        }
+
+        // Lineage map by Belt UID
+        var lineageByBelt = new Dictionary<int, List<TitleReignData>>();
+        if (tables.Contains("tblTitleLineage"))
+        {
+            foreach (var row in ReadTable(conn, "tblTitleLineage"))
+            {
+                var beltUid = FirstInt(row, "Belt");
+                if (beltUid <= 0) continue;
+
+                var orderNum = FirstInt(row, "OrderNumber");
+                var h1 = FirstInt(row, "Holder1");
+                var h2 = FirstInt(row, "Holder2");
+                var h3 = FirstInt(row, "Holder3");
+                var n1 = Text(row, "Holder1Name");
+                if (string.IsNullOrWhiteSpace(n1) && h1 > 0) n1 = ResolveWorkerName(h1);
+                var n2 = Text(row, "Holder2Name");
+                if (string.IsNullOrWhiteSpace(n2) && h2 > 0) n2 = ResolveWorkerName(h2);
+                var n3 = Text(row, "Holder3Name");
+                if (string.IsNullOrWhiteSpace(n3) && h3 > 0) n3 = ResolveWorkerName(h3);
+
+                var names = new[] { n1, n2, n3 }.Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
+                var champDisplay = names.Length > 0 ? string.Join(" & ", names) : "Vacant";
+
+                var began = Date(row, "ReignBegan");
+                var ended = Date(row, "ReignEnded");
+                var days = (began.HasValue && ended.HasValue && ended.Value >= began.Value)
+                    ? Math.Max(0, (int)(ended.Value.Date - began.Value.Date).TotalDays)
+                    : 0;
+                var defences = FirstInt(row, "Defences");
+                var defWord = defences == 1 ? "defence" : "defences";
+                var dateRange = (began.HasValue && ended.HasValue)
+                    ? $"{began.Value:dd MMMM yyyy} to {ended.Value:dd MMMM yyyy} ({days} days), {defences} {defWord}"
+                    : began.HasValue
+                        ? $"Since {began.Value:dd MMMM yyyy}, {defences} {defWord}"
+                        : $"{defences} {defWord}";
+
+                if (!lineageByBelt.TryGetValue(beltUid, out var list))
+                {
+                    list = [];
+                    lineageByBelt[beltUid] = list;
+                }
+                list.Add(new TitleReignData(orderNum, champDisplay, h1, h2, h3, ResolvePortrait(h1), began, ended, days, defences, dateRange));
+            }
+        }
+
+        var companyTitles = new List<TitleBeltData>();
+        var allTitles = new List<TitleBeltData>();
+
+        if (tables.Contains("tblTitleBelt"))
+        {
+            foreach (var row in ReadTable(conn, "tblTitleBelt"))
+            {
+                var uid = FirstInt(row, "UID");
+                var titleName = Text(row, "TitleName");
+                if (uid <= 0 || string.IsNullOrWhiteSpace(titleName)) continue;
+
+                var fedUid = FirstInt(row, "FedUID");
+                var cInit = string.Empty;
+                var cArea = string.Empty;
+                if (fedUid > 0 && companyMap.TryGetValue(fedUid, out var cInfo))
+                {
+                    cInit = cInfo.Initials;
+                    cArea = cInfo.Area;
+                }
+
+                var picFile = Text(row, "Picture");
+                var beltImg = LoadBeltPicture(pictureFolder, picFile);
+                var profile = Text(row, "Profile");
+                var statusCode = FirstInt(row, "Status");
+                var isRetired = statusCode == 2;
+                var titleType = DecodeTitleType(Text(row, "TitleType"));
+                var matchLimit = DecodeMatchLimit(Text(row, "MatchLimit"));
+                var genderLimit = DecodeGenderLimit(Text(row, "GenderLimit"));
+                var divCode = FirstInt(row, "DivisionLimit");
+                var divName = divCode > 0 && divisionBySlot.TryGetValue(divCode, out var dn) ? dn : "No Limit";
+                var minW = FirstInt(row, "MinimumWeight");
+                var maxW = FirstInt(row, "MaximumWeight");
+                var minisOnly = Bool(row, "MinisOnly", "ExclusiveToMinis");
+                var titleLevel = DecodeTitleLevel(Text(row, "TitleLevel"));
+                var prestige = Math.Clamp(FirstInt(row, "Prestige"), 0, 100);
+                var fixArea = Text(row, "FixAreaRegion");
+                if (string.IsNullOrWhiteSpace(fixArea)) fixArea = "Unrestricted";
+                var titleFunction = DecodeTitleFunction(Text(row, "TitleFunction"));
+                var brandSlot = FirstInt(row, "Brand");
+                var brandName = brandSlot > 0 && brandBySlot.TryGetValue(brandSlot, out var bn) ? bn : "None";
+                var eventFreq = DecodeTitleFrequency(Text(row, "EventFrequency"));
+                var tourFreq = DecodeTitleFrequency(Text(row, "TourFrequency"));
+                var tvFreq = DecodeTitleFrequency(Text(row, "TVFrequency"));
+
+                var h1 = FirstInt(row, "Holder1");
+                var h2 = FirstInt(row, "Holder2");
+                var h3 = FirstInt(row, "Holder3");
+                var h1Name = h1 > 0 ? ResolveWorkerName(h1) : string.Empty;
+                var h2Name = h2 > 0 ? ResolveWorkerName(h2) : string.Empty;
+                var h3Name = h3 > 0 ? ResolveWorkerName(h3) : string.Empty;
+                var reignBegan = Date(row, "ReignBegan");
+                var defences = FirstInt(row, "Defences");
+                var isAchievement = Bool(row, "IsAchievement");
+                var annualComp = Bool(row, "AnnualCompetition");
+
+                var lin = lineageByBelt.TryGetValue(uid, out var llist)
+                    ? llist.OrderByDescending(x => x.OrderNumber).ThenByDescending(x => x.ReignEnded ?? DateTime.MinValue).ToList()
+                    : new List<TitleReignData>();
+
+                var belt = new TitleBeltData(
+                    uid, titleName, fedUid, cInit, cArea, picFile, beltImg, profile, statusCode, isRetired,
+                    titleType, matchLimit, genderLimit, divCode, divName, minW, maxW, minisOnly,
+                    titleLevel, prestige, fixArea, titleFunction, brandSlot, brandName,
+                    eventFreq, tourFreq, tvFreq, h1, h2, h3, h1Name, h2Name, h3Name,
+                    ResolvePortrait(h1), ResolvePortrait(h2), ResolvePortrait(h3),
+                    reignBegan, defences, isAchievement, annualComp, lin);
+
+                allTitles.Add(belt);
+                if (fedUid == companyUid)
+                    companyTitles.Add(belt);
+            }
+        }
+
+        return new TitleBeltSnapshot(
+            company.Name,
+            companyInitials,
+            gameDate,
+            companyTitles.OrderBy(t => t.IsRetired).ThenBy(t => t.TitleName, StringComparer.OrdinalIgnoreCase).ToList(),
+            allTitles.OrderByDescending(t => t.Prestige).ThenBy(t => t.TitleName, StringComparer.OrdinalIgnoreCase).ToList(),
+            rosterWorkers.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ToList(),
+            brandNames,
+            divisionNames);
+    }
+
+    public static int CreateTitleBelt(
+        string? databasePath,
+        int companyUid,
+        string titleName,
+        string pictureFile,
+        string profile,
+        string titleType,
+        string matchLimit,
+        string genderLimit,
+        int divisionLimit,
+        int minWeight,
+        int maxWeight,
+        string titleLevel,
+        string fixAreaRegion,
+        string titleFunction,
+        int brandSlot,
+        string eventFreq,
+        string tourFreq,
+        string tvFreq,
+        bool isAchievement,
+        bool annualCompetition)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || string.IsNullOrWhiteSpace(titleName))
+            return 0;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText =
+                "INSERT INTO [tblTitleBelt] ([TitleName], [FedUID], [OriginalOwner], [Picture], [Profile], [Status], [TitleType], [MatchLimit], [GenderLimit], [DivisionLimit], [MinimumWeight], [MaximumWeight], [TitleLevel], [Prestige], [FixAreaRegion], [TitleFunction], [Brand], [EventFrequency], [TourFrequency], [TVFrequency], [Holder1], [Holder2], [Holder3], [Defences], [IsAchievement], [AnnualCompetition]) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            cmd.Parameters.AddWithValue("@p1", titleName.Trim());
+            cmd.Parameters.AddWithValue("@p2", companyUid);
+            cmd.Parameters.AddWithValue("@p3", companyUid);
+            cmd.Parameters.AddWithValue("@p4", pictureFile?.Trim() ?? string.Empty);
+            cmd.Parameters.AddWithValue("@p5", profile?.Trim() ?? string.Empty);
+            cmd.Parameters.AddWithValue("@p6", 1);
+            cmd.Parameters.AddWithValue("@p7", EncodeTitleType(titleType));
+            cmd.Parameters.AddWithValue("@p8", EncodeMatchLimit(matchLimit));
+            cmd.Parameters.AddWithValue("@p9", EncodeGenderLimit(genderLimit));
+            cmd.Parameters.AddWithValue("@p10", Math.Max(0, divisionLimit));
+            cmd.Parameters.AddWithValue("@p11", Math.Max(0, minWeight));
+            cmd.Parameters.AddWithValue("@p12", Math.Max(0, maxWeight));
+            cmd.Parameters.AddWithValue("@p13", EncodeTitleLevel(titleLevel));
+            cmd.Parameters.AddWithValue("@p14", titleLevel == "Primary" ? 70 : titleLevel == "Secondary" ? 45 : 25);
+            cmd.Parameters.AddWithValue("@p15", string.Equals(fixAreaRegion, "Unrestricted", StringComparison.OrdinalIgnoreCase) ? string.Empty : (fixAreaRegion ?? string.Empty));
+            cmd.Parameters.AddWithValue("@p16", EncodeTitleFunction(titleFunction));
+            cmd.Parameters.AddWithValue("@p17", Math.Max(0, brandSlot));
+            cmd.Parameters.AddWithValue("@p18", EncodeTitleFrequency(eventFreq));
+            cmd.Parameters.AddWithValue("@p19", EncodeTitleFrequency(tourFreq));
+            cmd.Parameters.AddWithValue("@p20", EncodeTitleFrequency(tvFreq));
+            cmd.Parameters.AddWithValue("@p21", 0);
+            cmd.Parameters.AddWithValue("@p22", 0);
+            cmd.Parameters.AddWithValue("@p23", 0);
+            cmd.Parameters.AddWithValue("@p24", 0);
+            cmd.Parameters.AddWithValue("@p25", isAchievement);
+            cmd.Parameters.AddWithValue("@p26", annualCompetition);
+            cmd.ExecuteNonQuery();
+
+            using var idCmd = conn.CreateCommand();
+            idCmd.CommandText = "SELECT @@IDENTITY";
+            var raw = idCmd.ExecuteScalar();
+            return raw is null || raw == DBNull.Value ? 0 : Convert.ToInt32(raw);
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
+    public static bool UpdateTitleBelt(
+        string? databasePath,
+        int titleUid,
+        string titleName,
+        string pictureFile,
+        string profile,
+        string titleType,
+        string matchLimit,
+        string genderLimit,
+        int divisionLimit,
+        int minWeight,
+        int maxWeight,
+        string titleLevel,
+        string fixAreaRegion,
+        string titleFunction,
+        int brandSlot,
+        string eventFreq,
+        string tourFreq,
+        string tvFreq,
+        bool isAchievement,
+        bool annualCompetition)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || titleUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText =
+                "UPDATE [tblTitleBelt] SET [TitleName]=?, [Picture]=?, [Profile]=?, [TitleType]=?, [MatchLimit]=?, [GenderLimit]=?, [DivisionLimit]=?, [MinimumWeight]=?, [MaximumWeight]=?, [TitleLevel]=?, [FixAreaRegion]=?, [TitleFunction]=?, [Brand]=?, [EventFrequency]=?, [TourFrequency]=?, [TVFrequency]=?, [IsAchievement]=?, [AnnualCompetition]=? WHERE [UID]=?";
+            cmd.Parameters.AddWithValue("@p1", titleName.Trim());
+            cmd.Parameters.AddWithValue("@p2", pictureFile?.Trim() ?? string.Empty);
+            cmd.Parameters.AddWithValue("@p3", profile?.Trim() ?? string.Empty);
+            cmd.Parameters.AddWithValue("@p4", EncodeTitleType(titleType));
+            cmd.Parameters.AddWithValue("@p5", EncodeMatchLimit(matchLimit));
+            cmd.Parameters.AddWithValue("@p6", EncodeGenderLimit(genderLimit));
+            cmd.Parameters.AddWithValue("@p7", Math.Max(0, divisionLimit));
+            cmd.Parameters.AddWithValue("@p8", Math.Max(0, minWeight));
+            cmd.Parameters.AddWithValue("@p9", Math.Max(0, maxWeight));
+            cmd.Parameters.AddWithValue("@p10", EncodeTitleLevel(titleLevel));
+            cmd.Parameters.AddWithValue("@p11", string.Equals(fixAreaRegion, "Unrestricted", StringComparison.OrdinalIgnoreCase) ? string.Empty : (fixAreaRegion ?? string.Empty));
+            cmd.Parameters.AddWithValue("@p12", EncodeTitleFunction(titleFunction));
+            cmd.Parameters.AddWithValue("@p13", Math.Max(0, brandSlot));
+            cmd.Parameters.AddWithValue("@p14", EncodeTitleFrequency(eventFreq));
+            cmd.Parameters.AddWithValue("@p15", EncodeTitleFrequency(tourFreq));
+            cmd.Parameters.AddWithValue("@p16", EncodeTitleFrequency(tvFreq));
+            cmd.Parameters.AddWithValue("@p17", isAchievement);
+            cmd.Parameters.AddWithValue("@p18", annualCompetition);
+            cmd.Parameters.AddWithValue("@p19", titleUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool SetTitleRetired(string? databasePath, int titleUid, bool retired)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || titleUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "UPDATE [tblTitleBelt] SET [Status]=? WHERE [UID]=?";
+            cmd.Parameters.AddWithValue("@p1", retired ? 2 : 1);
+            cmd.Parameters.AddWithValue("@p2", titleUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool MoveTitleBrand(string? databasePath, int titleUid, int brandSlot)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || titleUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "UPDATE [tblTitleBelt] SET [Brand]=? WHERE [UID]=?";
+            cmd.Parameters.AddWithValue("@p1", Math.Max(0, brandSlot));
+            cmd.Parameters.AddWithValue("@p2", titleUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static void ArchiveCurrentTitleReign(OleDbConnection conn, HashSet<string> tables, int titleUid, DateTime endDate)
+    {
+        if (!tables.Contains("tblTitleLineage") || !tables.Contains("tblTitleBelt")) return;
+        var beltRow = ReadTable(conn, "tblTitleBelt").FirstOrDefault(r => FirstInt(r, "UID") == titleUid);
+        if (beltRow is null) return;
+
+        var h1 = FirstInt(beltRow, "Holder1");
+        var h2 = FirstInt(beltRow, "Holder2");
+        var h3 = FirstInt(beltRow, "Holder3");
+        if (h1 <= 0 && h2 <= 0 && h3 <= 0) return;
+
+        var workers = ReadWorkerLookup(conn, tables);
+        string WName(int uid) => uid > 0 && workers.TryGetValue(uid, out var w) ? Text(w, "Name") : string.Empty;
+
+        var maxOrder = 0;
+        foreach (var l in ReadTable(conn, "tblTitleLineage"))
+        {
+            if (FirstInt(l, "Belt") == titleUid)
+                maxOrder = Math.Max(maxOrder, FirstInt(l, "OrderNumber"));
+        }
+
+        var began = Date(beltRow, "ReignBegan") ?? endDate;
+        var defences = FirstInt(beltRow, "Defences");
+        var titleName = Text(beltRow, "TitleName");
+        var recName = $"{titleName} #{maxOrder + 1}";
+
+        using var ins = conn.CreateCommand();
+        ins.CommandText =
+            "INSERT INTO [tblTitleLineage] ([RecordName], [Belt], [OrderNumber], [Holder1Name], [Holder1], [Holder2Name], [Holder2], [Holder3Name], [Holder3], [ReignBegan], [ReignEnded], [Defences]) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        ins.Parameters.AddWithValue("@p1", recName);
+        ins.Parameters.AddWithValue("@p2", titleUid);
+        ins.Parameters.AddWithValue("@p3", maxOrder + 1);
+        ins.Parameters.AddWithValue("@p4", WName(h1));
+        ins.Parameters.AddWithValue("@p5", h1);
+        ins.Parameters.AddWithValue("@p6", WName(h2));
+        ins.Parameters.AddWithValue("@p7", h2);
+        ins.Parameters.AddWithValue("@p8", WName(h3));
+        ins.Parameters.AddWithValue("@p9", h3);
+        ins.Parameters.AddWithValue("@p10", began);
+        ins.Parameters.AddWithValue("@p11", endDate);
+        ins.Parameters.AddWithValue("@p12", defences);
+        ins.ExecuteNonQuery();
+    }
+
+    public static bool AlterTitleChampion(
+        string? databasePath,
+        int titleUid,
+        int holder1Uid,
+        int holder2Uid,
+        int holder3Uid,
+        DateTime reignBegan,
+        int defences,
+        bool archivePrevious = true)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || titleUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            var tables = GetTables(conn);
+            if (archivePrevious)
+                ArchiveCurrentTitleReign(conn, tables, titleUid, reignBegan);
+
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "UPDATE [tblTitleBelt] SET [Holder1]=?, [Holder2]=?, [Holder3]=?, [ReignBegan]=?, [Defences]=? WHERE [UID]=?";
+            cmd.Parameters.AddWithValue("@p1", Math.Max(0, holder1Uid));
+            cmd.Parameters.AddWithValue("@p2", Math.Max(0, holder2Uid));
+            cmd.Parameters.AddWithValue("@p3", Math.Max(0, holder3Uid));
+            cmd.Parameters.AddWithValue("@p4", reignBegan);
+            cmd.Parameters.AddWithValue("@p5", Math.Max(0, defences));
+            cmd.Parameters.AddWithValue("@p6", titleUid);
+            return cmd.ExecuteNonQuery() > 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public static bool VacateTitle(string? databasePath, int titleUid, DateTime vacatedDate)
+    {
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || titleUid <= 0)
+            return false;
+
+        try
+        {
+            using var conn = Open(databasePath);
+            var tables = GetTables(conn);
+            ArchiveCurrentTitleReign(conn, tables, titleUid, vacatedDate);
+
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "UPDATE [tblTitleBelt] SET [Holder1]=0, [Holder2]=0, [Holder3]=0, [ReignBegan]=NULL, [Defences]=0 WHERE [UID]=?";
+            cmd.Parameters.AddWithValue("@p1", titleUid);
             return cmd.ExecuteNonQuery() > 0;
         }
         catch
