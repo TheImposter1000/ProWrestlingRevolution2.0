@@ -127,7 +127,7 @@ public static partial class InsiderNewsService
             workerCountKnown ? activeWorkers : null, companyCountKnown ? activeCompanies : null,
             markets.Length > 0 ? risingMarkets : null,
             markets.Length > 0 ? markets.Length - risingMarkets : null);
-        var pictureFolder = PicturePack.ReadConfiguredName(connection, save: true);
+        var pictureFolder = PicturePack.ReadConfiguredName(connection, save: true, sourceDatabaseName: databaseFolderName);
         var workerCache = new Dictionary<int, InsiderFeaturedWorker?>();
         InsiderFeaturedWorker? FindWorker(int uid)
         {

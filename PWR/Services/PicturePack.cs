@@ -71,11 +71,62 @@ public sealed class PicturePack
         }
     }
 
-    public static PicturePack ForDatabase(OleDbConnection connection, bool save = false)
-        => new(ReadConfiguredName(connection, save));
+    public static PicturePack ForDatabase(OleDbConnection connection, bool save = false, string? sourceDatabaseName = null)
+        => new(ReadConfiguredName(connection, save, sourceDatabaseName));
 
-    public static string ReadConfiguredName(OleDbConnection connection, bool save = false)
+    // A copied save is under <database>/SaveGames/<save>/PWRsave.mdb. Its source
+    // database is never the save's name or whichever database is currently active.
+    internal static string? SourceNameFromDatabasePath(string databasePath)
     {
+        var directory = new FileInfo(databasePath).Directory;
+        if (directory?.Parent?.Name.Equals("SaveGames", StringComparison.OrdinalIgnoreCase) == true)
+            return directory.Parent.Parent?.Name;
+        return directory?.Name;
+    }
+
+    // Respect deliberate assignments. Recover legacy blank selections, and the
+    // empty Default selection previously inserted by the save initializer, using
+    // only this database's own installed picture pack. Never search other packs
+    // for individual missing pictures.
+    internal static string SelectConfiguredName(string? configured, string? sourceDatabaseName, string picturesRoot)
+    {
+        var hasSelection = !string.IsNullOrWhiteSpace(configured);
+        var selected = hasSelection ? ValidateName(configured!) : DefaultName;
+        if (!selected.Equals(DefaultName, StringComparison.OrdinalIgnoreCase))
+            return selected;
+
+        if (string.IsNullOrWhiteSpace(sourceDatabaseName)) return selected;
+        string source;
+        try { source = ValidateName(sourceDatabaseName); }
+        catch (ArgumentException) { return selected; }
+        if (source.Equals(DefaultName, StringComparison.OrdinalIgnoreCase)) return selected;
+        if (!Directory.Exists(Path.Combine(picturesRoot, source))) return selected;
+        if (!hasSelection) return source;
+
+        // Default may be a real, shared picture pack. Only recover from it if it
+        // contains no database artwork and the matching source pack does.
+        return !HasDatabaseArtwork(new PicturePack(picturesRoot, selected))
+            && HasDatabaseArtwork(new PicturePack(picturesRoot, source)) ? source : selected;
+    }
+
+    private static bool HasDatabaseArtwork(PicturePack pack)
+    {
+        // The Defaults category contains placeholders, not database artwork.
+        // Include legacy category aliases while keeping all lookups within the pack.
+        foreach (var category in AssetFolders.Where(c => !c.Equals("Defaults", StringComparison.OrdinalIgnoreCase)))
+        {
+            var directory = pack.DirectoryFor(category);
+            if (!Directory.Exists(directory)) continue;
+            if (Directory.EnumerateFiles(directory).Any(file =>
+                Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp"))
+                return true;
+        }
+        return false;
+    }
+
+    public static string ReadConfiguredName(OleDbConnection connection, bool save = false, string? sourceDatabaseName = null)
+    {
+        sourceDatabaseName ??= SourceNameFromDatabasePath(connection.DataSource);
         // Save metadata can override original database details; an editor uses the details table first.
         string[] tables = save
             ? ["tblInfo", "tblDatabaseInfo", "tblDatabaseDetails", "tblGameAreaStatus"]
@@ -86,9 +137,10 @@ public sealed class PicturePack
             if (columns is null || columns.Rows.Count == 0) continue;
             using var cmd = new OleDbCommand($"SELECT TOP 1 [PictureFolder] FROM [{table}]", connection);
             var value = Convert.ToString(cmd.ExecuteScalar(), CultureInfo.InvariantCulture)?.Trim();
-            if (!string.IsNullOrWhiteSpace(value)) return ValidateName(value);
+            if (!string.IsNullOrWhiteSpace(value))
+                return SelectConfiguredName(value, sourceDatabaseName, GamePaths.Pictures);
         }
-        return DefaultName;
+        return SelectConfiguredName(null, sourceDatabaseName, GamePaths.Pictures);
     }
 
     public string DirectoryFor(string category)

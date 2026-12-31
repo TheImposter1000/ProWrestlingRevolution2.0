@@ -46,6 +46,40 @@ public sealed class ModularPathTests
     }
 
     [TestMethod]
+    public void LegacyPictureSelectionRecoversOnlyTheOriginatingDatabasePack()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "pwr-recover-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var universe = new PicturePack(root, "PWRUniverse");
+            var defaults = new PicturePack(root, "Default");
+            var custom = new PicturePack(root, "Custom");
+            Directory.CreateDirectory(universe.DirectoryFor("Logos"));
+            Directory.CreateDirectory(defaults.DirectoryFor("Defaults"));
+            Directory.CreateDirectory(custom.DirectoryFor("Logos"));
+            File.WriteAllText(Path.Combine(universe.DirectoryFor("Logos"), "CPW.png"), "universe");
+            File.WriteAllText(Path.Combine(defaults.DirectoryFor("Defaults"), "Placeholder.png"), "placeholder");
+            File.WriteAllText(Path.Combine(custom.DirectoryFor("Logos"), "CPW.png"), "custom");
+
+            Assert.AreEqual("PWRUniverse", PicturePack.SelectConfiguredName(null, "PWRUniverse", root));
+            Assert.AreEqual("PWRUniverse", PicturePack.SelectConfiguredName("Default", "PWRUniverse", root));
+            Assert.AreEqual("Custom", PicturePack.SelectConfiguredName("Custom", "PWRUniverse", root));
+            Assert.AreEqual("NotInstalled", PicturePack.SelectConfiguredName("NotInstalled", "PWRUniverse", root));
+            Assert.AreEqual("Default", PicturePack.SelectConfiguredName(null, "Unknown", root));
+            Assert.AreEqual("Default", PicturePack.SelectConfiguredName(null, "../Custom", root));
+            Directory.CreateDirectory(defaults.DirectoryFor("Logos"));
+            File.WriteAllText(Path.Combine(defaults.DirectoryFor("Logos"), "CPW.png"), "shared default");
+            Assert.AreEqual("Default", PicturePack.SelectConfiguredName("Default", "PWRUniverse", root));
+            Assert.AreEqual("PWRUniverse", PicturePack.SelectConfiguredName(" ", "PWRUniverse", root));
+            Assert.AreEqual("PWRUniverse", PicturePack.SourceNameFromDatabasePath(
+                Path.Combine(root, "Database", "Intros", "PWRUniverse", "SaveGames", "Career", "PWRsave.mdb")));
+            Assert.AreEqual("PWRUniverse", PicturePack.SourceNameFromDatabasePath(
+                Path.Combine(root, "Database", "Intros", "PWRUniverse", "PWRDefault.mdb")));
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    [TestMethod]
     public void ImportGoesIntoSelectedPackAndDoesNotOverwrite()
     {
         const string png = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==";

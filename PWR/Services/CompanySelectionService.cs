@@ -108,7 +108,8 @@ public static class CompanySelectionService
         var titles = Read("tblTitleBelt");
         var events = Read("tblEvent");
         var shows = Read("tblTVShow");
-        var pictureFolder = PicturePack.ReadConfiguredName(connection, save: true);
+        var pictureFolder = PicturePack.ReadConfiguredName(connection, save: true,
+            sourceDatabaseName: Path.GetFileName(Path.TrimEndingDirectorySeparator(session.SourceDatabaseFolder)));
         static IEnumerable<Row> ForCompany(List<Row>? rows, int uid, string key = "FedUID") =>
             (rows ?? []).Where(r => Number(r, key) == uid);
         string WorkerName(int? uid) => uid is > 0 && workers.TryGetValue(uid.Value, out var name) ? name : "";
@@ -201,5 +202,7 @@ public static class CompanySelectionService
         code.HasValue ? options.FirstOrDefault(o => o.Code == code)?.Label ?? "—" : "—";
 
     internal static ImageSource? FindLogo(string name, string folder) =>
-        new PicturePack(folder).Load(name, "Logos") ?? SkinAssets.Placeholder;
+        // Old records sometimes contain a full path. Read only its filename from
+        // the resolved pack, never the old absolute location or another pack.
+        new PicturePack(folder).Load(Path.GetFileName(name), "Logos") ?? SkinAssets.Placeholder;
 }

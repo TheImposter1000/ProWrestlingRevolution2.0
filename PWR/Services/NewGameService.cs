@@ -243,7 +243,7 @@ public static class NewGameService
             {
                 var pack = details.Values.TryGetValue("PictureFolder", out var rawPack)
                     ? Convert.ToString(rawPack, CultureInfo.InvariantCulture) : null;
-                var name = PicturePack.ValidateName(string.IsNullOrWhiteSpace(pack) ? PicturePack.DefaultName : pack);
+                var name = PicturePack.SelectConfiguredName(pack, PicturePack.SourceNameFromDatabasePath(savePath), GamePaths.Pictures);
                 using var cmd = new OleDbCommand("UPDATE [tblInfo] SET [PictureFolder] = ?", conn, tx);
                 cmd.Parameters.Add("?", OleDbType.VarWChar, 255).Value = name;
                 if (cmd.ExecuteNonQuery() != 1)
