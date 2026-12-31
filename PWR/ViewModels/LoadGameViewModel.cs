@@ -51,13 +51,13 @@ public sealed class LoadGameViewModel : ViewModelBase
 
         LoadCommand = new RelayCommand(() =>
         {
-            if (SelectedSave is { IsValid: true } save)
+            if (SelectedSave is { IsValid: true } save && CheckSelectedSaveScope(save))
                 _onLoadSave(save);
         });
 
         RecoveryCommand = new RelayCommand(() =>
         {
-            if (SelectedSave is null) return;
+            if (SelectedSave is null || !CheckSelectedSaveScope(SelectedSave)) return;
             if (!SelectedSave.HasRecoveryFile)
             {
                 PwrMessageBox.ShowMessage("There is no recovery file available for this save game.", "Recovery");
@@ -78,7 +78,7 @@ public sealed class LoadGameViewModel : ViewModelBase
 
         DeleteCommand = new RelayCommand(() =>
         {
-            if (SelectedSave is null) return;
+            if (SelectedSave is null || !CheckSelectedSaveScope(SelectedSave)) return;
             var confirm = MessageBox.Show(
                 $"Permanently delete saved game '{SelectedSave.SaveName}'?\n\nThis cannot be undone.",
                 "Delete Saved Game",
@@ -105,6 +105,7 @@ public sealed class LoadGameViewModel : ViewModelBase
                 PwrMessageBox.ShowMessage("Select a valid save game to check and repair.", "Repair");
                 return;
             }
+            if (!CheckSelectedSaveScope(SelectedSave)) return;
             try
             {
                 var report = DataCheckService.Run(SaveDatabase.ValidateSelection(SelectedSave));
@@ -136,13 +137,22 @@ public sealed class LoadGameViewModel : ViewModelBase
         SelectedSave = FindSaveByPath(SavedGames, pathToKeep) ?? SavedGames.FirstOrDefault();
     }
 
+    private bool CheckSelectedSaveScope(SavedGameInfo save)
+    {
+        var activePath = DatabaseSelectorViewModel.LoadSavedActiveDatabasePath();
+        if (LoadGameService.BelongsToSelectedDatabase(GamePaths.Database, activePath, save)) return true;
+        Refresh();
+        PwrMessageBox.ShowMessage("This save does not belong to the currently selected database.", "Load Game");
+        return false;
+    }
+
     internal static SavedGameInfo? FindSaveByPath(
         System.Collections.Generic.IEnumerable<SavedGameInfo> saves, string? path) =>
         saves.FirstOrDefault(save => SaveDatabase.SamePath(save.SaveDatabasePath, path));
 
     public void RenameSelected(string newName)
     {
-        if (SelectedSave is null) return;
+        if (SelectedSave is null || !CheckSelectedSaveScope(SelectedSave)) return;
         try
         {
             var renamedPath = LoadGameService.RenameSave(SelectedSave, newName);
@@ -157,7 +167,7 @@ public sealed class LoadGameViewModel : ViewModelBase
 
     public void CopySelected(string newName)
     {
-        if (SelectedSave is null) return;
+        if (SelectedSave is null || !CheckSelectedSaveScope(SelectedSave)) return;
         try
         {
             var copiedPath = LoadGameService.CopySave(SelectedSave, newName);

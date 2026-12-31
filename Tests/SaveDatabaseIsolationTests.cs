@@ -67,7 +67,7 @@ public sealed class SaveDatabaseIsolationTests
     }
 
     [TestMethod]
-    public void DiscoveryFindsCurrentAndLegacySavesRegardlessOfActiveEditorAndKeepsDuplicateNamesDistinct()
+    public void DiscoveryListsOnlySelectedDatabaseSavesAndKeepsDuplicateNamesDistinct()
     {
         WithRoot(root =>
         {
@@ -76,25 +76,41 @@ public sealed class SaveDatabaseIsolationTests
             var a = Path.Combine(database, "UniverseA");
             var b = Path.Combine(database, "UniverseB");
             foreach (var parent in new[] { a, b, Path.Combine(database, "Intros", "Older"), Path.Combine(legacy, "Legacy") })
+            {
                 Directory.CreateDirectory(Path.Combine(parent, "SaveGames", "Career"));
-            Directory.CreateDirectory(Path.Combine(a, "SaveGames", ".pwr-save-incomplete"));
+                File.WriteAllText(Path.Combine(parent, "PWRDefault.mdb"), parent);
+            }
+            Directory.CreateDirectory(Path.Combine(a, "SaveGames", "OnlyA"));
+            Directory.CreateDirectory(Path.Combine(b, "SaveGames", "OnlyB"));
+            Directory.CreateDirectory(Path.Combine(b, "SaveGames", ".pwr-save-incomplete"));
 
-            var folders = LoadGameService.DiscoverSaveFolders(database, legacy, b);
-            Assert.AreEqual(4, folders.Count);
-            CollectionAssert.AreEquivalent(new[] { "UniverseA", "UniverseB", "Older", "Legacy" },
-                folders.Select(f => f.DatabaseName).ToArray());
-            Assert.AreEqual(4, LoadGameService.DiscoverSaveFolders(database, legacy).Count);
+            var aFolders = LoadGameService.DiscoverSaveFolders(database, a);
+            var bFolders = LoadGameService.DiscoverSaveFolders(database, b);
+            CollectionAssert.AreEquivalent(new[] { "Career", "OnlyA" }, aFolders.Select(f => f.SaveName).ToArray());
+            CollectionAssert.AreEquivalent(new[] { "Career", "OnlyB" }, bFolders.Select(f => f.SaveName).ToArray());
+            Assert.IsTrue(aFolders.All(f => f.DatabaseName == "UniverseA"));
+            Assert.IsTrue(bFolders.All(f => f.DatabaseName == "UniverseB"));
+            Assert.AreEqual(2, LoadGameService.DiscoverSaveFolders(database, Path.Combine(b, "PWRDefault.mdb")).Count);
+            Assert.AreEqual(0, LoadGameService.DiscoverSaveFolders(database, null).Count);
+            Assert.AreEqual(0, LoadGameService.DiscoverSaveFolders(database, Path.Combine(database, "Missing")).Count);
+            Assert.AreEqual(0, LoadGameService.DiscoverSaveFolders(database, Path.Combine(legacy, "Legacy")).Count);
+            Assert.AreEqual(0, LoadGameService.DiscoverSaveFolders(database, Path.Combine(database, "Intros", "Older")).Count);
 
             // Inspect folders without MDB files to avoid requiring ACE for this path test.
-            var saves = folders.Select(f => LoadGameService.InspectSaveFolder(f.DatabaseName, f.SaveName, f.FolderPath)).ToArray();
+            var saves = bFolders.Select(f => LoadGameService.InspectSaveFolder(f.DatabaseName, f.SaveName, f.FolderPath)).ToArray();
             var wanted = SaveDatabase.PathForFolder(Path.Combine(b, "SaveGames", "Career"));
             var selected = LoadGameViewModel.FindSaveByPath(saves, wanted);
             Assert.AreEqual("UniverseB", selected?.DatabaseFolderName);
             Assert.AreEqual(wanted, selected?.SaveDatabasePath);
             File.WriteAllText(wanted, "B save");
             Assert.AreEqual(wanted, SaveDatabase.ValidateSelection(selected!));
+            var aPath = SaveDatabase.PathForFolder(Path.Combine(a, "SaveGames", "Career"));
             Assert.ThrowsExactly<InvalidOperationException>(() => SaveDatabase.ValidateSelection(
-                selected! with { SaveDatabasePath = saves.First(s => s.DatabaseFolderName == "UniverseA").SaveDatabasePath }));
+                selected! with { SaveDatabasePath = aPath }));
+            Assert.IsTrue(LoadGameService.BelongsToSelectedDatabase(database, b, selected!));
+            Assert.IsFalse(LoadGameService.BelongsToSelectedDatabase(database, a, selected!));
+            Assert.IsFalse(LoadGameService.BelongsToSelectedDatabase(database, null, selected!));
+            Assert.IsNull(LoadGameViewModel.FindSaveByPath(saves, aPath));
 
             // Copy/rename return the full new path, not an ambiguous save name.
             var copied = LoadGameService.CopySave(selected!, "Copy");
@@ -103,6 +119,24 @@ public sealed class SaveDatabaseIsolationTests
             var renamed = LoadGameService.RenameSave(selected!, "Renamed");
             Assert.AreEqual(SaveDatabase.PathForFolder(Path.Combine(b, "SaveGames", "Renamed")), renamed);
             Assert.AreEqual("B save", File.ReadAllText(renamed));
+        });
+    }
+
+    [TestMethod]
+    public void ASelectedDatabaseWithoutSavesDoesNotShowAnotherDatabasesSaves()
+    {
+        WithRoot(database =>
+        {
+            var empty = Directory.CreateDirectory(Path.Combine(database, "Empty")).FullName;
+            var other = Directory.CreateDirectory(Path.Combine(database, "Other")).FullName;
+            File.WriteAllText(Path.Combine(empty, "PWRDefault.mdb"), "Empty");
+            File.WriteAllText(Path.Combine(other, "PWRDefault.mdb"), "Other");
+            Directory.CreateDirectory(Path.Combine(other, "SaveGames", "Career"));
+
+            Assert.AreEqual(0, LoadGameService.DiscoverSaveFolders(database, empty).Count);
+            Directory.CreateDirectory(Path.Combine(empty, "SaveGames"));
+            Assert.AreEqual(0, LoadGameService.DiscoverSaveFolders(database, empty).Count);
+            Assert.AreEqual(1, LoadGameService.DiscoverSaveFolders(database, other).Count);
         });
     }
 

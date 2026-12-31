@@ -78,10 +78,13 @@ New Game copies the selected installed database's `PWRDefault.mdb` to
 the staged copy before the save folder is published. Settings and the System
 master template are not gameplay databases.
 
-Load Game discovers saves across every installed database, including the former
-`Database/Intros/<database>/SaveGames` and `Databases/<database>/SaveGames`
-layouts. A save is identified by its full database path, not just its display
-name. The selected MDB supplies the runtime date, player identity, news,
+Load Game lists only the active database's own
+`Database/<database>/SaveGames` folder. Changing the database selection changes
+which saves are listed. An empty or missing selection (or an empty SaveGames
+folder) never falls back to saves belonging to another database, a former shared
+location or a build-output copy. A save is identified by its full database path,
+not just its display name, and all save management actions require that it
+belongs to the currently selected database. The selected MDB supplies the runtime date, player identity, news,
 Companies and Office data throughout gameplay. Returning to the main menu or
 changing the editor's active database does not redirect a saved game's
 database path. A missing, mismatched or externally linked save fails rather

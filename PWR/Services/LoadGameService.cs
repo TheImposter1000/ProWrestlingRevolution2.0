@@ -49,8 +49,8 @@ public static class LoadGameService
 
     internal sealed record SaveFolder(string DatabaseName, string SaveName, string FolderPath);
 
-    public static IReadOnlyList<SavedGameInfo> DiscoverSaves(string? activeDatabasePath = null) =>
-        DiscoverSaveFolders(GamePaths.Database, Path.Combine(GamePaths.Root, "Databases"), activeDatabasePath)
+    public static IReadOnlyList<SavedGameInfo> DiscoverSaves(string? activeDatabasePath) =>
+        DiscoverSaveFolders(GamePaths.Database, activeDatabasePath)
             .Select(folder => InspectSaveFolder(folder.DatabaseName, folder.SaveName, folder.FolderPath))
             .OrderByDescending(s => s.LastAccessedUtc)
             .ThenBy(s => s.SaveName, StringComparer.OrdinalIgnoreCase)
@@ -58,44 +58,51 @@ public static class LoadGameService
             .ToList();
 
     internal static IReadOnlyList<SaveFolder> DiscoverSaveFolders(
-        string databaseRoot, string legacyRoot, string? activeDatabasePath = null)
+        string databaseRoot, string? activeDatabasePath)
     {
-        // The current editor installs directly under Database/<database>. Legacy
-        // Intros and Databases installations remain discoverable independently of
-        // whichever editor database happens to be selected in Settings.
-        var roots = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        void AddRoot(string? root)
+        // A selected database owns its own SaveGames directory. Never enumerate
+        // sibling database folders, old shared save locations or build output.
+        var databaseFolder = ResolveSelectedDatabaseFolder(databaseRoot, activeDatabasePath);
+        if (databaseFolder is null) return Array.Empty<SaveFolder>();
+
+        var saveGames = Path.Combine(databaseFolder, SaveDatabase.FolderName);
+        if (!Directory.Exists(saveGames)) return Array.Empty<SaveFolder>();
+
+        var databaseName = Path.GetFileName(databaseFolder);
+        return Directory.EnumerateDirectories(saveGames)
+            .Where(path => !Path.GetFileName(path).StartsWith(".pwr-save-", StringComparison.OrdinalIgnoreCase))
+            .Select(path => new SaveFolder(databaseName, Path.GetFileName(path), Path.GetFullPath(path)))
+            .ToList();
+    }
+
+    private static string? ResolveSelectedDatabaseFolder(string databaseRoot, string? activeDatabasePath)
+    {
+        if (string.IsNullOrWhiteSpace(activeDatabasePath)) return null;
+        var selected = Path.TrimEndingDirectorySeparator(Path.GetFullPath(activeDatabasePath));
+        if (File.Exists(selected))
         {
-            if (!string.IsNullOrWhiteSpace(root) && Directory.Exists(root))
-                roots.Add(Path.GetFullPath(root));
-        }
-        AddRoot(databaseRoot);
-        AddRoot(Path.Combine(databaseRoot, "Intros"));
-        AddRoot(legacyRoot);
-        if (!string.IsNullOrWhiteSpace(activeDatabasePath))
-        {
-            var activeFolder = File.Exists(activeDatabasePath)
-                ? Path.GetDirectoryName(activeDatabasePath) : activeDatabasePath;
-            if (!string.IsNullOrWhiteSpace(activeFolder)) AddRoot(Path.GetDirectoryName(activeFolder));
+            if (!Path.GetFileName(selected).Equals("PWRDefault.mdb", StringComparison.OrdinalIgnoreCase))
+                return null;
+            selected = Path.GetDirectoryName(selected)!;
         }
 
-        var found = new List<SaveFolder>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var root in roots)
-        foreach (var dbDir in Directory.EnumerateDirectories(root))
-        {
-            if (Path.GetFileName(dbDir).StartsWith(".pwr-", StringComparison.OrdinalIgnoreCase)) continue;
-            var saveGames = Path.Combine(dbDir, SaveDatabase.FolderName);
-            if (!Directory.Exists(saveGames)) continue;
-            foreach (var saveDir in Directory.EnumerateDirectories(saveGames))
-            {
-                if (Path.GetFileName(saveDir).StartsWith(".pwr-save-", StringComparison.OrdinalIgnoreCase)) continue;
-                var path = Path.GetFullPath(saveDir);
-                if (seen.Add(path))
-                    found.Add(new SaveFolder(Path.GetFileName(dbDir), Path.GetFileName(path), path));
-            }
-        }
-        return found;
+        var folder = new DirectoryInfo(selected);
+        if (!SaveDatabase.SamePath(folder.Parent?.FullName, databaseRoot)
+            || folder.Name.StartsWith(".pwr-", StringComparison.OrdinalIgnoreCase)
+            || !File.Exists(Path.Combine(selected, "PWRDefault.mdb")))
+            return null;
+        return selected;
+    }
+
+    internal static bool BelongsToSelectedDatabase(
+        string databaseRoot, string? activeDatabasePath, SavedGameInfo save)
+    {
+        var databaseFolder = ResolveSelectedDatabaseFolder(databaseRoot, activeDatabasePath);
+        if (databaseFolder is null) return false;
+        var expectedSaveFolder = Path.Combine(databaseFolder, SaveDatabase.FolderName,
+            EditorDatabaseService.ValidateDatabaseName(save.SaveName));
+        return SaveDatabase.SamePath(expectedSaveFolder, save.SaveFolderPath)
+            && SaveDatabase.SamePath(SaveDatabase.PathForFolder(expectedSaveFolder), save.SaveDatabasePath);
     }
 
     public static SavedGameInfo InspectSaveFolder(string dbFolderName, string saveName, string saveFolderPath)

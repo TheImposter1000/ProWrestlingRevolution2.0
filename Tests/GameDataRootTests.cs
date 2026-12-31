@@ -34,7 +34,7 @@ public sealed class GameDataRootTests
             var save = NewGameService.CreateSaveCopy(selected.DefaultDatabasePath, selected.FolderPath, "Career");
             Assert.AreEqual("Official 2010 universe", File.ReadAllText(save));
             var discovered = LoadGameService.DiscoverSaveFolders(
-                Path.Combine(root, "Database"), Path.Combine(root, "Databases"));
+                Path.Combine(root, "Database"), selected.FolderPath);
             Assert.AreEqual("Career", discovered.Single().SaveName);
             Assert.AreEqual("Old test save", File.ReadAllText(Path.Combine(staleSave, "PWRsave.mdb")));
         });
