@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -100,8 +100,11 @@ public sealed class CompanyEventsViewModel : ViewModelBase
     public ICommand BrowseLogoCommand { get; }
     public ICommand SuggestNameCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public CompanyEventsViewModel(string databasePath, object companyUid, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = databasePath;
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
@@ -264,7 +267,7 @@ public sealed class CompanyEventsViewModel : ViewModelBase
 
         _allFields = fields;
         Panels = [banner, left, center, right];
-        LogoImage = CompanyEditableField.TryLoadPicture(_logoField.Text, "Events", "Logos", "TV");
+        LogoImage = CompanyEditableField.TryLoadPicture(_pictures, _logoField.Text, "Events", "Logos", "TV");
     }
 
     private void SuggestName()
@@ -300,8 +303,7 @@ public sealed class CompanyEventsViewModel : ViewModelBase
     private void BrowseLogo()
     {
         if (_logoField is null) return;
-        var folder = Path.Combine(GamePaths.Pictures, "Events");
-        if (!Directory.Exists(folder)) folder = GamePaths.Pictures;
+        var folder = _pictures.BrowseDirectory("Events");
         var dialog = new OpenFileDialog
         {
             Title = "Select Event Logo",
@@ -310,8 +312,9 @@ public sealed class CompanyEventsViewModel : ViewModelBase
             CheckFileExists = true
         };
         if (dialog.ShowDialog() != true) return;
-        _logoField.Text = Path.GetFileName(dialog.FileName);
-        LogoImage = CompanyEditableField.TryLoadPicture(_logoField.Text, "Events", "Logos", "TV");
+        if (!_pictures.TryImport(dialog.FileName, "Events", out var name)) return;
+        _logoField.Text = name;
+        LogoImage = CompanyEditableField.TryLoadPicture(_pictures, _logoField.Text, "Events", "Logos", "TV");
         Status = "Logo selected. Click Save to store it.";
     }
 

@@ -108,7 +108,7 @@ public static class CompanySelectionService
         var titles = Read("tblTitleBelt");
         var events = Read("tblEvent");
         var shows = Read("tblTVShow");
-        var pictureFolder = Path.GetFileName(Path.TrimEndingDirectorySeparator(session.SourceDatabaseFolder));
+        var pictureFolder = PicturePack.ReadConfiguredName(connection, save: true);
         static IEnumerable<Row> ForCompany(List<Row>? rows, int uid, string key = "FedUID") =>
             (rows ?? []).Where(r => Number(r, key) == uid);
         string WorkerName(int? uid) => uid is > 0 && workers.TryGetValue(uid.Value, out var name) ? name : "";
@@ -200,30 +200,6 @@ public static class CompanySelectionService
     private static string Lookup(IReadOnlyList<WorkerOption> options, int? code) =>
         code.HasValue ? options.FirstOrDefault(o => o.Code == code)?.Label ?? "—" : "—";
 
-    internal static ImageSource? FindLogo(string name, string folder)
-    {
-        if (!string.IsNullOrWhiteSpace(name))
-        {
-            name = Path.GetFileName(name);
-            var extensions = Path.HasExtension(name) ? new[] { "" } : new[] { ".png", ".jpg", ".jpeg", ".gif" };
-            foreach (var dir in new[] { Path.Combine(GamePaths.Pictures, folder, "Logos"),
-                Path.Combine(GamePaths.Pictures, "Default", "Logos"), Path.Combine(GamePaths.Pictures, "Logos") })
-            foreach (var extension in extensions)
-            {
-                var path = Path.Combine(dir, name + extension);
-                if (!File.Exists(path)) continue;
-                try
-                {
-                    using var stream = File.OpenRead(path);
-                    var bitmap = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                    bitmap.Freeze();
-                    return bitmap;
-                }
-                catch (IOException) { }
-                catch (NotSupportedException) { }
-                catch (System.IO.FileFormatException) { }
-            }
-        }
-        return SkinAssets.Placeholder;
-    }
+    internal static ImageSource? FindLogo(string name, string folder) =>
+        new PicturePack(folder).Load(name, "Logos") ?? SkinAssets.Placeholder;
 }

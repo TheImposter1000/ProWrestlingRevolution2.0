@@ -45,19 +45,7 @@ public partial class CalendarWindow : Window, INotifyPropertyChanged
 
     private void LoadArtwork()
     {
-        var path = Path.Combine(GamePaths.Skins, "Graphics", "Calendar.png");
-        if (!File.Exists(path)) return;
-        try
-        {
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.UriSource = new Uri(path, UriKind.Absolute);
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.EndInit();
-            image.Freeze();
-            CalendarArtwork.Source = image;
-        }
-        catch (Exception) { /* The picker remains usable without optional artwork. */ }
+        CalendarArtwork.Source = SkinAssets.Load("Graphics", "Calendar.png");
     }
 
     private void RenderMonth()

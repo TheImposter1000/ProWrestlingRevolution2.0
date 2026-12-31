@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PWR.ViewModels"
              xmlns:skin="clr-namespace:PWR.Resources"
+             xmlns:services="clr-namespace:PWR.Services"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:OfficeTitlesDesignData, IsDesignTimeCreatable=True}"
              d:DesignWidth="1600" d:DesignHeight="900">
@@ -96,7 +97,7 @@
                     <ControlTemplate TargetType="Button">
                         <Grid>
                             <skin:PwrFieldSurface x:Name="Surface"
-                                                  Source="{x:Static skin:SkinAssets.MultilineNormal}"
+                                                  Skin="{x:Static services:SkinAssets.MultilineNormal}"
                                                   RightSlice="4"/>
                             <Border x:Name="Tint" Background="#D8A81820" BorderBrush="#E03840"
                                     BorderThickness="1" CornerRadius="2" Margin="1"/>
@@ -105,7 +106,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Source" Value="{x:Static skin:SkinAssets.MultilineFocused}"/>
+                                <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.MultilineFocused}"/>
                                 <Setter TargetName="Tint" Property="Background" Value="#E6C2202A"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">

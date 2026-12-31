@@ -1830,12 +1830,12 @@ public sealed class EditorViewModel : ViewModelBase
         }
     }
 
-    private static ImageSource? LoadWorkerSearchPortrait(string? pictureFile)
+    private ImageSource? LoadWorkerSearchPortrait(string? pictureFile)
     {
         if (string.IsNullOrWhiteSpace(pictureFile)) return null;
         try
         {
-            var path = Path.Combine(GamePaths.Pictures, "People", Path.GetFileName(pictureFile));
+            var path = SelectedDatabase is null ? "" : PicturePack.ForDatabase(SelectedDatabase.DefaultDatabasePath).Resolve(pictureFile, "People");
             if (!File.Exists(path)) return null;
             var bmp = new BitmapImage();
             bmp.BeginInit();

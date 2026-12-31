@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.OleDb;
@@ -1432,7 +1432,7 @@ public static class OfficeCreativeService
                 stables.Add(new OfficeStableItem(uid, name, isActive, alignment, formed, members)
                 {
                     Description = Text(row, "Description"),
-                    Logo = CompanyEditableField.TryLoadPicture(Text(row, "Logo"), "Stables", "Logos", "Banners")
+                    Logo = CompanyEditableField.TryLoadPicture(new PicturePack(pictureFolder), Text(row, "Logo"), "Stables", "Logos", "Banners")
                 });
             }
         }
@@ -1830,65 +1830,10 @@ public static class OfficeCreativeService
         return values.Length == 0 ? 0 : (int)Math.Round(values.Average());
     }
 
-    private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName)
-    {
-        if (string.IsNullOrWhiteSpace(pictureName))
-            return null;
+    private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName) =>
+        new PicturePack(pictureFolder).Load(pictureName, "People");
 
-        var fileName = Path.GetFileName(pictureName);
-        var candidates = new List<string?>();
 
-        if (!string.IsNullOrWhiteSpace(pictureFolder))
-        {
-            candidates.Add(AvatarSelectionService.ResolveWorkerPicturePath(fileName, pictureFolder));
-            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "People", fileName));
-            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Workers", fileName));
-            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, fileName));
-            candidates.Add(Path.Combine(pictureFolder, "People", fileName));
-            candidates.Add(Path.Combine(pictureFolder, "Workers", fileName));
-            candidates.Add(Path.Combine(pictureFolder, fileName));
-        }
-
-        // Fallback to root Pictures folders if a pack subfolder wasn't matched.
-        candidates.Add(Path.Combine(GamePaths.Pictures, "People", fileName));
-        candidates.Add(Path.Combine(GamePaths.Pictures, "Workers", fileName));
-        candidates.Add(Path.Combine(GamePaths.Pictures, fileName));
-
-        foreach (var basePath in candidates)
-        {
-            if (string.IsNullOrWhiteSpace(basePath)) continue;
-            foreach (var path in WithImageExtensions(basePath))
-            {
-                if (!File.Exists(path)) continue;
-                try
-                {
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.UriSource = new Uri(path, UriKind.Absolute);
-                    bmp.EndInit();
-                    bmp.Freeze();
-                    return bmp;
-                }
-                catch { }
-            }
-        }
-
-        return null;
-    }
-
-    private static IEnumerable<string> WithImageExtensions(string path)
-    {
-        if (Path.HasExtension(path))
-        {
-            yield return path;
-            yield break;
-        }
-        yield return path + ".png";
-        yield return path + ".jpg";
-        yield return path + ".jpeg";
-        yield return path + ".gif";
-    }
 
     private static OleDbConnection Open(string databasePath)
     {
@@ -2885,46 +2830,8 @@ public static class OfficeCreativeService
         IReadOnlyList<string> Brands,
         IReadOnlyList<string> Divisions);
 
-    private static ImageSource? LoadBeltPicture(string? pictureFolder, string? pictureName)
-    {
-        if (string.IsNullOrWhiteSpace(pictureName)) return null;
-        var fileName = Path.GetFileName(pictureName);
-        var candidates = new List<string?>();
-        if (!string.IsNullOrWhiteSpace(pictureFolder))
-        {
-            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Belts", fileName));
-            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Titles", fileName));
-            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, fileName));
-            candidates.Add(Path.Combine(pictureFolder, "Belts", fileName));
-            candidates.Add(Path.Combine(pictureFolder, "Titles", fileName));
-        }
-        candidates.Add(Path.Combine(GamePaths.Pictures, "Belts", fileName));
-        candidates.Add(Path.Combine(GamePaths.Pictures, "Titles", fileName));
-
-        string[] exts = ["", ".png", ".jpg", ".jpeg", ".gif", ".bmp"];
-        foreach (var basePath in candidates)
-        {
-            if (string.IsNullOrWhiteSpace(basePath)) continue;
-            var hasExt = Path.HasExtension(basePath);
-            foreach (var ext in hasExt ? new[] { "" } : exts)
-            {
-                var full = basePath + ext;
-                if (!File.Exists(full)) continue;
-                try
-                {
-                    var bmp = new System.Windows.Media.Imaging.BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-                    bmp.UriSource = new Uri(full, UriKind.Absolute);
-                    bmp.EndInit();
-                    bmp.Freeze();
-                    return bmp;
-                }
-                catch { }
-            }
-        }
-        return CompanyEditableField.TryLoadPicture(pictureName, "Belts", "Titles");
-    }
+    private static ImageSource? LoadBeltPicture(string? pictureFolder, string? pictureName) =>
+        new PicturePack(pictureFolder).Load(pictureName, "Belts", "Titles");
 
     private static string DecodeTitleType(string? raw) => (raw ?? string.Empty).Trim() switch
     {

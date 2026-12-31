@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data.OleDb;
@@ -196,8 +196,11 @@ public sealed class NarrativeEditorViewModel : ViewModelBase
     public ICommand DeleteCommand { get; }
     public ICommand BackCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public NarrativeEditorViewModel(string databasePath, object? recordKey, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = AccessDatabaseService.ValidateMdbPath(databasePath);
         _back = back;
 
@@ -243,59 +246,14 @@ public sealed class NarrativeEditorViewModel : ViewModelBase
         var dialog = new OpenFileDialog
         {
             Title = "Select News Graphic",
-            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp|All Files (*.*)|*.*"
+            InitialDirectory = _pictures.BrowseDirectory("Logos"),
+            Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif"
         };
-        if (dialog.ShowDialog() == true)
-        {
-            NewsPicture = Path.GetFileName(dialog.FileName);
-            LoadPictureFromPath(dialog.FileName);
-        }
+        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Logos", out var name))
+            NewsPicture = name;
     }
 
-    private void LoadPicturePreview()
-    {
-        if (string.IsNullOrWhiteSpace(_newsPicture))
-        {
-            NewsPicturePreview = null;
-            return;
-        }
-
-        if (File.Exists(_newsPicture))
-        {
-            LoadPictureFromPath(_newsPicture);
-            return;
-        }
-
-        var dbDir = Path.GetDirectoryName(_databasePath) ?? "";
-        var candidates = new[]
-        {
-            Path.Combine(dbDir, "News", _newsPicture),
-            Path.Combine(dbDir, "Narratives", _newsPicture),
-            Path.Combine(dbDir, "Logos", _newsPicture),
-            Path.Combine(dbDir, _newsPicture)
-        };
-        var hit = candidates.FirstOrDefault(File.Exists);
-        if (hit is not null) LoadPictureFromPath(hit);
-        else NewsPicturePreview = null;
-    }
-
-    private void LoadPictureFromPath(string path)
-    {
-        try
-        {
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.UriSource = new Uri(path, UriKind.Absolute);
-            bmp.EndInit();
-            bmp.Freeze();
-            NewsPicturePreview = bmp;
-        }
-        catch
-        {
-            NewsPicturePreview = null;
-        }
-    }
+    private void LoadPicturePreview() => NewsPicturePreview = _pictures.Load(_newsPicture, "Logos");
 
     private OleDbConnection OpenConnection(bool readOnly)
     {

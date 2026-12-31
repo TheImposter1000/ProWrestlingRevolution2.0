@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
 using System.IO;
@@ -141,6 +141,7 @@ namespace PWR.Services
             using var conn = new OleDbConnection(connStr);
             conn.Open();
 
+            var pictures = PicturePack.ForDatabase(conn, save: true);
             DateTime gameStartDate = ReadGameStartDate(conn);
 
             // 1. Companies lookup
@@ -219,7 +220,7 @@ namespace PWR.Services
                     w.ExperienceYears = Math.Max(0, CalculateYears(debut.Value, gameStartDate));
 
                 w.PrimaryRoleLabel = ResolvePrimaryRole(w);
-                w.PictureFullPath = ResolveWorkerPicturePath(w.Picture, databaseFolderName);
+                w.PictureFullPath = pictures.Resolve(w.Picture, "People");
                 workers[uid] = w;
             });
 
@@ -469,35 +470,8 @@ namespace PWR.Services
             return fallback;
         }
 
-        internal static string ResolveWorkerPicturePath(string pictureName, string dbFolder)
-        {
-            if (string.IsNullOrWhiteSpace(pictureName))
-                return string.Empty;
-
-            string[] exts = Path.HasExtension(pictureName)
-                ? new[] { string.Empty }
-                : new[] { ".png", ".jpg", ".jpeg", ".gif" };
-
-            string[] bases =
-            {
-                Path.Combine(GamePaths.Pictures, dbFolder, "People"),
-                Path.Combine(GamePaths.Pictures, "Default", "People"),
-                Path.Combine(GamePaths.Pictures, "People")
-            };
-
-            foreach (var dir in bases)
-            {
-                if (!Directory.Exists(dir)) continue;
-                foreach (var ext in exts)
-                {
-                    string full = Path.Combine(dir, pictureName + ext);
-                    if (File.Exists(full))
-                        return full;
-                }
-            }
-
-            return string.Empty;
-        }
+        internal static string ResolveWorkerPicturePath(string pictureName, string pictureFolder) =>
+            new PicturePack(pictureFolder).Resolve(pictureName, "People");
 
         private static string ResolvePrimaryRole(AvatarWorkerData w)
         {

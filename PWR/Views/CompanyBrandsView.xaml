@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="PWR.Views.CompanyBrandsView"
+<UserControl x:Class="PWR.Views.CompanyBrandsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -71,7 +71,7 @@
 
         <TextBox Canvas.Left="601" Canvas.Top="362" Width="114" Height="28" Style="{StaticResource PwrTextField}"
                  Text="{Binding Logo.Text, UpdateSourceTrigger=PropertyChanged}"
-                 ToolTip="Brand Logo filename (Pictures/Brands/)" />
+                 ToolTip="Brand Logo filename (selected picture pack/Logos/)" />
         <Button Canvas.Left="719" Canvas.Top="362" Width="35" Height="28" Content="..." FontSize="12"
                 Style="{StaticResource PwrBoxButton}" Command="{Binding BrowseLogoCommand}" />
 
@@ -90,7 +90,7 @@
 
         <TextBox Canvas.Left="771" Canvas.Top="362" Width="114" Height="28" Style="{StaticResource PwrTextField}"
                  Text="{Binding Backdrop.Text, UpdateSourceTrigger=PropertyChanged}"
-                 ToolTip="Brand Backdrop filename (Pictures/Brand_Backdrops/)" />
+                 ToolTip="Brand Backdrop filename (selected picture pack/Brand_Backdrops/)" />
         <Button Canvas.Left="889" Canvas.Top="362" Width="35" Height="28" Content="..." FontSize="12"
                 Style="{StaticResource PwrBoxButton}" Command="{Binding BrowseBackdropCommand}" />
 

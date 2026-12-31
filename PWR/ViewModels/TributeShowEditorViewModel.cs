@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
 using System.Globalization;
@@ -132,8 +132,11 @@ public sealed class TributeShowEditorViewModel : ViewModelBase
     public ICommand DeleteCommand { get; }
     public ICommand BackCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public TributeShowEditorViewModel(string databasePath, object? recordKey, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = AccessDatabaseService.ValidateMdbPath(databasePath);
         _back = back;
 
@@ -156,38 +159,15 @@ public sealed class TributeShowEditorViewModel : ViewModelBase
     {
         var dlg = new OpenFileDialog
         {
+            InitialDirectory = _pictures.BrowseDirectory("Events"),
             Title = "Select Tribute Show Logo",
             Filter = "Images|*.png;*.jpg;*.jpeg;*.gif;*.bmp|All Files|*.*"
         };
-        if (dlg.ShowDialog() == true)
-            Logo = Path.GetFileName(dlg.FileName);
+        if (dlg.ShowDialog() == true && _pictures.TryImport(dlg.FileName, "Events", out var name))
+            Logo = name;
     }
 
-    private void LoadLogoPreview()
-    {
-        LogoPreview = null;
-        if (string.IsNullOrWhiteSpace(_logo)) return;
-        try
-        {
-            var dbDir = Path.GetDirectoryName(_databasePath) ?? "";
-            string[] candidates =
-            [
-                Path.Combine(dbDir, "Events", _logo),
-                Path.Combine(dbDir, "Logos", _logo),
-                Path.Combine(dbDir, "Pictures", "Events", _logo),
-                Path.Combine(dbDir, "Pictures", "Logos", _logo),
-                Path.Combine(GamePaths.Pictures, "Events", _logo),
-                Path.Combine(GamePaths.Pictures, "Logos", _logo)
-            ];
-            var found = candidates.FirstOrDefault(File.Exists);
-            if (found is null) return;
-            using var fs = File.OpenRead(found);
-            var img = BitmapFrame.Create(fs, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-            img.Freeze();
-            LogoPreview = img;
-        }
-        catch { }
-    }
+    private void LoadLogoPreview() => LogoPreview = _pictures.Load(_logo, "Events", "Logos");
 
     private void LoadRecord(int uid)
     {

@@ -772,7 +772,7 @@ public sealed class MainViewModel : ViewModelBase
         NewGameCommand = new RelayCommand(() =>
         {
             var activePath = DatabaseSelectorViewModel.LoadSavedActiveDatabasePath();
-            var dbInfo = NewGameService.ResolveActiveDatabase(activePath, editor.SelectedDatabase?.DefaultDatabasePath);
+            var dbInfo = NewGameService.ResolveActiveDatabase(activePath, null);
             if (dbInfo is null)
             {
                 PwrMessageBox.ShowMessage("Select an active database first.", "New Game");

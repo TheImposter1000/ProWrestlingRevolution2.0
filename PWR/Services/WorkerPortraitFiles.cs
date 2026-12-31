@@ -6,13 +6,13 @@ using System.Windows.Media.Imaging;
 namespace PWR.Services;
 
 /// <summary>
-/// Imports a supported worker portrait into the installed Pictures/People
+/// Imports a supported worker portrait into the selected picture pack category
 /// folder. Never overwrites an existing worker image with the same name.
 /// </summary>
 public static class WorkerPortraitFiles
 {
     private static readonly HashSet<string> SupportedExtensions =
-        new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif" };
+        new(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".gif", ".bmp" };
 
     public static string Import(string selectedPath, string peopleFolder)
     {
@@ -24,7 +24,7 @@ public static class WorkerPortraitFiles
 
         string extension = Path.GetExtension(source);
         if (!SupportedExtensions.Contains(extension))
-            throw new InvalidOperationException("Choose a PNG, JPEG, or GIF worker portrait.");
+            throw new InvalidOperationException("Choose a PNG, JPEG, GIF, or BMP picture.");
 
         // Check that WPF can actually decode the file before making a copy.
         using (var stream = File.OpenRead(source))

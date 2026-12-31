@@ -315,17 +315,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
             // Re-read a selected file even when the database already contains
             // that filename but its picture was missing when the editor opened.
             if (!Set(ref _pictureName, value) && Portrait is not null) return;
-            Portrait = null;
-            var path = Path.Combine(GamePaths.Pictures, "People", Path.GetFileName(value ?? ""));
-            if (string.IsNullOrWhiteSpace(value) || !File.Exists(path)) return;
-            try
-            {
-                using var stream = File.OpenRead(path);
-                var bitmap = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-                bitmap.Freeze();
-                Portrait = bitmap;
-            }
-            catch { /* A missing or invalid portrait must not block worker editing. */ }
+            Portrait = _pictures.Load(value, "People");
         }
     }
     public string Error { get => _error; private set => Set(ref _error, value); }
@@ -335,8 +325,12 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
     public bool PictureColumnExists => _pictureColumnExists;
     public string Caption => IsExisting ? "EDIT WORKER" : "NEW WORKER";
 
+    private readonly PicturePack _pictures;
+    public PicturePack Pictures => _pictures;
+
     public WorkerGeneralViewModel(string databasePath, object? workerUid, Action back, Action saved)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = databasePath;
         _back = back;
         _saved = saved;

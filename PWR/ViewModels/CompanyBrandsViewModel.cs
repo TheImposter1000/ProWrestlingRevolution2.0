@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -81,8 +81,11 @@ public sealed class CompanyBrandsViewModel : ViewModelBase
     public ICommand BrowseLogoCommand { get; }
     public ICommand BrowseBackdropCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public CompanyBrandsViewModel(string databasePath, object companyUid, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _database = new CompanyRecordsDatabaseService(databasePath);
         _companyUid = companyUid;
         _back = back;
@@ -199,47 +202,45 @@ public sealed class CompanyBrandsViewModel : ViewModelBase
     private void OnLogoChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(CompanyEditableField.Text))
-            LogoImage = CompanyEditableField.TryLoadPicture(Logo?.Text, "Brands", "Logos");
+            LogoImage = CompanyEditableField.TryLoadPicture(_pictures, Logo?.Text, "Logos", "Brands");
     }
 
     private void OnBackdropChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(CompanyEditableField.Text))
-            BackdropImage = CompanyEditableField.TryLoadPicture(Backdrop?.Text, "Brand_Backdrops", "Backdrops", "Brands");
+            BackdropImage = CompanyEditableField.TryLoadPicture(_pictures, Backdrop?.Text, "Brand_Backdrops", "Backdrops", "Brands");
     }
 
     private void RefreshImages()
     {
-        LogoImage = CompanyEditableField.TryLoadPicture(Logo?.Text, "Brands", "Logos");
-        BackdropImage = CompanyEditableField.TryLoadPicture(Backdrop?.Text, "Brand_Backdrops", "Backdrops", "Brands");
+        LogoImage = CompanyEditableField.TryLoadPicture(_pictures, Logo?.Text, "Logos", "Brands");
+        BackdropImage = CompanyEditableField.TryLoadPicture(_pictures, Backdrop?.Text, "Brand_Backdrops", "Backdrops", "Brands");
     }
 
     private void BrowseLogo()
     {
-        var initialDir = Path.Combine(GamePaths.Pictures, "Brands");
-        if (!Directory.Exists(initialDir)) initialDir = GamePaths.Pictures;
+        var initialDir = _pictures.BrowseDirectory("Logos");
         var dialog = new OpenFileDialog
         {
             Title = "Select Brand Logo",
             Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif|All Files (*.*)|*.*",
             InitialDirectory = Directory.Exists(initialDir) ? initialDir : ""
         };
-        if (dialog.ShowDialog() == true)
-            Logo.Text = Path.GetFileName(dialog.FileName);
+        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Logos", out var name))
+            Logo.Text = name;
     }
 
     private void BrowseBackdrop()
     {
-        var initialDir = Path.Combine(GamePaths.Pictures, "Brand_Backdrops");
-        if (!Directory.Exists(initialDir)) initialDir = GamePaths.Pictures;
+        var initialDir = _pictures.BrowseDirectory("Brand_Backdrops");
         var dialog = new OpenFileDialog
         {
             Title = "Select Brand Backdrop",
             Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif)|*.png;*.jpg;*.jpeg;*.gif|All Files (*.*)|*.*",
             InitialDirectory = Directory.Exists(initialDir) ? initialDir : ""
         };
-        if (dialog.ShowDialog() == true)
-            Backdrop.Text = Path.GetFileName(dialog.FileName);
+        if (dialog.ShowDialog() == true && _pictures.TryImport(dialog.FileName, "Brand_Backdrops", out var name))
+            Backdrop.Text = name;
     }
 
     private void Save()

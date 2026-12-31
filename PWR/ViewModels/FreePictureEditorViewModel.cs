@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.OleDb;
 using System.Globalization;
@@ -138,8 +138,11 @@ public sealed class FreePictureEditorViewModel : ViewModelBase
     public ICommand DeleteCommand { get; }
     public ICommand BackCommand { get; }
 
+    private readonly PicturePack _pictures;
+
     public FreePictureEditorViewModel(string databasePath, object? recordKey, Action back)
     {
+        _pictures = PicturePack.ForDatabase(databasePath);
         _databasePath = AccessDatabaseService.ValidateMdbPath(databasePath);
         _back = back;
 
@@ -165,54 +168,15 @@ public sealed class FreePictureEditorViewModel : ViewModelBase
     {
         var dlg = new OpenFileDialog
         {
+            InitialDirectory = _pictures.BrowseDirectory("Random"),
             Title = "Select Free Picture",
             Filter = "Image Files (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp|All Files (*.*)|*.*"
         };
-        if (dlg.ShowDialog() == true)
-        {
-            Picture = Path.GetFileName(dlg.FileName);
-            LoadPicturePreview(dlg.FileName);
-        }
+        if (dlg.ShowDialog() == true && _pictures.TryImport(dlg.FileName, "Random", out var name))
+            Picture = name;
     }
 
-    private void LoadPicturePreview(string? explicitPath = null)
-    {
-        try
-        {
-            string? path = explicitPath;
-            if (string.IsNullOrWhiteSpace(path) && !string.IsNullOrWhiteSpace(_picture))
-            {
-                var dbDir = Path.GetDirectoryName(_databasePath) ?? "";
-                var candidates = new[]
-                {
-                    Path.Combine(dbDir, "People", _picture),
-                    Path.Combine(dbDir, "Pictures", "People", _picture),
-                    Path.Combine(dbDir, "FreePics", _picture),
-                    Path.Combine(dbDir, _picture),
-                    _picture
-                };
-                path = candidates.FirstOrDefault(File.Exists);
-            }
-
-            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-            {
-                PicturePreview = null;
-                return;
-            }
-
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.UriSource = new Uri(path, UriKind.Absolute);
-            bmp.EndInit();
-            bmp.Freeze();
-            PicturePreview = bmp;
-        }
-        catch
-        {
-            PicturePreview = null;
-        }
-    }
+    private void LoadPicturePreview() => PicturePreview = _pictures.Load(_picture, "Random", "People", "FreePics");
 
     private void SetAllRoles(bool val)
     {
