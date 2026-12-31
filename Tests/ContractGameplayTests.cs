@@ -20,14 +20,18 @@ public class ContractGameplayTests
     public void ExactMarketAnchorsAndLocalAverage()
     {
         decimal[] ppa=[100,200,350,600,1000,2000,4000,8000,16000,35000];
-        decimal[] monthly=[600,1200,2100,4200,8000,18000,40000,88000,192000,490000];
+        decimal[] monthly=[1200,2400,4200,7200,12000,24000,48000,96000,192000,420000];
         for (int i=0;i<10;i++)
         {
             Assert.AreEqual(ppa[i],ContractRules.MarketValue([(i+1)*10m],ContractPay.PerAppearance));
             Assert.AreEqual(monthly[i],ContractRules.MarketValue([(i+1)*10m],ContractPay.Monthly));
         }
         Assert.AreEqual(275m,ContractRules.MarketValue([10m,40m],ContractPay.PerAppearance));
-        Assert.AreEqual(600m,ContractRules.MarketValue([0m],ContractPay.Monthly));
+        Assert.AreEqual(1200m,ContractRules.MarketValue([0m],ContractPay.Monthly));
+        Assert.AreEqual(3300m,ContractRules.MarketValue([10m,40m],ContractPay.Monthly));
+        foreach(var popularity in new decimal[]{0,9.3m,10,21.123m,49.5m,75.75m,100})
+            Assert.AreEqual(12m*ContractRules.MarketValue([popularity],ContractPay.PerAppearance),
+                ContractRules.MarketValue([popularity],ContractPay.Monthly));
         Assert.AreEqual("United States",ContractSaveService.HomeArea(16));
         Assert.AreEqual("Japan",ContractSaveService.HomeArea(51));
         Assert.ThrowsExactly<ArgumentException>(()=>ContractRules.MarketValue([],ContractPay.Monthly));
@@ -194,14 +198,14 @@ public class ContractGameplayTests
             return ContractRules.MarketValue([30m],pay);
         });
         Assert.AreEqual(new DateTime(2010,1,1),updates["ContractBegins"]);
-        Assert.AreEqual(2100m,updates["Wage"]);
+        Assert.AreEqual(4200m,updates["Wage"]);
         Assert.IsTrue(ContractRules.FixedMonths.Contains((int)updates["ExpiresIn"]));
         // Planning is not a write to the editor row; only the save transaction applies it.
         Assert.AreEqual(DBNull.Value,row["Wage"]);
         Assert.AreEqual(0,row["ExpiresIn"]);
         foreach(var field in updates) row[field.Key]=field.Value;
         Assert.AreEqual(0,ContractSaveService.StartingUpdates(row,start,(_,_,_)=>throw new AssertFailedException("Existing wages must not reroll.")).Count);
-        Assert.AreEqual(2100m,ContractSaveService.FromRow(row).Terms.Wage);
+        Assert.AreEqual(4200m,ContractSaveService.FromRow(row).Terms.Wage);
         Assert.IsNotNull(ContractSaveService.FromRow(row).Expires);
     }
 
@@ -255,11 +259,11 @@ public class ContractGameplayTests
         foreach(var field in defaults) row[field.Key]=field.Value;
         popularity.Rows.Add(row);
         var market=ContractSaveService.RegionalMarket(row,ContractSaveService.HomeArea(16),ContractPay.Monthly);
-        Assert.AreEqual(600m,market);
+        Assert.AreEqual(1200m,market);
         var contracts=StartingTable();
         var draft=contracts.Rows.Add(1382,2203,92,1,2,0,0,new DateTime(2010,1,1),DBNull.Value);
         var updates=ContractSaveService.StartingUpdates(draft,new DateOnly(2010,1,1),(_,_,_)=>market);
-        Assert.AreEqual(600m,updates["Wage"]);
+        Assert.AreEqual(1200m,updates["Wage"]);
         Assert.IsTrue(ContractRules.FixedMonths.Contains((int)updates["ExpiresIn"]));
     }
 
