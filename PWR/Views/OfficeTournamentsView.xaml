@@ -5,7 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:PWR.ViewModels"
              mc:Ignorable="d"
-             d:DesignWidth="1672" d:DesignHeight="941"
+             d:DesignWidth="1600" d:DesignHeight="900"
              d:DataContext="{d:DesignInstance Type=vm:OfficeTournamentsDesignData, IsDesignTimeCreatable=True}"
              FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
@@ -29,44 +29,53 @@
             </Setter>
         </Style>
 
-        <!-- Uniform bottom format buttons (all 3 identical) -->
         <Style x:Key="TournamentFormatButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
-            <Setter Property="Width" Value="200"/>
+            <Setter Property="Width" Value="210"/>
             <Setter Property="Height" Value="42"/>
-            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
-            <Setter Property="FontSize" Value="15"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#F2F4F8"/>
-            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="13"/>
         </Style>
 
-        <!-- Modal action buttons -->
-        <Style x:Key="ModalSecondaryButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
-            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#F2F4F8"/>
-            <Setter Property="Cursor" Value="Hand"/>
+        <Style x:Key="BottomActionButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="12"/>
         </Style>
 
         <Style x:Key="ModalPrimaryRedButton" TargetType="Button">
-            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="#C7252F" BorderBrush="#E13A44" BorderThickness="1" CornerRadius="4">
+                        <Border x:Name="Bd" CornerRadius="4" BorderBrush="#E53935" BorderThickness="1">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#CC1F28" Offset="0"/>
+                                    <GradientStop Color="#8E1118" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#DA2E39"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#FF6B6B"/>
+                                <Setter TargetName="Bd" Property="Background">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#E02832" Offset="0"/>
+                                            <GradientStop Color="#A8161E" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#A91D26"/>
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -74,537 +83,994 @@
             </Setter>
         </Style>
 
-        <Style x:Key="ModalComboBox" TargetType="ComboBox" BasedOn="{StaticResource PwrComboBox}">
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#F2F4F8"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Style x:Key="ModalDangerTextButton" TargetType="Button" BasedOn="{StaticResource PwrBoxButton}">
+            <Setter Property="Foreground" Value="#EF4444"/>
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="ModalFieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#D8DCE6"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
         <Style x:Key="ModalTextBox" TargetType="TextBox">
-            <Setter Property="Height" Value="30"/>
-            <Setter Property="Background" Value="#141519"/>
-            <Setter Property="Foreground" Value="#F2F4F8"/>
-            <Setter Property="CaretBrush" Value="#F2F4F8"/>
-            <Setter Property="BorderBrush" Value="#3E424C"/>
+            <Setter Property="Background" Value="#14151B"/>
+            <Setter Property="Foreground" Value="#F3F4F6"/>
+            <Setter Property="CaretBrush" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#3E4250"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="10,0"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
-    </UserControl.Resources>
 
-    <Canvas Width="1672" Height="941" ClipToBounds="True" UseLayoutRounding="True" SnapsToDevicePixels="True">
-        <!-- Full-screen Office_Tournaments.png backdrop -->
-        <Image Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
-               Source="{Binding BackgroundImage}"
-               d:Source="/PWR;component/Skins/Backgrounds/Office_Tournaments.png"
-               Stretch="Fill" IsHitTestVisible="False"/>
-
-        <!-- Top-left screen title -->
-        <TextBlock Canvas.Left="28" Canvas.Top="10" Text="TOURNAMENTS"
-                   FontFamily="{StaticResource DisplayFont}" FontSize="22" FontWeight="Bold"
-                   Foreground="#F2F4F8" IsHitTestVisible="False"/>
-
-        <!-- Top-right Close (X) hotspot aligned to Office_Tournaments.png -->
-        <Button Canvas.Left="1630" Canvas.Top="6" Width="34" Height="32"
-                Style="{StaticResource InvisibleHotspot}"
-                Command="{Binding CloseCommand}" ToolTip="Back to Office"/>
-
-        <!-- Top status line -->
-        <TextBlock Canvas.Left="28" Canvas.Top="58" Width="1240"
-                   Text="{Binding HeaderStatusText}"
-                   FontSize="14" Foreground="#AEB6C2" TextTrimming="CharacterEllipsis"/>
-
-        <!-- Active tournaments workspace (shown once at least one tournament exists) -->
-        <Grid Canvas.Left="28" Canvas.Top="96" Width="1616" Height="730"
-              Visibility="{Binding HasTournaments, Converter={StaticResource BoolToVis}}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="360"/>
-                <ColumnDefinition Width="20"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Left: Active Tournaments list -->
-            <Border Grid.Column="0" Background="#CC15171C" BorderBrush="#343844" BorderThickness="1" CornerRadius="4">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" Background="#1D2028" BorderBrush="#343844" BorderThickness="0,0,0,1" Padding="14,10">
-                        <TextBlock Text="ACTIVE TOURNAMENTS" FontFamily="{StaticResource DisplayFont}"
-                                   FontSize="14" FontWeight="Bold" Foreground="#F2C94C"/>
-                    </Border>
-                    <ListBox ItemsSource="{Binding Tournaments}"
-                             SelectedItem="{Binding SelectedTournament, Mode=TwoWay}"
-                             Background="Transparent" BorderThickness="0" Padding="6"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                <Setter Property="Padding" Value="10,8"/>
-                                <Setter Property="Margin" Value="0,2"/>
-                                <Setter Property="Background" Value="Transparent"/>
-                                <Setter Property="Foreground" Value="#F2F4F8"/>
-                                <Setter Property="Cursor" Value="Hand"/>
-                                <Setter Property="Template">
+        <Style x:Key="SidebarTournamentItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="#DCDDE2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent"
+                                BorderThickness="3,0,0,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#1CFFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background">
                                     <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="RowBd" Background="{TemplateBinding Background}"
-                                                    BorderBrush="Transparent" BorderThickness="1" CornerRadius="3"
-                                                    Padding="{TemplateBinding Padding}">
-                                                <ContentPresenter/>
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="RowBd" Property="Background" Value="#262A34"/>
-                                                </Trigger>
-                                                <Trigger Property="IsSelected" Value="True">
-                                                    <Setter TargetName="RowBd" Property="Background" Value="#3A1A1F"/>
-                                                    <Setter TargetName="RowBd" Property="BorderBrush" Value="#C7252F"/>
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#44C41E28" Offset="0"/>
+                                            <GradientStop Color="#14C41E28" Offset="1"/>
+                                        </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" Foreground="#F2F4F8" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding SummaryLine}" FontSize="12" Foreground="#9CA4B2" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
-            </Border>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#E53935"/>
+                                <Setter Property="Foreground" Value="#F2C94C"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
 
-            <!-- Right: Selected Tournament Breakdown -->
-            <Border Grid.Column="2" Background="#CC15171C" BorderBrush="#343844" BorderThickness="1" CornerRadius="4"
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1600" Height="900">
+            <!-- Dynamic Full-Screen Background (Empty / Elim / Robin / Best of 7) -->
+            <Image Source="{Binding ActiveMainBackgroundImage}"
+                   Width="1600" Height="900"
+                   Stretch="Fill"
+                   IsHitTestVisible="False"/>
+
+            <!-- Top-Right Close X Hotspot -->
+            <Button Canvas.Left="1560" Canvas.Top="7" Width="30" Height="30"
+                    Style="{StaticResource InvisibleHotspot}"
+                    Command="{Binding CloseCommand}"
+                    ToolTip="Close Tournaments"/>
+
+            <!-- =================================================================
+                 STATE 1: EMPTY STATE (No active tournament selected)
+                 ================================================================= -->
+            <Canvas Width="1600" Height="900"
+                    Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVis}}">
+                <StackPanel Canvas.Left="200" Canvas.Top="340" Width="1200" HorizontalAlignment="Center">
+                    <TextBlock Text="NO ACTIVE TOURNAMENTS"
+                               Foreground="#F2C94C"
+                               FontFamily="{StaticResource HeaderFont}"
+                               FontWeight="Normal"
+                               FontSize="24"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding HeaderStatusText}"
+                               Foreground="#B4B8C4"
+                               FontSize="14"
+                               Margin="0,12,0,0"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Canvas.Left="465" Canvas.Top="792" Orientation="Horizontal">
+                    <Button Content="NEW ELIMINATION"
+                            Style="{StaticResource TournamentFormatButton}"
+                            Command="{Binding OpenEliminationCommand}"
+                            Margin="0,0,20,0"/>
+                    <Button Content="NEW ROUND ROBIN"
+                            Style="{StaticResource TournamentFormatButton}"
+                            Command="{Binding OpenRoundRobinCommand}"
+                            Margin="0,0,20,0"/>
+                    <Button Content="NEW BEST OF 7"
+                            Style="{StaticResource TournamentFormatButton}"
+                            Command="{Binding OpenBestOfSevenCommand}"/>
+                </StackPanel>
+            </Canvas>
+
+            <!-- =================================================================
+                 SHARED ACTIVE CHROME (Sidebar + Bottom Action Bar)
+                 ================================================================= -->
+            <Canvas Width="1600" Height="900"
                     Visibility="{Binding HasSelectedTournament, Converter={StaticResource BoolToVis}}">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" Background="#1D2028" BorderBrush="#343844" BorderThickness="0,0,0,1" Padding="16,12">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Right" Content="DELETE TOURNAMENT" Width="168" Height="32"
-                                    Style="{StaticResource ModalSecondaryButton}"
-                                    Command="{Binding DeleteSelectedTournamentCommand}"/>
-                            <StackPanel>
-                                <TextBlock Text="{Binding SelectedTournament.Name}" FontFamily="{StaticResource DisplayFont}"
-                                           FontSize="20" FontWeight="Bold" Foreground="#F2F4F8"/>
-                                <TextBlock Margin="0,3,0,0" FontSize="13" Foreground="#AEB6C2">
-                                    <Run Text="{Binding SelectedTournament.SummaryLine, Mode=OneWay}"/>
-                                    <Run Text="  •  "/>
-                                    <Run Text="{Binding SelectedTournament.RuleLabel, Mode=OneWay}"/>
-                                </TextBlock>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
 
-                    <!-- Column Header -->
-                    <Border DockPanel.Dock="Top" Background="#232630" BorderBrush="#343844" BorderThickness="0,0,0,1" Padding="16,8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="90"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="180"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Position" FontWeight="Bold" FontSize="13" Foreground="#F2C94C"/>
-                            <TextBlock Grid.Column="1" Text="Match / Entrant" FontWeight="Bold" FontSize="13" Foreground="#F2C94C"/>
-                            <TextBlock Grid.Column="2" Text="Status" FontWeight="Bold" FontSize="13" Foreground="#F2C94C"/>
-                        </Grid>
-                    </Border>
+                <!-- Left Sidebar Tournament List (Flush interior 28, 86, 348x738) -->
+                <ListBox Canvas.Left="28" Canvas.Top="86" Width="348" Height="738"
+                         ItemsSource="{Binding Tournaments}"
+                         SelectedItem="{Binding SelectedTournament, Mode=TwoWay}"
+                         ItemContainerStyle="{StaticResource SidebarTournamentItemStyle}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding SelectedTournamentSlots}">
+                <!-- =============================================================
+                     STATE 2: ELIMINATION TOURNAMENT VIEW (Office_Tournaments_Elim.png)
+                     ============================================================= -->
+                <Canvas Width="1600" Height="900"
+                        Visibility="{Binding IsSelectedElimination, Converter={StaticResource BoolToVis}}">
+
+                    <StackPanel Canvas.Left="396" Canvas.Top="84" Width="1175">
+                        <TextBlock Text="{Binding SelectedTournamentName}"
+                                   Foreground="#F2C94C"
+                                   FontSize="20"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="{Binding SelectedTournamentSubtitle}"
+                                   Foreground="#E5E7EB"
+                                   FontSize="13.5"
+                                   Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding SelectedTournamentStatusLine}"
+                                   Foreground="#9CA3AF"
+                                   FontSize="13"
+                                   Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <!-- Column Header Bar (396, 226, 1175x38) -->
+                    <Grid Canvas.Left="396" Canvas.Top="226" Width="1175" Height="38">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96"/>
+                            <ColumnDefinition Width="178"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="260"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Match" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="14,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="Round" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="Competitors" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="Status" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- 12 Zebra Rows (396, 265, 1175x556, 46.33px per row) -->
+                    <ScrollViewer Canvas.Left="396" Canvas.Top="265" Width="1175" Height="556"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  UseLayoutRounding="False">
+                        <ItemsControl ItemsSource="{Binding EliminationRows}" UseLayoutRounding="False">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="#262A34" BorderThickness="0,0,0,1" Padding="16,10">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="90"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="180"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding Position}" FontWeight="Bold" FontSize="13" Foreground="#F2F4F8"/>
-                                            <TextBlock Grid.Column="1" FontSize="13" Foreground="#E5E9F0" TextTrimming="CharacterEllipsis">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Text">
-                                                            <Setter.Value>
-                                                                <MultiBinding StringFormat="{}{0} vs. {1}">
-                                                                    <Binding Path="SideA"/>
-                                                                    <Binding Path="SideB"/>
-                                                                </MultiBinding>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding SideB}" Value="">
-                                                                <Setter Property="Text" Value="{Binding SideA}"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                            <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="13" Foreground="#F2C94C"/>
-                                        </Grid>
+                                    <Grid Height="46.33">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="96"/>
+                                            <ColumnDefinition Width="178"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="260"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding MatchNumber}"
+                                                   Foreground="#F3F4F6" FontSize="13.5" FontWeight="Bold"
+                                                   VerticalAlignment="Center" Margin="20,0,0,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding RoundLabel}"
+                                                   Foreground="#D1D5DB" FontSize="13.5"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding CompetitorsText}"
+                                                   Foreground="#F3F4F6" FontSize="13.5"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding StatusText}"
+                                                   FontSize="13.5" FontWeight="Bold"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#9CA3AF"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPending}" Value="True">
+                                                            <Setter Property="Foreground" Value="#F2C94C"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="#4ADE80"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Canvas>
+
+                <!-- =============================================================
+                     STATE 3: ROUND ROBIN STANDINGS VIEW (Office_Tournaments_Robin.png)
+                     ============================================================= -->
+                <Canvas Width="1600" Height="900"
+                        Visibility="{Binding IsSelectedRoundRobin, Converter={StaticResource BoolToVis}}">
+
+                    <StackPanel Canvas.Left="396" Canvas.Top="84" Width="1175">
+                        <TextBlock Text="{Binding SelectedTournamentName}"
+                                   Foreground="#F2C94C"
+                                   FontSize="20"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="{Binding SelectedTournamentSubtitle}"
+                                   Foreground="#E5E7EB"
+                                   FontSize="13.5"
+                                   Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding SelectedTournamentStatusLine}"
+                                   Foreground="#9CA3AF"
+                                   FontSize="13"
+                                   Margin="0,6,0,0"/>
+                    </StackPanel>
+
+                    <!-- Right-Side Column Header Bar (923, 177, 649x38) -->
+                    <Grid Canvas.Left="923" Canvas.Top="177" Width="649" Height="38">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="108"/>
+                            <ColumnDefinition Width="109"/>
+                            <ColumnDefinition Width="108"/>
+                            <ColumnDefinition Width="108"/>
+                            <ColumnDefinition Width="109"/>
+                            <ColumnDefinition Width="107"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="P" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="W" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="D" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="L" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="Pts" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="5" Text="Diff" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- 10 Zebra Rows (396, 216, 1176x402, 40.2px per row) -->
+                    <ScrollViewer Canvas.Left="396" Canvas.Top="216" Width="1176" Height="402"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  UseLayoutRounding="False">
+                        <ItemsControl ItemsSource="{Binding RoundRobinStandings}" UseLayoutRounding="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Height="40.2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="48"/>
+                                            <ColumnDefinition Width="479"/>
+                                            <ColumnDefinition Width="108"/>
+                                            <ColumnDefinition Width="109"/>
+                                            <ColumnDefinition Width="108"/>
+                                            <ColumnDefinition Width="108"/>
+                                            <ColumnDefinition Width="109"/>
+                                            <ColumnDefinition Width="107"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding RankLabel}"
+                                                   Foreground="#9CA3AF" FontSize="13.5"
+                                                   VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                                   FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#E5E7EB"/>
+                                                    <Setter Property="FontWeight" Value="Normal"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFirstPlace}" Value="True">
+                                                            <Setter Property="Foreground" Value="#F2C94C"/>
+                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="2" Text="{Binding Played}" Foreground="#F3F4F6" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Won}" Foreground="#F3F4F6" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Drawn}" Foreground="#F3F4F6" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="5" Text="{Binding Lost}" Foreground="#F3F4F6" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="6" Text="{Binding PointsText}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#F3F4F6"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLeader}" Value="True">
+                                                            <Setter Property="Foreground" Value="#4ADE80"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="7" Text="{Binding DiffText}" Foreground="#F3F4F6" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Canvas>
+
+                <!-- =============================================================
+                     STATE 4: BEST OF 7 SERIES VIEW (Office_Tournaments_BestOfSeven.png)
+                     ============================================================= -->
+                <Canvas Width="1600" Height="900"
+                        Visibility="{Binding IsSelectedSeries, Converter={StaticResource BoolToVis}}">
+
+                    <StackPanel Canvas.Left="396" Canvas.Top="64" Width="1175" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding SelectedTournamentName}"
+                                   Foreground="#F2C94C"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding SelectedTournamentSubtitle}"
+                                   Foreground="#C7CBD6"
+                                   FontSize="13"
+                                   Margin="0,4,0,0"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Left Portrait Box (Flush interior 691, 122, 145x145) -->
+                    <Grid Canvas.Left="691" Canvas.Top="122" Width="145" Height="145" ClipToBounds="True">
+                        <Image Source="{Binding SeriesCompetitorAPortrait}" Stretch="UniformToFill"/>
+                    </Grid>
+
+                    <!-- Center Score & Lead Status -->
+                    <StackPanel Canvas.Left="838" Canvas.Top="148" Width="291" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding SeriesScoreText}"
+                                   Foreground="#FFFFFF"
+                                   FontSize="42"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding SeriesLeadText}"
+                                   Foreground="#F2C94C"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Margin="0,6,0,0"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Right Portrait Box (Flush interior 1131, 122, 145x145) -->
+                    <Grid Canvas.Left="1131" Canvas.Top="122" Width="145" Height="145" ClipToBounds="True">
+                        <Image Source="{Binding SeriesCompetitorBPortrait}" Stretch="UniformToFill"/>
+                    </Grid>
+
+                    <TextBlock Canvas.Left="634" Canvas.Top="275" Width="260"
+                               Text="{Binding SeriesCompetitorAName}"
+                               Foreground="#FFFFFF"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Canvas.Left="1074" Canvas.Top="275" Width="260"
+                               Text="{Binding SeriesCompetitorBName}"
+                               Foreground="#FFFFFF"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+
+                    <!-- Column Header Bar (396, 324, 1175x38) -->
+                    <Grid Canvas.Left="396" Canvas.Top="324" Width="1175" Height="38">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="105"/>
+                            <ColumnDefinition Width="320"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="110"/>
+                            <ColumnDefinition Width="110"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Match" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="Date / Event" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="Result" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="Rating" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="Score" Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- 7 Zebra Rows (396, 363, 1175x458, 65.43px per row) -->
+                    <ScrollViewer Canvas.Left="396" Canvas.Top="363" Width="1175" Height="458"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  UseLayoutRounding="False">
+                        <ItemsControl ItemsSource="{Binding SeriesRows}" UseLayoutRounding="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Height="65.43">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="105"/>
+                                            <ColumnDefinition Width="320"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="110"/>
+                                            <ColumnDefinition Width="110"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding MatchLabel}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#6E7382"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="1" Text="{Binding DateEventText}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#6E7382"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="#D1D5DB"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="2" Text="{Binding ResultText}" FontSize="13.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#6E7382"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="#F3F4F6"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="3" Text="{Binding RatingText}" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#6E7382"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="#4ADE80"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="4" Text="{Binding ScoreText}" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#6E7382"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="#F2C94C"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Canvas>
+
+                <!-- Bottom Action Bar (All 3 active views, y=842) -->
+                <StackPanel Canvas.Left="396" Canvas.Top="842" Orientation="Horizontal">
+                    <Button Content="NEW ELIMINATION"
+                            Width="172"
+                            Style="{StaticResource BottomActionButton}"
+                            Command="{Binding OpenEliminationCommand}"
+                            Margin="0,0,14,0"/>
+                    <Button Content="NEW ROUND ROBIN"
+                            Width="172"
+                            Style="{StaticResource BottomActionButton}"
+                            Command="{Binding OpenRoundRobinCommand}"
+                            Margin="0,0,14,0"/>
+                    <Button Content="NEW BEST OF 7"
+                            Width="172"
+                            Style="{StaticResource BottomActionButton}"
+                            Command="{Binding OpenBestOfSevenCommand}"/>
+                </StackPanel>
+
+                <StackPanel Canvas.Left="1202" Canvas.Top="842" Orientation="Horizontal">
+                    <Button Content="REMAINING MATCHES"
+                            Width="186"
+                            Style="{StaticResource BottomActionButton}"
+                            Command="{Binding OpenRemainingMatchesCommand}"
+                            Margin="0,0,14,0"/>
+                    <Button Content="MANAGE"
+                            Width="170" Height="38"
+                            Style="{StaticResource ModalPrimaryRedButton}"
+                            Command="{Binding OpenManageCommand}"/>
+                </StackPanel>
+            </Canvas>
+
+            <!-- =================================================================
+                 MODAL OVERLAY DIMMER (900x680 modals centered in 1600x900)
+                 ================================================================= -->
+            <Grid Canvas.Left="0" Canvas.Top="0" Width="1600" Height="900"
+                  Background="#B8000000"
+                  Visibility="{Binding IsAnyModalOpen, Converter={StaticResource BoolToVis}}">
+
+                <!-- =============================================================
+                     MODAL 1: CREATE ELIMINATION (Tournament_Elimination.png — 900x680)
+                     Baked 10-row zebra table: Header 24,205 852x38 | Rows 24,244 852x243 (24.3px)
+                     ============================================================= -->
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="{Binding IsEliminationModalOpen, Converter={StaticResource BoolToVis}}">
+                    <Image Source="{Binding EliminationBackgroundImage}" Width="900" Height="680" Stretch="Fill" IsHitTestVisible="False"/>
+                    <Button Canvas.Left="821" Canvas.Top="28" Width="52" Height="50"
+                            Style="{StaticResource InvisibleHotspot}" Command="{Binding CloseModalCommand}"/>
+
+                    <TextBlock Canvas.Left="24" Canvas.Top="102"
+                               Text="You are adding a new elimination format tournament."
+                               Foreground="#FFFFFF" FontSize="13.5" FontWeight="Bold"/>
+
+                    <!-- Row 1 Controls -->
+                    <ComboBox Canvas.Left="24" Canvas.Top="126" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding EliminationSizeOptions}"
+                              SelectedItem="{Binding SelectedEliminationSize, Mode=TwoWay}"/>
+                    <ComboBox Canvas.Left="294" Canvas.Top="126" Width="176" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding MatchTypeOptions}"
+                              SelectedItem="{Binding SelectedMatchType, Mode=TwoWay}"/>
+                    <TextBlock Canvas.Left="488" Canvas.Top="131" Text="Name" Style="{StaticResource ModalFieldLabel}"/>
+                    <TextBox Canvas.Left="538" Canvas.Top="126" Width="338" Height="30"
+                             Style="{StaticResource ModalTextBox}"
+                             Text="{Binding DraftName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Row 2 Controls -->
+                    <ComboBox Canvas.Left="24" Canvas.Top="164" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding EliminationDrawOptions}"
+                              SelectedItem="{Binding SelectedEliminationDrawRule, Mode=TwoWay}"/>
+
+                    <!-- Baked Table Column Header (Transparent over skin) -->
+                    <Grid Canvas.Left="24" Canvas.Top="205" Width="852" Height="38">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="88"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Position" Foreground="#F2C94C" FontSize="13" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="14,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="Match" Foreground="#F2C94C" FontSize="13" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Baked 10-Row Zebra Table Body (Transparent over skin, 24.3px/row) -->
+                    <ScrollViewer Canvas.Left="24" Canvas.Top="244" Width="852" Height="243"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  UseLayoutRounding="False">
+                        <ItemsControl ItemsSource="{Binding DraftSlots}" UseLayoutRounding="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Height="24.3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="88"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Position}"
+                                                   Foreground="#F3F4F6" FontSize="13" FontWeight="Bold"
+                                                   VerticalAlignment="Center" Margin="20,0,0,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding DisplayMatch}"
+                                                   Foreground="#D8DCE6" FontSize="13"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Add Worker Section BELOW Table -->
+                    <TextBlock Canvas.Left="24" Canvas.Top="500" Text="{Binding AddEntrantLabel}"
+                               Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold"/>
+                    <ComboBox Canvas.Left="24" Canvas.Top="524" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding AvailableEntrants}"
+                              SelectedItem="{Binding SelectedEntrant, Mode=TwoWay}"/>
+                    <ComboBox Canvas.Left="24" Canvas.Top="562" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding PositionOptions}"
+                              SelectedItem="{Binding SelectedPositionOption, Mode=TwoWay}"/>
+                    <ComboBox Canvas.Left="294" Canvas.Top="562" Width="224" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding SideOptions}"
+                              SelectedItem="{Binding SelectedSideOption, Mode=TwoWay}"/>
+                    <Button Canvas.Left="528" Canvas.Top="562" Width="116" Height="30"
+                            Content="ADD" Style="{StaticResource BottomActionButton}" Command="{Binding AddEntrantCommand}"/>
+
+                    <TextBlock Canvas.Left="656" Canvas.Top="568" Width="220"
+                               Text="{Binding StatusMessage}" Foreground="#F2C94C" FontSize="12" TextTrimming="CharacterEllipsis"/>
+
+                    <!-- Footer -->
+                    <Button Canvas.Left="366" Canvas.Top="616" Width="146" Height="38"
+                            Content="ROSTER" Style="{StaticResource BottomActionButton}" Command="{Binding SwitchToRosterCommand}"/>
+                    <Button Canvas.Left="524" Canvas.Top="616" Width="146" Height="38"
+                            Content="TEAMS" Style="{StaticResource BottomActionButton}" Command="{Binding SwitchToTeamsCommand}"/>
+                    <Button Canvas.Left="682" Canvas.Top="616" Width="194" Height="38"
+                            Content="CREATE TOURNAMENT" Style="{StaticResource ModalPrimaryRedButton}" Command="{Binding CreateTournamentCommand}"/>
+                </Canvas>
+
+                <!-- =============================================================
+                     MODAL 2: CREATE ROUND ROBIN (Tournament_Round_Robin.png — 900x680)
+                     Baked 10-row zebra table: Header 24,205 852x38 | Rows 24,244 852x243 (24.3px)
+                     ============================================================= -->
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="{Binding IsRoundRobinModalOpen, Converter={StaticResource BoolToVis}}">
+                    <Image Source="{Binding RoundRobinBackgroundImage}" Width="900" Height="680" Stretch="Fill" IsHitTestVisible="False"/>
+                    <Button Canvas.Left="821" Canvas.Top="28" Width="52" Height="50"
+                            Style="{StaticResource InvisibleHotspot}" Command="{Binding CloseModalCommand}"/>
+
+                    <TextBlock Canvas.Left="24" Canvas.Top="102"
+                               Text="You are adding a new round robin format tournament."
+                               Foreground="#FFFFFF" FontSize="13.5" FontWeight="Bold"/>
+
+                    <!-- Row 1 Controls -->
+                    <ComboBox Canvas.Left="24" Canvas.Top="126" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding RoundRobinSizeOptions}"
+                              SelectedItem="{Binding SelectedRoundRobinSize, Mode=TwoWay}"/>
+                    <ComboBox Canvas.Left="294" Canvas.Top="126" Width="176" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding MatchTypeOptions}"
+                              SelectedItem="{Binding SelectedMatchType, Mode=TwoWay}"/>
+                    <TextBlock Canvas.Left="488" Canvas.Top="131" Text="Name" Style="{StaticResource ModalFieldLabel}"/>
+                    <TextBox Canvas.Left="538" Canvas.Top="126" Width="338" Height="30"
+                             Style="{StaticResource ModalTextBox}"
+                             Text="{Binding DraftName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Row 2 Controls -->
+                    <ComboBox Canvas.Left="24" Canvas.Top="164" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding WinPointsOptions}"
+                              SelectedItem="{Binding SelectedWinPoints, Mode=TwoWay}"/>
+                    <ComboBox Canvas.Left="294" Canvas.Top="164" Width="224" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding DrawPointsOptions}"
+                              SelectedItem="{Binding SelectedDrawPoints, Mode=TwoWay}"/>
+
+                    <!-- Baked Table Column Header (Transparent over skin) -->
+                    <Grid Canvas.Left="24" Canvas.Top="205" Width="852" Height="38">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="88"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Position" Foreground="#F2C94C" FontSize="13" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="14,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="Entrant" Foreground="#F2C94C" FontSize="13" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Baked 10-Row Zebra Table Body (Transparent over skin, 24.3px/row) -->
+                    <ScrollViewer Canvas.Left="24" Canvas.Top="244" Width="852" Height="243"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  UseLayoutRounding="False">
+                        <ItemsControl ItemsSource="{Binding DraftSlots}" UseLayoutRounding="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Height="24.3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="88"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Position}"
+                                                   Foreground="#F3F4F6" FontSize="13" FontWeight="Bold"
+                                                   VerticalAlignment="Center" Margin="20,0,0,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding DisplayEntrant}"
+                                                   Foreground="#B4B8C4" FontSize="13"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Add Worker Section BELOW Table -->
+                    <TextBlock Canvas.Left="24" Canvas.Top="500" Text="{Binding AddEntrantLabel}"
+                               Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold"/>
+                    <ComboBox Canvas.Left="24" Canvas.Top="524" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding AvailableEntrants}"
+                              SelectedItem="{Binding SelectedEntrant, Mode=TwoWay}"/>
+                    <ComboBox Canvas.Left="24" Canvas.Top="562" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding PositionOptions}"
+                              SelectedItem="{Binding SelectedPositionOption, Mode=TwoWay}"/>
+                    <Button Canvas.Left="294" Canvas.Top="562" Width="116" Height="30"
+                            Content="ADD" Style="{StaticResource BottomActionButton}" Command="{Binding AddEntrantCommand}"/>
+
+                    <TextBlock Canvas.Left="424" Canvas.Top="568" Width="440"
+                               Text="{Binding StatusMessage}" Foreground="#F2C94C" FontSize="12" TextTrimming="CharacterEllipsis"/>
+
+                    <!-- Footer -->
+                    <Button Canvas.Left="366" Canvas.Top="616" Width="146" Height="38"
+                            Content="ROSTER" Style="{StaticResource BottomActionButton}" Command="{Binding SwitchToRosterCommand}"/>
+                    <Button Canvas.Left="524" Canvas.Top="616" Width="146" Height="38"
+                            Content="TEAMS" Style="{StaticResource BottomActionButton}" Command="{Binding SwitchToTeamsCommand}"/>
+                    <Button Canvas.Left="682" Canvas.Top="616" Width="194" Height="38"
+                            Content="CREATE TOURNAMENT" Style="{StaticResource ModalPrimaryRedButton}" Command="{Binding CreateTournamentCommand}"/>
+                </Canvas>
+
+                <!-- =============================================================
+                     MODAL 3: CREATE BEST OF 7 SERIES (Tournament_Best_Of_Seven.png — 900x680)
+                     Baked 7-row zebra table: Header 24,205 852x38 | Rows 24,244 852x243 (34.71px)
+                     ============================================================= -->
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="{Binding IsBestOfSevenModalOpen, Converter={StaticResource BoolToVis}}">
+                    <Image Source="{Binding BestOfSevenBackgroundImage}" Width="900" Height="680" Stretch="Fill" IsHitTestVisible="False"/>
+                    <Button Canvas.Left="821" Canvas.Top="28" Width="52" Height="50"
+                            Style="{StaticResource InvisibleHotspot}" Command="{Binding CloseModalCommand}"/>
+
+                    <TextBlock Canvas.Left="24" Canvas.Top="102"
+                               Text="You are adding a new best of seven series."
+                               Foreground="#FFFFFF" FontSize="13.5" FontWeight="Bold"/>
+
+                    <!-- Row 1 Controls -->
+                    <ComboBox Canvas.Left="24" Canvas.Top="126" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding SeriesFormatOptions}"
+                              SelectedItem="{Binding SelectedSeriesFormat, Mode=TwoWay}"/>
+                    <ComboBox Canvas.Left="294" Canvas.Top="126" Width="176" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding MatchTypeOptions}"
+                              SelectedItem="{Binding SelectedMatchType, Mode=TwoWay}"/>
+                    <TextBlock Canvas.Left="488" Canvas.Top="131" Text="Name" Style="{StaticResource ModalFieldLabel}"/>
+                    <TextBox Canvas.Left="538" Canvas.Top="126" Width="338" Height="30"
+                             Style="{StaticResource ModalTextBox}"
+                             Text="{Binding DraftName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    <!-- Row 2 Controls -->
+                    <ComboBox Canvas.Left="24" Canvas.Top="164" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding SeriesDrawOptions}"
+                              SelectedItem="{Binding SelectedSeriesDrawRule, Mode=TwoWay}"/>
+
+                    <!-- Baked Table Column Header (Transparent over skin) -->
+                    <Grid Canvas.Left="24" Canvas.Top="205" Width="852" Height="38">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="88"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="190"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Match" Foreground="#F2C94C" FontSize="13" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="14,0,0,0"/>
+                        <TextBlock Grid.Column="1" Text="Fixture" Foreground="#F2C94C" FontSize="13" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="Status" Foreground="#F2C94C" FontSize="13" FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Baked 7-Row Zebra Table Body (Transparent over skin, 34.71px/row) -->
+                    <ScrollViewer Canvas.Left="24" Canvas.Top="244" Width="852" Height="243"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  UseLayoutRounding="False">
+                        <ItemsControl ItemsSource="{Binding DraftSlots}" UseLayoutRounding="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Height="34.71">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="88"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="190"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Position}"
+                                                   Foreground="#F3F4F6" FontSize="13" FontWeight="Bold"
+                                                   VerticalAlignment="Center" Margin="20,0,0,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding DisplayMatch}"
+                                                   FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#7A8090"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPending}" Value="True">
+                                                            <Setter Property="Foreground" Value="#F3F4F6"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="2" Text="{Binding Status}"
+                                                   FontSize="13" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#7A8090"/>
+                                                    <Setter Property="FontWeight" Value="Normal"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPending}" Value="True">
+                                                            <Setter Property="Foreground" Value="#F2C94C"/>
+                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Add Worker Section BELOW Table -->
+                    <TextBlock Canvas.Left="24" Canvas.Top="500" Text="{Binding AddEntrantLabel}"
+                               Foreground="#F2C94C" FontSize="13.5" FontWeight="Bold"/>
+                    <ComboBox Canvas.Left="24" Canvas.Top="524" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding AvailableEntrants}"
+                              SelectedItem="{Binding SelectedEntrant, Mode=TwoWay}"/>
+                    <ComboBox Canvas.Left="24" Canvas.Top="562" Width="260" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding SideOptions}"
+                              SelectedItem="{Binding SelectedSideOption, Mode=TwoWay}"/>
+                    <Button Canvas.Left="294" Canvas.Top="562" Width="116" Height="30"
+                            Content="ADD" Style="{StaticResource BottomActionButton}" Command="{Binding AddEntrantCommand}"/>
+
+                    <TextBlock Canvas.Left="424" Canvas.Top="568" Width="440"
+                               Text="{Binding StatusMessage}" Foreground="#F2C94C" FontSize="12" TextTrimming="CharacterEllipsis"/>
+
+                    <!-- Footer -->
+                    <Button Canvas.Left="366" Canvas.Top="616" Width="146" Height="38"
+                            Content="ROSTER" Style="{StaticResource BottomActionButton}" Command="{Binding SwitchToRosterCommand}"/>
+                    <Button Canvas.Left="524" Canvas.Top="616" Width="146" Height="38"
+                            Content="TEAMS" Style="{StaticResource BottomActionButton}" Command="{Binding SwitchToTeamsCommand}"/>
+                    <Button Canvas.Left="682" Canvas.Top="616" Width="194" Height="38"
+                            Content="CREATE SERIES" Style="{StaticResource ModalPrimaryRedButton}" Command="{Binding CreateTournamentCommand}"/>
+                </Canvas>
+
+                <!-- =============================================================
+                     MODAL 4: MANAGE TOURNAMENT (Office_Tournaments_Manage.png — 900x680)
+                     ============================================================= -->
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="{Binding IsManageModalOpen, Converter={StaticResource BoolToVis}}">
+                    <Image Source="{Binding ManageBackgroundImage}" Width="900" Height="680" Stretch="Fill" IsHitTestVisible="False"/>
+                    <Button Canvas.Left="821" Canvas.Top="28" Width="52" Height="50"
+                            Style="{StaticResource InvisibleHotspot}" Command="{Binding CloseModalCommand}"/>
+
+                    <TextBlock Canvas.Left="26" Canvas.Top="112" Width="848"
+                               Text="{Binding ManageModalTitle}"
+                               Foreground="#FFFFFF"
+                               FontSize="15.5"
+                               FontWeight="Bold"
+                               TextTrimming="CharacterEllipsis"/>
+
+                    <TextBlock Canvas.Left="26" Canvas.Top="174" Text="Name" Style="{StaticResource ModalFieldLabel}"/>
+                    <TextBox Canvas.Left="134" Canvas.Top="168" Width="444" Height="36"
+                             Style="{StaticResource ModalTextBox}"
+                             Text="{Binding ManageEditName, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Canvas.Left="594" Canvas.Top="168" Width="280" Height="36"
+                            Content="CHANGE NAME"
+                            Style="{StaticResource BottomActionButton}"
+                            Command="{Binding ChangeTournamentNameCommand}"/>
+
+                    <TextBlock Canvas.Left="26" Canvas.Top="234" Text="Remove" Style="{StaticResource ModalFieldLabel}"/>
+                    <ComboBox Canvas.Left="134" Canvas.Top="228" Width="444" Height="36"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding ActiveTournamentEntrants}"
+                              SelectedItem="{Binding SelectedRemoveEntrant, Mode=TwoWay}"/>
+                    <Button Canvas.Left="594" Canvas.Top="228" Width="280" Height="36"
+                            Content="REMOVE"
+                            Style="{StaticResource ModalDangerTextButton}"
+                            Command="{Binding RemoveEntrantCommand}"/>
+
+                    <TextBlock Canvas.Left="134" Canvas.Top="276" Width="740"
+                               Text="Removing a worker means that they forfeit their match, giving the opponent a bye. This option is only available for workers who are still in the tournament."
+                               Foreground="#9CA3AF"
+                               FontSize="12.5"
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock Canvas.Left="26" Canvas.Top="352" Text="Replace" Style="{StaticResource ModalFieldLabel}"/>
+                    <ComboBox Canvas.Left="134" Canvas.Top="346" Width="444" Height="36"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding ActiveTournamentEntrants}"
+                              SelectedItem="{Binding SelectedReplaceEntrant, Mode=TwoWay}"/>
+                    <Button Canvas.Left="594" Canvas.Top="346" Width="280" Height="36"
+                            Content="REPLACE"
+                            Style="{StaticResource BottomActionButton}"
+                            Command="{Binding ReplaceEntrantCommand}"/>
+
+                    <TextBlock Canvas.Left="26" Canvas.Top="408" Text="With" Style="{StaticResource ModalFieldLabel}"/>
+                    <ComboBox Canvas.Left="134" Canvas.Top="402" Width="444" Height="36"
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding ReplacementEntrants}"
+                              SelectedItem="{Binding SelectedReplacementEntrant, Mode=TwoWay}"/>
+
+                    <TextBlock Canvas.Left="134" Canvas.Top="450" Width="740"
+                               Text="You may only replace workers who are still in the tournament."
+                               Foreground="#9CA3AF"
+                               FontSize="12.5"/>
+
+                    <TextBlock Canvas.Left="134" Canvas.Top="500" Width="740"
+                               Text="{Binding ManageStatusMessage}"
+                               Foreground="#F2C94C"
+                               FontSize="13"/>
+
+                    <Button Canvas.Left="26" Canvas.Top="616" Width="200" Height="38"
+                            Content="DELETE TOURNAMENT"
+                            Style="{StaticResource ModalDangerTextButton}"
+                            Command="{Binding DeleteSelectedTournamentCommand}"/>
+                    <Button Canvas.Left="714" Canvas.Top="616" Width="160" Height="38"
+                            Content="CLOSE"
+                            Style="{StaticResource BottomActionButton}"
+                            Command="{Binding CloseModalCommand}"/>
+                </Canvas>
+
+                <!-- =============================================================
+                     MODAL 5: REMAINING MATCHES (Office_Tournaments_Remaining.png — 900x680)
+                     ============================================================= -->
+                <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="{Binding IsRemainingMatchesModalOpen, Converter={StaticResource BoolToVis}}">
+                    <Image Source="{Binding RemainingBackgroundImage}" Width="900" Height="680" Stretch="Fill" IsHitTestVisible="False"/>
+                    <Button Canvas.Left="821" Canvas.Top="28" Width="52" Height="50"
+                            Style="{StaticResource InvisibleHotspot}" Command="{Binding CloseModalCommand}"/>
+
+                    <TextBlock Canvas.Left="38" Canvas.Top="126" Width="824"
+                               Text="{Binding RemainingMatchesIntro}"
+                               Foreground="#FFFFFF"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"/>
+
+                    <ScrollViewer Canvas.Left="26" Canvas.Top="162" Width="848" Height="418"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding RemainingMatchItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="14,8">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                                                        <Setter Property="Background" Value="#3A0F14"/>
+                                                        <Setter Property="Margin" Value="0,4,0,2"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#E5E7EB"/>
+                                                    <Setter Property="FontSize" Value="13.5"/>
+                                                    <Setter Property="FontWeight" Value="Normal"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsHeader}" Value="True">
+                                                            <Setter Property="Foreground" Value="#F2C94C"/>
+                                                            <Setter Property="FontSize" Value="14"/>
+                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
-                </DockPanel>
-            </Border>
-        </Grid>
 
-        <!-- Bottom 3 uniform buttons (all identical style) -->
-        <StackPanel Canvas.Left="516" Canvas.Top="866" Width="640" Orientation="Horizontal" HorizontalAlignment="Center">
-            <Button Content="ELIMINATION" Style="{StaticResource TournamentFormatButton}"
-                    Command="{Binding OpenEliminationCommand}" Margin="0,0,20,0"/>
-            <Button Content="ROUND ROBIN" Style="{StaticResource TournamentFormatButton}"
-                    Command="{Binding OpenRoundRobinCommand}" Margin="0,0,20,0"/>
-            <Button Content="BEST OF 7 SERIES" Style="{StaticResource TournamentFormatButton}"
-                    Command="{Binding OpenBestOfSevenCommand}"/>
-        </StackPanel>
-
-        <!-- =================================================================== -->
-        <!-- MODAL OVERLAY DIMMER                                                -->
-        <!-- =================================================================== -->
-        <Grid Canvas.Left="0" Canvas.Top="0" Width="1672" Height="941"
-              Background="#A8000000"
-              Visibility="{Binding IsAnyModalOpen, Converter={StaticResource BoolToVis}}">
-
-            <!-- =============================================================== -->
-            <!-- 1. ELIMINATION MODAL (900 x 680)                                -->
-            <!-- =============================================================== -->
-            <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Visibility="{Binding IsEliminationModalOpen, Converter={StaticResource BoolToVis}}">
-                <Image Canvas.Left="0" Canvas.Top="0" Width="900" Height="680"
-                       Source="{Binding EliminationBackgroundImage}"
-                       d:Source="/PWR;component/Skins/Backgrounds/Tournament_Elimination.png"
-                       Stretch="Fill" IsHitTestVisible="False"/>
-
-                <!-- Close X hotspot -->
-                <Button Canvas.Left="821" Canvas.Top="28" Width="52" Height="50"
-                        Style="{StaticResource InvisibleHotspot}"
-                        Command="{Binding CloseModalCommand}" ToolTip="Close"/>
-
-                <TextBlock Canvas.Left="26" Canvas.Top="104"
-                           Text="You are adding a new elimination format tournament."
-                           FontSize="14" FontWeight="Bold" Foreground="#F2F4F8"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="128" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding EliminationSizeOptions}"
-                          SelectedItem="{Binding SelectedEliminationSize, Mode=TwoWay}"/>
-
-                <ComboBox Canvas.Left="296" Canvas.Top="128" Width="174" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding MatchTypeOptions}"
-                          SelectedItem="{Binding SelectedMatchType, Mode=TwoWay}"/>
-
-                <TextBlock Canvas.Left="486" Canvas.Top="134" Text="Name"
-                           FontSize="13" FontWeight="Bold" Foreground="#D4DAE4"/>
-
-                <TextBox Canvas.Left="536" Canvas.Top="128" Width="338" Style="{StaticResource ModalTextBox}"
-                         Text="{Binding DraftName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="165" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding EliminationDrawOptions}"
-                          SelectedItem="{Binding SelectedEliminationDrawRule, Mode=TwoWay}"/>
-
-                <!-- Table Header (aligned to y=204..242, col X=39 and X=127) -->
-                <Grid Canvas.Left="26" Canvas.Top="204" Width="848" Height="38">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="101"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Position" Margin="13,0,0,0" VerticalAlignment="Center"
-                               FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-                    <TextBlock Grid.Column="1" Text="Match" VerticalAlignment="Center"
-                               FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-                </Grid>
-
-                <!-- Table Rows (exact 24px stripes starting at y=243) -->
-                <ScrollViewer Canvas.Left="26" Canvas.Top="243" Width="848" Height="243"
-                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding DraftSlots}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Height="24">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="101"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding Position}" Margin="18,0,0,0"
-                                               VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#F2F4F8"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding DisplayMatch}"
-                                               VerticalAlignment="Center" FontSize="13" Foreground="#D9DFE9"
-                                               TextTrimming="CharacterEllipsis"/>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-
-                <!-- Add Worker / Team controls (y=502..592) -->
-                <TextBlock Canvas.Left="26" Canvas.Top="502" Text="{Binding AddEntrantLabel}"
-                           FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="524" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding AvailableEntrants}"
-                          DisplayMemberPath="Name"
-                          SelectedItem="{Binding SelectedEntrant, Mode=TwoWay}"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="562" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding PositionOptions}"
-                          SelectedItem="{Binding SelectedPositionOption, Mode=TwoWay}"/>
-
-                <ComboBox Canvas.Left="296" Canvas.Top="562" Width="224" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding SideOptions}"
-                          SelectedItem="{Binding SelectedSideOption, Mode=TwoWay}"/>
-
-                <Button Canvas.Left="530" Canvas.Top="562" Width="116" Height="30" Content="ADD"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding AddEntrantCommand}"/>
-
-                <TextBlock Canvas.Left="26" Canvas.Top="625" Width="330" Text="{Binding StatusMessage}"
-                           FontSize="12" Foreground="#FF7B7B" TextTrimming="CharacterEllipsis"/>
-
-                <!-- Footer buttons centered in y=603..667 -->
-                <Button Canvas.Left="368" Canvas.Top="616" Width="144" Height="38" Content="ROSTER"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding SwitchToRosterCommand}"/>
-                <Button Canvas.Left="524" Canvas.Top="616" Width="144" Height="38" Content="TEAMS"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding SwitchToTeamsCommand}"/>
-                <Button Canvas.Left="680" Canvas.Top="616" Width="194" Height="38" Content="CREATE TOURNAMENT"
-                        Style="{StaticResource ModalPrimaryRedButton}"
-                        Command="{Binding CreateTournamentCommand}"/>
-            </Canvas>
-
-            <!-- =============================================================== -->
-            <!-- 2. ROUND ROBIN MODAL (900 x 680)                                -->
-            <!-- =============================================================== -->
-            <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Visibility="{Binding IsRoundRobinModalOpen, Converter={StaticResource BoolToVis}}">
-                <Image Canvas.Left="0" Canvas.Top="0" Width="900" Height="680"
-                       Source="{Binding RoundRobinBackgroundImage}"
-                       d:Source="/PWR;component/Skins/Backgrounds/Tournament_Round_Robin.png"
-                       Stretch="Fill" IsHitTestVisible="False"/>
-
-                <!-- Close X hotspot -->
-                <Button Canvas.Left="821" Canvas.Top="28" Width="52" Height="50"
-                        Style="{StaticResource InvisibleHotspot}"
-                        Command="{Binding CloseModalCommand}" ToolTip="Close"/>
-
-                <TextBlock Canvas.Left="26" Canvas.Top="104"
-                           Text="You are adding a new round robin format tournament."
-                           FontSize="14" FontWeight="Bold" Foreground="#F2F4F8"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="128" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding RoundRobinSizeOptions}"
-                          SelectedItem="{Binding SelectedRoundRobinSize, Mode=TwoWay}"/>
-
-                <ComboBox Canvas.Left="296" Canvas.Top="128" Width="174" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding MatchTypeOptions}"
-                          SelectedItem="{Binding SelectedMatchType, Mode=TwoWay}"/>
-
-                <TextBlock Canvas.Left="486" Canvas.Top="134" Text="Name"
-                           FontSize="13" FontWeight="Bold" Foreground="#D4DAE4"/>
-
-                <TextBox Canvas.Left="536" Canvas.Top="128" Width="338" Style="{StaticResource ModalTextBox}"
-                         Text="{Binding DraftName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="165" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding WinPointsOptions}"
-                          SelectedItem="{Binding SelectedWinPoints, Mode=TwoWay}"/>
-
-                <ComboBox Canvas.Left="296" Canvas.Top="165" Width="224" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding DrawPointsOptions}"
-                          SelectedItem="{Binding SelectedDrawPoints, Mode=TwoWay}"/>
-
-                <!-- Table Header (aligned to y=204..242, col X=39 and X=127) -->
-                <Grid Canvas.Left="26" Canvas.Top="204" Width="848" Height="38">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="101"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Position" Margin="13,0,0,0" VerticalAlignment="Center"
-                               FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-                    <TextBlock Grid.Column="1" Text="Entrant" VerticalAlignment="Center"
-                               FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-                </Grid>
-
-                <!-- Table Rows (exact 24px stripes starting at y=243) -->
-                <ScrollViewer Canvas.Left="26" Canvas.Top="243" Width="848" Height="243"
-                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding DraftSlots}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Height="24">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="101"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding Position}" Margin="18,0,0,0"
-                                               VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#F2F4F8"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding DisplayEntrant}"
-                                               VerticalAlignment="Center" FontSize="13" Foreground="#A5AEBC"
-                                               TextTrimming="CharacterEllipsis"/>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-
-                <!-- Add Worker / Team controls (y=502..592) -->
-                <TextBlock Canvas.Left="26" Canvas.Top="502" Text="{Binding AddEntrantLabel}"
-                           FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="524" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding AvailableEntrants}"
-                          DisplayMemberPath="Name"
-                          SelectedItem="{Binding SelectedEntrant, Mode=TwoWay}"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="562" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding PositionOptions}"
-                          SelectedItem="{Binding SelectedPositionOption, Mode=TwoWay}"/>
-
-                <Button Canvas.Left="296" Canvas.Top="562" Width="116" Height="30" Content="ADD"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding AddEntrantCommand}"/>
-
-                <TextBlock Canvas.Left="26" Canvas.Top="625" Width="330" Text="{Binding StatusMessage}"
-                           FontSize="12" Foreground="#FF7B7B" TextTrimming="CharacterEllipsis"/>
-
-                <!-- Footer buttons centered in y=603..667 -->
-                <Button Canvas.Left="368" Canvas.Top="616" Width="144" Height="38" Content="ROSTER"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding SwitchToRosterCommand}"/>
-                <Button Canvas.Left="524" Canvas.Top="616" Width="144" Height="38" Content="TEAMS"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding SwitchToTeamsCommand}"/>
-                <Button Canvas.Left="680" Canvas.Top="616" Width="194" Height="38" Content="CREATE TOURNAMENT"
-                        Style="{StaticResource ModalPrimaryRedButton}"
-                        Command="{Binding CreateTournamentCommand}"/>
-            </Canvas>
-
-            <!-- =============================================================== -->
-            <!-- 3. BEST OF 7 SERIES MODAL (900 x 680)                           -->
-            <!-- =============================================================== -->
-            <Canvas Width="900" Height="680" HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Visibility="{Binding IsBestOfSevenModalOpen, Converter={StaticResource BoolToVis}}">
-                <Image Canvas.Left="0" Canvas.Top="0" Width="900" Height="680"
-                       Source="{Binding BestOfSevenBackgroundImage}"
-                       d:Source="/PWR;component/Skins/Backgrounds/Tournament_Best_Of_Seven.png"
-                       Stretch="Fill" IsHitTestVisible="False"/>
-
-                <!-- Close X hotspot -->
-                <Button Canvas.Left="821" Canvas.Top="28" Width="52" Height="50"
-                        Style="{StaticResource InvisibleHotspot}"
-                        Command="{Binding CloseModalCommand}" ToolTip="Close"/>
-
-                <TextBlock Canvas.Left="26" Canvas.Top="104"
-                           Text="You are adding a new best of seven series."
-                           FontSize="14" FontWeight="Bold" Foreground="#F2F4F8"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="128" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding SeriesFormatOptions}"
-                          SelectedItem="{Binding SelectedSeriesFormat, Mode=TwoWay}"/>
-
-                <ComboBox Canvas.Left="296" Canvas.Top="128" Width="174" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding MatchTypeOptions}"
-                          SelectedItem="{Binding SelectedMatchType, Mode=TwoWay}"/>
-
-                <TextBlock Canvas.Left="486" Canvas.Top="134" Text="Name"
-                           FontSize="13" FontWeight="Bold" Foreground="#D4DAE4"/>
-
-                <TextBox Canvas.Left="536" Canvas.Top="128" Width="338" Style="{StaticResource ModalTextBox}"
-                         Text="{Binding DraftName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="165" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding SeriesDrawOptions}"
-                          SelectedItem="{Binding SelectedSeriesDrawRule, Mode=TwoWay}"/>
-
-                <!-- Table Header (aligned to y=204..242, col X=39, X=127, X=711) -->
-                <Grid Canvas.Left="26" Canvas.Top="204" Width="848" Height="38">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="101"/>
-                        <ColumnDefinition Width="584"/>
-                        <ColumnDefinition Width="163"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Match" Margin="13,0,0,0" VerticalAlignment="Center"
-                               FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-                    <TextBlock Grid.Column="1" Text="Fixture" VerticalAlignment="Center"
-                               FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-                    <TextBlock Grid.Column="2" Text="Status" VerticalAlignment="Center"
-                               FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-                </Grid>
-
-                <!-- Table Rows (exact 34.5px stripes starting at y=243) -->
-                <ScrollViewer Canvas.Left="26" Canvas.Top="243" Width="848" Height="243"
-                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding DraftSlots}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Height="34.5">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="101"/>
-                                        <ColumnDefinition Width="584"/>
-                                        <ColumnDefinition Width="163"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding Position}" Margin="18,0,0,0"
-                                               VerticalAlignment="Center" FontSize="13" FontWeight="Bold" Foreground="#F2F4F8"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding DisplayMatch}"
-                                               VerticalAlignment="Center" FontSize="13" Foreground="#D9DFE9"
-                                               TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding Status}"
-                                               VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="#8F98A8"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsPending}" Value="True">
-                                                        <Setter Property="Foreground" Value="#F2C94C"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-
-                <!-- Add Worker / Team controls (y=502..592) -->
-                <TextBlock Canvas.Left="26" Canvas.Top="502" Text="{Binding AddEntrantLabel}"
-                           FontSize="13" FontWeight="Bold" Foreground="#F2C94C"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="524" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding AvailableEntrants}"
-                          DisplayMemberPath="Name"
-                          SelectedItem="{Binding SelectedEntrant, Mode=TwoWay}"/>
-
-                <ComboBox Canvas.Left="26" Canvas.Top="562" Width="260" Style="{StaticResource ModalComboBox}"
-                          ItemsSource="{Binding SideOptions}"
-                          SelectedItem="{Binding SelectedSideOption, Mode=TwoWay}"/>
-
-                <Button Canvas.Left="296" Canvas.Top="562" Width="116" Height="30" Content="ADD"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding AddEntrantCommand}"/>
-
-                <TextBlock Canvas.Left="26" Canvas.Top="625" Width="330" Text="{Binding StatusMessage}"
-                           FontSize="12" Foreground="#FF7B7B" TextTrimming="CharacterEllipsis"/>
-
-                <!-- Footer buttons centered in y=603..667 -->
-                <Button Canvas.Left="368" Canvas.Top="616" Width="144" Height="38" Content="ROSTER"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding SwitchToRosterCommand}"/>
-                <Button Canvas.Left="524" Canvas.Top="616" Width="144" Height="38" Content="TEAMS"
-                        Style="{StaticResource ModalSecondaryButton}"
-                        Command="{Binding SwitchToTeamsCommand}"/>
-                <Button Canvas.Left="680" Canvas.Top="616" Width="194" Height="38" Content="CREATE SERIES"
-                        Style="{StaticResource ModalPrimaryRedButton}"
-                        Command="{Binding CreateTournamentCommand}"/>
-            </Canvas>
-        </Grid>
-    </Canvas>
+                    <Button Canvas.Left="714" Canvas.Top="616" Width="160" Height="38"
+                            Content="CLOSE"
+                            Style="{StaticResource BottomActionButton}"
+                            Command="{Binding CloseModalCommand}"/>
+                </Canvas>
+            </Grid>
+        </Canvas>
+    </Viewbox>
 </UserControl>

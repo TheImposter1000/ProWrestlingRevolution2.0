@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using PWR.Services;
-using PWR.Gameplay.Creative;
 using PWR.Views;
 
 namespace PWR.ViewModels;
@@ -304,11 +304,10 @@ public class OfficeCreativeViewModel : ViewModelBase
     public IReadOnlyList<CreativeMeetingWorkerItem> TalkTheTalk => _snapshot.TalkTheTalk;
     public IReadOnlyList<CreativeMeetingWorkerItem> ShowStoppers => _snapshot.ShowStoppers;
     public IReadOnlyList<CreativeMeetingWorkerItem> RingGenerals => _snapshot.RingGenerals;
-    public IReadOnlyList<CreativeMeetingWorkerItem> WhosHot => _snapshot.WhosHot;
-    public IReadOnlyList<CreativeMeetingWorkerItem> WhosNot => _snapshot.WhosNot;
+    public IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline => _snapshot.TimeDecline;
     public IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems => _snapshot.HiddenGems;
 
-    public sealed record CreativeCategory(string Label, IReadOnlyList<CreativeMeetingWorkerItem> Workers, PWR.Gameplay.Creative.CreativeCategory Kind);
+    public sealed record CreativeCategory(string Label, IReadOnlyList<CreativeMeetingWorkerItem> Workers);
     public sealed record CreativeEntry(int Rank, string Name, string Blurb, ImageSource? Portrait);
     public IReadOnlyList<CreativeCategory> Categories { get; }
     private CreativeCategory? _selectedCategory;
@@ -323,10 +322,25 @@ public class OfficeCreativeViewModel : ViewModelBase
         }
     }
 
-    public string CategoryDescription => SelectedCategory is { } category
-        ? CreativeAssessmentRules.Introduction(category.Kind) +
-          (category.Workers.Count == 0 ? "\n" + CreativeAssessmentRules.EmptyMessage(category.Kind) : "")
-        : string.Empty;
+    public string CategoryDescription
+    {
+        get
+        {
+            var tag = string.IsNullOrWhiteSpace(CompanyInitials) ? CompanyName : CompanyInitials;
+            return SelectedCategory?.Label switch
+            {
+                "FRANCHISE PLAYERS" => $"Franchise Players are the stars most closely associated with {CompanyName}, the wrestlers from the main event scene; it is they who most of the fans come to see, they are in essence the face of the company. Below is a list showing who the creative team think are the best of the {tag} best, the ones who should be the focus of the company.",
+                "NEXT BIG THINGS" => $"Next Big Things are the young performers with the highest ceiling in {CompanyName}. Below is a list of the rising talents under 29 who creative believes have the star presence and charisma to carry the promotion in the years ahead.",
+                "HOT PROSPECTS" => $"Hot Prospects highlights the sharpest developing athletes on the {CompanyName} roster. Below are the standout talents under 27 who are already showing impressive fundamentals, ring psychology, and athleticism.",
+                "TALK THE TALK" => $"Talk the Talk showcases the strongest microphone workers in {CompanyName}. These are the performers creative trusts to carry promos, hype major matches, and elevate angles with their charisma and delivery.",
+                "SHOW STOPPERS" => $"Show Stoppers features the performers in {CompanyName} most capable of stealing the show on any given night. Creative ranks these talents highest for their selling, flashiness, and crowd-pleasing in-ring excitement.",
+                "RING GENERALS" => $"Ring Generals are the steady hands on the {CompanyName} roster who can guide opponents to great matches. Below is a list of the workers creative rates highest for ring psychology and overall fundamentals.",
+                "TIME DECLINE" => $"Time Decline flags the veteran members of {CompanyName} who are entering the later stages of their in-ring careers. Creative recommends monitoring their schedules carefully to protect match quality and longevity.",
+                "HIDDEN GEMS" => $"Hidden Gems identifies underpushed or overlooked talents on the {CompanyName} roster whose in-ring ability and star presence exceed their current popularity. These workers could thrive with a sustained push.",
+                _ => string.Empty
+            };
+        }
+    }
 
     public IReadOnlyList<CreativeEntry> Entries => SelectedCategory?.Workers.Select((w, i) =>
         new CreativeEntry(i + 1, w.Name, w.Subtitle, w.Portrait)).ToArray() ?? [];
@@ -358,14 +372,14 @@ public class OfficeCreativeViewModel : ViewModelBase
         CompanyLogo = companyLogo;
         Categories =
         [
-            new("FRANCHISE PLAYERS", FranchisePlayers, PWR.Gameplay.Creative.CreativeCategory.FranchisePlayers),
-            new("NEXT BIG THINGS", NextBigThings, PWR.Gameplay.Creative.CreativeCategory.NextBigThings),
-            new("HOT PROSPECTS", HotProspects, PWR.Gameplay.Creative.CreativeCategory.HotProspects),
-            new("TALK THE TALK", TalkTheTalk, PWR.Gameplay.Creative.CreativeCategory.TalkTheTalk),
-            new("SHOW STOPPERS", ShowStoppers, PWR.Gameplay.Creative.CreativeCategory.ShowStoppers),
-            new("RING GENERALS", RingGenerals, PWR.Gameplay.Creative.CreativeCategory.RingGenerals),
-            new("WHO'S HOT", WhosHot, PWR.Gameplay.Creative.CreativeCategory.WhosHot), new("WHO'S NOT", WhosNot, PWR.Gameplay.Creative.CreativeCategory.WhosNot),
-            new("HIDDEN GEMS", HiddenGems, PWR.Gameplay.Creative.CreativeCategory.HiddenGems)
+            new("FRANCHISE PLAYERS", FranchisePlayers),
+            new("NEXT BIG THINGS", NextBigThings),
+            new("HOT PROSPECTS", HotProspects),
+            new("TALK THE TALK", TalkTheTalk),
+            new("SHOW STOPPERS", ShowStoppers),
+            new("RING GENERALS", RingGenerals),
+            new("TIME DECLINE", TimeDecline),
+            new("HIDDEN GEMS", HiddenGems)
         ];
         _selectedCategory = Categories.FirstOrDefault();
         CloseCommand = new RelayCommand(close);
@@ -389,7 +403,7 @@ public class OfficeCreativeDesignData
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> HotProspects { get; } =
     [
-        new(3, "Ty Gentry", "At 22 years old, Ty Gentry possesses excellent technical wrestling, good psychology, great star quality and great charisma.", string.Empty, null)
+        new(3, "Ty Gentry", "Ty Gentry (22) stands out as one of the sharpest young prospects on the roster. He displays extremely impressive fundamentals, solid ring psychology, and very strong athleticism.", string.Empty, null)
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> TalkTheTalk { get; } =
     [
@@ -397,35 +411,30 @@ public class OfficeCreativeDesignData
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> ShowStoppers { get; } =
     [
-        new(5, "Paloma Ashford", "Paloma Ashford possesses exceptional aerial wrestling, excellent psychology and exceptional selling.", string.Empty, null)
+        new(5, "Paloma Ashford", "Known for stealing the spotlight, Paloma Ashford consistently delivers crowd-pleasing action. She combines exceptional selling with exceptional flashiness inside the ring.", string.Empty, null)
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> RingGenerals { get; } =
     [
         new(6, "Alaric Steele", "A steady hand between the ropes, Alaric Steele is trusted to anchor big matches. He possesses exceptional ring psychology and exceptional fundamentals, making Alaric Steele a true ring general.", string.Empty, null)
     ];
-    public IReadOnlyList<CreativeMeetingWorkerItem> WhosHot { get; } =
+    public IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline { get; } =
     [
-        new(7, "Graham Whitaker", "Graham Whitaker is currently enjoying hot momentum.", string.Empty, null)
-    ];
-    public IReadOnlyList<CreativeMeetingWorkerItem> WhosNot { get; } =
-    [
-        new(9, "Marcus Reed", "Marcus Reed is currently experiencing cold momentum.", string.Empty, null)
+        new(7, "Graham Whitaker", "At 46 years old, Graham Whitaker is entering the twilight of his in-ring career. Creative advises managing his workload carefully to protect his physical condition and preserve match quality.", string.Empty, null)
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems { get; } =
     [
-        new(8, "Caleb Hale", "Caleb Hale is currently unsigned and possesses excellent brawling, great psychology, good star quality and good charisma.", string.Empty, null)
+        new(8, "Caleb Hale", "Currently well known with fans, Caleb Hale may be one of the most overlooked talents on the roster. He quietly boasts extremely impressive ring psychology and solid star presence.", string.Empty, null)
     ];
     public IReadOnlyList<OfficeCreativeViewModel.CreativeCategory> Categories =>
     [
-        new("FRANCHISE PLAYERS", FranchisePlayers, PWR.Gameplay.Creative.CreativeCategory.FranchisePlayers), new("NEXT BIG THINGS", NextBigThings, PWR.Gameplay.Creative.CreativeCategory.NextBigThings),
-        new("HOT PROSPECTS", HotProspects, PWR.Gameplay.Creative.CreativeCategory.HotProspects), new("TALK THE TALK", TalkTheTalk, PWR.Gameplay.Creative.CreativeCategory.TalkTheTalk),
-        new("SHOW STOPPERS", ShowStoppers, PWR.Gameplay.Creative.CreativeCategory.ShowStoppers), new("RING GENERALS", RingGenerals, PWR.Gameplay.Creative.CreativeCategory.RingGenerals),
-        new("WHO'S HOT", WhosHot, PWR.Gameplay.Creative.CreativeCategory.WhosHot), new("WHO'S NOT", WhosNot, PWR.Gameplay.Creative.CreativeCategory.WhosNot), new("HIDDEN GEMS", HiddenGems, PWR.Gameplay.Creative.CreativeCategory.HiddenGems)
+        new("FRANCHISE PLAYERS", FranchisePlayers), new("NEXT BIG THINGS", NextBigThings),
+        new("HOT PROSPECTS", HotProspects), new("TALK THE TALK", TalkTheTalk),
+        new("SHOW STOPPERS", ShowStoppers), new("RING GENERALS", RingGenerals),
+        new("TIME DECLINE", TimeDecline), new("HIDDEN GEMS", HiddenGems)
     ];
     public OfficeCreativeViewModel.CreativeCategory? SelectedCategory { get; set; }
     public OfficeCreativeDesignData() => SelectedCategory = Categories[0];
-    public string CategoryDescription => SelectedCategory is { } category
-        ? CreativeAssessmentRules.Introduction(category.Kind) : string.Empty;
+    public string CategoryDescription => "Franchise Players are the stars most closely associated with Crownline Pro Wrestling, the wrestlers from the main event scene; it is they who most of the fans come to see, they are in essence the face of the company. Below is a list showing who the creative team think are the best of the CPW best, the ones who should be the focus of the company.";
     public IReadOnlyList<OfficeCreativeViewModel.CreativeEntry> Entries => SelectedCategory?.Workers
         .Select((w, i) => new OfficeCreativeViewModel.CreativeEntry(i + 1, w.Name, w.Subtitle, w.Portrait)).ToArray() ?? [];
 
@@ -4685,7 +4694,9 @@ public enum TournamentModalKind
     None,
     Elimination,
     RoundRobin,
-    BestOfSeven
+    BestOfSeven,
+    Manage,
+    RemainingMatches
 }
 
 public sealed class TournamentDraftSlot : ViewModelBase
@@ -4716,9 +4727,7 @@ public sealed class TournamentDraftSlot : ViewModelBase
         set
         {
             if (Set(ref _sideB, value))
-            {
                 OnPropertyChanged(nameof(DisplayMatch));
-            }
         }
     }
 
@@ -4747,12 +4756,43 @@ public sealed class TournamentDraftSlot : ViewModelBase
     }
 }
 
+public sealed record TournamentEliminationRow(
+    int MatchNumber,
+    string RoundLabel,
+    string CompetitorsText,
+    string StatusText,
+    bool IsPending,
+    bool IsCompleted);
+
+public sealed record TournamentRoundRobinRow(
+    string RankLabel,
+    string Name,
+    int Played,
+    int Won,
+    int Drawn,
+    int Lost,
+    string PointsText,
+    string DiffText,
+    bool IsFirstPlace,
+    bool IsLeader);
+
+public sealed record TournamentSeriesRow(
+    string MatchLabel,
+    string DateEventText,
+    string ResultText,
+    string RatingText,
+    string ScoreText,
+    bool IsCompleted);
+
+public sealed record TournamentRemainingRow(string Text, bool IsHeader);
+
 public sealed class OfficeTournamentsViewModel : ViewModelBase
 {
     private readonly string? _databasePath;
     private readonly int _companyUid;
     private readonly Action _close;
     private readonly Action<string>? _openRosterOrTeams;
+    private readonly string? _pictureFolder;
 
     private IReadOnlyList<TournamentEntrantOption> _workers = [];
     private IReadOnlyList<TournamentEntrantOption> _teams = [];
@@ -4776,15 +4816,51 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
     private string _selectedSideOption = "To Side A";
     private string _statusMessage = string.Empty;
 
+    // Active tournament view state
+    private string _seriesCompetitorAName = string.Empty;
+    private string _seriesCompetitorBName = string.Empty;
+    private ImageSource? _seriesCompetitorAPortrait;
+    private ImageSource? _seriesCompetitorBPortrait;
+    private string _seriesScoreText = "0  -  0";
+    private string _seriesLeadText = string.Empty;
+
+    // Manage modal state
+    private string _manageEditName = string.Empty;
+    private string? _selectedRemoveEntrant;
+    private string? _selectedReplaceEntrant;
+    private TournamentEntrantOption? _selectedReplacementEntrant;
+    private string _manageStatusMessage = string.Empty;
+
     public ImageSource? BackgroundImage => SkinAssets.OfficeTournamentsBackground;
     public ImageSource? EliminationBackgroundImage => SkinAssets.TournamentEliminationBackground;
     public ImageSource? RoundRobinBackgroundImage => SkinAssets.TournamentRoundRobinBackground;
     public ImageSource? BestOfSevenBackgroundImage => SkinAssets.TournamentBestOfSevenBackground;
+    public ImageSource? ActiveElimBackgroundImage => SkinAssets.OfficeTournamentsElimBackground ?? SkinAssets.OfficeTournamentsBackground;
+    public ImageSource? ActiveRobinBackgroundImage => SkinAssets.OfficeTournamentsRobinBackground ?? SkinAssets.OfficeTournamentsBackground;
+    public ImageSource? ActiveBestOfSevenBackgroundImage => SkinAssets.OfficeTournamentsBestOfSevenBackground ?? SkinAssets.OfficeTournamentsBackground;
+    public ImageSource? ManageBackgroundImage => SkinAssets.OfficeTournamentsManageBackground;
+    public ImageSource? RemainingBackgroundImage => SkinAssets.OfficeTournamentsRemainingBackground;
+
+    public ImageSource? ActiveMainBackgroundImage =>
+        SelectedTournament is null ? BackgroundImage
+        : IsSelectedRoundRobin ? ActiveRobinBackgroundImage
+        : IsSelectedSeries ? ActiveBestOfSevenBackgroundImage
+        : ActiveElimBackgroundImage;
 
     public ObservableCollection<OfficeTournamentRecord> Tournaments { get; } = [];
     public ObservableCollection<TournamentDraftSlot> DraftSlots { get; } = [];
     public ObservableCollection<TournamentEntrantOption> AvailableEntrants { get; } = [];
     public ObservableCollection<string> PositionOptions { get; } = [];
+
+    // Active format display collections
+    public ObservableCollection<TournamentEliminationRow> EliminationRows { get; } = [];
+    public ObservableCollection<TournamentRoundRobinRow> RoundRobinStandings { get; } = [];
+    public ObservableCollection<TournamentSeriesRow> SeriesRows { get; } = [];
+
+    // Manage & Remaining modal collections
+    public ObservableCollection<string> ActiveTournamentEntrants { get; } = [];
+    public ObservableCollection<TournamentEntrantOption> ReplacementEntrants { get; } = [];
+    public ObservableCollection<TournamentRemainingRow> RemainingMatchItems { get; } = [];
 
     public IReadOnlyList<string> MatchTypeOptions { get; } = ["Singles", "Tag Team", "Trios"];
 
@@ -4851,12 +4927,7 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
         {
             if (Set(ref _selectedTournament, value))
             {
-                OnPropertyChanged(nameof(HasSelectedTournament));
-                OnPropertyChanged(nameof(ShowEmptyState));
-                OnPropertyChanged(nameof(HeaderStatusText));
-                OnPropertyChanged(nameof(SelectedTournamentSlots));
-                OnPropertyChanged(nameof(IsSelectedRoundRobin));
-                OnPropertyChanged(nameof(IsSelectedSeries));
+                RebuildSelectedTournamentViews();
             }
         }
     }
@@ -4866,13 +4937,118 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
     public bool ShowEmptyState => SelectedTournament is null;
     public bool IsSelectedRoundRobin => SelectedTournament?.Format.Equals("Round Robin", StringComparison.OrdinalIgnoreCase) == true;
     public bool IsSelectedSeries => SelectedTournament?.Format.Contains("Best of", StringComparison.OrdinalIgnoreCase) == true;
+    public bool IsSelectedElimination => SelectedTournament is not null && !IsSelectedRoundRobin && !IsSelectedSeries;
 
     public IReadOnlyList<OfficeTournamentSlotRecord> SelectedTournamentSlots =>
         SelectedTournament?.Slots ?? [];
 
+    public string SelectedTournamentName => SelectedTournament?.Name ?? string.Empty;
+
+    public string SelectedTournamentSubtitle
+    {
+        get
+        {
+            if (SelectedTournament is null) return string.Empty;
+            if (IsSelectedRoundRobin)
+            {
+                var size = ShortenSizeLabel(SelectedTournament.SizeLabel, "Round Robin");
+                var winPts = ShortenPointsLabel(SelectedTournament.RuleLabel, "Win");
+                var drawPts = ShortenPointsLabel(SelectedTournament.SecondaryRuleLabel, "Draw");
+                return string.Join("  •  ", new[] { size, winPts, drawPts }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            }
+            if (IsSelectedSeries)
+            {
+                return string.Join("  •  ", new[]
+                {
+                    SelectedTournament.Format,
+                    SelectedTournament.MatchType,
+                    SelectedTournament.RuleLabel
+                }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            }
+            var elimSize = ShortenSizeLabel(SelectedTournament.SizeLabel, "Elimination Tournament");
+            return string.Join("  •  ", new[]
+            {
+                elimSize,
+                SelectedTournament.MatchType,
+                SelectedTournament.RuleLabel
+            }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        }
+    }
+
+    public string SelectedTournamentStatusLine
+    {
+        get
+        {
+            if (SelectedTournament is null) return string.Empty;
+            if (IsSelectedRoundRobin)
+            {
+                int remaining = CountRemainingRoundRobinMatches(SelectedTournament);
+                return remaining > 0
+                    ? $"Current Standings  •  {remaining} {(remaining == 1 ? "Match" : "Matches")} Remaining"
+                    : "Final Standings  •  Tournament Complete";
+            }
+            if (IsSelectedElimination)
+            {
+                var pending = EliminationRows.Where(r => r.IsPending).ToList();
+                if (pending.Count == 0)
+                    return "Tournament Complete";
+                var roundName = PluralizeRoundName(pending[0].RoundLabel);
+                return $"Current Round: {roundName} ({pending.Count} {(pending.Count == 1 ? "match" : "matches")} remaining)";
+            }
+            return string.Empty;
+        }
+    }
+
     public string HeaderStatusText => SelectedTournament is not null
         ? $"{SelectedTournament.Name} — {SelectedTournament.SummaryLine}"
         : "No active tournaments selected. Choose an existing format or start a new tournament below.";
+
+    public string SeriesCompetitorAName
+    {
+        get => _seriesCompetitorAName;
+        private set => Set(ref _seriesCompetitorAName, value);
+    }
+
+    public string SeriesCompetitorBName
+    {
+        get => _seriesCompetitorBName;
+        private set => Set(ref _seriesCompetitorBName, value);
+    }
+
+    public ImageSource? SeriesCompetitorAPortrait
+    {
+        get => _seriesCompetitorAPortrait;
+        private set
+        {
+            if (Set(ref _seriesCompetitorAPortrait, value))
+                OnPropertyChanged(nameof(HasSeriesPortraitA));
+        }
+    }
+
+    public ImageSource? SeriesCompetitorBPortrait
+    {
+        get => _seriesCompetitorBPortrait;
+        private set
+        {
+            if (Set(ref _seriesCompetitorBPortrait, value))
+                OnPropertyChanged(nameof(HasSeriesPortraitB));
+        }
+    }
+
+    public bool HasSeriesPortraitA => SeriesCompetitorAPortrait is not null;
+    public bool HasSeriesPortraitB => SeriesCompetitorBPortrait is not null;
+
+    public string SeriesScoreText
+    {
+        get => _seriesScoreText;
+        private set => Set(ref _seriesScoreText, value);
+    }
+
+    public string SeriesLeadText
+    {
+        get => _seriesLeadText;
+        private set => Set(ref _seriesLeadText, value);
+    }
 
     public TournamentModalKind ActiveModal
     {
@@ -4885,6 +5061,8 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
                 OnPropertyChanged(nameof(IsEliminationModalOpen));
                 OnPropertyChanged(nameof(IsRoundRobinModalOpen));
                 OnPropertyChanged(nameof(IsBestOfSevenModalOpen));
+                OnPropertyChanged(nameof(IsManageModalOpen));
+                OnPropertyChanged(nameof(IsRemainingMatchesModalOpen));
             }
         }
     }
@@ -4893,6 +5071,46 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
     public bool IsEliminationModalOpen => ActiveModal == TournamentModalKind.Elimination;
     public bool IsRoundRobinModalOpen => ActiveModal == TournamentModalKind.RoundRobin;
     public bool IsBestOfSevenModalOpen => ActiveModal == TournamentModalKind.BestOfSeven;
+    public bool IsManageModalOpen => ActiveModal == TournamentModalKind.Manage;
+    public bool IsRemainingMatchesModalOpen => ActiveModal == TournamentModalKind.RemainingMatches;
+
+    public string ManageModalTitle => SelectedTournament is not null
+        ? $"You are managing the '{SelectedTournament.Name}' tournament."
+        : "Manage Tournament";
+
+    public string ManageEditName
+    {
+        get => _manageEditName;
+        set => Set(ref _manageEditName, value);
+    }
+
+    public string? SelectedRemoveEntrant
+    {
+        get => _selectedRemoveEntrant;
+        set => Set(ref _selectedRemoveEntrant, value);
+    }
+
+    public string? SelectedReplaceEntrant
+    {
+        get => _selectedReplaceEntrant;
+        set => Set(ref _selectedReplaceEntrant, value);
+    }
+
+    public TournamentEntrantOption? SelectedReplacementEntrant
+    {
+        get => _selectedReplacementEntrant;
+        set => Set(ref _selectedReplacementEntrant, value);
+    }
+
+    public string ManageStatusMessage
+    {
+        get => _manageStatusMessage;
+        private set => Set(ref _manageStatusMessage, value);
+    }
+
+    public string RemainingMatchesIntro => SelectedTournament is not null
+        ? $"Below are all the confirmed matches that still remain to be completed in the '{SelectedTournament.Name}' tournament."
+        : "Below are all the confirmed matches that still remain to be completed.";
 
     public string DraftName
     {
@@ -4906,9 +5124,7 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
         set
         {
             if (Set(ref _selectedMatchType, value))
-            {
                 UsingTeamsPool = !value.Equals("Singles", StringComparison.OrdinalIgnoreCase) && _teams.Count > 0;
-            }
         }
     }
 
@@ -5009,31 +5225,41 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
     public ICommand OpenEliminationCommand { get; }
     public ICommand OpenRoundRobinCommand { get; }
     public ICommand OpenBestOfSevenCommand { get; }
+    public ICommand OpenManageCommand { get; }
+    public ICommand OpenRemainingMatchesCommand { get; }
     public ICommand CloseModalCommand { get; }
     public ICommand AddEntrantCommand { get; }
     public ICommand SwitchToRosterCommand { get; }
     public ICommand SwitchToTeamsCommand { get; }
     public ICommand CreateTournamentCommand { get; }
+    public ICommand ChangeTournamentNameCommand { get; }
+    public ICommand RemoveEntrantCommand { get; }
+    public ICommand ReplaceEntrantCommand { get; }
     public ICommand DeleteSelectedTournamentCommand { get; }
 
     public OfficeTournamentsViewModel(
         string? databasePath,
         int companyUid,
         Action close,
-        Action<string>? openRosterOrTeams = null)
+        Action<string>? openRosterOrTeams = null,
+        string? pictureFolder = null)
     {
         _databasePath = databasePath;
         _companyUid = companyUid;
         _close = close;
         _openRosterOrTeams = openRosterOrTeams;
+        _pictureFolder = pictureFolder;
 
         CloseCommand = new RelayCommand(() => _close());
-        OpenEliminationCommand = new RelayCommand(() => OpenModal(TournamentModalKind.Elimination));
-        OpenRoundRobinCommand = new RelayCommand(() => OpenModal(TournamentModalKind.RoundRobin));
-        OpenBestOfSevenCommand = new RelayCommand(() => OpenModal(TournamentModalKind.BestOfSeven));
+        OpenEliminationCommand = new RelayCommand(() => OpenCreateModal(TournamentModalKind.Elimination));
+        OpenRoundRobinCommand = new RelayCommand(() => OpenCreateModal(TournamentModalKind.RoundRobin));
+        OpenBestOfSevenCommand = new RelayCommand(() => OpenCreateModal(TournamentModalKind.BestOfSeven));
+        OpenManageCommand = new RelayCommand(OpenManageModal);
+        OpenRemainingMatchesCommand = new RelayCommand(OpenRemainingMatchesModal);
         CloseModalCommand = new RelayCommand(() =>
         {
             StatusMessage = string.Empty;
+            ManageStatusMessage = string.Empty;
             ActiveModal = TournamentModalKind.None;
         });
         AddEntrantCommand = new RelayCommand(AddSelectedEntrant);
@@ -5053,6 +5279,9 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
             StatusMessage = string.Empty;
         });
         CreateTournamentCommand = new RelayCommand(CreateTournament);
+        ChangeTournamentNameCommand = new RelayCommand(ChangeTournamentName);
+        RemoveEntrantCommand = new RelayCommand(RemoveSelectedEntrant);
+        ReplaceEntrantCommand = new RelayCommand(ReplaceSelectedEntrant);
         DeleteSelectedTournamentCommand = new RelayCommand(DeleteSelectedTournament);
 
         Reload();
@@ -5060,7 +5289,7 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
 
     public void Reload()
     {
-        var snapshot = OfficeTournamentsService.LoadTournaments(_databasePath, _companyUid);
+        var snapshot = OfficeTournamentsService.LoadTournaments(_databasePath, _companyUid, _pictureFolder);
         _workers = snapshot.Workers;
         _teams = snapshot.Teams;
 
@@ -5070,14 +5299,254 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
             Tournaments.Add(t);
 
         OnPropertyChanged(nameof(HasTournaments));
-        SelectedTournament = prevId is not null
-            ? Tournaments.FirstOrDefault(t => t.Id.Equals(prevId, StringComparison.OrdinalIgnoreCase))
+        var next = prevId is not null
+            ? Tournaments.FirstOrDefault(t => t.Id.Equals(prevId, StringComparison.OrdinalIgnoreCase)) ?? Tournaments.FirstOrDefault()
             : Tournaments.FirstOrDefault();
+
+        if (ReferenceEquals(_selectedTournament, next))
+            RebuildSelectedTournamentViews();
+        else
+            SelectedTournament = next;
 
         RefreshAvailableEntrants();
     }
 
-    private void OpenModal(TournamentModalKind kind)
+    private void RebuildSelectedTournamentViews()
+    {
+        EliminationRows.Clear();
+        RoundRobinStandings.Clear();
+        SeriesRows.Clear();
+
+        if (SelectedTournament is not null)
+        {
+            if (IsSelectedRoundRobin)
+                BuildRoundRobinStandings(SelectedTournament);
+            else if (IsSelectedSeries)
+                BuildSeriesView(SelectedTournament);
+            else
+                BuildEliminationView(SelectedTournament);
+        }
+
+        OnPropertyChanged(nameof(HasSelectedTournament));
+        OnPropertyChanged(nameof(ShowEmptyState));
+        OnPropertyChanged(nameof(IsSelectedElimination));
+        OnPropertyChanged(nameof(IsSelectedRoundRobin));
+        OnPropertyChanged(nameof(IsSelectedSeries));
+        OnPropertyChanged(nameof(ActiveMainBackgroundImage));
+        OnPropertyChanged(nameof(SelectedTournamentName));
+        OnPropertyChanged(nameof(SelectedTournamentSubtitle));
+        OnPropertyChanged(nameof(SelectedTournamentStatusLine));
+        OnPropertyChanged(nameof(HeaderStatusText));
+        OnPropertyChanged(nameof(SelectedTournamentSlots));
+        OnPropertyChanged(nameof(ManageModalTitle));
+        OnPropertyChanged(nameof(RemainingMatchesIntro));
+    }
+
+    private void BuildEliminationView(OfficeTournamentRecord tournament)
+    {
+        var defaultRound = DefaultEliminationRoundName(tournament);
+        int idx = 1;
+        foreach (var slot in tournament.Slots.OrderBy(s => s.Position))
+        {
+            var round = string.IsNullOrWhiteSpace(slot.RoundName) ? defaultRound : slot.RoundName;
+            var sideA = string.IsNullOrWhiteSpace(slot.SideA) ? "Bye" : slot.SideA;
+            var sideB = string.IsNullOrWhiteSpace(slot.SideB) ? "Bye" : slot.SideB;
+            var competitors = $"{sideA} vs. {sideB}";
+
+            bool hasWinner = !string.IsNullOrWhiteSpace(slot.Winner);
+            bool isBye = !hasWinner && (IsPlaceholderEntrant(sideA) || IsPlaceholderEntrant(sideB));
+            string statusText = hasWinner
+                ? $"{slot.Winner} won"
+                : isBye
+                    ? "Bye"
+                    : string.IsNullOrWhiteSpace(slot.Status) ? "Pending" : slot.Status;
+            bool isPending = !hasWinner && !isBye && !statusText.Equals("Completed", StringComparison.OrdinalIgnoreCase);
+
+            EliminationRows.Add(new TournamentEliminationRow(
+                slot.Position > 0 ? slot.Position : idx,
+                round,
+                competitors,
+                statusText,
+                isPending,
+                hasWinner));
+            idx++;
+        }
+    }
+
+    private void BuildRoundRobinStandings(OfficeTournamentRecord tournament)
+    {
+        double winPts = ParseLeadingDouble(tournament.RuleLabel, 2.0);
+        double drawPts = ParseLeadingDouble(tournament.SecondaryRuleLabel, 1.0);
+
+        var entrants = ExtractActiveEntrantNames(tournament, includeEliminated: true);
+        var stats = entrants.ToDictionary(
+            name => name,
+            name => (Played: 0, Won: 0, Drawn: 0, Lost: 0, Points: 0.0),
+            StringComparer.OrdinalIgnoreCase);
+
+        foreach (var slot in tournament.Slots)
+        {
+            if (IsPlaceholderEntrant(slot.SideA) || IsPlaceholderEntrant(slot.SideB))
+                continue;
+            if (!stats.ContainsKey(slot.SideA))
+                stats[slot.SideA] = (0, 0, 0, 0, 0.0);
+            if (!stats.ContainsKey(slot.SideB))
+                stats[slot.SideB] = (0, 0, 0, 0, 0.0);
+
+            bool isDraw = slot.Status.Equals("Draw", StringComparison.OrdinalIgnoreCase)
+                || slot.Winner.Equals("Draw", StringComparison.OrdinalIgnoreCase);
+            bool hasWinner = !isDraw && !string.IsNullOrWhiteSpace(slot.Winner);
+            if (!isDraw && !hasWinner) continue;
+
+            var a = stats[slot.SideA];
+            var b = stats[slot.SideB];
+            if (isDraw)
+            {
+                stats[slot.SideA] = (a.Played + 1, a.Won, a.Drawn + 1, a.Lost, a.Points + drawPts);
+                stats[slot.SideB] = (b.Played + 1, b.Won, b.Drawn + 1, b.Lost, b.Points + drawPts);
+            }
+            else if (slot.Winner.Equals(slot.SideA, StringComparison.OrdinalIgnoreCase))
+            {
+                stats[slot.SideA] = (a.Played + 1, a.Won + 1, a.Drawn, a.Lost, a.Points + winPts);
+                stats[slot.SideB] = (b.Played + 1, b.Won, b.Drawn, b.Lost + 1, b.Points);
+            }
+            else if (slot.Winner.Equals(slot.SideB, StringComparison.OrdinalIgnoreCase))
+            {
+                stats[slot.SideA] = (a.Played + 1, a.Won, a.Drawn, a.Lost + 1, a.Points);
+                stats[slot.SideB] = (b.Played + 1, b.Won + 1, b.Drawn, b.Lost, b.Points + winPts);
+            }
+        }
+
+        var ordered = stats
+            .OrderByDescending(kvp => kvp.Value.Points)
+            .ThenByDescending(kvp => kvp.Value.Won - kvp.Value.Lost)
+            .ThenByDescending(kvp => kvp.Value.Won)
+            .ThenBy(kvp => kvp.Key, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        int rank = 1;
+        foreach (var entry in ordered)
+        {
+            var s = entry.Value;
+            int diff = s.Won - s.Lost;
+            string diffText = diff > 0 ? $"+{diff}" : diff.ToString(CultureInfo.InvariantCulture);
+            string ptsText = Math.Abs(s.Points - Math.Round(s.Points)) < 0.01
+                ? ((int)Math.Round(s.Points)).ToString(CultureInfo.InvariantCulture)
+                : s.Points.ToString("0.#", CultureInfo.InvariantCulture);
+
+            RoundRobinStandings.Add(new TournamentRoundRobinRow(
+                $"{rank}.",
+                entry.Key,
+                s.Played,
+                s.Won,
+                s.Drawn,
+                s.Lost,
+                ptsText,
+                diffText,
+                IsFirstPlace: rank == 1,
+                IsLeader: rank <= 2 && s.Points > 0));
+            rank++;
+        }
+    }
+
+    private void BuildSeriesView(OfficeTournamentRecord tournament)
+    {
+        int totalMatches = tournament.Format.Contains('5') ? 5 : tournament.Format.Contains('3') ? 3 : 7;
+        int winsNeeded = (totalMatches / 2) + 1;
+
+        var firstSlot = tournament.Slots.OrderBy(s => s.Position).FirstOrDefault();
+        var compA = !string.IsNullOrWhiteSpace(firstSlot?.SideA) && !IsPlaceholderEntrant(firstSlot.SideA)
+            ? firstSlot.SideA
+            : "Competitor A";
+        var compB = !string.IsNullOrWhiteSpace(firstSlot?.SideB) && !IsPlaceholderEntrant(firstSlot.SideB)
+            ? firstSlot.SideB
+            : "Competitor B";
+
+        SeriesCompetitorAName = compA;
+        SeriesCompetitorBName = compB;
+        SeriesCompetitorAPortrait = FindEntrantPortrait(compA);
+        SeriesCompetitorBPortrait = FindEntrantPortrait(compB);
+
+        var slotsByPos = tournament.Slots.ToDictionary(s => s.Position, s => s);
+        int scoreA = 0;
+        int scoreB = 0;
+        int playedCount = 0;
+
+        for (int i = 1; i <= totalMatches; i++)
+        {
+            if (slotsByPos.TryGetValue(i, out var slot) && !string.IsNullOrWhiteSpace(slot.Winner))
+            {
+                playedCount++;
+                if (slot.Winner.Equals(compA, StringComparison.OrdinalIgnoreCase)) scoreA++;
+                else if (slot.Winner.Equals(compB, StringComparison.OrdinalIgnoreCase)) scoreB++;
+            }
+        }
+
+        int minTotalMatches = Math.Min(totalMatches, playedCount + Math.Max(0, winsNeeded - Math.Max(scoreA, scoreB)));
+        int runA = 0;
+        int runB = 0;
+
+        for (int i = 1; i <= totalMatches; i++)
+        {
+            slotsByPos.TryGetValue(i, out var slot);
+            bool completed = slot is not null && (!string.IsNullOrWhiteSpace(slot.Winner) || !string.IsNullOrWhiteSpace(slot.ResultText));
+            if (completed && slot is not null)
+            {
+                if (slot.Winner.Equals(compA, StringComparison.OrdinalIgnoreCase)) runA++;
+                else if (slot.Winner.Equals(compB, StringComparison.OrdinalIgnoreCase)) runB++;
+
+                string loser = slot.Winner.Equals(compA, StringComparison.OrdinalIgnoreCase) ? compB : compA;
+                string result = !string.IsNullOrWhiteSpace(slot.ResultText)
+                    ? slot.ResultText
+                    : $"{slot.Winner} def. {loser}";
+                string dateEvent = !string.IsNullOrWhiteSpace(slot.EventDate) ? slot.EventDate : "Completed";
+                string rating = !string.IsNullOrWhiteSpace(slot.Rating) ? slot.Rating : "—";
+
+                SeriesRows.Add(new TournamentSeriesRow(
+                    $"Match {i}",
+                    dateEvent,
+                    result,
+                    rating,
+                    $"{runA} - {runB}",
+                    IsCompleted: true));
+            }
+            else
+            {
+                bool isIfNecessary = scoreA >= winsNeeded || scoreB >= winsNeeded || i > minTotalMatches;
+                SeriesRows.Add(new TournamentSeriesRow(
+                    $"Match {i}",
+                    isIfNecessary ? "TBD (if necessary)" : "TBD",
+                    $"{compA} vs. {compB}",
+                    "—",
+                    "—",
+                    IsCompleted: false));
+            }
+        }
+
+        SeriesScoreText = $"{scoreA}  -  {scoreB}";
+        int remaining = Math.Max(0, totalMatches - playedCount);
+        if (scoreA >= winsNeeded)
+            SeriesLeadText = $"{ShortSurname(compA)} wins series {scoreA}-{scoreB}";
+        else if (scoreB >= winsNeeded)
+            SeriesLeadText = $"{ShortSurname(compB)} wins series {scoreB}-{scoreA}";
+        else if (scoreA > scoreB)
+            SeriesLeadText = $"{ShortSurname(compA)} leads {scoreA}-{scoreB} ({remaining} {(remaining == 1 ? "match" : "matches")} remaining)";
+        else if (scoreB > scoreA)
+            SeriesLeadText = $"{ShortSurname(compB)} leads {scoreB}-{scoreA} ({remaining} {(remaining == 1 ? "match" : "matches")} remaining)";
+        else if (playedCount > 0)
+            SeriesLeadText = $"Series tied {scoreA}-{scoreB} ({remaining} {(remaining == 1 ? "match" : "matches")} remaining)";
+        else
+            SeriesLeadText = $"Series starts at 0-0 ({totalMatches} matches scheduled)";
+    }
+
+    private ImageSource? FindEntrantPortrait(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        return _workers.FirstOrDefault(w => w.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Portrait
+            ?? _teams.FirstOrDefault(t => t.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Portrait;
+    }
+
+    private void OpenCreateModal(TournamentModalKind kind)
     {
         StatusMessage = string.Empty;
         DraftName = string.Empty;
@@ -5087,6 +5556,215 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
         ActiveModal = kind;
         RebuildDraftSlots();
         RefreshAvailableEntrants();
+    }
+
+    private void OpenManageModal()
+    {
+        if (SelectedTournament is null) return;
+        ManageStatusMessage = string.Empty;
+        ManageEditName = SelectedTournament.Name;
+        RefreshManageCollections();
+        OnPropertyChanged(nameof(ManageModalTitle));
+        ActiveModal = TournamentModalKind.Manage;
+    }
+
+    private void RefreshManageCollections()
+    {
+        ActiveTournamentEntrants.Clear();
+        ReplacementEntrants.Clear();
+        if (SelectedTournament is null) return;
+
+        var activeNames = ExtractActiveEntrantNames(SelectedTournament, includeEliminated: false);
+        foreach (var n in activeNames)
+            ActiveTournamentEntrants.Add(n);
+
+        var inTournament = new HashSet<string>(ExtractActiveEntrantNames(SelectedTournament, includeEliminated: true), StringComparer.OrdinalIgnoreCase);
+        bool useTeams = !SelectedTournament.MatchType.Equals("Singles", StringComparison.OrdinalIgnoreCase) && _teams.Count > 0;
+        var pool = useTeams ? _teams : _workers;
+        foreach (var option in pool)
+        {
+            if (!inTournament.Contains(option.Name))
+                ReplacementEntrants.Add(option);
+        }
+
+        SelectedRemoveEntrant = ActiveTournamentEntrants.FirstOrDefault();
+        SelectedReplaceEntrant = ActiveTournamentEntrants.FirstOrDefault();
+        SelectedReplacementEntrant = ReplacementEntrants.FirstOrDefault();
+    }
+
+    private void OpenRemainingMatchesModal()
+    {
+        if (SelectedTournament is null) return;
+        RemainingMatchItems.Clear();
+
+        if (IsSelectedRoundRobin)
+        {
+            var entrants = ExtractActiveEntrantNames(SelectedTournament, includeEliminated: true);
+            var playedPairs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var s in SelectedTournament.Slots)
+            {
+                if (!IsPlaceholderEntrant(s.SideA) && !IsPlaceholderEntrant(s.SideB)
+                    && (!string.IsNullOrWhiteSpace(s.Winner) || s.Status.Equals("Draw", StringComparison.OrdinalIgnoreCase)))
+                {
+                    playedPairs.Add(MakePairKey(s.SideA, s.SideB));
+                }
+            }
+
+            var remainingPairs = new List<string>();
+            for (int i = 0; i < entrants.Count; i++)
+            {
+                for (int j = i + 1; j < entrants.Count; j++)
+                {
+                    if (!playedPairs.Contains(MakePairKey(entrants[i], entrants[j])))
+                        remainingPairs.Add($"{entrants[i]} vs. {entrants[j]}");
+                }
+            }
+
+            if (remainingPairs.Count > 0)
+            {
+                RemainingMatchItems.Add(new TournamentRemainingRow("--- Round Robin Matches", IsHeader: true));
+                foreach (var m in remainingPairs)
+                    RemainingMatchItems.Add(new TournamentRemainingRow(m, IsHeader: false));
+            }
+        }
+        else if (IsSelectedSeries)
+        {
+            var unplayed = SeriesRows.Where(r => !r.IsCompleted).ToList();
+            if (unplayed.Count > 0)
+            {
+                RemainingMatchItems.Add(new TournamentRemainingRow($"--- {SelectedTournament.Format}", IsHeader: true));
+                foreach (var row in unplayed)
+                    RemainingMatchItems.Add(new TournamentRemainingRow($"{row.MatchLabel}: {row.ResultText}", IsHeader: false));
+            }
+        }
+        else
+        {
+            var defaultRound = DefaultEliminationRoundName(SelectedTournament);
+            var groups = SelectedTournament.Slots
+                .OrderBy(s => s.Position)
+                .Where(s => string.IsNullOrWhiteSpace(s.Winner)
+                    && !IsPlaceholderEntrant(s.SideA)
+                    && !IsPlaceholderEntrant(s.SideB))
+                .GroupBy(s => PluralizeRoundName(string.IsNullOrWhiteSpace(s.RoundName) ? defaultRound : s.RoundName));
+
+            foreach (var group in groups)
+            {
+                RemainingMatchItems.Add(new TournamentRemainingRow($"--- {group.Key}", IsHeader: true));
+                foreach (var slot in group)
+                    RemainingMatchItems.Add(new TournamentRemainingRow($"{slot.SideA} vs. {slot.SideB}", IsHeader: false));
+            }
+        }
+
+        if (RemainingMatchItems.Count == 0)
+            RemainingMatchItems.Add(new TournamentRemainingRow("No confirmed matches remain to be completed.", IsHeader: false));
+
+        OnPropertyChanged(nameof(RemainingMatchesIntro));
+        ActiveModal = TournamentModalKind.RemainingMatches;
+    }
+
+    private void ChangeTournamentName()
+    {
+        if (SelectedTournament is null) return;
+        var trimmed = ManageEditName.Trim();
+        if (string.IsNullOrWhiteSpace(trimmed))
+        {
+            ManageStatusMessage = "Enter a valid tournament name.";
+            return;
+        }
+
+        SelectedTournament.Name = trimmed;
+        OfficeTournamentsService.SaveTournament(_databasePath, _companyUid, SelectedTournament);
+        Reload();
+        OnPropertyChanged(nameof(ManageModalTitle));
+        ManageStatusMessage = $"Tournament renamed to '{trimmed}'.";
+    }
+
+    private void RemoveSelectedEntrant()
+    {
+        if (SelectedTournament is null || string.IsNullOrWhiteSpace(SelectedRemoveEntrant))
+        {
+            ManageStatusMessage = "Select a worker to remove.";
+            return;
+        }
+
+        var target = SelectedRemoveEntrant;
+        if (IsSelectedRoundRobin)
+        {
+            SelectedTournament.Slots.RemoveAll(s =>
+                s.SideA.Equals(target, StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(s.SideB));
+            foreach (var slot in SelectedTournament.Slots)
+            {
+                if (!string.IsNullOrWhiteSpace(slot.Winner)) continue;
+                if (slot.SideA.Equals(target, StringComparison.OrdinalIgnoreCase) && !IsPlaceholderEntrant(slot.SideB))
+                {
+                    slot.Winner = slot.SideB;
+                    slot.Status = "Forfeit";
+                }
+                else if (slot.SideB.Equals(target, StringComparison.OrdinalIgnoreCase) && !IsPlaceholderEntrant(slot.SideA))
+                {
+                    slot.Winner = slot.SideA;
+                    slot.Status = "Forfeit";
+                }
+            }
+        }
+        else
+        {
+            foreach (var slot in SelectedTournament.Slots)
+            {
+                if (!string.IsNullOrWhiteSpace(slot.Winner)) continue;
+                if (slot.SideA.Equals(target, StringComparison.OrdinalIgnoreCase))
+                {
+                    slot.SideA = "Bye";
+                    if (!IsPlaceholderEntrant(slot.SideB))
+                    {
+                        slot.Winner = slot.SideB;
+                        slot.Status = "Bye (Forfeit)";
+                        slot.ResultText = $"{slot.SideB} advances by forfeit";
+                    }
+                }
+                else if (slot.SideB.Equals(target, StringComparison.OrdinalIgnoreCase))
+                {
+                    slot.SideB = "Bye";
+                    if (!IsPlaceholderEntrant(slot.SideA))
+                    {
+                        slot.Winner = slot.SideA;
+                        slot.Status = "Bye (Forfeit)";
+                        slot.ResultText = $"{slot.SideA} advances by forfeit";
+                    }
+                }
+            }
+        }
+
+        OfficeTournamentsService.SaveTournament(_databasePath, _companyUid, SelectedTournament);
+        Reload();
+        RefreshManageCollections();
+        ManageStatusMessage = $"Removed {target} from the tournament.";
+    }
+
+    private void ReplaceSelectedEntrant()
+    {
+        if (SelectedTournament is null || string.IsNullOrWhiteSpace(SelectedReplaceEntrant) || SelectedReplacementEntrant is null)
+        {
+            ManageStatusMessage = "Select both a current entrant and a replacement.";
+            return;
+        }
+
+        var oldName = SelectedReplaceEntrant;
+        var newName = SelectedReplacementEntrant.Name;
+
+        foreach (var slot in SelectedTournament.Slots)
+        {
+            if (!string.IsNullOrWhiteSpace(slot.Winner)) continue;
+            if (slot.SideA.Equals(oldName, StringComparison.OrdinalIgnoreCase))
+                slot.SideA = newName;
+            if (slot.SideB.Equals(oldName, StringComparison.OrdinalIgnoreCase))
+                slot.SideB = newName;
+        }
+
+        OfficeTournamentsService.SaveTournament(_databasePath, _companyUid, SelectedTournament);
+        Reload();
+        RefreshManageCollections();
+        ManageStatusMessage = $"Replaced {oldName} with {newName}.";
     }
 
     private void RefreshAvailableEntrants()
@@ -5184,12 +5862,12 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
             if (firstMatch is null) return;
             if (SelectedSideOption.EndsWith("B", StringComparison.OrdinalIgnoreCase))
             {
-                firstMatch.SideB = name;
+                foreach (var s in DraftSlots) s.SideB = name;
                 SelectedSideOption = "To Side A";
             }
             else
             {
-                firstMatch.SideA = name;
+                foreach (var s in DraftSlots) s.SideA = name;
                 SelectedSideOption = "To Side B";
             }
         }
@@ -5208,6 +5886,10 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
                 _ => "Tournament"
             };
         }
+
+        string defaultRound = ActiveModal == TournamentModalKind.Elimination
+            ? RoundNameFromMatchCount(DraftSlots.Count)
+            : string.Empty;
 
         var record = new OfficeTournamentRecord
         {
@@ -5244,7 +5926,8 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
                 Position = s.Position,
                 SideA = s.SideA,
                 SideB = s.SideB,
-                Status = s.Status
+                Status = s.Status,
+                RoundName = defaultRound
             }).ToList()
         };
 
@@ -5258,13 +5941,116 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
     {
         if (SelectedTournament is null) return;
         OfficeTournamentsService.DeleteTournament(_databasePath, _companyUid, SelectedTournament.Id);
+        ActiveModal = TournamentModalKind.None;
         Reload();
     }
+
+    private static List<string> ExtractActiveEntrantNames(OfficeTournamentRecord tournament, bool includeEliminated)
+    {
+        var names = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var eliminated = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (!includeEliminated && tournament.Format.Equals("Elimination", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (var s in tournament.Slots)
+            {
+                if (string.IsNullOrWhiteSpace(s.Winner)) continue;
+                if (!IsPlaceholderEntrant(s.SideA) && !s.SideA.Equals(s.Winner, StringComparison.OrdinalIgnoreCase))
+                    eliminated.Add(s.SideA);
+                if (!IsPlaceholderEntrant(s.SideB) && !s.SideB.Equals(s.Winner, StringComparison.OrdinalIgnoreCase))
+                    eliminated.Add(s.SideB);
+            }
+        }
+
+        foreach (var slot in tournament.Slots)
+        {
+            if (!IsPlaceholderEntrant(slot.SideA) && !eliminated.Contains(slot.SideA) && seen.Add(slot.SideA))
+                names.Add(slot.SideA);
+            if (!IsPlaceholderEntrant(slot.SideB) && !eliminated.Contains(slot.SideB) && seen.Add(slot.SideB))
+                names.Add(slot.SideB);
+        }
+
+        return names;
+    }
+
+    private static int CountRemainingRoundRobinMatches(OfficeTournamentRecord tournament)
+    {
+        var entrants = ExtractActiveEntrantNames(tournament, includeEliminated: true);
+        int totalPairs = entrants.Count * (entrants.Count - 1) / 2;
+        int played = tournament.Slots.Count(s =>
+            !IsPlaceholderEntrant(s.SideA) && !IsPlaceholderEntrant(s.SideB)
+            && (!string.IsNullOrWhiteSpace(s.Winner) || s.Status.Equals("Draw", StringComparison.OrdinalIgnoreCase)));
+        return Math.Max(0, totalPairs - played);
+    }
+
+    private static bool IsPlaceholderEntrant(string? name) =>
+        string.IsNullOrWhiteSpace(name)
+        || name.Equals("Bye", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("Awaiting selection", StringComparison.OrdinalIgnoreCase)
+        || name.Equals("TBD", StringComparison.OrdinalIgnoreCase);
+
+    private static string DefaultEliminationRoundName(OfficeTournamentRecord tournament)
+    {
+        int size = ParseLeadingInt(tournament.SizeLabel, tournament.Slots.Count * 2);
+        return RoundNameFromMatchCount(Math.Max(1, size / 2));
+    }
+
+    private static string RoundNameFromMatchCount(int matches) => matches switch
+    {
+        1 => "Final",
+        2 => "Semi-Final",
+        4 => "Quarter-Final",
+        8 => "Round of 16",
+        16 => "Round of 32",
+        _ => "Round 1"
+    };
+
+    private static string PluralizeRoundName(string round) => round switch
+    {
+        "Final" => "Finals",
+        "Semi-Final" => "Semi-Finals",
+        "Quarter-Final" => "Quarter-Finals",
+        _ => round
+    };
+
+    private static string ShortenSizeLabel(string label, string suffix)
+    {
+        int n = ParseLeadingInt(label, 0);
+        return n > 0 ? $"{n} Person {suffix}" : label;
+    }
+
+    private static string ShortenPointsLabel(string label, string kind)
+    {
+        if (string.IsNullOrWhiteSpace(label)) return string.Empty;
+        double n = ParseLeadingDouble(label, -1);
+        if (n < 0) return label;
+        string numText = Math.Abs(n - Math.Round(n)) < 0.01
+            ? ((int)Math.Round(n)).ToString(CultureInfo.InvariantCulture)
+            : n.ToString("0.#", CultureInfo.InvariantCulture);
+        string unit = Math.Abs(n - 1.0) < 0.01 ? "Pt" : "Pts";
+        return $"{numText} {unit} {kind}";
+    }
+
+    private static string ShortSurname(string fullName)
+    {
+        var parts = (fullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 0 ? parts[^1] : fullName ?? string.Empty;
+    }
+
+    private static string MakePairKey(string a, string b) =>
+        string.Compare(a, b, StringComparison.OrdinalIgnoreCase) <= 0 ? $"{a}|{b}" : $"{b}|{a}";
 
     private static int ParseLeadingInt(string text, int fallback)
     {
         var token = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
         return int.TryParse(token, out var value) ? value : fallback;
+    }
+
+    private static double ParseLeadingDouble(string text, double fallback)
+    {
+        var token = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        return double.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : fallback;
     }
 
     private static int ParseTrailingInt(string text, int fallback)
@@ -5276,17 +6062,73 @@ public sealed class OfficeTournamentsViewModel : ViewModelBase
 
 public sealed class OfficeTournamentsDesignData
 {
-    public ImageSource? BackgroundImage => null;
-    public ImageSource? EliminationBackgroundImage => null;
-    public ImageSource? RoundRobinBackgroundImage => null;
-    public ImageSource? BestOfSevenBackgroundImage => null;
-    public string HeaderStatusText => "No active tournaments selected. Choose an existing format or start a new tournament below.";
-    public bool HasTournaments => false;
-    public bool HasSelectedTournament => false;
-    public bool ShowEmptyState => true;
+    public ImageSource? BackgroundImage => SkinAssets.OfficeTournamentsBackground;
+    public ImageSource? ActiveMainBackgroundImage => SkinAssets.OfficeTournamentsElimBackground ?? SkinAssets.OfficeTournamentsBackground;
+    public ImageSource? EliminationBackgroundImage => SkinAssets.TournamentEliminationBackground;
+    public ImageSource? RoundRobinBackgroundImage => SkinAssets.TournamentRoundRobinBackground;
+    public ImageSource? BestOfSevenBackgroundImage => SkinAssets.TournamentBestOfSevenBackground;
+    public ImageSource? ManageBackgroundImage => SkinAssets.OfficeTournamentsManageBackground;
+    public ImageSource? RemainingBackgroundImage => SkinAssets.OfficeTournamentsRemainingBackground;
+
+    public string HeaderStatusText => "King of Kings 2026 — Elimination • Singles • 8 Person / Team Tournament";
+    public string SelectedTournamentName => "King of Kings 2026";
+    public string SelectedTournamentSubtitle => "8 Person Elimination Tournament  •  Singles  •  Draws Cause Eliminations";
+    public string SelectedTournamentStatusLine => "Current Round: Quarter-Finals (4 matches remaining)";
+    public bool HasTournaments => true;
+    public bool HasSelectedTournament => true;
+    public bool ShowEmptyState => false;
+    public bool IsSelectedElimination => true;
+    public bool IsSelectedRoundRobin => false;
+    public bool IsSelectedSeries => false;
     public bool IsAnyModalOpen => false;
     public bool IsEliminationModalOpen => false;
     public bool IsRoundRobinModalOpen => false;
     public bool IsBestOfSevenModalOpen => false;
-    public IReadOnlyList<OfficeTournamentRecord> Tournaments { get; } = [];
+    public bool IsManageModalOpen => false;
+    public bool IsRemainingMatchesModalOpen => false;
+
+    public string SeriesCompetitorAName => "Aaron Knight";
+    public string SeriesCompetitorBName => "Kristopher Kash";
+    public string SeriesScoreText => "2  -  1";
+    public string SeriesLeadText => "Knight leads 2-1 (4 matches remaining)";
+    public string ManageModalTitle => "You are managing the 'King of Kings 2026' tournament.";
+    public string ManageEditName => "King of Kings 2026";
+    public string RemainingMatchesIntro => "Below are all the confirmed matches that still remain to be completed in the 'King of Kings 2026' tournament.";
+
+    public IReadOnlyList<OfficeTournamentRecord> Tournaments { get; } =
+    [
+        new OfficeTournamentRecord { Name = "King of Kings 2026", Format = "Elimination" },
+        new OfficeTournamentRecord { Name = "Round Robin Classic 2026", Format = "Round Robin" },
+        new OfficeTournamentRecord { Name = "Proving Ground Series", Format = "Best of 7 Series" }
+    ];
+
+    public IReadOnlyList<TournamentEliminationRow> EliminationRows { get; } =
+    [
+        new(1, "Quarter-Final", "Aaron Knight vs. Kristopher Kash", "Pending", true, false),
+        new(2, "Quarter-Final", "Jayden Cole vs. Derek Callahan", "Pending", true, false),
+        new(3, "Quarter-Final", "Azul Fenix vs. Luka Laradeo", "Pending", true, false),
+        new(4, "Quarter-Final", "Malachi King vs. Travis Hayes", "Pending", true, false)
+    ];
+
+    public IReadOnlyList<TournamentRoundRobinRow> RoundRobinStandings { get; } =
+    [
+        new("1.", "Aaron Knight", 3, 3, 0, 0, "6", "+3", true, true),
+        new("2.", "Jayden Cole", 3, 2, 1, 0, "5", "+2", false, true),
+        new("3.", "Derek Callahan", 3, 2, 0, 1, "4", "+1", false, false)
+    ];
+
+    public IReadOnlyList<TournamentSeriesRow> SeriesRows { get; } =
+    [
+        new("Match 1", "Jun 04 • DNA Collision #42", "Aaron Knight def. Kristopher Kash (14:18)", "76", "1 - 0", true),
+        new("Match 2", "Jun 18 • DNA Collision #44", "Kristopher Kash def. Aaron Knight (16:04)", "79", "1 - 1", true),
+        new("Match 3", "Jul 02 • DNA Summer Clash", "Aaron Knight def. Kristopher Kash (18:22)", "82", "2 - 1", true),
+        new("Match 4", "TBD", "Aaron Knight vs. Kristopher Kash", "—", "—", false)
+    ];
+
+    public IReadOnlyList<TournamentRemainingRow> RemainingMatchItems { get; } =
+    [
+        new("--- Semi Finals", true),
+        new("Aiden Viiperii vs. AJ Cassidy", false),
+        new("Aleksander Skyberg vs. Alexander Andersen", false)
+    ];
 }

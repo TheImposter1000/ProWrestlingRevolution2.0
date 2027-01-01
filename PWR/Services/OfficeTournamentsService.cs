@@ -6,10 +6,13 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace PWR.Services;
 
-public sealed record TournamentEntrantOption(int Uid, string Name, bool IsTeam)
+public sealed record TournamentEntrantOption(int Uid, string Name, bool IsTeam, ImageSource? Portrait = null)
 {
     public override string ToString() => Name;
 }
@@ -21,6 +24,10 @@ public sealed class OfficeTournamentSlotRecord
     public string SideB { get; set; } = string.Empty;
     public string Status { get; set; } = "Scheduled";
     public string Winner { get; set; } = string.Empty;
+    public string RoundName { get; set; } = string.Empty;
+    public string EventDate { get; set; } = string.Empty;
+    public string ResultText { get; set; } = string.Empty;
+    public string Rating { get; set; } = string.Empty;
 }
 
 public sealed class OfficeTournamentRecord
@@ -57,18 +64,24 @@ public static class OfficeTournamentsService
     private static string GetTournamentsStorePath(string databasePath) =>
         Path.ChangeExtension(databasePath, ".tournaments.json");
 
-    public static OfficeTournamentsSnapshot LoadTournaments(string? databasePath, int companyUid)
+    public static OfficeTournamentsSnapshot LoadTournaments(string? databasePath, int companyUid, string? pictureFolder = null)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
             return new OfficeTournamentsSnapshot("Company", [], [], []);
 
         using var conn = Open(databasePath);
         var tables = GetTables(conn);
-        var companyName = ReadCompanyName(conn, tables, companyUid);
+        var companyInfo = ReadCompanyMeta(conn, tables, companyUid);
+        var resolvedPictureFolder = !string.IsNullOrWhiteSpace(pictureFolder)
+            ? pictureFolder
+            : ReadDatabasePictureFolder(conn, tables);
+        var companyBackdrop = LoadCompanyBackdrop(resolvedPictureFolder, companyInfo.Initials, companyInfo.LogoFileName);
+
         var workersLookup = ReadWorkerLookup(conn, tables);
         var contracts = ReadCompanyContracts(conn, tables, companyUid);
 
         var workers = new List<TournamentEntrantOption>();
+        var workerPortraitByUid = new Dictionary<int, ImageSource?>();
         var seenWorkers = new HashSet<int>();
         foreach (var c in contracts)
         {
@@ -77,7 +90,11 @@ public static class OfficeTournamentsService
             workersLookup.TryGetValue(uid, out var w);
             var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
             if (string.IsNullOrWhiteSpace(name)) continue;
-            workers.Add(new TournamentEntrantOption(uid, name, false));
+
+            var picName = Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture");
+            var portrait = LoadWorkerPortrait(resolvedPictureFolder, picName, companyBackdrop);
+            workerPortraitByUid[uid] = portrait;
+            workers.Add(new TournamentEntrantOption(uid, name, false, portrait));
         }
 
         var teams = new List<TournamentEntrantOption>();
@@ -92,7 +109,13 @@ public static class OfficeTournamentsService
                 var uid = FirstInt(row, "UID", "TeamUID", "ID");
                 var name = Text(row, "Name", "TeamName");
                 if (string.IsNullOrWhiteSpace(name)) continue;
-                teams.Add(new TournamentEntrantOption(uid, name, true));
+
+                var member1Uid = FirstInt(row, "Worker1", "Member1", "Worker1UID");
+                ImageSource? teamPortrait = null;
+                if (member1Uid > 0 && !workerPortraitByUid.TryGetValue(member1Uid, out teamPortrait) && workersLookup.TryGetValue(member1Uid, out var m1))
+                    teamPortrait = LoadWorkerPortrait(resolvedPictureFolder, Text(m1, "Picture"), companyBackdrop);
+
+                teams.Add(new TournamentEntrantOption(uid, name, true, teamPortrait));
             }
         }
 
@@ -104,7 +127,7 @@ public static class OfficeTournamentsService
             .ToList();
 
         return new OfficeTournamentsSnapshot(
-            companyName,
+            companyInfo.Name,
             companyTournaments,
             workers.OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ToList(),
             teams.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToList());
@@ -202,19 +225,157 @@ public static class OfficeTournamentsService
         return dt.Rows.Cast<DataRow>().ToList();
     }
 
-    private static string ReadCompanyName(OleDbConnection conn, HashSet<string> tables, int companyUid)
+    private static (string Name, string Initials, string LogoFileName) ReadCompanyMeta(OleDbConnection conn, HashSet<string> tables, int companyUid)
     {
         var table = FirstTable(tables, "tblCompany", "tblFed", "tblCompanies", "tblPromotion");
-        if (table is null) return "Company";
+        if (table is null) return ("Company", string.Empty, string.Empty);
 
         foreach (var row in ReadTable(conn, table))
         {
             var uid = FirstInt(row, "FedUID", "UID", "CompanyUID", "ID");
             if (uid != companyUid) continue;
             var name = Text(row, "Name", "FedName", "CompanyName");
-            if (!string.IsNullOrWhiteSpace(name)) return name;
+            var initials = Text(row, "Initials", "ShortName", "Abbr");
+            var logo = Text(row, "Picture", "Logo");
+            return (string.IsNullOrWhiteSpace(name) ? "Company" : name, initials, logo);
         }
-        return "Company";
+        return ("Company", string.Empty, string.Empty);
+    }
+
+    private static string ReadDatabasePictureFolder(OleDbConnection conn, HashSet<string> tables)
+    {
+        var table = FirstTable(tables, "tblInformation", "tblDatabaseInfo", "tblInfo", "tblGameInfo");
+        if (table is null) return string.Empty;
+        var row = ReadTable(conn, table).FirstOrDefault();
+        return Text(row, "PictureFolder", "Pictures", "PicturePack", "GraphicsFolder");
+    }
+
+    private static ImageSource? LoadCompanyBackdrop(string? pictureFolder, string? companyInitials, string? storedLogoFileName)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(pictureFolder))
+                return new PicturePack(pictureFolder).LoadBackdrop(companyInitials, storedLogoFileName);
+        }
+        catch
+        {
+        }
+        return SkinAssets.NoBackdrop;
+    }
+
+    private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName, ImageSource? backdrop) =>
+        CompositePortraitWithBackdrop(LoadWorkerPortrait(pictureFolder, pictureName), backdrop);
+
+    private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName)
+    {
+        if (string.IsNullOrWhiteSpace(pictureName))
+            return null;
+
+        var fileName = Path.GetFileName(pictureName);
+        var candidates = new List<string?>();
+
+        if (!string.IsNullOrWhiteSpace(pictureFolder))
+        {
+            candidates.Add(AvatarSelectionService.ResolveWorkerPicturePath(fileName, pictureFolder));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "People", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, "Workers", fileName));
+            candidates.Add(Path.Combine(GamePaths.Pictures, pictureFolder, fileName));
+            candidates.Add(Path.Combine(pictureFolder, "People", fileName));
+            candidates.Add(Path.Combine(pictureFolder, "Workers", fileName));
+            candidates.Add(Path.Combine(pictureFolder, fileName));
+        }
+
+        candidates.Add(Path.Combine(GamePaths.Pictures, "People", fileName));
+        candidates.Add(Path.Combine(GamePaths.Pictures, "Workers", fileName));
+        candidates.Add(Path.Combine(GamePaths.Pictures, fileName));
+
+        foreach (var basePath in candidates)
+        {
+            if (string.IsNullOrWhiteSpace(basePath)) continue;
+            foreach (var path in WithImageExtensions(basePath))
+            {
+                if (!File.Exists(path)) continue;
+                try
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.UriSource = new Uri(path, UriKind.Absolute);
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    return bmp;
+                }
+                catch { }
+            }
+        }
+        return null;
+    }
+
+    private static IEnumerable<string> WithImageExtensions(string basePath)
+    {
+        yield return basePath;
+        if (string.IsNullOrWhiteSpace(Path.GetExtension(basePath)))
+        {
+            yield return basePath + ".png";
+            yield return basePath + ".jpg";
+            yield return basePath + ".jpeg";
+            yield return basePath + ".gif";
+            yield return basePath + ".webp";
+        }
+    }
+
+    private static ImageSource? CompositePortraitWithBackdrop(ImageSource? portrait, ImageSource? backdrop)
+    {
+        if (portrait is null) return null;
+        if (backdrop is null) return portrait;
+
+        try
+        {
+            const int size = 300;
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
+            {
+                var destRect = new Rect(0, 0, size, size);
+                var bw = backdrop.Width;
+                var bh = backdrop.Height;
+                if (bw > 0 && bh > 0)
+                {
+                    var scale = Math.Max(size / bw, size / bh);
+                    var drawW = bw * scale;
+                    var drawH = bh * scale;
+                    dc.PushClip(new RectangleGeometry(destRect));
+                    dc.DrawImage(backdrop, new Rect((size - drawW) / 2.0, (size - drawH) / 2.0, drawW, drawH));
+                    dc.Pop();
+                }
+                else
+                {
+                    dc.DrawImage(backdrop, destRect);
+                }
+
+                var pw = portrait.Width;
+                var ph = portrait.Height;
+                if (pw > 0 && ph > 0)
+                {
+                    var scale = Math.Min(size / pw, size / ph);
+                    var drawW = pw * scale;
+                    var drawH = ph * scale;
+                    dc.DrawImage(portrait, new Rect((size - drawW) / 2.0, (size - drawH) / 2.0, drawW, drawH));
+                }
+                else
+                {
+                    dc.DrawImage(portrait, destRect);
+                }
+            }
+
+            var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(visual);
+            rtb.Freeze();
+            return rtb;
+        }
+        catch
+        {
+            return portrait;
+        }
     }
 
     private static Dictionary<int, DataRow> ReadWorkerLookup(OleDbConnection conn, HashSet<string> tables)

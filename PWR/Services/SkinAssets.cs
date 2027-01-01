@@ -245,6 +245,16 @@ public static class SkinAssets
         Load("Backgrounds", "Tournament_Round_Robin.png") ?? Load("Backgrounds", "Tournament_Round_Robin.jpg");
     public static ImageSource? TournamentBestOfSevenBackground =>
         Load("Backgrounds", "Tournament_Best_Of_Seven.png") ?? Load("Backgrounds", "Tournament_Best_Of_Seven.jpg");
+    public static ImageSource? OfficeTournamentsElimBackground =>
+        Load("Backgrounds", "Office_Tournaments_Elim.png") ?? Load("Backgrounds", "Office_Tournaments_Elim.jpg");
+    public static ImageSource? OfficeTournamentsRobinBackground =>
+        Load("Backgrounds", "Office_Tournaments_Robin.png") ?? Load("Backgrounds", "Office_Tournaments_Robin.jpg");
+    public static ImageSource? OfficeTournamentsBestOfSevenBackground =>
+        Load("Backgrounds", "Office_Tournaments_BestOfSeven.png") ?? Load("Backgrounds", "Office_Tournaments_BestOfSeven.jpg");
+    public static ImageSource? OfficeTournamentsManageBackground =>
+        Load("Backgrounds", "Office_Tournaments_Manage.png") ?? Load("Backgrounds", "Office_Tournaments_Manage.jpg");
+    public static ImageSource? OfficeTournamentsRemainingBackground =>
+        Load("Backgrounds", "Office_Tournaments_Remaining.png") ?? Load("Backgrounds", "Office_Tournaments_Remaining.jpg");
     public static ImageSource? BeltRecordsBackground => Load("Backgrounds", "Belt_Records.png");
     public static ImageSource? TitlePrestigeBackground => Load("Backgrounds", "Title_Prestige.png");
     public static ImageSource? GlobalTitleRankingsBackground => Load("Backgrounds", "Global_Title_Rankings.png");
