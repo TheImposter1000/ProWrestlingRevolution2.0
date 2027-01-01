@@ -10,7 +10,7 @@ Baseline: 13 December 2026, through 020C, source commit 14549afa28b4286dd827282a
 - A checked entry requires inspected actual schema, approved mapping/migration, tested backup-copy migration and recorded verification. No-change entries also remain open until their existing mappings are verified. Record resolved date, actual table/field, commit, tested database/template version and result below; keep prior decisions for audit.
 - Keep gameplay decisions in the existing decision register. This register tracks database work only; do not inflate its gameplay-decision count. Default never receives runtime changes; Save starts from approved template and copies starting data with original identity. System data is a separate catalogue. Do not commit private/player saves.
 
-## System checklist (54 open)
+## System checklist (55 open)
 
 Each entry is a system-level reconciliation bundle. The linked implementation document is the authoritative detailed source; schema excerpts below consolidate the exact documented proposals. Existing/proposed status is distinguished from physically verified status. No unchecked item is permission to create a table.
 
@@ -724,6 +724,16 @@ Each entry is a system-level reconciliation bundle. The linked implementation do
 
 **Source:** PWR_End_Of_Year_Awards_Gameplay_Implementation.md, sections 1–22; [rule implementation and audit](../Gameplay/Awards/IMPLEMENTATION.md).
 
+### PWR-DB-055 | Figurehead and Figurehead Heir
+
+- [ ] Read-only physical inspection of supplied Default/Save copies completed; widening and runtime processing require approval/reconciliation. Neither MDB modified.
+
+**Default and Save:** verified tblCompany.FedUID (Long), TheFace (Long), Heir (Long), TheFaceLength (Byte), HeirLength (Byte). Both contain 92 company rows with null or zero role/counter values. Byte counters cannot represent the approved 360-day threshold or 1,800+ days. Propose widening those two existing fields to Long Integer, preserving actual values; do not add duplicate tenure counters/dates or reinterpret stored numbers. Verify editor seed options including current 365/366/731 etc. against approved 360-day convention, then migrate and round-trip on authorized copies only. Manual assignment uses same fields if values are representable; runtime daily tenure persistence is not complete.
+
+**Save source mapping:** tblContract Employee/Employer Long, ContractBegins Date/Time, ExpiresIn Integer, Push/Alignment Byte, Wrestler/PartTime Yes/No; tblWorker Active/Wrestler/Part_Time/NonWrestler/Retired/Deceased/LeftTheBusiness; tblWorkerSkills StarQuality/Charisma Byte, tblWorkerPopularity and tblCompanyPopularity Over1..Over72 Byte; tblAttribute Attribute Integer, WorkerUID Long, Permanent Yes/No. Reuse existing company/date source, contract expiry semantics, official fixed attribute IDs and row identities. Missing worker-skill data (one row in each supplied copy) is not zero. Verified 0 Neutral, 1 Face, 2 Heel, 3 Tweener. Existing Advance Booking and actual completed appearance, morale, relationship, AI checkpoint evidence to reconcile with owning systems. No dedicated preference or duplicate financial/history source. FH-01–05.
+
+**Source:** PWR_Figurehead_Implementation.md, [rule implementation and audit](../Gameplay/Management/FIGUREHEAD-IMPLEMENTATION.md).
+
 ## Shared descriptive text storage requirement (not an additional gameplay system)
 
 - [ ] **PWR-DB-TEXT-01** — Verify every editable long-form biography, profile, description, narrative and free-form notes field in Default and Save and applicable editable catalogue data. Application limit: 5,000 characters inclusive per field. Use existing Long Text/Memo fields where adequate; any actual short-field conversion or provider/parameter binding change must follow inspected, approved mapping and backed-up migration tests. Access Short Text is not a Text(5000) storage design. Inventory actual field names/types/validation rules; check long multiline and non-ASCII round-trip at full length and rejected over-limit writes without truncation. Review historical data exceeding 5,000 or source fields too narrow explicitly; preserve source text and do not silently discard/trim it. Existing short names, paths, IDs, codes and generated/read-only historical outputs keep their own storage requirements. No new table, schema or actual MDB change authorized by this rule alone. See PWR-TEXT-01 and DEVELOPMENT.md.
@@ -1000,6 +1010,8 @@ Source: [Podcasts/IMPLEMENTATION.md](../Gameplay/Podcasts/IMPLEMENTATION.md)
 Default: starting podcasts, hosts and distribution agreements; event definition HasCountdownShow/HasPostShow Yes/No. Save: all gameplay records, occurrence flags and histories. Explicit codes: PodcastType 0 Interviews/1 Event Coverage; format 0 Audio Only/1 Audio and Video; episode context 0 Standard/1 Pre Show/2 Post Show; participant 0 Host/1 Guest; agreement 0 Distribution/1 Acquisition. Supplementary type 0 Countdown/1 Event Post Show retained in domain; old proposed supplementary history/participant types superseded, operational storage pending. Other enum values are not confirmed storage codes. Resolve planned episode storage, acquisition/ownership history, post show outcomes and checkpoints using approved architecture, not silently add fields. No MDB or UI changes. See PWR-PC-01 through 10 and PWR-ES-01 through 05 in permanent register. Five tests supplied; compilation and execution unverified.
 
 ## Resolution history
+
+January 1, 2027: DB-055 records physically verified Byte tenure storage limitation; no MDB edits or DDL. Figurehead role/assessment rules and existing screen integration, with pending full tenure/runtime persistence.
 
 January 1, 2027: DB-054 records physically inspected supplied Default/Save award and history schemas; user authorized rule-first implementation only. Persistence and migration remain pending; neither MDB modified.
 December 18, 2026: Approved removal of Company Influence from tblCompany wherever present; DB-018/019 updated rather than creating duplicate bundle. Removed building Influence calculation and modifiers in code, retain Prestige awards and costs. Physical MDB migration and separate legacy schedule field dependency verification pending. No other influence terminology or mechanics removed.

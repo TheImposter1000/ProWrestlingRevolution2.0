@@ -373,11 +373,11 @@ public static class ContractSaveService
     // Older saves are not reinitialized when opened. A future explicit migration must preserve
     // their actual dated terms and compensation and make a backup before changing any data.
 
-    private static decimal Demand(OleDbConnection c,OleDbTransaction? tx,int worker,int company,ContractPay pay)
+    private static decimal Demand(OleDbConnection c,OleDbTransaction? tx,int worker,int company,ContractPay pay,DateOnly date)
     {
         var market = Market(c,tx,worker,company,pay);
         var table = Read(c,tx,"SELECT * FROM [tblCompanyPower] WHERE [FedUID]=?",company);
-        if (table.Rows.Count == 0) return market;
+        if (table.Rows.Count == 0) return ContractRules.Money(FigureheadSaveService.WageDemand(c,tx,date,company,worker,market));
         var row = One(table,"company management");
         int? Id(string field) { var value=Number(row,field); return value>0?value:null; }
         var locker = new List<LockerRoomAppointment>();
@@ -389,11 +389,12 @@ public static class ContractSaveService
         foreach (var (field,position) in new[]{("SeniorProducer",SeniorStaffPosition.SeniorProducer),
             ("SeniorReferee",SeniorStaffPosition.SeniorReferee),("TravelOrganiser",SeniorStaffPosition.TravelOrganiser),("Stooge",SeniorStaffPosition.Stooge)})
             if (Id(field) is int uid) staff.Add(new(position,uid,null));
-        return ContractRules.Money(ManagementAppointmentWageRules.WageDemand(market,company,worker,
+        var demand = ManagementAppointmentWageRules.WageDemand(market,company,worker,
             new LockerRoomAppointments(company,locker),
             new TalentAppointments(company,Id("HeadMensTrainer"),Id("HeadWomensTrainer"),Id("HeadOfTalentDevelopment")),
             new TalentRelationsWageAppointment(company,Id("HeadOfTalentRelations")),
-            new SeniorStaffAppointments(company,staff),new MoraleOfficerAppointment(company,Id("MoraleOfficer"),null)));
+            new SeniorStaffAppointments(company,staff),new MoraleOfficerAppointment(company,Id("MoraleOfficer"),null));
+        return ContractRules.Money(FigureheadSaveService.WageDemand(c,tx,date,company,worker,demand));
     }
 
     private static HashSet<int> Attributes(OleDbConnection c,OleDbTransaction? tx,int worker) =>
@@ -458,8 +459,10 @@ public static class ContractSaveService
             throw new InvalidOperationException("This worker is not available for renegotiation. Written contracts may be renegotiated in their final 30 days; authorized assignments are handled by their original employer.");
         var a = Attributes(c,null,current.WorkerUid);
         var offer = TableExists(c,Offers) ? LatestOffer(c,null,contract) : null;
-        return new(current,date,Market(c,null,current.WorkerUid,company,ContractPay.PerAppearance),
-            Market(c,null,current.WorkerUid,company,ContractPay.Monthly),
+        return new(current,date,ContractRules.Money(FigureheadSaveService.WageDemand(c,null,date,company,current.WorkerUid,
+                Market(c,null,current.WorkerUid,company,ContractPay.PerAppearance))),
+            ContractRules.Money(FigureheadSaveService.WageDemand(c,null,date,company,current.WorkerUid,
+                Market(c,null,current.WorkerUid,company,ContractPay.Monthly))),
             ContractNegotiationRules.Classification(ContractNegotiationRules.Interest(CurrentInterest(row,a))),offer);
     }
 
@@ -531,7 +534,7 @@ public static class ContractSaveService
             var other = Read(c,tx,"SELECT * FROM [tblContract] WHERE [Employee]=? AND [Employer]<>?",
                 offer.WorkerUid,offer.CompanyUid).Rows.Cast<DataRow>().Select(FromRow).ToArray();
             var eligible = ContractRules.CanRenew(current,pmDate) && ContractRules.CanSign(offer.Terms,offer.CompanyUid,pmDate,other);
-            var evaluation = ContractNegotiationRules.Evaluate(offer.Terms,Demand(c,tx,offer.WorkerUid,offer.CompanyUid,offer.Terms.Pay),
+            var evaluation = ContractNegotiationRules.Evaluate(offer.Terms,Demand(c,tx,offer.WorkerUid,offer.CompanyUid,offer.Terms.Pay,pmDate),
                 CurrentInterest(row,attrs,offer.Terms),offer.Attempts,eligible,attrs.Contains(469));
             if (evaluation.Response == OfferResponse.Accepted)
             {
@@ -614,8 +617,8 @@ public static class ContractSaveService
     private static void CheckDepartureDependencies(OleDbConnection c,OleDbTransaction tx,ActiveContract contract)
     {
         var company = CompanyRow(c,tx,contract.CompanyUid);
-        if (new[] {"Owner","Booker","HeadBooker","TheFace","OwnerUID","BookerUID","HeadBookerUID"}.Any(f=>Number(company,f)==contract.WorkerUid))
-            throw new InvalidOperationException("Resolve the worker's ownership, booking or figurehead appointment before releasing them.");
+        if (new[] {"Owner","Booker","HeadBooker","OwnerUID","BookerUID","HeadBookerUID"}.Any(f=>Number(company,f)==contract.WorkerUid))
+            throw new InvalidOperationException("Resolve the worker's ownership or booking appointment before releasing them.");
         var power = Read(c,tx,"SELECT * FROM [tblCompanyPower] WHERE [FedUID]=?",contract.CompanyUid);
         var positions = Enumerable.Range(1,5).Select(i=>$"BookingTeam{i}")
             .Concat(Enumerable.Range(1,5).Select(i=>$"LockerRoomLeader{i}"))
@@ -649,6 +652,7 @@ public static class ContractSaveService
                 (int)OfferResponse.Rejected,"The underlying agreement ended.",DbDate(date),current.Uid,(int)OfferResponse.Pending);
         }
         ExpectOne(Execute(c,tx,"DELETE FROM [tblContract] WHERE [UID]=? AND [Employer]=?",current.Uid,company));
+        FigureheadSaveService.ReconcileContractDeparture(c,tx,company,current.WorkerUid,date);
         tx.Commit();
     }
 }
