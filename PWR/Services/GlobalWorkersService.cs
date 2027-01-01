@@ -64,7 +64,12 @@ public sealed record GlobalWorkerItem(
     IReadOnlyList<string> Attributes,
     IReadOnlyList<string> RecentNews,
     ImageSource? Portrait,
-    ImageSource? Backdrop);
+    ImageSource? Backdrop)
+{
+    public bool IsNegotiationBlocked { get; init; }
+}
+
+internal sealed record WorkerNegotiationFeedback(string Message, bool IsBlocked);
 
 public sealed record GlobalWorkersSnapshot(
     string PlayerCompanyName,
@@ -291,7 +296,7 @@ public static class GlobalWorkersService
                 ? playerCompany.Name
                 : playerCompany.Initials;
 
-            var willingnessText = NegotiationFeedback(w, currentContracts, unresolvedContracts.Length > 0,
+            var negotiation = NegotiationFeedback(w, currentContracts, unresolvedContracts.Length > 0,
                 playerCompanyUid, playerCompany.HomeArea, activeAreas, date, relationships,
                 attributeIds.GetValueOrDefault(workerUid) ?? new HashSet<int>(),
                 playerUids.Contains(workerUid) || Bool(w, "User"));
@@ -355,10 +360,10 @@ public static class GlobalWorkersService
                 isRoadAgent,
                 regionFlags,
                 $"Estimated cost to {playerCode}...",
-                CostText(estMonthly, "month"),
-                CostText(estPerShow, "show"),
+                FormatEstimatedCost(estMonthly, ContractPay.Monthly),
+                FormatEstimatedCost(estPerShow, ContractPay.PerAppearance),
                 $"Negotiations with {playerCode}...",
-                willingnessText,
+                negotiation.Message,
                 usualAlignmentText,
                 divisionCompetitionText,
                 employerTenureText,
@@ -372,7 +377,10 @@ public static class GlobalWorkersService
                 attrList,
                 recentNews,
                 portrait,
-                backdrop));
+                backdrop)
+            {
+                IsNegotiationBlocked = negotiation.IsBlocked
+            });
         }
 
         return new GlobalWorkersSnapshot(
@@ -387,9 +395,14 @@ public static class GlobalWorkersService
         return ContractSaveService.RegionalMarket(popularity, area, pay);
     }
 
-    private static string CostText(decimal? amount, string basis) =>
-        amount is decimal value ? value.ToString("C0", CultureInfo.GetCultureInfo("en-US")) + " per " + basis
-            : $"Estimate unavailable per {basis}";
+    // Round presentation only: offers and persisted wages retain the exact market value.
+    internal static string FormatEstimatedCost(decimal? amount, ContractPay pay)
+    {
+        var (increment, basis) = pay == ContractPay.Monthly ? (100m, "month") : (10m, "show");
+        if (amount is not decimal value) return $"Estimate unavailable per {basis}";
+        var rounded = Math.Round(value / increment, 0, MidpointRounding.AwayFromZero) * increment;
+        return rounded.ToString("C0", CultureInfo.GetCultureInfo("en-US")) + " per " + basis;
+    }
 
     private static int Employer(DataRow row) => FirstInt(row, "Employer", "FedUID", "CompanyUID");
 
@@ -432,45 +445,45 @@ public static class GlobalWorkersService
     private static ActiveContract? ReadTerms(DataRow row, DateOnly date) =>
         ContractSaveService.Display(row, date, "").Contract;
 
-    internal static string NegotiationFeedback(DataRow worker, IReadOnlyList<DataRow> current,
+    internal static WorkerNegotiationFeedback NegotiationFeedback(DataRow worker, IReadOnlyList<DataRow> current,
         bool unresolved, int playerCompanyUid, string homeArea, IReadOnlySet<string> activeAreas,
         DateOnly date, IReadOnlyList<CompanyRelationship> relationships, HashSet<int> ids, bool isUser)
     {
-        if (isUser) return "Cannot negotiate with your own avatar";
+        if (isUser) return new("Cannot negotiate with your own avatar", true);
         if (!CreativeSaveReader.InBusiness(worker, date.ToDateTime(TimeOnly.MinValue)))
-            return "Not currently active in the wrestling business";
+            return new("Not currently active in the wrestling business", true);
         if (playerCompanyUid <= 0 || string.IsNullOrEmpty(homeArea) || !activeAreas.Contains(homeArea))
-            return "The company's home Game Area is unavailable";
+            return new("The company's home Game Area is unavailable", true);
         if (!CreativeSaveReader.Willing(worker, homeArea))
-            return $"Not willing to work in {homeArea}";
-        if (unresolved) return "Employment record requires review before negotiations";
+            return new($"Not willing to work in {homeArea}", true);
+        if (unresolved) return new("Employment record requires review before negotiations", true);
         var terms = current.Select(r => ReadTerms(r, date)).ToArray();
-        if (terms.Any(c => c is null)) return "Contract terms require review before negotiations";
+        if (terms.Any(c => c is null)) return new("Contract terms require review before negotiations", true);
         var contracts = terms.OfType<ActiveContract>().ToArray();
         var own = contracts.FirstOrDefault(c => c.CompanyUid == playerCompanyUid);
         if (own is not null)
         {
-            if (own.OnLoan || own.Developmental) return "On an authorized talent assignment";
-            if (!ContractRules.CanRenew(own, date)) return "Already contracted; renewal opens in the final 30 days";
+            if (own.OnLoan || own.Developmental) return new("On an authorized talent assignment", true);
+            if (!ContractRules.CanRenew(own, date)) return new("Already contracted; renewal opens in the final 30 days", true);
             var ownRow = current.First(r => Employer(r) == playerCompanyUid);
-            return ContractNegotiationRules.Classification(ContractNegotiationRules.Interest(
-                ContractSaveService.CurrentInterest(ownRow, ids))) + " for renewal";
+            return new(ContractNegotiationRules.Classification(ContractNegotiationRules.Interest(
+                ContractSaveService.CurrentInterest(ownRow, ids))) + " for renewal", false);
         }
         if (contracts.Any(c => c.OnLoan || c.Developmental))
-            return "Currently on an authorized talent assignment";
+            return new("Currently on an authorized talent assignment", true);
         if (contracts.Any(c => !ContractRules.CanApproachRival(c, date)))
-            return "Under an exclusive written contract elsewhere";
+            return new("Under an exclusive written contract elsewhere", true);
         var recruitment = CompanyRelationshipRules.Recruitment(playerCompanyUid,
             contracts.Select(c => c.CompanyUid), relationships, renewal: false, authorizedTransfer: false,
             employer => contracts.Where(c => c.CompanyUid == employer).All(c => c.Terms.Kind == ContractKind.Handshake));
-        if (!recruitment.Allowed) return recruitment.Reason ?? "New negotiations are currently restricted";
+        if (!recruitment.Allowed) return new(recruitment.Reason ?? "New negotiations are currently restricted", true);
         // Reuse the implemented initial interest calculation; an external worker has no
         // current morale record with the player's company. Do not invent missing factors.
         var interest = ContractNegotiationRules.Classification(ContractNegotiationRules.Interest(
             ContractSaveService.CurrentInterest(null, ids)));
         if (contracts.Any(c => c.Terms.Exclusive) || recruitment.EmployersToLeave.Count > 0)
-            return interest + "; current incompatible employment must end before signing";
-        return interest;
+            return new(interest + "; current incompatible employment must end before signing", false);
+        return new(interest, false);
     }
 
     private static string BuildEmployerTenureLine(IReadOnlyList<DataRow> contracts, bool unresolved,
