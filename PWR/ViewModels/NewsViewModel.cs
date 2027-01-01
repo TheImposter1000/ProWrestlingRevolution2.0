@@ -115,6 +115,7 @@ public class GameShellViewModel : ViewModelBase
     public ICommand NewsCommand { get; }
     public ICommand OfficeCommand { get; }
     public ICommand CompaniesCommand { get; }
+    public ICommand WorkersCommand { get; }
     public ICommand BroadcastersCommand { get; }
     public ICommand OpenOfficeSectionCommand { get; }
     public ICommand OpenCreativeCommand { get; }
@@ -152,6 +153,7 @@ public class GameShellViewModel : ViewModelBase
         OfficeCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Office; });
         Companies = new CompanyDirectoryViewModel(snapshot.Companies);
         CompaniesCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Companies; });
+        WorkersCommand = new RelayCommand(OpenWorkersDirectory);
         BroadcastersCommand = new RelayCommand(OpenBroadcastersDirectory);
         OpenOfficeSectionCommand = new ParameterRelayCommand<string>(label =>
         {
@@ -177,6 +179,22 @@ public class GameShellViewModel : ViewModelBase
         NewsCommand = new RelayCommand(Home);
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
             "PWR Insider displays recorded news, schedule, Power 500, Annual Awards, inductions and historical anniversaries.", "PWR Insider"));
+    }
+
+    private void OpenWorkersDirectory()
+    {
+        var companyUid = Office.Data.CompanyUid ?? 0;
+        if (SavedDatabasePath is not null && !File.Exists(SavedDatabasePath))
+        {
+            PwrMessageBox.ShowError("The selected save database is missing. Return to the main menu and reload the save.", "Save Game");
+            return;
+        }
+        ActiveOverlay = new WorkersViewModel(
+            SavedDatabasePath,
+            companyUid,
+            PictureFolder,
+            () => ActiveOverlay = null,
+            News.Headlines);
     }
 
     private void OpenBroadcastersDirectory()

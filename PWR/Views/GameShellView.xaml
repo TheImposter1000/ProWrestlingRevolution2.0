@@ -102,6 +102,9 @@
         <DataTemplate DataType="{x:Type vm:BroadcastersViewModel}">
             <local:BroadcastersView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WorkersViewModel}">
+            <local:WorkersView/>
+        </DataTemplate>
         <Style x:Key="FrameHotspot" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -141,32 +144,32 @@
                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Content="{Binding CurrentSection}"/>
 
         <!-- Date and application name are separate editable XAML controls over the supplied top strip. -->
-        <TextBlock Canvas.Left="133" Canvas.Top="22" Width="300" Height="26" Text="{Binding DateText}" Foreground="#111113" VerticalAlignment="Top" TextTrimming="CharacterEllipsis"
-                   ToolTip="{Binding DateText}" HorizontalAlignment="Center" FontFamily="Archivo" FontWeight="Bold" FontSize="16"/>
+        <TextBlock Canvas.Left="169" Canvas.Top="22" Width="300" Height="26" Text="{Binding DateText}" Foreground="#111113" VerticalAlignment="Top" TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding DateText}" HorizontalAlignment="Center" FontFamily="Brunson" FontSize="16"/>
         <TextBlock Canvas.Left="706" Canvas.Top="21" Width="340" Height="26" Text="{Binding GameTitle}"
-                   FontSize="18" FontWeight="Bold" Foreground="#111113" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+                   FontSize="18" Foreground="#111113" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Top" FontFamily="Brunson"/>
         <Border Canvas.Left="1080" Canvas.Top="0" Width="410" Height="64" Background="Transparent" MouseLeftButtonDown="DragArea_MouseLeftButtonDown"/>
-        <Button Canvas.Left="1512" Canvas.Top="14" Width="36" Height="36" Style="{StaticResource FrameHotspot}" Command="{Binding HelpCommand}" ToolTip="Help"/>
-        <Button Canvas.Left="1561" Canvas.Top="14" Width="36" Height="36" Style="{StaticResource FrameHotspot}" Click="Minimize_Click" ToolTip="Minimize"/>
-        <Button Canvas.Left="1610" Canvas.Top="14" Width="36" Height="36" Style="{StaticResource FrameHotspot}" Click="Close_Click" ToolTip="Exit PWR"/>
+        <Button Canvas.Left="1518" Canvas.Top="14" Width="36" Height="36" Style="{StaticResource FrameHotspot}" Command="{Binding HelpCommand}" ToolTip="Help" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <Button Canvas.Left="1571" Canvas.Top="14" Width="36" Height="36" Style="{StaticResource FrameHotspot}" Click="Minimize_Click" ToolTip="Minimize" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <Button Canvas.Left="1620" Canvas.Top="14" Width="36" Height="36" Style="{StaticResource FrameHotspot}" Click="Close_Click" ToolTip="Exit PWR" HorizontalAlignment="Left" VerticalAlignment="Center"/>
 
         <!-- Exact native AM and PM sidebar positions; phase comes from the verified game clock. -->
-        <Button Canvas.Left="17" Canvas.Top="70" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Single advancement is not connected yet"/>
-        <Button Canvas.Left="17" Canvas.Top="124" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Multi advancement is not connected yet"/>
+        <Button x:Name="Advancement" Canvas.Left="17" Canvas.Top="70" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Single advancement is not connected yet"/>
+        <Button x:Name="MultiDay_Advancement" Canvas.Left="17" Canvas.Top="124" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Multi advancement is not connected yet"/>
         <Button x:Name="News" Canvas.Left="17" Canvas.Top="220" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" ToolTip="Gameplay control not connected yet" Command="{Binding NewsCommand}"/>
-        <Button Canvas.Left="17" Canvas.Top="274" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" Command="{Binding OfficeCommand}" ToolTip="Office"/>
-        <Button Canvas.Left="17" Canvas.Top="328" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" Command="{Binding CompaniesCommand}" ToolTip="Companies"/>
-        <Button Canvas.Left="17" Canvas.Top="382" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" ToolTip="Gameplay control not connected yet"/>
-        <Button Canvas.Left="17" Canvas.Top="436" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" ToolTip="Gameplay control not connected yet"/>
-        <Button Canvas.Left="17" Canvas.Top="490" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Gameplay control not connected yet"/>
+        <Button x:Name="Office" Canvas.Left="17" Canvas.Top="274" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" Command="{Binding OfficeCommand}" ToolTip="Office"/>
+        <Button x:Name="GlobalCompanies" Canvas.Left="17" Canvas.Top="328" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" Command="{Binding CompaniesCommand}" ToolTip="Companies"/>
+        <Button x:Name="GlobalWorkers" Canvas.Left="17" Canvas.Top="382" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" ToolTip="Gameplay control not connected yet" Command="{Binding WorkersCommand}"/>
+        <Button x:Name="TrainingFacilites" Canvas.Left="17" Canvas.Top="436" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" ToolTip="Gameplay control not connected yet"/>
+        <Button x:Name="Alliance" Canvas.Left="17" Canvas.Top="490" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Gameplay control not connected yet"/>
         <Button x:Name="GlobalBroadcaster" Canvas.Left="17" Canvas.Top="544" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" ToolTip="Gameplay control not connected yet" Command="{Binding BroadcastersCommand}"/>
-        <Button Canvas.Left="17" Canvas.Top="598" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" Command="{Binding NewsCommand}" ToolTip="PWR Insider" IsEnabled="False"/>
+        <Button x:Name="World" Canvas.Left="17" Canvas.Top="598" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsAmLayout, Converter={StaticResource PhaseVisibility}}" Command="{Binding NewsCommand}" ToolTip="PWR Insider" IsEnabled="False"/>
         <Button Canvas.Left="17" Canvas.Top="246" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsPm, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Gameplay control not connected yet"/>
         <Button Canvas.Left="17" Canvas.Top="300" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsPm, Converter={StaticResource PhaseVisibility}}" Command="{Binding OfficeCommand}" ToolTip="Office"/>
         <Button Canvas.Left="17" Canvas.Top="354" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Visibility="{Binding IsPm, Converter={StaticResource PhaseVisibility}}" IsEnabled="False" ToolTip="Booking gameplay is not connected yet"/>
-        <Button Canvas.Left="17" Canvas.Top="698" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Search is not connected yet"/>
-        <Button Canvas.Left="17" Canvas.Top="752" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Options are not connected yet"/>
-        <Button Canvas.Left="17" Canvas.Top="806" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Save is not connected yet"/>
+        <Button x:Name="Search" Canvas.Left="17" Canvas.Top="698" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Search is not connected yet"/>
+        <Button x:Name="Settings" Canvas.Left="17" Canvas.Top="752" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Options are not connected yet"/>
+        <Button x:Name="Save" Canvas.Left="17" Canvas.Top="806" Width="45" Height="45" Style="{StaticResource FrameHotspot}" IsEnabled="False" ToolTip="Save is not connected yet"/>
         <Button x:Name="MainMenuButton" Canvas.Left="17" Canvas.Top="860" Width="45" Height="45" Style="{StaticResource FrameHotspot}" Command="{Binding ReturnToMainMenuCommand}" ToolTip="Return to Main Menu"/>
 
         <!-- Native management footer -->

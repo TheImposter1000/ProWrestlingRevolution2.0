@@ -279,6 +279,8 @@ public static class SkinAssets
     public static ImageSource? BeltRecordsBackground => Load("Backgrounds", "Belt_Records.png");
     public static ImageSource? TitlePrestigeBackground => Load("Backgrounds", "Title_Prestige.png");
     public static ImageSource? GlobalTitleRankingsBackground => Load("Backgrounds", "Global_Title_Rankings.png");
+    public static BitmapSource? WorkersStatusBackground =>
+    Load("Backgrounds", "Workers_Status.png") ?? Load("Backgrounds", "Workers_Status.jpg");
     public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
     public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
     public static BitmapSource? GameplayPmBackground => Load("SideBars", "PM_Mode.png");
