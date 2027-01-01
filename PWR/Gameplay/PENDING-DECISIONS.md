@@ -641,3 +641,14 @@ The separate [permanent database change register](../Database/PENDING-DATABASE-C
 ## Contracts gameplay runtime
 
 See [Contracts implementation](Contracts/IMPLEMENTATION.md). Pending authoritative PM/AM adapter and Decisions/Mail, completed-show ledger and payroll, remaining finance and departure consequences, all ten source-backed interest inputs, AI and competing offers, intended-role fulfillment/grievances, assignment and relationship policy integration, and provisional numerical balancing. No simulated balance claims.
+
+
+## End of Year Awards (January 1, 2027)
+
+Rule-first implementation authorized; persistence explicitly deferred. See DB-054.
+
+- [ ] **PWR-EYA-01**: Reconcile immutable annual history, activation/configuration, frozen candidate and decision state, exact save-only field/types, legacy start-up records and atomic write/restore. Preserve history and database ownership; no migration approved.
+- [ ] **PWR-EYA-02**: Approve final residual exact-tie ordering; resolve non-binary/mixed/multi-member team eligibility and ambiguous historical partner identities using existing classifications. Confirm new/reopened company midyear baseline policy. No invented award categories, tie modifiers or baseline.
+- [ ] **PWR-EYA-03**: Verify authoritative actual per-match staff role and rating, per-angle managerial role, recorded historical operational size, team identities and beginning/closing 72-region popularity history. Distinguish unverified source coverage from actual empty eligible pools. Do not reconstruct any past scores.
+- [ ] **PWR-EYA-04**: Bind one-time activation/configuration fee to actual Investments and Finance transaction, existing AI investment criteria and starting program configuration; no new AI probabilities or recurring fee.
+- [ ] **PWR-EYA-05**: Hook annual processing into actual December 31 completion/January 1 AM advancement, existing source-specific Decisions and navigation, notifications, Worldwide Insider News and historical display with original assets. Verify reload/retry, mandatory gate, source authority and atomic resolution on approved active-save copy.
