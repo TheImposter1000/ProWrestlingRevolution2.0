@@ -11,6 +11,7 @@ using System.Windows.Media.Imaging;
 using PWR.Editor;
 using PWR.ViewModels;
 using PWR.Gameplay.Attributes;
+using PWR.Gameplay.Management;
 
 namespace PWR.Services;
 
@@ -216,6 +217,14 @@ public record OfficeFigureheadSnapshot(
     public int? HeirUid { get; init; }
     public string HeirName { get; init; } = "";
     public ImageSource? HeirPortrait { get; init; }
+    public IReadOnlyList<OfficeWorkerOption> HeirCandidates { get; init; } = [];
+    public IReadOnlyDictionary<int, FigureheadAssessment> Assessments { get; init; } = new Dictionary<int, FigureheadAssessment>();
+    public IReadOnlySet<int> FigureheadEligible { get; init; } = new HashSet<int>();
+    public IReadOnlySet<int> HeirEligible { get; init; } = new HashSet<int>();
+    public int FigureheadDays { get; init; }
+    public int HeirDays { get; init; }
+    public string? DataIssue { get; init; }
+
 }
 
 public record InnerCircleMemberItem(int WorkerUid, string Name, ImageSource? Portrait);
@@ -1123,72 +1132,62 @@ public static class OfficeCreativeService
     // -------------------------------------------------------------------------
     public static OfficeFigureheadSnapshot LoadFigurehead(string? databasePath, int companyUid, string? pictureFolder)
     {
-        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
-            return new OfficeFigureheadSnapshot("Company", null, "None Assigned", null, "No figurehead is currently assigned.", "-", "-", "-", []);
-
-        using var conn = Open(databasePath);
-        var tables = GetTables(conn);
-        var company = ReadCompanyInfo(conn, tables, companyUid);
-        var companyBackdrop = LoadCompanyBackdrop(pictureFolder, company);
-        var gameDate = ResolveGameDate(conn, tables);
-        var workers = ReadWorkerLookup(conn, tables);
-        var contracts = ReadCompanyContracts(conn, tables, companyUid);
-        var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
-
-        var eligibleContracts = contracts.Where(c =>
+        OfficeFigureheadSnapshot Empty(string? issue = null) =>
+            new("Company", null, "None Assigned", null, "", "", "", "", []) { DataIssue = issue };
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath)) return Empty();
+        try
         {
-            if (!Bool(c, "Wrestler")) return false;
-            var uid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
-            if (uid <= 0) return false;
-            var push = Coded(c, "Push", DatabaseClassificationCatalog.Contract.PushOptions);
-            if (string.IsNullOrWhiteSpace(push) || push.Equals("Automatic", StringComparison.OrdinalIgnoreCase))
+            using var conn = SaveDatabase.Open(databasePath, true);
+            var tables = GetTables(conn);
+            var company = ReadCompanyInfo(conn, tables, companyUid);
+            var companyBackdrop = LoadCompanyBackdrop(pictureFolder, company);
+            var gameDate = SaveDatabase.RequireGameDate(conn);
+            var workers = ReadWorkerLookup(conn, tables);
+            var contracts = ReadCompanyContracts(conn, tables, companyUid);
+            var evidence = FigureheadSaveService.ReadEvidence(conn, null, companyUid, DateOnly.FromDateTime(gameDate));
+            var state = evidence.State;
+            var options = BuildWorkerOptions(contracts, workers, gameDate, pictureFolder, conn, tables, companyBackdrop)
+                .ToDictionary(w => w.WorkerUid);
+            OfficeWorkerOption? Current(int? uid)
             {
-                popularity.TryGetValue(uid, out var popRow);
-                push = ResolveAutoPush(AveragePop(popRow));
+                if (uid is not int id) return null;
+                if (options.TryGetValue(id, out var option)) return option;
+                return workers.TryGetValue(id, out var worker)
+                    ? new OfficeWorkerOption(id, Text(worker, "Name"), LoadWorkerPortrait(pictureFolder, Text(worker, "Picture"), companyBackdrop))
+                    : new OfficeWorkerOption(id, $"Worker #{id}");
             }
-            return push.StartsWith("Main Event", StringComparison.OrdinalIgnoreCase);
-        }).ToList();
-
-        var candidates = BuildWorkerOptions(eligibleContracts, workers, gameDate, pictureFolder, conn, tables, companyBackdrop);
-        OfficeWorkerOption? Current(int uid)
-        {
-            if (uid <= 0) return null;
-            var candidate = candidates.FirstOrDefault(c => c.WorkerUid == uid);
-            if (candidate is not null) return candidate;
-            return workers.TryGetValue(uid, out var worker)
-                ? new OfficeWorkerOption(uid, Text(worker, "Name"), LoadWorkerPortrait(pictureFolder, Text(worker, "Picture"), companyBackdrop))
-                : null;
+            var faceEligible = FigureheadRules.Candidates(state, FigureheadRole.Figurehead, evidence.Workers);
+            var heirEligible = FigureheadRules.Candidates(state, FigureheadRole.Heir, evidence.Workers);
+            IReadOnlyList<OfficeWorkerOption> Options(IReadOnlyList<FigureheadWorker> list, int? holder)
+                => list.Select(w => (int?)w.WorkerUid).Append(holder).Distinct().Select(Current).OfType<OfficeWorkerOption>()
+                    .OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ToArray();
+            var figurehead = Current(state.FigureheadUid);
+            var heir = Current(state.HeirUid);
+            var assessments = evidence.Workers.Select(w => evidence.Assess(w.WorkerUid)).OfType<FigureheadAssessment>()
+                .ToDictionary(a => a.WorkerUid);
+            return new OfficeFigureheadSnapshot(company.Name,state.FigureheadUid,figurehead?.Name??"",figurehead?.Portrait,
+                figurehead is null ? "" : $"{figurehead.Name} represents {company.Name}.","","","",Options(faceEligible,state.FigureheadUid))
+            {
+                HeirUid=state.HeirUid, HeirName=heir?.Name??"", HeirPortrait=heir?.Portrait,
+                HeirCandidates=Options(heirEligible,state.HeirUid), Assessments=assessments,
+                FigureheadEligible=faceEligible.Select(w=>w.WorkerUid).ToHashSet(),
+                HeirEligible=heirEligible.Select(w=>w.WorkerUid).ToHashSet(),
+                FigureheadDays=state.FigureheadDays, HeirDays=state.HeirDays
+            };
         }
-
-        var figurehead = Current(company.FigureheadUid);
-        var heir = Current(company.HeirUid);
-        return new OfficeFigureheadSnapshot(company.Name,
-            company.FigureheadUid > 0 ? company.FigureheadUid : null, figurehead?.Name ?? "", figurehead?.Portrait,
-            figurehead is null ? "" : $"{figurehead.Name} represents {company.Name}.",
-            "", "", "", candidates)
+        catch (Exception ex) when (ex is OleDbException or IOException or InvalidOperationException or ArgumentException or FormatException or OverflowException)
         {
-            HeirUid = company.HeirUid > 0 ? company.HeirUid : null,
-            HeirName = heir?.Name ?? "",
-            HeirPortrait = heir?.Portrait
-        };
+            return Empty("Figurehead data could not be verified: " + ex.Message);
+        }
     }
 
     public static bool SaveFigurehead(string? databasePath, int companyUid, int? figureheadUid, bool heir = false)
     {
-        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || companyUid <= 0)
-            return false;
-
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath) || companyUid <= 0) return false;
         try
         {
-            using var conn = Open(databasePath);
-            var cols = GetColumns(conn, "tblCompany");
-            string field = heir ? "Heir" : "TheFace";
-            if (!cols.Contains(field) || !cols.Contains("FedUID")) return false;
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = $"UPDATE [tblCompany] SET [{field}] = ? WHERE [FedUID] = ?";
-            cmd.Parameters.AddWithValue("@p1", figureheadUid ?? 0);
-            cmd.Parameters.AddWithValue("@p2", companyUid);
-            return cmd.ExecuteNonQuery() == 1;
+            return FigureheadSaveService.ChangeAppointment(databasePath,companyUid,figureheadUid,
+                heir ? FigureheadRole.Heir : FigureheadRole.Figurehead);
         }
         catch { return false; }
     }

@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using PWR.Services;
+using PWR.Gameplay.Management;
 using PWR.Views;
 
 namespace PWR.ViewModels;
@@ -1056,6 +1057,11 @@ public class OfficeFigureheadViewModel : ViewModelBase
     private OfficeFigureheadSnapshot _snapshot;
     private OfficeWorkerOption? _selectedCandidate;
     private bool _showHeir;
+    private string? _statusMessage;
+    private FigureheadAssessment? Assessment => SelectedCandidate is not null &&
+        _snapshot.Assessments.TryGetValue(SelectedCandidate.WorkerUid,out var assessment) ? assessment : null;
+    private bool CanAssign => SelectedCandidate is not null && SelectedCandidate.WorkerUid != ActiveUid &&
+        (_showHeir ? _snapshot.HeirEligible : _snapshot.FigureheadEligible).Contains(SelectedCandidate.WorkerUid);
     public ImageSource? BackgroundImage => SkinAssets.OfficeFigureheadBackground;
     public string CompanyName => _snapshot.CompanyName;
     public string FigureheadName => _snapshot.FigureheadName;
@@ -1064,7 +1070,7 @@ public class OfficeFigureheadViewModel : ViewModelBase
     public string PopularityLine => _snapshot.PopularityLine;
     public string MerchandiseLine => _snapshot.MerchandiseLine;
     public string MoraleLine => _snapshot.MoraleLine;
-    public IReadOnlyList<OfficeWorkerOption> Candidates => _snapshot.Candidates;
+    public IReadOnlyList<OfficeWorkerOption> Candidates => _showHeir ? _snapshot.HeirCandidates : _snapshot.Candidates;
     public bool IsFigureheadView => !_showHeir;
     public bool IsHeirView => _showHeir;
     private string RoleName => _showHeir ? "Heir" : "Figurehead";
@@ -1080,10 +1086,13 @@ public class OfficeFigureheadViewModel : ViewModelBase
     {
         get
         {
+            if (!string.IsNullOrWhiteSpace(_statusMessage)) return _statusMessage;
+            if (!string.IsNullOrWhiteSpace(_snapshot.DataIssue)) return _snapshot.DataIssue;
             var roleLower = _showHeir ? "figurehead heir" : "figurehead";
             if (!HasActiveAssignment)
                 return $"No {roleLower} is currently assigned for {CompanyName}. Select a worker below to evaluate them and assign the role.";
-            return $"{ActiveName} is the current {roleLower} of {CompanyName}.";
+            var days = _showHeir ? _snapshot.HeirDays : _snapshot.FigureheadDays;
+            return $"{ActiveName} is the current {roleLower} of {CompanyName}. Tenure: {days:N0} days.";
         }
     }
 
@@ -1101,78 +1110,17 @@ public class OfficeFigureheadViewModel : ViewModelBase
         get
         {
             if (SelectedCandidate is null) return string.Empty;
-            var w = SelectedCandidate;
-            var roleLower = _showHeir ? "figurehead heir" : "figurehead";
-            var avg = (w.StarQuality + w.Charisma + w.Popularity) / 3.0;
-            if (avg >= 78)
-                return $"{w.Name} has the star presence, charisma, and fan appeal to be an outstanding {roleLower}.";
-            if (avg >= 62)
-                return $"{w.Name} has several strong qualities and could develop into a solid {roleLower}.";
-            return $"{w.Name} has some good qualities but ultimately is lacking too much to be a successful {roleLower}.";
-        }
-    }
-
-    public IReadOnlyList<BookingTeamDynamic> EvaluationLines
-    {
-        get
-        {
-            if (SelectedCandidate is null) return [];
-            var w = SelectedCandidate;
-            var lines = new List<BookingTeamDynamic>();
-
-            // Star Quality
-            if (w.StarQuality >= 80) lines.Add(new("(+) Exceptional star quality", true));
-            else if (w.StarQuality >= 68) lines.Add(new("(+) Good star quality", true));
-            else if (w.StarQuality >= 55) lines.Add(new("(-) Slightly lacking in star quality", false));
-            else lines.Add(new("(-) Lacking in star quality", false));
-
-            // Charisma
-            if (w.Charisma >= 80) lines.Add(new("(+) Exceptional charisma", true));
-            else if (w.Charisma >= 68) lines.Add(new("(+) Good charisma", true));
-            else if (w.Charisma >= 55) lines.Add(new("(-) Slightly lacking in charisma", false));
-            else lines.Add(new("(-) Lacking in charisma", false));
-
-            // Popularity / Overness
-            if (w.Popularity >= 75) lines.Add(new("(+) Extremely over", true));
-            else if (w.Popularity >= 60) lines.Add(new("(+) Very over with the fans", true));
-            else if (w.Popularity >= 45) lines.Add(new("(+) Moderately over with the fans", true));
-            else lines.Add(new("(-) Not yet over enough with the fans", false));
-
-            // Compare against current holder & top stronger rival(s)
-            var rivals = new List<OfficeWorkerOption>();
-            var activeHolder = ActiveUid is > 0
-                ? Candidates.FirstOrDefault(c => c.WorkerUid == ActiveUid.Value)
-                : null;
-            if (activeHolder is not null && activeHolder.WorkerUid != w.WorkerUid)
-                rivals.Add(activeHolder);
-
-            var topOthers = Candidates
-                .Where(c => c.WorkerUid != w.WorkerUid && (activeHolder is null || c.WorkerUid != activeHolder.WorkerUid))
-                .OrderByDescending(c => c.StarQuality + c.Charisma + c.Popularity)
-                .Take(activeHolder is null ? 2 : 1);
-            rivals.AddRange(topOthers);
-
-            foreach (var r in rivals)
+            return Assessment?.Direction switch
             {
-                if (r.StarQuality - w.StarQuality >= 10)
-                    lines.Add(new($"(-) {r.Name} has much more star quality", false));
-                else if (r.StarQuality - w.StarQuality >= 3)
-                    lines.Add(new($"(-) {r.Name} has more star quality", false));
-
-                if (r.Charisma - w.Charisma >= 12)
-                    lines.Add(new($"(-) {r.Name} is far more charismatic", false));
-                else if (r.Charisma - w.Charisma >= 3)
-                    lines.Add(new($"(-) {r.Name} is more charismatic", false));
-
-                if (r.Popularity - w.Popularity >= 12)
-                    lines.Add(new($"(-) {r.Name} is much more over", false));
-                else if (r.Popularity - w.Popularity >= 3)
-                    lines.Add(new($"(-) {r.Name} is a little more over", false));
-            }
-
-            return lines;
+                FigureheadDirection.Positive => $"{SelectedCandidate.Name} has a positive assessment.",
+                FigureheadDirection.Negative => $"{SelectedCandidate.Name} has a negative assessment.",
+                FigureheadDirection.Neutral => $"{SelectedCandidate.Name} has a neutral assessment.",
+                _ => "Some assessment data is unavailable; no business direction can be determined."
+            };
         }
     }
+    public IReadOnlyList<BookingTeamDynamic> EvaluationLines => Assessment?.Lines
+        .Select(line => new BookingTeamDynamic(line.Text,line.Positive)).ToArray() ?? [];
     public OfficeWorkerOption? SelectedCandidate
     {
         get => _selectedCandidate;
@@ -1183,6 +1131,7 @@ public class OfficeFigureheadViewModel : ViewModelBase
             OnPropertyChanged(nameof(EvaluationHeading));
             OnPropertyChanged(nameof(EvaluationSummary));
             OnPropertyChanged(nameof(EvaluationLines));
+            (AssignFigureheadCommand as ParameterRelayCommand<object>)?.RaiseCanExecuteChanged();
         }
     }
 
@@ -1201,16 +1150,18 @@ public class OfficeFigureheadViewModel : ViewModelBase
         _snapshot = OfficeCreativeService.LoadFigurehead(databasePath, companyUid, pictureFolder);
         _selectedCandidate = Candidates.FirstOrDefault(c => c.WorkerUid == ActiveUid) ?? Candidates.FirstOrDefault();
         CloseCommand = new RelayCommand(close);
-        AssignFigureheadCommand = new RelayCommand(() =>
+        AssignFigureheadCommand = new ParameterRelayCommand<object>(_ =>
         {
-            if (SelectedCandidate is not null && OfficeCreativeService.SaveFigurehead(_databasePath, _companyUid, SelectedCandidate.WorkerUid, _showHeir))
+            if (CanAssign && OfficeCreativeService.SaveFigurehead(_databasePath, _companyUid, SelectedCandidate!.WorkerUid, _showHeir))
                 Reload();
-        });
-        ClearFigureheadCommand = new RelayCommand(() =>
+            else { _statusMessage="The appointment could not be saved. Verify eligibility and available tenure storage."; OnPropertyChanged(nameof(CurrentStatusParagraph)); }
+        }, _ => CanAssign);
+        ClearFigureheadCommand = new ParameterRelayCommand<object>(_ =>
         {
             if (HasActiveAssignment && OfficeCreativeService.SaveFigurehead(_databasePath, _companyUid, null, _showHeir))
                 Reload();
-        });
+            else { _statusMessage="The appointment could not be removed."; OnPropertyChanged(nameof(CurrentStatusParagraph)); }
+        }, _ => HasActiveAssignment);
         ShowFigureheadViewCommand = new RelayCommand(() => SelectView(false));
         ShowHeirViewCommand = new RelayCommand(() => SelectView(true));
     }
@@ -1218,11 +1169,13 @@ public class OfficeFigureheadViewModel : ViewModelBase
     private void SelectView(bool heir)
     {
         _showHeir = heir;
+        _statusMessage = null;
         RaiseBindings();
         SelectedCandidate = Candidates.FirstOrDefault(c => c.WorkerUid == ActiveUid) ?? Candidates.FirstOrDefault();
     }
     private void Reload()
     {
+        _statusMessage = null;
         var selectedUid = SelectedCandidate?.WorkerUid;
         _snapshot = OfficeCreativeService.LoadFigurehead(_databasePath, _companyUid, _pictureFolder);
         RaiseBindings();
@@ -1236,6 +1189,8 @@ public class OfficeFigureheadViewModel : ViewModelBase
             nameof(ActivePortrait), nameof(IntroParagraph), nameof(CurrentStatusParagraph), nameof(RemoveButtonLabel),
             nameof(ReplaceButtonLabel), nameof(PotentialBanner), nameof(EvaluationHeading), nameof(EvaluationSummary), nameof(EvaluationLines) })
             OnPropertyChanged(property);
+        (AssignFigureheadCommand as ParameterRelayCommand<object>)?.RaiseCanExecuteChanged();
+        (ClearFigureheadCommand as ParameterRelayCommand<object>)?.RaiseCanExecuteChanged();
     }
 }
 
