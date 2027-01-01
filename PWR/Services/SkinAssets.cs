@@ -263,6 +263,16 @@ public static class SkinAssets
         Load("Backgrounds", "Office_Broadcasting.png") ?? Load("Backgrounds", "Office_Broadcasting.jpg");
     public static ImageSource? OfficeCoverageBackground =>
         Load("Backgrounds", "Office_Coverage.png") ?? Load("Backgrounds", "Office_Coverage.jpg");
+    public static ImageSource? OfficeOtherMediaBackground =>
+        Load("Backgrounds", "Office_Other_Media.png") ?? Load("Backgrounds", "Office_Other_Media.jpg");
+    public static ImageSource? BroadcasterNegotiateBackground =>
+        Load("Backgrounds", "Broadcaster_Negotiate.png") ?? Load("Backgrounds", "Broadcaster_Negotiate.jpg");
+    public static ImageSource? BroadcasterNegotiationBackground =>
+        Load("Backgrounds", "Broadcaster_Negotiation.png") ?? Load("Backgrounds", "Broadcaster_Negotiation.jpg");
+    public static ImageSource? BroadcasterRequirementsBackground =>
+        Load("Backgrounds", "Broadcaster_Requirements.png") ?? Load("Backgrounds", "Broadcaster_Requirements.jpg");
+    public static ImageSource? BroadcasterTimeSlotBackground =>
+        Load("Backgrounds", "Broadcaster_TimeSlot.png") ?? Load("Backgrounds", "Broadcaster_TimeSlot.jpg");
     public static ImageSource? BeltRecordsBackground => Load("Backgrounds", "Belt_Records.png");
     public static ImageSource? TitlePrestigeBackground => Load("Backgrounds", "Title_Prestige.png");
     public static ImageSource? GlobalTitleRankingsBackground => Load("Backgrounds", "Global_Title_Rankings.png");

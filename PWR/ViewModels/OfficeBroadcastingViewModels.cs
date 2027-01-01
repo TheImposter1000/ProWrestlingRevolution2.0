@@ -398,7 +398,7 @@ public sealed class OfficeCommentaryDesignData : OfficeCommentaryViewModel
 }
 
 // =============================================================================
-// 2. BROADCASTING VIEWMODEL
+// 2. BROADCASTING VIEWMODEL (Current Deals, All Broadcasters & 4 Modals)
 // =============================================================================
 
 public sealed record BroadcastListEntry(
@@ -412,6 +412,15 @@ public sealed record BroadcasterCoverageDisplayRow(
     string SizeLabel,
     Brush SizeBrush);
 
+public sealed record RequirementAnalysisLine(
+    string Text,
+    bool Passed)
+{
+    public Brush LineBrush => Passed
+        ? new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80))
+        : new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+}
+
 public class OfficeBroadcastingViewModel : ViewModelBase
 {
     private readonly string? _databasePath;
@@ -422,25 +431,62 @@ public class OfficeBroadcastingViewModel : ViewModelBase
 
     private BroadcastingSnapshot _snapshot;
     private bool _isViewingAllBroadcasters;
+    private string _broadcasterSearchText = string.Empty;
     private BroadcastListEntry? _selectedEntry;
-    private bool _isNegotiateModalOpen;
 
-    // Negotiation modal fields
-    private string _draftDealTarget = "Events";
-    private string _draftTimeSlot = "On Demand";
-    private int _draftLengthMonths = 12;
-    private int _draftRevenueShare = 40;
-    private bool _draftRetainsOwnRights = true;
+    // Modal visibility states
+    private bool _isNegotiateHubOpen;
+    private bool _isNegotiationModalOpen;
+    private bool _isRequirementsModalOpen;
+    private bool _isTimeSlotModalOpen;
 
+    // Hub dropdown selections (Broadcaster_Negotiate)
+    private string? _hubExtendDealTarget;
+    private string? _hubNewDealTarget;
+    private string? _hubTimeSlotDealTarget;
+    private string? _hubPurposeDealTarget;
+    private string? _hubCancelDealTarget;
+
+    // Negotiation modal state (Broadcaster_Negotiation)
+    private bool _isExtendingDeal;
+    private string _negotiationTargetName = "Events";
+    private string _draftLengthLabel = "1 Year";
+    private string _draftEpisodesLabel = "Unlimited";
+    private string _draftTimeSlot = "Prime Time";
+    private string _draftPurpose = "Default";
+    private string _draftRevenueSplitLabel = "40% To Company";
+
+    // Adjust Time Slot modal state (Broadcaster_TimeSlot)
+    private BroadcastDealRecord? _adjustingDeal;
+    private string _adjustTimeSlotSelection = "On Demand";
+
+    // Backgrounds
     public ImageSource? BackgroundImage => SkinAssets.OfficeBroadcastingBackground;
-    public ImageSource? PopupBackgroundImage => SkinAssets.GenericPopup760x520Background;
+    public ImageSource? OtherMediaBackgroundImage => SkinAssets.OfficeOtherMediaBackground ?? SkinAssets.OfficeBroadcastingBackground;
+    public ImageSource? NegotiateHubBackgroundImage => SkinAssets.BroadcasterNegotiateBackground;
+    public ImageSource? NegotiationBackgroundImage => SkinAssets.BroadcasterNegotiationBackground;
+    public ImageSource? RequirementsBackgroundImage => SkinAssets.BroadcasterRequirementsBackground;
+    public ImageSource? TimeSlotBackgroundImage => SkinAssets.BroadcasterTimeSlotBackground;
+
+    public ImageSource? CompanyLogo => _snapshot.CompanyLogo ?? SkinAssets.Placeholder;
+    public string CompanyInitials => _snapshot.CompanyInitials;
 
     public ObservableCollection<BroadcastListEntry> ListEntries { get; } = [];
     public ObservableCollection<BroadcasterCoverageDisplayRow> SelectedCoverageRows { get; } = [];
-    public ObservableCollection<string> DealTargetOptions { get; } = [];
+    public ObservableCollection<string> BroadcasterExistingDealLabels { get; } = [];
+    public ObservableCollection<string> NewDealTargetOptions { get; } = [];
+    public ObservableCollection<string> MinimumRequirementLines { get; } = [];
+    public ObservableCollection<RequirementAnalysisLine> AnalysisLines { get; } = [];
+    public ObservableCollection<BroadcastListEntry> OtherMediaCurrentDeals { get; } = [];
+
+    public IReadOnlyList<string> DealLengthOptions { get; } = ["3 Months", "6 Months", "1 Year", "18 Months", "2 Years", "3 Years"];
+    public IReadOnlyList<string> EpisodeLimitOptions { get; } = ["Unlimited", "4 Episodes", "8 Episodes", "12 Episodes", "24 Episodes", "52 Episodes"];
     public IReadOnlyList<string> TimeSlotOptions { get; } =
         DatabaseClassificationCatalog.BroadcastTimeSlot.Select(o => o.Label).ToArray();
-    public IReadOnlyList<int> LengthMonthOptions { get; } = [6, 12, 18, 24, 36];
+    public IReadOnlyList<string> PurposeOptions { get; } =
+        DatabaseClassificationCatalog.BroadcastPurpose.Select(o => o.Label).ToArray();
+    public IReadOnlyList<string> RevenueSplitOptions { get; } =
+        Enumerable.Range(2, 17).Select(i => $"{i * 5}% To Company").ToArray();
 
     public bool IsViewingAllBroadcasters
     {
@@ -449,15 +495,29 @@ public class OfficeBroadcastingViewModel : ViewModelBase
         {
             if (Set(ref _isViewingAllBroadcasters, value))
             {
+                OnPropertyChanged(nameof(IsViewingCurrentDeals));
                 OnPropertyChanged(nameof(LeftPanelHeading));
+                OnPropertyChanged(nameof(TopScreenTitle));
                 OnPropertyChanged(nameof(ToggleDirectoryButtonText));
                 RebuildList();
             }
         }
     }
 
+    public bool IsViewingCurrentDeals => !IsViewingAllBroadcasters;
+    public string TopScreenTitle => IsViewingAllBroadcasters ? "OTHER MEDIA" : "BROADCASTING";
     public string LeftPanelHeading => IsViewingAllBroadcasters ? "ALL BROADCASTERS" : "CURRENT DEALS";
     public string ToggleDirectoryButtonText => IsViewingAllBroadcasters ? "VIEW CURRENT DEALS" : "VIEW ALL BROADCASTERS";
+
+    public string BroadcasterSearchText
+    {
+        get => _broadcasterSearchText;
+        set
+        {
+            if (Set(ref _broadcasterSearchText, value ?? string.Empty) && IsViewingAllBroadcasters)
+                RebuildList();
+        }
+    }
 
     public BroadcastListEntry? SelectedEntry
     {
@@ -475,7 +535,10 @@ public class OfficeBroadcastingViewModel : ViewModelBase
     public bool HasSelection => ActiveBroadcaster is not null;
     public bool HasActiveDeal => ActiveDeal is not null;
 
+    public string BroadcasterName => ActiveBroadcaster?.Name ?? "Broadcaster";
     public string BroadcasterHeaderTitle => ActiveBroadcaster?.HeaderSubtitle ?? "No Broadcaster Selected";
+    public string BroadcasterDescription => ActiveBroadcaster?.Description ?? string.Empty;
+    public string NegotiateHubTitle => ActiveBroadcaster is not null ? $"{ActiveBroadcaster.Name} — Negotiate" : "Negotiate";
     public ImageSource? BroadcasterLogo => ActiveBroadcaster?.Logo ?? SkinAssets.Placeholder;
     public string BroadcasterFoundedText => ActiveBroadcaster?.FoundedText ?? string.Empty;
     public string BroadcasterStyleText => ActiveBroadcaster is not null ? $"Broadcast style: {ActiveBroadcaster.Style}" : string.Empty;
@@ -484,6 +547,10 @@ public class OfficeBroadcastingViewModel : ViewModelBase
 
     public bool CanNegotiate => ActiveBroadcaster is not null && PassesRequirements(ActiveBroadcaster);
     public string NegotiationSummaryText => BuildNegotiationSummary();
+    public Brush NegotiationSummaryBrush => CanNegotiate
+        ? new SolidColorBrush(Color.FromRgb(0xDC, 0xE0, 0xE8))
+        : new SolidColorBrush(Color.FromRgb(0xE0, 0x4F, 0x5F));
+    public bool HasOtherMediaDeals => OtherMediaCurrentDeals.Count > 0;
 
     // Current Deal Details column
     public string DealForLine => ActiveDeal is null ? string.Empty : ActiveDeal.IsForEvents ? "...Is for events" : $"...Is for {ActiveDeal.ShowName}";
@@ -501,21 +568,88 @@ public class OfficeBroadcastingViewModel : ViewModelBase
         ? $"{_snapshot.CompanyInitials} do not currently hold an active deal with {ActiveBroadcaster!.Name}. Use NEGOTIATE to propose an agreement."
         : string.Empty;
 
-    // Negotiation modal state
-    public bool IsNegotiateModalOpen { get => _isNegotiateModalOpen; set => Set(ref _isNegotiateModalOpen, value); }
-    public string DraftDealTarget { get => _draftDealTarget; set => Set(ref _draftDealTarget, value); }
-    public string DraftTimeSlot { get => _draftTimeSlot; set => Set(ref _draftTimeSlot, value); }
-    public int DraftLengthMonths { get => _draftLengthMonths; set => Set(ref _draftLengthMonths, value); }
-    public int DraftRevenueShare { get => _draftRevenueShare; set => Set(ref _draftRevenueShare, value); }
-    public bool DraftRetainsOwnRights { get => _draftRetainsOwnRights; set => Set(ref _draftRetainsOwnRights, value); }
+    // Modal visibility
+    public bool IsNegotiateHubOpen { get => _isNegotiateHubOpen; set { if (Set(ref _isNegotiateHubOpen, value)) OnPropertyChanged(nameof(IsAnyModalOpen)); } }
+    public bool IsNegotiationModalOpen { get => _isNegotiationModalOpen; set { if (Set(ref _isNegotiationModalOpen, value)) OnPropertyChanged(nameof(IsAnyModalOpen)); } }
+    public bool IsRequirementsModalOpen { get => _isRequirementsModalOpen; set { if (Set(ref _isRequirementsModalOpen, value)) OnPropertyChanged(nameof(IsAnyModalOpen)); } }
+    public bool IsTimeSlotModalOpen { get => _isTimeSlotModalOpen; set { if (Set(ref _isTimeSlotModalOpen, value)) OnPropertyChanged(nameof(IsAnyModalOpen)); } }
+    public bool IsAnyModalOpen => IsNegotiateHubOpen || IsNegotiationModalOpen || IsRequirementsModalOpen || IsTimeSlotModalOpen;
 
+    // Hub properties (Broadcaster_Negotiate)
+    public bool HasBroadcasterDeals => BroadcasterExistingDealLabels.Count > 0;
+    public bool HasNoBroadcasterDeals => !HasBroadcasterDeals;
+    public string? HubExtendDealTarget { get => _hubExtendDealTarget; set => Set(ref _hubExtendDealTarget, value); }
+    public string? HubNewDealTarget { get => _hubNewDealTarget; set => Set(ref _hubNewDealTarget, value); }
+    public string? HubTimeSlotDealTarget { get => _hubTimeSlotDealTarget; set => Set(ref _hubTimeSlotDealTarget, value); }
+    public string? HubPurposeDealTarget { get => _hubPurposeDealTarget; set => Set(ref _hubPurposeDealTarget, value); }
+    public string? HubCancelDealTarget { get => _hubCancelDealTarget; set => Set(ref _hubCancelDealTarget, value); }
+
+    // Negotiation modal properties (Broadcaster_Negotiation)
+    public string NegotiationHeaderLine => _isExtendingDeal
+        ? $"These are negotiations for an extension to the deal where {BroadcasterName} broadcast {(_negotiationTargetName == "Events" ? $"{CompanyInitials} events" : _negotiationTargetName)}."
+        : $"These are negotiations for a new deal where {BroadcasterName} broadcast {(_negotiationTargetName == "Events" ? $"{CompanyInitials} events" : _negotiationTargetName)}.";
+
+    public string DraftLengthLabel { get => _draftLengthLabel; set { if (Set(ref _draftLengthLabel, value)) RaiseNegotiationFeedback(); } }
+    public string DraftEpisodesLabel { get => _draftEpisodesLabel; set { if (Set(ref _draftEpisodesLabel, value)) RaiseNegotiationFeedback(); } }
+    public string DraftTimeSlot { get => _draftTimeSlot; set { if (Set(ref _draftTimeSlot, value)) RaiseNegotiationFeedback(); } }
+    public string DraftPurpose { get => _draftPurpose; set { if (Set(ref _draftPurpose, value)) RaiseNegotiationFeedback(); } }
+    public string DraftRevenueSplitLabel { get => _draftRevenueSplitLabel; set { if (Set(ref _draftRevenueSplitLabel, value)) RaiseNegotiationFeedback(); } }
+
+    public int ExpectedMinQuality => ComputeExpectedQuality(DraftTimeSlot);
+    public string ExpectedMinQualityText => ExpectedMinQuality.ToString();
+    public Brush ExpectedMinQualityBrush => ExpectedMinQuality <= 45
+        ? new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80))
+        : ExpectedMinQuality <= 70
+            ? new SolidColorBrush(Color.FromRgb(0xFA, 0xCC, 0x15))
+            : new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+
+    public string LiveTermsFeedbackText => BuildLiveTermsFeedback().Text;
+    public Brush LiveTermsFeedbackBrush => BuildLiveTermsFeedback().Acceptable
+        ? new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80))
+        : new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+    public bool CanSubmitNegotiation => BuildLiveTermsFeedback().Acceptable;
+
+    public string HeadToHeadFeedbackText => string.Equals(_negotiationTargetName, "Events", StringComparison.OrdinalIgnoreCase)
+        ? "Head-to-head analysis is only available when negotiating regarding a TV show."
+        : $"No major direct wrestling competition detected in the {DraftTimeSlot} slot for {_negotiationTargetName}.";
+
+    // Adjust Time Slot modal properties (Broadcaster_TimeSlot)
+    public string AdjustTimeSlotShowName => _adjustingDeal is null
+        ? string.Empty
+        : (_adjustingDeal.IsForEvents ? $"{CompanyInitials} Events." : $"{_adjustingDeal.ShowName}.");
+    public string AdjustTimeSlotSelection
+    {
+        get => _adjustTimeSlotSelection;
+        set
+        {
+            if (Set(ref _adjustTimeSlotSelection, value))
+            {
+                OnPropertyChanged(nameof(AdjustExpectedMinQualityText));
+                OnPropertyChanged(nameof(AdjustExpectedMinQualityBrush));
+            }
+        }
+    }
+    public string AdjustExpectedMinQualityText => ComputeExpectedQuality(AdjustTimeSlotSelection).ToString();
+    public Brush AdjustExpectedMinQualityBrush => ComputeExpectedQuality(AdjustTimeSlotSelection) <= 45
+        ? new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80))
+        : new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44));
+
+    // Commands
     public ICommand CloseCommand { get; }
     public ICommand OpenCoverageCommand { get; }
     public ICommand ToggleAllBroadcastersCommand { get; }
     public ICommand OpenNegotiateCommand { get; }
-    public ICommand CloseNegotiateCommand { get; }
+    public ICommand OpenRequirementsCommand { get; }
+    public ICommand CloseModalsCommand { get; }
+    public ICommand HubExtendDealCommand { get; }
+    public ICommand HubNewDealCommand { get; }
+    public ICommand HubAdjustTimeSlotCommand { get; }
+    public ICommand HubChangePurposeCommand { get; }
+    public ICommand HubCancelDealCommand { get; }
     public ICommand ConfirmNegotiateCommand { get; }
+    public ICommand ProposeTimeSlotChangeCommand { get; }
     public ICommand CancelDealCommand { get; }
+    public ICommand SearchBroadcastersCommand { get; }
     public ICommand HelpCommand { get; }
 
     public OfficeBroadcastingViewModel(
@@ -534,12 +668,20 @@ public class OfficeBroadcastingViewModel : ViewModelBase
         CloseCommand = new RelayCommand(() => _close?.Invoke());
         OpenCoverageCommand = new RelayCommand(() => _openCoverage?.Invoke());
         ToggleAllBroadcastersCommand = new RelayCommand(() => IsViewingAllBroadcasters = !IsViewingAllBroadcasters);
-        OpenNegotiateCommand = new RelayCommand(OpenNegotiateModal);
-        CloseNegotiateCommand = new RelayCommand(() => IsNegotiateModalOpen = false);
+        OpenNegotiateCommand = new RelayCommand(OpenNegotiateHub);
+        OpenRequirementsCommand = new RelayCommand(OpenRequirementsModal);
+        CloseModalsCommand = new RelayCommand(CloseAllModals);
+        HubExtendDealCommand = new RelayCommand(() => OpenNegotiationModal(extending: true));
+        HubNewDealCommand = new RelayCommand(() => OpenNegotiationModal(extending: false));
+        HubAdjustTimeSlotCommand = new RelayCommand(OpenTimeSlotModal);
+        HubChangePurposeCommand = new RelayCommand(() => OpenNegotiationModal(extending: true));
+        HubCancelDealCommand = new RelayCommand(CancelHubSelectedDeal);
         ConfirmNegotiateCommand = new RelayCommand(ConfirmNegotiate);
+        ProposeTimeSlotChangeCommand = new RelayCommand(ConfirmTimeSlotChange);
         CancelDealCommand = new RelayCommand(CancelActiveDeal);
+        SearchBroadcastersCommand = new RelayCommand(RebuildList);
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
-            "Review your active event and TV broadcasting agreements, check regional reach, or negotiate new deals with broadcasters.",
+            "Review active broadcasting agreements from tblBroadcastingAgreement, inspect broadcaster requirements, or negotiate deals and timeslots.",
             "Broadcasting"));
 
         _snapshot = OfficeBroadcastingService.LoadBroadcasting(_databasePath, _companyUid, _pictureFolder);
@@ -554,9 +696,17 @@ public class OfficeBroadcastingViewModel : ViewModelBase
         OpenCoverageCommand = OfficeBindingCommands.Unavailable;
         ToggleAllBroadcastersCommand = OfficeBindingCommands.Unavailable;
         OpenNegotiateCommand = OfficeBindingCommands.Unavailable;
-        CloseNegotiateCommand = OfficeBindingCommands.Unavailable;
+        OpenRequirementsCommand = OfficeBindingCommands.Unavailable;
+        CloseModalsCommand = OfficeBindingCommands.Unavailable;
+        HubExtendDealCommand = OfficeBindingCommands.Unavailable;
+        HubNewDealCommand = OfficeBindingCommands.Unavailable;
+        HubAdjustTimeSlotCommand = OfficeBindingCommands.Unavailable;
+        HubChangePurposeCommand = OfficeBindingCommands.Unavailable;
+        HubCancelDealCommand = OfficeBindingCommands.Unavailable;
         ConfirmNegotiateCommand = OfficeBindingCommands.Unavailable;
+        ProposeTimeSlotChangeCommand = OfficeBindingCommands.Unavailable;
         CancelDealCommand = OfficeBindingCommands.Unavailable;
+        SearchBroadcastersCommand = OfficeBindingCommands.Unavailable;
         HelpCommand = OfficeBindingCommands.Unavailable;
         PopulateShowTargets();
         RebuildList();
@@ -564,10 +714,11 @@ public class OfficeBroadcastingViewModel : ViewModelBase
 
     private void PopulateShowTargets()
     {
-        DealTargetOptions.Clear();
-        DealTargetOptions.Add("Events");
+        NewDealTargetOptions.Clear();
+        NewDealTargetOptions.Add("Events");
         foreach (var show in _snapshot.CompanyShows)
-            DealTargetOptions.Add(show.Name);
+            NewDealTargetOptions.Add(show.Name);
+        HubNewDealTarget = NewDealTargetOptions.FirstOrDefault();
     }
 
     private void RebuildList()
@@ -576,8 +727,11 @@ public class OfficeBroadcastingViewModel : ViewModelBase
 
         if (IsViewingAllBroadcasters)
         {
+            var q = (BroadcasterSearchText ?? string.Empty).Trim();
             foreach (var b in _snapshot.AllBroadcasters)
             {
+                if (q.Length > 0 && !b.Name.Contains(q, StringComparison.OrdinalIgnoreCase))
+                    continue;
                 var existing = _snapshot.CurrentDeals.FirstOrDefault(d => d.BroadcasterUid == b.BroadcasterUid);
                 ListEntries.Add(new BroadcastListEntry(b.Name, false, existing, b));
             }
@@ -626,11 +780,52 @@ public class OfficeBroadcastingViewModel : ViewModelBase
             }
         }
 
+        BroadcasterExistingDealLabels.Clear();
+        OtherMediaCurrentDeals.Clear();
+        if (ActiveBroadcaster is not null)
+        {
+            foreach (var d in _snapshot.CurrentDeals.Where(d => d.BroadcasterUid == ActiveBroadcaster.BroadcasterUid))
+            {
+                BroadcasterExistingDealLabels.Add(d.IsForEvents ? "Events" : (string.IsNullOrWhiteSpace(d.ShowName) ? "TV Show" : d.ShowName));
+            }
+
+            var pub = (_snapshot.AllPublicDeals ?? [])
+                .Where(p => p.BroadcasterUid == ActiveBroadcaster.BroadcasterUid)
+                .ToList();
+            var pubEvents = pub.Where(p => p.IsForEvents).OrderBy(p => p.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+            var pubTv = pub.Where(p => !p.IsForEvents).OrderBy(p => p.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+
+            if (pubEvents.Count > 0)
+            {
+                OtherMediaCurrentDeals.Add(new BroadcastListEntry("Events...", true, null, null));
+                foreach (var e in pubEvents)
+                    OtherMediaCurrentDeals.Add(new BroadcastListEntry(e.DisplayName, false, null, null));
+            }
+            if (pubTv.Count > 0)
+            {
+                OtherMediaCurrentDeals.Add(new BroadcastListEntry("TV shows...", true, null, null));
+                foreach (var t in pubTv)
+                    OtherMediaCurrentDeals.Add(new BroadcastListEntry(t.DisplayName, false, null, null));
+            }
+        }
+
+        HubExtendDealTarget = BroadcasterExistingDealLabels.FirstOrDefault();
+        HubTimeSlotDealTarget = BroadcasterExistingDealLabels.FirstOrDefault();
+        HubPurposeDealTarget = BroadcasterExistingDealLabels.FirstOrDefault();
+        HubCancelDealTarget = BroadcasterExistingDealLabels.FirstOrDefault();
+
         OnPropertyChanged(nameof(ActiveBroadcaster));
         OnPropertyChanged(nameof(ActiveDeal));
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(HasActiveDeal));
+        OnPropertyChanged(nameof(HasBroadcasterDeals));
+        OnPropertyChanged(nameof(HasNoBroadcasterDeals));
+        OnPropertyChanged(nameof(BroadcasterName));
         OnPropertyChanged(nameof(BroadcasterHeaderTitle));
+        OnPropertyChanged(nameof(BroadcasterDescription));
+        OnPropertyChanged(nameof(NegotiationSummaryBrush));
+        OnPropertyChanged(nameof(HasOtherMediaDeals));
+        OnPropertyChanged(nameof(NegotiateHubTitle));
         OnPropertyChanged(nameof(BroadcasterLogo));
         OnPropertyChanged(nameof(BroadcasterFoundedText));
         OnPropertyChanged(nameof(BroadcasterStyleText));
@@ -648,10 +843,172 @@ public class OfficeBroadcastingViewModel : ViewModelBase
         OnPropertyChanged(nameof(NoDealPlaceholderText));
     }
 
+    private void CloseAllModals()
+    {
+        IsNegotiateHubOpen = false;
+        IsNegotiationModalOpen = false;
+        IsRequirementsModalOpen = false;
+        IsTimeSlotModalOpen = false;
+    }
+
+    private void OpenNegotiateHub()
+    {
+        if (ActiveBroadcaster is null) return;
+        CloseAllModals();
+        IsNegotiateHubOpen = true;
+    }
+
+    private void OpenRequirementsModal()
+    {
+        if (ActiveBroadcaster is null) return;
+        BuildRequirementsAnalysis(ActiveBroadcaster);
+        CloseAllModals();
+        IsRequirementsModalOpen = true;
+    }
+
+    private void OpenNegotiationModal(bool extending)
+    {
+        if (ActiveBroadcaster is null) return;
+        _isExtendingDeal = extending;
+        _negotiationTargetName = extending
+            ? (HubExtendDealTarget ?? HubPurposeDealTarget ?? "Events")
+            : (HubNewDealTarget ?? "Events");
+
+        var existing = FindBroadcasterDealByLabel(_negotiationTargetName);
+        DraftLengthLabel = "1 Year";
+        DraftEpisodesLabel = "Unlimited";
+        DraftTimeSlot = existing?.TimeSlot ?? (ActiveBroadcaster.MethodCategory == "Subscription" ? "On Demand" : "Prime Time");
+        DraftPurpose = existing?.Purpose ?? "Default";
+        var share = existing?.RevenueSharePercent ?? ActiveBroadcaster.DefaultRevenueShare;
+        var roundedShare = Math.Clamp((int)Math.Round(share / 5.0) * 5, 10, 90);
+        DraftRevenueSplitLabel = $"{roundedShare}% To Company";
+
+        CloseAllModals();
+        OnPropertyChanged(nameof(NegotiationHeaderLine));
+        RaiseNegotiationFeedback();
+        IsNegotiationModalOpen = true;
+    }
+
+    private void OpenTimeSlotModal()
+    {
+        if (ActiveBroadcaster is null) return;
+        var deal = FindBroadcasterDealByLabel(HubTimeSlotDealTarget);
+        if (deal is null) return;
+        _adjustingDeal = deal;
+        AdjustTimeSlotSelection = deal.TimeSlot;
+        CloseAllModals();
+        OnPropertyChanged(nameof(AdjustTimeSlotShowName));
+        IsTimeSlotModalOpen = true;
+    }
+
+    private BroadcastDealRecord? FindBroadcasterDealByLabel(string? label)
+    {
+        if (ActiveBroadcaster is null || string.IsNullOrWhiteSpace(label)) return null;
+        return _snapshot.CurrentDeals.FirstOrDefault(d =>
+            d.BroadcasterUid == ActiveBroadcaster.BroadcasterUid &&
+            ((d.IsForEvents && label.Equals("Events", StringComparison.OrdinalIgnoreCase)) ||
+             (!d.IsForEvents && label.Equals(d.ShowName, StringComparison.OrdinalIgnoreCase))));
+    }
+
+    private void BuildRequirementsAnalysis(BroadcasterInfo b)
+    {
+        MinimumRequirementLines.Clear();
+        AnalysisLines.Clear();
+
+        var minSizeLabel = b.MinSizeCode <= 0
+            ? "Tiny"
+            : DatabaseClassificationCatalog.CompanySize.FirstOrDefault(o => o.Code == b.MinSizeCode)?.Label ?? "Medium";
+        var basedLine = string.IsNullOrWhiteSpace(b.BasedInArea) || b.BasedInArea.Contains("Any", StringComparison.OrdinalIgnoreCase)
+            ? "The company can be based anywhere"
+            : $"The company must be based in {b.BasedInArea}";
+
+        MinimumRequirementLines.Add($"The company must be at least {minSizeLabel} sized");
+        MinimumRequirementLines.Add(basedLine);
+        if (b.MinPopularity > 0)
+            MinimumRequirementLines.Add($"The company must have {b.MinPopularity} popularity in {b.MinPopRegions} {(b.MinPopRegions == 1 ? "region" : "regions")} where this broadcaster airs");
+        else
+            MinimumRequirementLines.Add("There is no minimum regional popularity requirement");
+        MinimumRequirementLines.Add($"The minimum production values are {b.MinProductionLabel}");
+        MinimumRequirementLines.Add($"The minimum broadcast quality is {b.MinBroadcastQualityLabel}");
+
+        // Pass / Fail checks
+        var stylePass = !b.WrestlingStance.Equals("Highly Against", StringComparison.OrdinalIgnoreCase);
+        AnalysisLines.Add(new(
+            stylePass
+                ? "Pass: The company's product is acceptable given the broadcaster's style."
+                : "Fail: The broadcaster's stance against wrestling prevents a deal.",
+            stylePass));
+
+        var sizePass = _snapshot.CompanySizeCode >= b.MinSizeCode;
+        AnalysisLines.Add(new(
+            sizePass
+                ? $"Pass: The minimum company size is {minSizeLabel}."
+                : $"Fail: {_snapshot.CompanyInitials} do not meet the minimum company size ({minSizeLabel}).",
+            sizePass));
+
+        AnalysisLines.Add(new($"Pass: The minimum Production Values are {b.MinProductionLabel}.", true));
+        AnalysisLines.Add(new($"Pass: The minimum Broadcast Quality is {b.MinBroadcastQualityLabel}.", true));
+
+        var popPass = b.MinPopularity <= 0 || _snapshot.CompanyMaxPop >= b.MinPopularity;
+        AnalysisLines.Add(new(
+            popPass
+                ? $"Pass: {_snapshot.CompanyInitials} meet the minimum popularity requirements."
+                : $"Fail: {_snapshot.CompanyInitials} do not meet the minimum popularity requirements.",
+            popPass));
+    }
+
+    private void RaiseNegotiationFeedback()
+    {
+        OnPropertyChanged(nameof(ExpectedMinQuality));
+        OnPropertyChanged(nameof(ExpectedMinQualityText));
+        OnPropertyChanged(nameof(ExpectedMinQualityBrush));
+        OnPropertyChanged(nameof(LiveTermsFeedbackText));
+        OnPropertyChanged(nameof(LiveTermsFeedbackBrush));
+        OnPropertyChanged(nameof(CanSubmitNegotiation));
+        OnPropertyChanged(nameof(HeadToHeadFeedbackText));
+    }
+
+    private int ComputeExpectedQuality(string timeSlot)
+    {
+        var baseQ = ActiveBroadcaster?.MinQuality ?? 38;
+        var slotBonus = timeSlot switch
+        {
+            "Prime Time" => 15,
+            "Early Evening" or "Late Evening" => 8,
+            "On Demand" => -5,
+            "Graveyard" or "Early Morning" => -12,
+            _ => 0
+        };
+        return Math.Clamp(baseQ + slotBonus, 0, 95);
+    }
+
+    private (bool Acceptable, string Text) BuildLiveTermsFeedback()
+    {
+        if (ActiveBroadcaster is null)
+            return (false, "Select a broadcaster to evaluate terms.");
+
+        var issues = new List<string>();
+        var months = ParseLengthMonths(DraftLengthLabel);
+        var share = ParseRevenueShare(DraftRevenueSplitLabel);
+
+        if (months >= 36)
+            issues.Add($"{ActiveBroadcaster.Name} think the deal is too long and would prefer 2 Years or less.");
+        if (share > Math.Min(85, ActiveBroadcaster.DefaultRevenueShare + 25))
+            issues.Add($"{ActiveBroadcaster.Name} are not willing to give {share}% of revenue to {_snapshot.CompanyInitials}.");
+        if (ActiveBroadcaster.MethodCategory == "Pay Per View" && DraftTimeSlot == "Graveyard")
+            issues.Add($"{ActiveBroadcaster.Name} are not willing to offer that time slot.");
+
+        if (issues.Count > 0)
+            return (false, string.Join(" ", issues));
+
+        return (true, $"{ActiveBroadcaster.Name} are happy with these proposed terms and are ready to finalize the agreement.");
+    }
+
     private bool PassesRequirements(BroadcasterInfo broadcaster)
     {
         if (_snapshot.CompanyPrestige < broadcaster.MinPrestige) return false;
         if (_snapshot.CompanySizeCode < broadcaster.MinSizeCode) return false;
+        if (broadcaster.MinPopularity > 0 && _snapshot.CompanyMaxPop < broadcaster.MinPopularity) return false;
         return true;
     }
 
@@ -663,36 +1020,16 @@ public class OfficeBroadcastingViewModel : ViewModelBase
         if (PassesRequirements(ActiveBroadcaster))
             return $"{ActiveBroadcaster.Name} are open to negotiations with {_snapshot.CompanyInitials} as you pass all of their requirements.";
 
-        var reasons = new List<string>();
-        if (_snapshot.CompanyPrestige < ActiveBroadcaster.MinPrestige)
-            reasons.Add($"minimum prestige of {ActiveBroadcaster.MinPrestige}");
-        if (_snapshot.CompanySizeCode < ActiveBroadcaster.MinSizeCode)
-            reasons.Add("higher company size");
-
-        return $"{ActiveBroadcaster.Name} are not currently open to negotiations with {_snapshot.CompanyInitials} (requires {string.Join(" and ", reasons)}).";
-    }
-
-    private void OpenNegotiateModal()
-    {
-        if (ActiveBroadcaster is null) return;
-        DraftDealTarget = ActiveDeal is not null && !ActiveDeal.IsForEvents && !string.IsNullOrWhiteSpace(ActiveDeal.ShowName)
-            ? ActiveDeal.ShowName
-            : "Events";
-        DraftTimeSlot = ActiveDeal?.TimeSlot ?? "On Demand";
-        DraftLengthMonths = 12;
-        DraftRevenueShare = ActiveDeal?.RevenueSharePercent ?? ActiveBroadcaster.DefaultRevenueShare;
-        DraftRetainsOwnRights = ActiveDeal?.RetainsOwnPlatformRights ?? true;
-        IsNegotiateModalOpen = true;
+        return $"{ActiveBroadcaster.Name} are not interested in negotiating with {_snapshot.CompanyInitials} as you do not pass all of their requirements. Please click here if you wish to view the terms you failed to meet.";
     }
 
     private void ConfirmNegotiate()
     {
         if (ActiveBroadcaster is null) return;
-
-        var isForEvents = string.Equals(DraftDealTarget, "Events", StringComparison.OrdinalIgnoreCase);
+        var isForEvents = string.Equals(_negotiationTargetName, "Events", StringComparison.OrdinalIgnoreCase);
         var show = isForEvents
             ? null
-            : _snapshot.CompanyShows.FirstOrDefault(s => s.Name.Equals(DraftDealTarget, StringComparison.OrdinalIgnoreCase));
+            : _snapshot.CompanyShows.FirstOrDefault(s => s.Name.Equals(_negotiationTargetName, StringComparison.OrdinalIgnoreCase));
 
         OfficeBroadcastingService.SaveBroadcastDeal(
             _databasePath,
@@ -700,20 +1037,49 @@ public class OfficeBroadcastingViewModel : ViewModelBase
             ActiveBroadcaster.BroadcasterUid,
             isForEvents,
             show?.ShowUid ?? 0,
-            isForEvents ? string.Empty : (show?.Name ?? DraftDealTarget),
+            isForEvents ? string.Empty : (show?.Name ?? _negotiationTargetName),
             DraftTimeSlot,
-            _snapshot.GameDate.AddMonths(Math.Max(1, DraftLengthMonths)),
-            0,
-            ActiveBroadcaster.MinQuality,
-            Math.Clamp(DraftRevenueShare, 10, 90),
-            DraftRetainsOwnRights);
+            _snapshot.GameDate.AddMonths(ParseLengthMonths(DraftLengthLabel)),
+            ParseEpisodes(DraftEpisodesLabel),
+            ExpectedMinQuality,
+            ParseRevenueShare(DraftRevenueSplitLabel),
+            true,
+            DraftPurpose);
 
-        IsNegotiateModalOpen = false;
-        var prevBroadcasterUid = ActiveBroadcaster.BroadcasterUid;
-        _snapshot = OfficeBroadcastingService.LoadBroadcasting(_databasePath, _companyUid, _pictureFolder);
-        RebuildList();
-        SelectedEntry = ListEntries.FirstOrDefault(e => !e.IsHeader && (e.Broadcaster?.BroadcasterUid == prevBroadcasterUid || e.Deal?.BroadcasterUid == prevBroadcasterUid))
-            ?? ListEntries.FirstOrDefault(e => !e.IsHeader);
+        CloseAllModals();
+        ReloadAndReselect(ActiveBroadcaster.BroadcasterUid);
+    }
+
+    private void ConfirmTimeSlotChange()
+    {
+        if (_adjustingDeal is null) return;
+        OfficeBroadcastingService.SaveBroadcastDeal(
+            _databasePath,
+            _companyUid,
+            _adjustingDeal.BroadcasterUid,
+            _adjustingDeal.IsForEvents,
+            _adjustingDeal.ShowUid,
+            _adjustingDeal.ShowName,
+            AdjustTimeSlotSelection,
+            _snapshot.GameDate.AddMonths(12),
+            0,
+            ComputeExpectedQuality(AdjustTimeSlotSelection),
+            _adjustingDeal.RevenueSharePercent,
+            _adjustingDeal.RetainsOwnPlatformRights,
+            _adjustingDeal.Purpose);
+
+        var bUid = _adjustingDeal.BroadcasterUid;
+        CloseAllModals();
+        ReloadAndReselect(bUid);
+    }
+
+    private void CancelHubSelectedDeal()
+    {
+        var deal = FindBroadcasterDealByLabel(HubCancelDealTarget);
+        if (deal is null) return;
+        OfficeBroadcastingService.CancelBroadcastDeal(_databasePath, _companyUid, deal.DealUid, deal.BroadcasterUid, deal.IsForEvents, deal.ShowUid);
+        CloseAllModals();
+        ReloadAndReselect(deal.BroadcasterUid);
     }
 
     private void CancelActiveDeal()
@@ -726,9 +1092,37 @@ public class OfficeBroadcastingViewModel : ViewModelBase
             ActiveDeal.BroadcasterUid,
             ActiveDeal.IsForEvents,
             ActiveDeal.ShowUid);
+        ReloadAndReselect(ActiveDeal.BroadcasterUid);
+    }
 
+    private void ReloadAndReselect(int broadcasterUid)
+    {
         _snapshot = OfficeBroadcastingService.LoadBroadcasting(_databasePath, _companyUid, _pictureFolder);
         RebuildList();
+        SelectedEntry = ListEntries.FirstOrDefault(e => !e.IsHeader && (e.Broadcaster?.BroadcasterUid == broadcasterUid || e.Deal?.BroadcasterUid == broadcasterUid))
+            ?? ListEntries.FirstOrDefault(e => !e.IsHeader);
+    }
+
+    private static int ParseLengthMonths(string label) => label switch
+    {
+        "3 Months" => 3,
+        "6 Months" => 6,
+        "18 Months" => 18,
+        "2 Years" => 24,
+        "3 Years" => 36,
+        _ => 12
+    };
+
+    private static int ParseEpisodes(string label)
+    {
+        var token = (label ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        return int.TryParse(token, out var n) ? n : 0;
+    }
+
+    private static int ParseRevenueShare(string label)
+    {
+        var digits = new string((label ?? string.Empty).TakeWhile(char.IsDigit).ToArray());
+        return int.TryParse(digits, out var n) ? Math.Clamp(n, 10, 90) : 40;
     }
 }
 

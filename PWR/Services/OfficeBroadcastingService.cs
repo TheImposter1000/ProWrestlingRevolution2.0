@@ -46,12 +46,19 @@ public sealed record CommentaryChemistryLink(
     string Level,
     string Note);
 
+public sealed record CommentaryExperienceLink(
+    int Worker1Uid,
+    int Worker2Uid,
+    int LevelCode,
+    string LevelLabel);
+
 public sealed record CommentarySnapshot(
     string CompanyName,
     string CompanyInitials,
     IReadOnlyList<CommentaryAssignment> Targets,
     IReadOnlyList<CommentaryWorkerOption> RosterWorkers,
-    IReadOnlyList<CommentaryChemistryLink> ChemistryLinks);
+    IReadOnlyList<CommentaryChemistryLink> ChemistryLinks,
+    IReadOnlyList<CommentaryExperienceLink> ExperienceLinks);
 
 // =============================================================================
 // 2. BROADCASTING & COVERAGE MODELS
@@ -83,7 +90,13 @@ public sealed record BroadcasterInfo(
     int MinSizeCode,
     int MinQuality,
     int DefaultRevenueShare,
-    IReadOnlyList<RegionCoverageEntry> RegionCoverage)
+    IReadOnlyList<RegionCoverageEntry> RegionCoverage,
+    string BasedInArea = "Any / Worldwide",
+    int MinPopularity = 0,
+    int MinPopRegions = 1,
+    string MinProductionLabel = "Professional",
+    string MinBroadcastQualityLabel = "In House",
+    string Description = "")
 {
     public string HeaderSubtitle => BuildSubtitle();
 
@@ -115,12 +128,18 @@ public sealed record BroadcastDealRecord(
     int MinQuality,
     int RevenueSharePercent,
     bool RetainsOwnPlatformRights,
-    BroadcasterInfo Broadcaster);
+    BroadcasterInfo Broadcaster,
+    string Purpose = "Default");
 
 public sealed record CompanyShowOption(
     int ShowUid,
     string Name,
     bool IsEvent);
+
+public sealed record BroadcasterPublicDeal(
+    int BroadcasterUid,
+    bool IsForEvents,
+    string DisplayName);
 
 public sealed record BroadcastingSnapshot(
     string CompanyName,
@@ -130,7 +149,13 @@ public sealed record BroadcastingSnapshot(
     DateTime GameDate,
     IReadOnlyList<BroadcastDealRecord> CurrentDeals,
     IReadOnlyList<BroadcasterInfo> AllBroadcasters,
-    IReadOnlyList<CompanyShowOption> CompanyShows);
+    IReadOnlyList<CompanyShowOption> CompanyShows,
+    ImageSource? CompanyLogo = null,
+    string CompanyArea = "United States",
+    int CompanyMaxPop = 60,
+    string CompanyProductionLabel = "Professional",
+    string CompanyBroadcastQualityLabel = "In House",
+    IReadOnlyList<BroadcasterPublicDeal>? AllPublicDeals = null);
 
 // =============================================================================
 // 3. SERVICE IMPLEMENTATION
@@ -243,7 +268,7 @@ public static class OfficeBroadcastingService
     public static CommentarySnapshot LoadCommentary(string? databasePath, int companyUid, string? pictureFolder)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
-            return new CommentarySnapshot("Company", "CO", [new("EVENTS", "Events", 0, 0, 0, 80)], [], []);
+            return new CommentarySnapshot("Company", "CO", [new("EVENTS", "Events", 0, 0, 0, 80)], [], [], []);
 
         using var conn = Open(databasePath);
         var tables = GetTables(conn);
@@ -263,8 +288,8 @@ public static class OfficeBroadcastingService
             if (string.IsNullOrWhiteSpace(name)) continue;
 
             skills.TryGetValue(uid, out var sk);
-            var pbp = Math.Clamp(FirstInt(sk, "PlayByPlay", "Announcing", "Announcer", "Play_By_Play"), 0, 100);
-            var colour = Math.Clamp(FirstInt(sk, "Colour", "ColourCommentary", "ColorCommentary", "Colour_Commentary", "Microphone"), 0, 100);
+            var pbp = Math.Clamp(FirstRoundedInt(sk, "Announcing", "PlayByPlay", "Play_By_Play", "Announcer"), 0, 100);
+            var colour = Math.Clamp(FirstRoundedInt(sk, "ColorCommentary", "ColourCommentary", "Colour", "Colour_Commentary", "Color", "Microphone"), 0, 100);
             var isCommentator = Bool(c, "PlayByPlay", "ColourCommentator", "Announcer", "Colour");
 
             var picFile = Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture");
@@ -311,7 +336,7 @@ public static class OfficeBroadcastingService
 
         AddTarget("EVENTS", "Events", defaultPbp, defaultColour, 0);
 
-        var tvTable = FirstTable(tables, "tblTVShow", "tblTVShows", "tblCompanyTVShow");
+        var tvTable = FirstTable(tables, "tblTVShow", "tblTVShows", "tblCompanyTVShow", "tblTV");
         if (tvTable is not null)
         {
             foreach (var row in ReadTable(conn, tvTable))
@@ -329,7 +354,8 @@ public static class OfficeBroadcastingService
         }
 
         var chemistry = ReadCommentaryChemistry(conn, tables);
-        return new CommentarySnapshot(company.Name, company.Initials, targets, roster, chemistry);
+        var experience = ReadCommentaryExperience(conn, tables);
+        return new CommentarySnapshot(company.Name, company.Initials, targets, roster, chemistry, experience);
     }
 
     public static void SaveCommentary(string? databasePath, int companyUid, CommentaryAssignment assignment)
@@ -454,6 +480,61 @@ public static class OfficeBroadcastingService
         return list;
     }
 
+    private static List<CommentaryExperienceLink> ReadCommentaryExperience(OleDbConnection conn, HashSet<string> tables)
+    {
+        var list = new List<CommentaryExperienceLink>();
+        var table = FirstTable(tables, "tblCommentaryExperience", "tblAnnouncerExperience", "tblCommentaryExp");
+        if (table is null) return list;
+
+        foreach (var row in ReadTable(conn, table))
+        {
+            var w1 = FirstInt(row, "Worker1", "Worker1UID", "WorkerA", "Worker_1", "Announcer1", "Commentator1");
+            var w2 = FirstInt(row, "Worker2", "Worker2UID", "WorkerB", "Worker_2", "Announcer2", "Commentator2");
+            if (w1 <= 0 || w2 <= 0) continue;
+
+            var raw = Text(row, "Experience", "CommentaryExperience", "Level", "Value", "Rating", "Score");
+            var (code, label) = DecodeCommentaryExperience(raw);
+            if (code > 0)
+                list.Add(new CommentaryExperienceLink(w1, w2, code, label));
+        }
+
+        return list;
+    }
+
+    private static (int Code, string Label) DecodeCommentaryExperience(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return (0, string.Empty);
+
+        if (double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var num))
+        {
+            var rounded = (int)Math.Round(num);
+            if (rounded is >= 1 and <= 4)
+            {
+                var lbl = DatabaseClassificationCatalog.CommentaryExperience
+                    .FirstOrDefault(o => o.Code == rounded)?.Label ?? "Adequate";
+                return (rounded, lbl);
+            }
+            if (rounded > 4)
+            {
+                return rounded switch
+                {
+                    >= 80 => (4, "Excellent"),
+                    >= 55 => (3, "Adequate"),
+                    >= 30 => (2, "Low"),
+                    _ => (1, "Very Low")
+                };
+            }
+            return (0, string.Empty);
+        }
+
+        var matched = DatabaseClassificationCatalog.CommentaryExperience
+            .FirstOrDefault(o => o.Label.Equals(raw.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (matched is not null)
+            return (matched.Code ?? 0, matched.Label);
+
+        return (0, string.Empty);
+    }
+
     // -------------------------------------------------------------------------
     // BROADCASTING & COVERAGE
     // -------------------------------------------------------------------------
@@ -476,7 +557,9 @@ public static class OfficeBroadcastingService
         var showNameByUid = shows.Where(s => !s.IsEvent).ToDictionary(s => s.ShowUid, s => s.Name);
 
         var deals = ReadCompanyDeals(conn, tables, companyUid, broadcasterByUid, showNameByUid, gameDate);
+        var publicDeals = ReadAllPublicDeals(conn, tables);
 
+        var companyLogo = LoadCompanyLogo(pictureFolder, company.LogoFileName);
         return new BroadcastingSnapshot(
             company.Name,
             company.Initials,
@@ -485,7 +568,13 @@ public static class OfficeBroadcastingService
             gameDate,
             deals,
             broadcasters,
-            shows);
+            shows,
+            companyLogo,
+            company.Area,
+            company.MaxPop,
+            company.ProductionLabel,
+            company.BroadcastQualityLabel,
+            publicDeals);
     }
 
     public static void SaveBroadcastDeal(
@@ -500,7 +589,8 @@ public static class OfficeBroadcastingService
         int episodeLimit,
         int minQuality,
         int revenueSharePercent,
-        bool retainsOwnPlatformRights)
+        bool retainsOwnPlatformRights,
+        string purpose = "Default")
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
             return;
@@ -559,7 +649,7 @@ public static class OfficeBroadcastingService
             cmd.ExecuteNonQuery();
         }
 
-        var nativeTable = FirstTable(tables, "tblBroadcastDeal", "tblBroadcastingAgreement", "tblBroadcasterDeal", "tblTVDeal");
+        var nativeTable = FirstTable(tables, "tblBroadcastingAgreement", "tblBroadcasting", "tblBroadcastDeal", "tblBroadcasterDeal", "tblTVDeal");
         if (nativeTable is not null && dealUid > 0)
         {
             try
@@ -637,6 +727,14 @@ public static class OfficeBroadcastingService
                 regions.Add(new RegionCoverageEntry(def.Area, def.ColumnName, def.DisplayName, sizeCode, label));
             }
 
+            var basedIn = DecodeOption(Text(row, "BasedIn", "GameArea", "Area", "RequiredArea"), DatabaseClassificationCatalog.Broadcaster.DefaultGameAreaOptions, "Any / Worldwide");
+            var minPop = Math.Clamp(FirstRoundedInt(row, "MinPop", "MinPopularity", "MinimumPopularity", "RequiredPop"), 0, 100);
+            var minPopRegions = Math.Max(1, FirstInt(row, "MinPopRegions", "RequiredRegions", "PopRegions"));
+            var minProd = Text(row, "MinProduction", "MinimumProduction", "ProductionValues");
+            if (string.IsNullOrWhiteSpace(minProd)) minProd = "Professional";
+            var minBq = DecodeOption(Text(row, "MinBroadcastQuality", "MinimumBroadcastQuality", "BroadcastQuality"), DatabaseClassificationCatalog.BroadcastQuality, "In House");
+            var description = Text(row, "Description", "Bio", "Profile", "Notes", "Summary");
+
             list.Add(new BroadcasterInfo(
                 uid,
                 name,
@@ -653,7 +751,13 @@ public static class OfficeBroadcastingService
                 minSize,
                 minQuality,
                 revShare,
-                regions));
+                regions,
+                basedIn,
+                minPop,
+                minPopRegions,
+                minProd,
+                minBq,
+                description));
         }
 
         return list.OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase).ToList();
@@ -713,44 +817,48 @@ public static class OfficeBroadcastingService
             }
         }
 
-        // 2. Read native broadcasting agreements
-        var nativeTable = FirstTable(tables, "tblBroadcastDeal", "tblBroadcastingAgreement", "tblBroadcasterDeal", "tblTVDeal");
+        // 2. Read native broadcasting agreements (tblBroadcasting)
+        var nativeTable = FirstTable(tables, "tblBroadcastingAgreement", "tblBroadcasting", "tblBroadcastDeal", "tblBroadcasterDeal", "tblTVDeal");
         if (nativeTable is not null)
         {
             foreach (var row in ReadTable(conn, nativeTable))
             {
-                var fed = FirstInt(row, "FedUID", "CompanyUID", "Fed_UID", "Company_UID", "PromotionUID");
-                if (fed > 0 && fed != companyUid) continue;
+                var fed = FirstInt(row, "FedUID", "CompanyUID", "Company", "Fed", "Fed_UID", "Company_UID", "PromotionUID");
+                if (fed != companyUid) continue;
 
-                var bUid = FirstInt(row, "BroadcasterUID", "Broadcaster", "Broadcaster_UID", "NetworkUID");
+                var bUid = FirstInt(row, "BroadcasterUID", "Broadcaster", "Broadcaster_UID", "NetworkUID", "Network");
                 if (!broadcasterByUid.TryGetValue(bUid, out var broadcaster)) continue;
 
-                var showUid = FirstInt(row, "TVShowUID", "ShowUID", "TVShow", "TV_Show_UID");
-                var dealTypeText = Text(row, "DealType", "ShowType", "ForType", "Category");
+                var showUid = FirstInt(row, "TVShowUID", "ShowUID", "TVShow", "Show", "TV_Show_UID");
+                var dealTypeText = Text(row, "DealType", "ShowType", "ForType", "Category", "Type", "Purpose");
+                var showName = Text(row, "ShowName", "TVShowName");
+                if (string.IsNullOrWhiteSpace(showName) && showUid > 0 && showNameByUid.TryGetValue(showUid, out var resolved))
+                    showName = resolved;
+
                 var isForEvents = showUid <= 0 &&
+                    string.IsNullOrWhiteSpace(showName) &&
                     (Bool(row, "IsForEvents", "ForEvents", "Events") ||
                      string.IsNullOrWhiteSpace(dealTypeText) ||
                      dealTypeText.Contains("Event", StringComparison.OrdinalIgnoreCase) ||
-                     dealTypeText.Contains("PPV", StringComparison.OrdinalIgnoreCase));
+                     dealTypeText.Contains("PPV", StringComparison.OrdinalIgnoreCase) ||
+                     dealTypeText == "1" || dealTypeText == "0");
 
-                var showName = Text(row, "ShowName", "TVShowName");
-                if (string.IsNullOrWhiteSpace(showName) && !isForEvents && showNameByUid.TryGetValue(showUid, out var resolved))
-                    showName = resolved;
-
-                var key = $"{bUid}|{(isForEvents ? "E" : "T")}|{showUid}";
+                var key = $"{bUid}|{(isForEvents ? "E" : "T")}|{showUid}|{showName}";
                 if (!seenKeys.Add(key)) continue;
 
-                var timeSlot = DecodeOption(Text(row, "TimeSlot", "BroadcastTimeSlot", "Slot"), DatabaseClassificationCatalog.BroadcastTimeSlot, "On Demand");
-                var expiryRaw = Text(row, "ExpiryDate", "EndDate", "Expires", "ContractEnd");
+                var timeSlot = DecodeOption(Text(row, "TimeSlot", "BroadcastTimeSlot", "Slot", "ShowSlot"), DatabaseClassificationCatalog.BroadcastTimeSlot, "On Demand");
+                var expiryRaw = Text(row, "ExpiryDate", "Expires", "EndDate", "ContractEnd", "FinishDate");
                 var expiryText = FormatExpiryDate(expiryRaw, gameDate.AddMonths(12));
-                var epLimit = FirstInt(row, "EpisodeLimit", "EpisodesRemaining", "MaxEpisodes");
+                var epLimit = FirstInt(row, "EpisodeLimit", "EpisodesRemaining", "Episodes", "MaxEpisodes", "ShowsRemaining");
                 var epText = epLimit <= 0 ? "It has no episode limit" : $"It has {epLimit} episodes remaining";
-                var minQ = FirstInt(row, "MinQuality", "MinimumQuality", "MinRating");
-                var share = FirstInt(row, "RevenueShare", "CompanyShare", "RevenueSplit", "CompanyRevenuePercent");
-                var retains = !row.Table.Columns.Contains("RetainsOwnRights") || Bool(row, "RetainsOwnRights", "OwnPlatformRights", "RetainFootage");
+                var minQ = FirstRoundedInt(row, "MinQuality", "MinimumQuality", "MinRating", "MinShowQuality", "Quality");
+                var share = FirstRoundedInt(row, "RevenueShare", "CompanyShare", "RevenueSplit", "CompanyRevenuePercent", "Share", "Revenue");
+                var retains = row.Table.Columns.Contains("Exclusive")
+                    ? !Bool(row, "Exclusive")
+                    : !row.Table.Columns.Contains("RetainsOwnRights") || Bool(row, "RetainsOwnRights", "OwnPlatformRights", "RetainFootage", "OwnRights");
 
                 results.Add(new BroadcastDealRecord(
-                    FirstInt(row, "UID", "DealUID", "ID"),
+                    FirstInt(row, "UID", "DealUID", "BroadcastingUID", "ID"),
                     bUid,
                     broadcaster.Name,
                     isForEvents,
@@ -776,7 +884,7 @@ public static class OfficeBroadcastingService
     private static List<CompanyShowOption> ReadCompanyShows(OleDbConnection conn, HashSet<string> tables, int companyUid)
     {
         var list = new List<CompanyShowOption>();
-        var tvTable = FirstTable(tables, "tblTVShow", "tblTVShows", "tblCompanyTVShow");
+        var tvTable = FirstTable(tables, "tblTVShow", "tblTVShows", "tblCompanyTVShow", "tblTV");
         if (tvTable is not null)
         {
             foreach (var row in ReadTable(conn, tvTable))
@@ -790,6 +898,60 @@ public static class OfficeBroadcastingService
             }
         }
         return list.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private static List<BroadcasterPublicDeal> ReadAllPublicDeals(OleDbConnection conn, HashSet<string> tables)
+    {
+        var list = new List<BroadcasterPublicDeal>();
+        var nativeTable = FirstTable(tables, "tblBroadcastingAgreement", "tblBroadcasting", "tblBroadcastDeal", "tblBroadcasterDeal", "tblTVDeal");
+        if (nativeTable is null) return list;
+
+        var companyNames = new Dictionary<int, string>();
+        var compTable = FirstTable(tables, "tblCompany", "tblFed", "tblCompanies");
+        if (compTable is not null)
+        {
+            foreach (var c in ReadTable(conn, compTable))
+            {
+                var cid = FirstInt(c, "UID", "FedUID", "CompanyUID", "ID");
+                var label = Text(c, "Initials", "ShortName");
+                if (string.IsNullOrWhiteSpace(label)) label = Text(c, "Name", "FedName", "CompanyName");
+                if (cid > 0 && !string.IsNullOrWhiteSpace(label)) companyNames[cid] = label;
+            }
+        }
+
+        var tvNames = new Dictionary<int, string>();
+        var tvTable = FirstTable(tables, "tblTVShow", "tblTVShows", "tblCompanyTVShow", "tblTV");
+        if (tvTable is not null)
+        {
+            foreach (var s in ReadTable(conn, tvTable))
+            {
+                var sid = FirstInt(s, "UID", "TVShowUID", "ShowUID", "ID");
+                var sname = Text(s, "Name", "ShowName", "TVShowName");
+                if (sid > 0 && !string.IsNullOrWhiteSpace(sname)) tvNames[sid] = sname;
+            }
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in ReadTable(conn, nativeTable))
+        {
+            var bUid = FirstInt(row, "BroadcasterUID", "Broadcaster", "Broadcaster_UID", "NetworkUID", "Network");
+            if (bUid <= 0) continue;
+            var fed = FirstInt(row, "FedUID", "CompanyUID", "Company", "Fed", "Fed_UID", "Company_UID", "PromotionUID");
+            var showUid = FirstInt(row, "TVShowUID", "ShowUID", "TVShow", "Show", "TV_Show_UID");
+            var showName = Text(row, "ShowName", "TVShowName");
+            if (string.IsNullOrWhiteSpace(showName) && showUid > 0 && tvNames.TryGetValue(showUid, out var resolvedShow))
+                showName = resolvedShow;
+
+            var isForEvents = showUid <= 0 && string.IsNullOrWhiteSpace(showName);
+            var companyLabel = companyNames.TryGetValue(fed, out var cl) ? cl : $"Company #{fed}";
+            var display = isForEvents ? $"{companyLabel} Events" : showName;
+            if (string.IsNullOrWhiteSpace(display)) continue;
+
+            if (seen.Add($"{bUid}|{(isForEvents ? "E" : "T")}|{display}"))
+                list.Add(new BroadcasterPublicDeal(bUid, isForEvents, display));
+        }
+
+        return list;
     }
 
     // -------------------------------------------------------------------------
@@ -871,12 +1033,21 @@ public static class OfficeBroadcastingService
         return raw.Trim();
     }
 
-    private sealed record CompanyMeta(string Name, string Initials, string LogoFileName, int Prestige, int SizeCode);
+    private sealed record CompanyMeta(
+        string Name,
+        string Initials,
+        string LogoFileName,
+        int Prestige,
+        int SizeCode,
+        string Area,
+        int MaxPop,
+        string ProductionLabel,
+        string BroadcastQualityLabel);
 
     private static CompanyMeta ReadCompanyMeta(OleDbConnection conn, HashSet<string> tables, int companyUid)
     {
         var table = FirstTable(tables, "tblCompany", "tblFed", "tblCompanies");
-        if (table is null) return new CompanyMeta("Company", "CO", string.Empty, 50, 3);
+        if (table is null) return new CompanyMeta("Company", "CO", string.Empty, 50, 3, "United States", 60, "Professional", "In House");
 
         foreach (var row in ReadTable(conn, table))
         {
@@ -892,17 +1063,42 @@ public static class OfficeBroadcastingService
                     : name.Substring(0, Math.Min(3, name.Length)).ToUpperInvariant();
             }
             var logo = Text(row, "Picture", "Logo", "LogoFile");
-            var prestige = Math.Clamp(FirstInt(row, "Prestige"), 0, 100);
+            var prestige = Math.Clamp(FirstRoundedInt(row, "Prestige"), 0, 100);
             var size = Math.Clamp(FirstInt(row, "Size", "CompanySize"), 1, 7);
+            var area = DecodeOption(Text(row, "BasedIn", "GameArea", "Area"), DatabaseClassificationCatalog.Broadcaster.DefaultGameAreaOptions, "United States");
+            var maxPop = Math.Clamp(FirstRoundedInt(row, "Popularity", "HomePop", "MaxPop"), 0, 100);
+            if (maxPop == 0) maxPop = Math.Max(30, prestige);
+            var prod = Text(row, "ProductionValues", "Production");
+            if (string.IsNullOrWhiteSpace(prod)) prod = "Professional";
+            var bq = DecodeOption(Text(row, "BroadcastQuality", "BroadcastingQuality"), DatabaseClassificationCatalog.BroadcastQuality, "In House");
             return new CompanyMeta(
                 string.IsNullOrWhiteSpace(name) ? "Company" : name,
                 string.IsNullOrWhiteSpace(initials) ? "CO" : initials,
                 logo,
                 prestige,
-                size);
+                size,
+                area,
+                maxPop,
+                prod,
+                bq);
         }
 
-        return new CompanyMeta("Company", "CO", string.Empty, 50, 3);
+        return new CompanyMeta("Company", "CO", string.Empty, 50, 3, "United States", 60, "Professional", "In House");
+    }
+
+    private static ImageSource? LoadCompanyLogo(string? pictureFolder, string? logoFileName)
+    {
+        if (string.IsNullOrWhiteSpace(logoFileName)) return SkinAssets.Placeholder;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(pictureFolder))
+            {
+                var img = new PicturePack(pictureFolder).Load(logoFileName, "Logos", "Companies");
+                if (img is not null) return img;
+            }
+        }
+        catch { }
+        return SkinAssets.Placeholder;
     }
 
     private static DateTime ResolveGameDate(OleDbConnection conn, HashSet<string> tables)
@@ -1180,6 +1376,20 @@ public static class OfficeBroadcastingService
             if (val is null || val == DBNull.Value) continue;
             if (int.TryParse(Convert.ToString(val, CultureInfo.InvariantCulture), out var n))
                 return n;
+        }
+        return 0;
+    }
+
+    private static int FirstRoundedInt(DataRow? row, params string[] cols)
+    {
+        if (row is null) return 0;
+        foreach (var col in cols)
+        {
+            if (!row.Table.Columns.Contains(col)) continue;
+            var val = row[col];
+            if (val is null || val == DBNull.Value) continue;
+            if (double.TryParse(Convert.ToString(val, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out var d))
+                return (int)Math.Round(d);
         }
         return 0;
     }
