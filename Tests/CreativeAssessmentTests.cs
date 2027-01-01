@@ -152,4 +152,60 @@ public sealed class CreativeAssessmentTests
         Assert.AreEqual(6, contracts.Rows.Count);
         Assert.AreEqual(51, contracts.Rows[0]["LongTermMomentum"]);
     }
+    [TestMethod]
+    public void OwnersHeadBookersAndPlayerAvatarsNeverAppearInAnyCreativeCategory()
+    {
+        var tables = new Dictionary<string, DataTable>();
+        DataTable Make(string name, params string[] cols)
+        {
+            var table = new DataTable(name);
+            foreach (var col in cols) table.Columns.Add(col, typeof(object));
+            tables.Add(name, table);
+            return table;
+        }
+        var start = new DateTime(2010, 1, 1);
+        var companies = Make("tblCompany", "FedUID", "Name", "Based_In", "CompanyOpens", "CompanyClosed");
+        companies.Rows.Add(1, "DNA", 16, start, DBNull.Value);
+        companies.Rows.Add(2, "Other company", 16, start, DBNull.Value);
+        companies.Rows.Add(3, "Closed company", 16, start.AddYears(-5), start.AddDays(-1));
+        var power = Make("tblCompanyPower", "FedUID", "Owner", "HeadBooker");
+        power.Rows.Add(1, 1, 2);
+        power.Rows.Add(2, 5, 9);
+        power.Rows.Add(3, 6, 0);
+        // Saved player assignment works even when the worker is not flagged as a custom avatar.
+        Make("tblPlayerInfo", "UID", "WorkerUID", "CompanyUID", "Role").Rows.Add(1, 3, 1, 1);
+        var people = Make("tblWorker", "WorkerUID", "Name", "Active", "Wrestler", "USA", "Born", "Gender", "Pronouns", "User");
+        var contracts = Make("tblContract", "UID", "Employee", "Employer", "ContractType", "ContractBegins", "ExpiresIn",
+            "Wrestler", "Push", "RosterUsage", "LongTermMomentum");
+        var skillKeys = Worker().Skills.Keys.ToArray();
+        var skills = Make("tblWorkerSkills", new[] { "WorkerUID" }.Concat(skillKeys).ToArray());
+        var popKeys = Enumerable.Range(1, 72).Select(x => "Over" + x).ToArray();
+        var pop = Make("tblWorkerPopularity", new[] { "WorkerUID" }.Concat(popKeys).ToArray());
+        var companyPop = Make("tblCompanyPopularity", new[] { "FedUID" }.Concat(popKeys).ToArray());
+        companyPop.Rows.Add(new object[] { 1 }.Concat(Enumerable.Repeat<object>(50, 72)).ToArray());
+
+        for (int id = 1; id <= 10; id++)
+        {
+            people.Rows.Add(id, $"Worker {id}", true, true, true, start.AddYears(-25), 1, 1, id == 4);
+            // Give excluded workers strong ratings so their absence cannot be explained by score.
+            skills.Rows.Add(new object[] { id }.Concat(Enumerable.Repeat<object>(90, skillKeys.Length)).ToArray());
+            pop.Rows.Add(new object[] { id }.Concat(Enumerable.Repeat<object>(25, 72)).ToArray());
+            if (id is 1 or 2 or 3 or 4 or 7 or 10)
+                contracts.Rows.Add(id, id, 1, 1, start, 12, true, id is 2 or 10 ? 5 : 6, 0, id is 2 or 10 ? 20 : 90);
+        }
+        IReadOnlyList<DataRow> Rows(string n) => tables.TryGetValue(n, out var t) ? t.Rows.Cast<DataRow>().ToArray() : [];
+        var (context, candidates) = CreativeSaveReader.Read(1, start, Rows);
+        CollectionAssert.AreEquivalent(new[] { 6, 7, 8, 10 }, candidates.Select(x => x.WorkerUid).ToArray());
+        Assert.IsTrue(context.HasCreativeStaff, "The head booker remains staff for report attribution.");
+        foreach (var category in Enum.GetValues<CreativeCategory>())
+        {
+            var results = CreativeAssessmentRules.Assess(category, context, candidates);
+            Assert.IsTrue(results.Count > 0, $"The fixture must contain a regular eligible worker for {category}.");
+            Assert.IsFalse(results.Any(r => r.Worker.WorkerUid is 1 or 2 or 3 or 4 or 5 or 9),
+                $"A management/player identity reached {category}.");
+        }
+        CollectionAssert.AreEquivalent(new[] { 6, 8 }, CreativeAssessmentRules.Assess(CreativeCategory.HiddenGems, context, candidates)
+            .Select(x => x.Worker.WorkerUid).ToArray());
+    }
+
 }

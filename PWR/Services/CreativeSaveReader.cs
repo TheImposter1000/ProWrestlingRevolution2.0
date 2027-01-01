@@ -95,12 +95,26 @@ internal static class CreativeSaveReader
     internal static (CreativeContext Context, IReadOnlyList<CreativeCandidate> Workers) Read(
         int companyUid, DateTime date, Func<string, IReadOnlyList<DataRow>> rows)
     {
-        var company = rows("tblCompany").SingleOrDefault(r => Code(r, "FedUID") == companyUid);
+        var companies = rows("tblCompany");
+        var company = companies.SingleOrDefault(r => Code(r, "FedUID") == companyUid);
         if (company is null) return (new("Company", false, null), []);
         string companyName = Text(company, "Name");
         string area = HomeArea(Code(company, "Based_In"));
         var product = rows("tblCompanyProduct").FirstOrDefault(r => Code(r, "FedUID") == companyUid);
-        var power = rows("tblCompanyPower").FirstOrDefault(r => Code(r, "FedUID") == companyUid);
+        var powerRows = rows("tblCompanyPower");
+        var power = powerRows.FirstOrDefault(r => Code(r, "FedUID") == companyUid);
+        // Management and player identities are never assessment candidates, even if they
+        // also have a wrestling/promo contract. Historical positions in closed companies
+        // are not current appointments.
+        var operatingCompanies = companies.Where(r =>
+                Code(r, "FedUID") == companyUid ||
+                (Date(r, "CompanyOpens") is not DateTime opens || opens <= date.Date) &&
+                (Date(r, "CompanyClosed") is not DateTime closes || closes > date.Date))
+            .Select(r => Code(r, "FedUID")).OfType<int>().ToHashSet();
+        var excluded = powerRows.Where(r => Code(r, "FedUID") is int employer && operatingCompanies.Contains(employer))
+            .SelectMany(r => new[] { Code(r, "Owner"), Code(r, "HeadBooker") })
+            .Concat(rows("tblPlayerInfo").Select(r => Code(r, "WorkerUID")))
+            .OfType<int>().Where(uid => uid > 0).ToHashSet();
         var companyPop = rows("tblCompanyPopularity").FirstOrDefault(r => Code(r, "FedUID") == companyUid);
         var allContracts = rows("tblContract").Where(r => Code(r, "Employee") is > 0)
             .GroupBy(r => Code(r, "Employee")!.Value).ToDictionary(g => g.Key, g => g.ToArray());
@@ -129,6 +143,8 @@ internal static class CreativeSaveReader
                 if (companyContracts.Any(r => Flag(r, "Producer") && (Code(r, "RosterUsage") ?? 0) is 0 or 7 or 8))
                     producerEmployees.Add(uid);
             }
+            // Keep the employee available for staff attribution above, but never rank them.
+            if (excluded.Contains(uid) || Flag(worker, "User")) continue;
             bool inRing = InRing(worker);
             bool wrestler = inRing && (contract is null
                 ? Flag(worker, "Wrestler") || Flag(worker, "Part_Time")
