@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using PWR.Services;
+using PWR.Gameplay.Creative;
 using PWR.Views;
 
 namespace PWR.ViewModels;
@@ -303,10 +304,11 @@ public class OfficeCreativeViewModel : ViewModelBase
     public IReadOnlyList<CreativeMeetingWorkerItem> TalkTheTalk => _snapshot.TalkTheTalk;
     public IReadOnlyList<CreativeMeetingWorkerItem> ShowStoppers => _snapshot.ShowStoppers;
     public IReadOnlyList<CreativeMeetingWorkerItem> RingGenerals => _snapshot.RingGenerals;
-    public IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline => _snapshot.TimeDecline;
+    public IReadOnlyList<CreativeMeetingWorkerItem> WhosHot => _snapshot.WhosHot;
+    public IReadOnlyList<CreativeMeetingWorkerItem> WhosNot => _snapshot.WhosNot;
     public IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems => _snapshot.HiddenGems;
 
-    public sealed record CreativeCategory(string Label, IReadOnlyList<CreativeMeetingWorkerItem> Workers);
+    public sealed record CreativeCategory(string Label, IReadOnlyList<CreativeMeetingWorkerItem> Workers, PWR.Gameplay.Creative.CreativeCategory Kind);
     public sealed record CreativeEntry(int Rank, string Name, string Blurb, ImageSource? Portrait);
     public IReadOnlyList<CreativeCategory> Categories { get; }
     private CreativeCategory? _selectedCategory;
@@ -321,25 +323,10 @@ public class OfficeCreativeViewModel : ViewModelBase
         }
     }
 
-    public string CategoryDescription
-    {
-        get
-        {
-            var tag = string.IsNullOrWhiteSpace(CompanyInitials) ? CompanyName : CompanyInitials;
-            return SelectedCategory?.Label switch
-            {
-                "FRANCHISE PLAYERS" => $"Franchise Players are the stars most closely associated with {CompanyName}, the wrestlers from the main event scene; it is they who most of the fans come to see, they are in essence the face of the company. Below is a list showing who the creative team think are the best of the {tag} best, the ones who should be the focus of the company.",
-                "NEXT BIG THINGS" => $"Next Big Things are the young performers with the highest ceiling in {CompanyName}. Below is a list of the rising talents under 29 who creative believes have the star presence and charisma to carry the promotion in the years ahead.",
-                "HOT PROSPECTS" => $"Hot Prospects highlights the sharpest developing athletes on the {CompanyName} roster. Below are the standout talents under 27 who are already showing impressive fundamentals, ring psychology, and athleticism.",
-                "TALK THE TALK" => $"Talk the Talk showcases the strongest microphone workers in {CompanyName}. These are the performers creative trusts to carry promos, hype major matches, and elevate angles with their charisma and delivery.",
-                "SHOW STOPPERS" => $"Show Stoppers features the performers in {CompanyName} most capable of stealing the show on any given night. Creative ranks these talents highest for their selling, flashiness, and crowd-pleasing in-ring excitement.",
-                "RING GENERALS" => $"Ring Generals are the steady hands on the {CompanyName} roster who can guide opponents to great matches. Below is a list of the workers creative rates highest for ring psychology and overall fundamentals.",
-                "TIME DECLINE" => $"Time Decline flags the veteran members of {CompanyName} who are entering the later stages of their in-ring careers. Creative recommends monitoring their schedules carefully to protect match quality and longevity.",
-                "HIDDEN GEMS" => $"Hidden Gems identifies underpushed or overlooked talents on the {CompanyName} roster whose in-ring ability and star presence exceed their current popularity. These workers could thrive with a sustained push.",
-                _ => string.Empty
-            };
-        }
-    }
+    public string CategoryDescription => SelectedCategory is { } category
+        ? CreativeAssessmentRules.Introduction(category.Kind) +
+          (category.Workers.Count == 0 ? "\n" + CreativeAssessmentRules.EmptyMessage(category.Kind) : "")
+        : string.Empty;
 
     public IReadOnlyList<CreativeEntry> Entries => SelectedCategory?.Workers.Select((w, i) =>
         new CreativeEntry(i + 1, w.Name, w.Subtitle, w.Portrait)).ToArray() ?? [];
@@ -371,14 +358,14 @@ public class OfficeCreativeViewModel : ViewModelBase
         CompanyLogo = companyLogo;
         Categories =
         [
-            new("FRANCHISE PLAYERS", FranchisePlayers),
-            new("NEXT BIG THINGS", NextBigThings),
-            new("HOT PROSPECTS", HotProspects),
-            new("TALK THE TALK", TalkTheTalk),
-            new("SHOW STOPPERS", ShowStoppers),
-            new("RING GENERALS", RingGenerals),
-            new("TIME DECLINE", TimeDecline),
-            new("HIDDEN GEMS", HiddenGems)
+            new("FRANCHISE PLAYERS", FranchisePlayers, PWR.Gameplay.Creative.CreativeCategory.FranchisePlayers),
+            new("NEXT BIG THINGS", NextBigThings, PWR.Gameplay.Creative.CreativeCategory.NextBigThings),
+            new("HOT PROSPECTS", HotProspects, PWR.Gameplay.Creative.CreativeCategory.HotProspects),
+            new("TALK THE TALK", TalkTheTalk, PWR.Gameplay.Creative.CreativeCategory.TalkTheTalk),
+            new("SHOW STOPPERS", ShowStoppers, PWR.Gameplay.Creative.CreativeCategory.ShowStoppers),
+            new("RING GENERALS", RingGenerals, PWR.Gameplay.Creative.CreativeCategory.RingGenerals),
+            new("WHO'S HOT", WhosHot, PWR.Gameplay.Creative.CreativeCategory.WhosHot), new("WHO'S NOT", WhosNot, PWR.Gameplay.Creative.CreativeCategory.WhosNot),
+            new("HIDDEN GEMS", HiddenGems, PWR.Gameplay.Creative.CreativeCategory.HiddenGems)
         ];
         _selectedCategory = Categories.FirstOrDefault();
         CloseCommand = new RelayCommand(close);
@@ -402,7 +389,7 @@ public class OfficeCreativeDesignData
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> HotProspects { get; } =
     [
-        new(3, "Ty Gentry", "Ty Gentry (22) stands out as one of the sharpest young prospects on the roster. He displays extremely impressive fundamentals, solid ring psychology, and very strong athleticism.", string.Empty, null)
+        new(3, "Ty Gentry", "At 22 years old, Ty Gentry possesses excellent technical wrestling, good psychology, great star quality and great charisma.", string.Empty, null)
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> TalkTheTalk { get; } =
     [
@@ -410,30 +397,35 @@ public class OfficeCreativeDesignData
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> ShowStoppers { get; } =
     [
-        new(5, "Paloma Ashford", "Known for stealing the spotlight, Paloma Ashford consistently delivers crowd-pleasing action. She combines exceptional selling with exceptional flashiness inside the ring.", string.Empty, null)
+        new(5, "Paloma Ashford", "Paloma Ashford possesses exceptional aerial wrestling, excellent psychology and exceptional selling.", string.Empty, null)
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> RingGenerals { get; } =
     [
         new(6, "Alaric Steele", "A steady hand between the ropes, Alaric Steele is trusted to anchor big matches. He possesses exceptional ring psychology and exceptional fundamentals, making Alaric Steele a true ring general.", string.Empty, null)
     ];
-    public IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline { get; } =
+    public IReadOnlyList<CreativeMeetingWorkerItem> WhosHot { get; } =
     [
-        new(7, "Graham Whitaker", "At 46 years old, Graham Whitaker is entering the twilight of his in-ring career. Creative advises managing his workload carefully to protect his physical condition and preserve match quality.", string.Empty, null)
+        new(7, "Graham Whitaker", "Graham Whitaker is currently enjoying hot momentum.", string.Empty, null)
+    ];
+    public IReadOnlyList<CreativeMeetingWorkerItem> WhosNot { get; } =
+    [
+        new(9, "Marcus Reed", "Marcus Reed is currently experiencing cold momentum.", string.Empty, null)
     ];
     public IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems { get; } =
     [
-        new(8, "Caleb Hale", "Currently well known with fans, Caleb Hale may be one of the most overlooked talents on the roster. He quietly boasts extremely impressive ring psychology and solid star presence.", string.Empty, null)
+        new(8, "Caleb Hale", "Caleb Hale is currently unsigned and possesses excellent brawling, great psychology, good star quality and good charisma.", string.Empty, null)
     ];
     public IReadOnlyList<OfficeCreativeViewModel.CreativeCategory> Categories =>
     [
-        new("FRANCHISE PLAYERS", FranchisePlayers), new("NEXT BIG THINGS", NextBigThings),
-        new("HOT PROSPECTS", HotProspects), new("TALK THE TALK", TalkTheTalk),
-        new("SHOW STOPPERS", ShowStoppers), new("RING GENERALS", RingGenerals),
-        new("TIME DECLINE", TimeDecline), new("HIDDEN GEMS", HiddenGems)
+        new("FRANCHISE PLAYERS", FranchisePlayers, PWR.Gameplay.Creative.CreativeCategory.FranchisePlayers), new("NEXT BIG THINGS", NextBigThings, PWR.Gameplay.Creative.CreativeCategory.NextBigThings),
+        new("HOT PROSPECTS", HotProspects, PWR.Gameplay.Creative.CreativeCategory.HotProspects), new("TALK THE TALK", TalkTheTalk, PWR.Gameplay.Creative.CreativeCategory.TalkTheTalk),
+        new("SHOW STOPPERS", ShowStoppers, PWR.Gameplay.Creative.CreativeCategory.ShowStoppers), new("RING GENERALS", RingGenerals, PWR.Gameplay.Creative.CreativeCategory.RingGenerals),
+        new("WHO'S HOT", WhosHot, PWR.Gameplay.Creative.CreativeCategory.WhosHot), new("WHO'S NOT", WhosNot, PWR.Gameplay.Creative.CreativeCategory.WhosNot), new("HIDDEN GEMS", HiddenGems, PWR.Gameplay.Creative.CreativeCategory.HiddenGems)
     ];
     public OfficeCreativeViewModel.CreativeCategory? SelectedCategory { get; set; }
     public OfficeCreativeDesignData() => SelectedCategory = Categories[0];
-    public string CategoryDescription => "Franchise Players are the stars most closely associated with Crownline Pro Wrestling, the wrestlers from the main event scene; it is they who most of the fans come to see, they are in essence the face of the company. Below is a list showing who the creative team think are the best of the CPW best, the ones who should be the focus of the company.";
+    public string CategoryDescription => SelectedCategory is { } category
+        ? CreativeAssessmentRules.Introduction(category.Kind) : string.Empty;
     public IReadOnlyList<OfficeCreativeViewModel.CreativeEntry> Entries => SelectedCategory?.Workers
         .Select((w, i) => new OfficeCreativeViewModel.CreativeEntry(i + 1, w.Name, w.Subtitle, w.Portrait)).ToArray() ?? [];
 
