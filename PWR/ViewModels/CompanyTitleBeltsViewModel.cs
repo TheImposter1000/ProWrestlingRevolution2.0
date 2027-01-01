@@ -424,7 +424,7 @@ public sealed class CompanyTitleBeltsViewModel : ViewModelBase
     }
 
     private void RefreshPicture() =>
-        BeltPicture = CompanyEditableField.TryLoadPicture(_pictures, Picture?.Text, "Belts", "Titles", "Logos");
+        BeltPicture = CompanyEditableField.TryLoadPicture(_pictures, Picture?.Text, "Belts", "Titles", "Logos") ?? SkinAssets.NoPictureBelt;
 
     private void BrowsePicture()
     {

@@ -377,8 +377,9 @@ public static class OfficeCreativeService
                 : Text(w, "Name") is { Length: > 0 } wname ? wname : $"Worker #{workerUid}";
             businessSkills.TryGetValue(workerUid, out var business);
             var skill = Math.Clamp(FirstInt(business, "BookingSkill", "Booking", "BookerSkill", "Booker"), 0, 100);
-            var portrait = LoadWorkerPortrait(pictureFolder, Text(contractRow, "Picture"), companyBackdrop)
-                ?? LoadWorkerPortrait(pictureFolder, Text(w, "Picture"), companyBackdrop);
+            var portrait = GameplayArtwork.WorkerCard(
+                LoadWorkerPortrait(pictureFolder, Text(contractRow, "Picture"))
+                    ?? LoadWorkerPortrait(pictureFolder, Text(w, "Picture")), companyBackdrop);
             var personality = VisiblePersonality(attributes, workerUid);
             var age = ResolveAge(w, gameDate);
             var perception = Text(contractRow, "Perception");
@@ -1261,7 +1262,9 @@ public static class OfficeCreativeService
                 : moraleRaw.Length > 0 ? moraleRaw : "Is pleased";
             var isActive = !Bool(c, "Inactive", "OnHiatus", "Injured");
             var isFemale = Coded(w, "Gender", DatabaseClassificationCatalog.WorkerProfile.Gender) == "Female";
-            var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"));
+            var portrait = GameplayArtwork.WorkerPortraitLayer(
+                LoadWorkerPortrait(pictureFolder, Text(c, "Picture"))
+                    ?? LoadWorkerPortrait(pictureFolder, Text(w, "Picture")));
             var push = Coded(c, "Push", DatabaseClassificationCatalog.Contract.PushOptions);
             if (string.IsNullOrWhiteSpace(push) || push.Equals("Automatic", StringComparison.OrdinalIgnoreCase))
             {
@@ -1887,63 +1890,8 @@ public static class OfficeCreativeService
         return values.Length == 0 ? 0 : (int)Math.Round(values.Average());
     }
 
-    private static ImageSource? CompositePortraitWithBackdrop(ImageSource? portrait, ImageSource? backdrop)
-    {
-        if (portrait is null) return null;
-        if (backdrop is null) return portrait;
-
-        try
-        {
-            const int size = 300;
-            var visual = new DrawingVisual();
-            using (var dc = visual.RenderOpen())
-            {
-                var destRect = new Rect(0, 0, size, size);
-
-                var bw = backdrop.Width;
-                var bh = backdrop.Height;
-                if (bw > 0 && bh > 0)
-                {
-                    var scale = Math.Max(size / bw, size / bh);
-                    var drawW = bw * scale;
-                    var drawH = bh * scale;
-                    dc.PushClip(new RectangleGeometry(destRect));
-                    dc.DrawImage(backdrop, new Rect((size - drawW) / 2.0, (size - drawH) / 2.0, drawW, drawH));
-                    dc.Pop();
-                }
-                else
-                {
-                    dc.DrawImage(backdrop, destRect);
-                }
-
-                var pw = portrait.Width;
-                var ph = portrait.Height;
-                if (pw > 0 && ph > 0)
-                {
-                    var scale = Math.Min(size / pw, size / ph);
-                    var drawW = pw * scale;
-                    var drawH = ph * scale;
-                    dc.DrawImage(portrait, new Rect((size - drawW) / 2.0, (size - drawH) / 2.0, drawW, drawH));
-                }
-                else
-                {
-                    dc.DrawImage(portrait, destRect);
-                }
-            }
-
-            var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
-            rtb.Render(visual);
-            rtb.Freeze();
-            return rtb;
-        }
-        catch
-        {
-            return portrait;
-        }
-    }
-
     private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName, ImageSource? backdrop) =>
-        CompositePortraitWithBackdrop(LoadWorkerPortrait(pictureFolder, pictureName), backdrop);
+        GameplayArtwork.WorkerCard(LoadWorkerPortrait(pictureFolder, pictureName), backdrop);
 
     private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName)
     {
@@ -3322,7 +3270,7 @@ public static class OfficeCreativeService
 
     public static ImageSource? LoadBeltPicture(string? pictureFolder, string? pictureName)
     {
-        if (string.IsNullOrWhiteSpace(pictureName)) return null;
+        if (string.IsNullOrWhiteSpace(pictureName)) return SkinAssets.NoPictureBelt;
         var fileName = Path.GetFileName(pictureName);
         var candidates = new List<string?>();
         if (!string.IsNullOrWhiteSpace(pictureFolder))
@@ -3358,7 +3306,7 @@ public static class OfficeCreativeService
                 catch { }
             }
         }
-        return TryLoadPackPicture(pictureFolder, pictureName, "Belts", "Titles");
+        return TryLoadPackPicture(pictureFolder, pictureName, "Belts", "Titles") ?? SkinAssets.NoPictureBelt;
     }
 
     private static string DecodeTitleType(string? raw) => (raw ?? string.Empty).Trim() switch

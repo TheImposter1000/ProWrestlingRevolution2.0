@@ -275,8 +275,8 @@ public sealed class PicturePack
         if (code.Length > 0)
         {
             var path = Resolve(code + "_backdrop", "Logo_Backdrops");
-            if (path.Length > 0)
-                return DecodePath(path);
+            if (path.Length > 0 && DecodePath(path) is { } backdrop)
+                return backdrop;
         }
 
         return SkinAssets.NoBackdrop;
