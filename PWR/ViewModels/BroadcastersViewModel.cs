@@ -513,7 +513,7 @@ public class BroadcastersViewModel : ViewModelBase
     {
         if (b.MinPrestige > 0 && _snapshot.CompanyPrestige < b.MinPrestige) return false;
         if (b.MinSizeCode > 0 && _snapshot.CompanySizeCode < b.MinSizeCode) return false;
-        if (b.MinPopularity > 0 && _snapshot.CompanyMaxPopularity < b.MinPopularity) return false;
+        if (b.MinPopularity > 0 && _snapshot.CompanyMaxPop < b.MinPopularity) return false;
         return true;
     }
 
@@ -535,11 +535,11 @@ public class BroadcastersViewModel : ViewModelBase
         if (ActiveBroadcaster is null) return;
 
         var b = ActiveBroadcaster;
-        MinimumRequirementLines.Add($"Based In: {b.RequiredBasedIn}");
+        MinimumRequirementLines.Add($"Based In: {b.BasedInArea}");
         if (b.MinPrestige > 0) MinimumRequirementLines.Add($"Minimum Prestige: {b.MinPrestige}");
-        if (b.MinPopularity > 0) MinimumRequirementLines.Add($"Minimum Popularity: {b.MinPopularity} in at least {b.MinPopularityRegions} region(s)");
-        MinimumRequirementLines.Add($"Minimum Production Values: {b.MinProductionValues}");
-        MinimumRequirementLines.Add($"Minimum Broadcast Quality: {b.MinBroadcastQuality}");
+        if (b.MinPopularity > 0) MinimumRequirementLines.Add($"Minimum Popularity: {b.MinPopularity} in at least {b.MinPopRegions} region(s)");
+        MinimumRequirementLines.Add($"Minimum Production Values: {b.MinProductionLabel}");
+        MinimumRequirementLines.Add($"Minimum Broadcast Quality: {b.MinBroadcastQualityLabel}");
 
         var prestigeOk = b.MinPrestige <= 0 || _snapshot.CompanyPrestige >= b.MinPrestige;
         AnalysisLines.Add(new RequirementAnalysisLine(
@@ -548,11 +548,11 @@ public class BroadcastersViewModel : ViewModelBase
                 : $"FAIL: {_snapshot.CompanyInitials} prestige ({_snapshot.CompanyPrestige}) is below the minimum requirement ({b.MinPrestige}).",
             prestigeOk));
 
-        var popOk = b.MinPopularity <= 0 || _snapshot.CompanyMaxPopularity >= b.MinPopularity;
+        var popOk = b.MinPopularity <= 0 || _snapshot.CompanyMaxPop >= b.MinPopularity;
         AnalysisLines.Add(new RequirementAnalysisLine(
             popOk
-                ? $"PASS: {_snapshot.CompanyInitials} popularity ({_snapshot.CompanyMaxPopularity}) satisfies broadcaster reach requirements."
-                : $"FAIL: {_snapshot.CompanyInitials} popularity ({_snapshot.CompanyMaxPopularity}) is below the required {b.MinPopularity}.",
+                ? $"PASS: {_snapshot.CompanyInitials} popularity ({_snapshot.CompanyMaxPop}) satisfies broadcaster reach requirements."
+                : $"FAIL: {_snapshot.CompanyInitials} popularity ({_snapshot.CompanyMaxPop}) is below the required {b.MinPopularity}.",
             popOk));
 
         var sizeOk = b.MinSizeCode <= 0 || _snapshot.CompanySizeCode >= b.MinSizeCode;
