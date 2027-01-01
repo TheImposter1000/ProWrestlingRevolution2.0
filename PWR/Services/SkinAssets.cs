@@ -167,6 +167,7 @@ public static class SkinAssets
     public static BitmapSource? SelectionScreen => Load("Backgrounds", "Selection Screen.png");
     public static BitmapSource? Placeholder => Load("Graphics", "Placeholder.png");
     public static BitmapSource? NoBackdrop => Load("Graphics", "no_backdrop.png") ?? Load("Graphics", "No_Backdrop.png");
+    public static BitmapSource? NoLogo => NoBackdrop ?? Placeholder;
     public static BitmapSource? NoPicture => Load("Graphics", "No_Picture.png") ?? Load("Graphics", "no_picture.png") ?? Placeholder;
     public static BitmapSource? NoPictureBelt => Load("Graphics", "No_Picture_Belt.png") ?? Load("Graphics", "no_picture_belt.png") ?? Placeholder;
     public static BitmapSource? CalendarBackground => Load("Graphics", "Calendar.png");
