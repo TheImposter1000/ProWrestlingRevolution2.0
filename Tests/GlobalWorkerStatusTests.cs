@@ -35,7 +35,7 @@ public class GlobalWorkerStatusTests
         HashSet<string>? active = null, bool avatar = false) =>
         GlobalWorkersService.NegotiationFeedback(worker, contracts, unresolved, 1, "United States",
             active ?? new HashSet<string> { "United States", "British Isles" }, date,
-            relationships ?? [], new HashSet<int>(), avatar);
+            relationships ?? [], new HashSet<int>(), avatar).Message;
 
     [TestMethod]
     public void LocalMarketUsesOnlyBuyingCompanyGameArea()
@@ -80,6 +80,29 @@ public class GlobalWorkerStatusTests
         Assert.AreEqual(false, CreativeSaveReader.Employment(Contract(), new DateTime(2010, 7, 1)));
         Assert.AreEqual(false, CreativeSaveReader.Employment(Contract(), new DateTime(2009, 12, 31)));
         Assert.IsNull(CreativeSaveReader.Employment(Contract(months: 0), new DateTime(2010, 1, 1)));
+    }
+
+    [TestMethod]
+    public void EstimateDisplayUsesRoundedAmountsWithoutChangingMarketValue()
+    {
+        Assert.AreEqual("$11,600 per month", GlobalWorkersService.FormatEstimatedCost(11607m, ContractPay.Monthly));
+        Assert.AreEqual("$970 per show", GlobalWorkersService.FormatEstimatedCost(967m, ContractPay.PerAppearance));
+        Assert.AreEqual("$1,200 per month", GlobalWorkersService.FormatEstimatedCost(1200m, ContractPay.Monthly));
+        Assert.AreEqual("$100 per show", GlobalWorkersService.FormatEstimatedCost(100m, ContractPay.PerAppearance));
+        Assert.AreEqual("Estimate unavailable per show", GlobalWorkersService.FormatEstimatedCost(null, ContractPay.PerAppearance));
+    }
+
+    [TestMethod]
+    public void BlockedFeedbackIsDistinctFromLowInterestOrFutureSigningRestrictions()
+    {
+        WorkerNegotiationFeedback Status(DataRow worker, DataRow[] contracts, DateOnly date) =>
+            GlobalWorkersService.NegotiationFeedback(worker, contracts, false, 1, "United States",
+                new HashSet<string> { "United States" }, date, [], new HashSet<int>(), false);
+
+        Assert.IsTrue(Status(Worker(false), [], new DateOnly(2010, 5, 31)).IsBlocked);
+        Assert.IsTrue(Status(Worker(), [Contract()], new DateOnly(2010, 5, 31)).IsBlocked);
+        Assert.IsFalse(Status(Worker(), [Contract()], new DateOnly(2010, 6, 1)).IsBlocked);
+        Assert.IsFalse(Status(Worker(), [], new DateOnly(2010, 5, 31)).IsBlocked);
     }
 
     [TestMethod]

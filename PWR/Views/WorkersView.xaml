@@ -511,15 +511,26 @@
                         </Border>
                     </UniformGrid>
 
-                    <TextBlock Text="{Binding SelectedWorker.EstimatedCostHeader}" Foreground="#EBC75C" FontSize="14" FontWeight="Bold" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,4,0,4"/>
-                    <TextBlock Text="{Binding SelectedWorker.EstimatedMonthlyText}" Foreground="#F0F0F5" FontSize="13.5" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,2"/>
-                    <TextBlock Text="{Binding SelectedWorker.EstimatedPerShowText}" Foreground="#F0F0F5" FontSize="13.5" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding SelectedWorker.EstimatedCostHeader}" Foreground="#EBC75C" FontSize="16" FontWeight="Bold" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,2,0,3"/>
+                    <TextBlock Text="{Binding SelectedWorker.EstimatedMonthlyText}" Foreground="#F0F0F5" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,1"/>
+                    <TextBlock Text="{Binding SelectedWorker.EstimatedPerShowText}" Foreground="#F0F0F5" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,4"/>
 
-                    <TextBlock Text="{Binding SelectedWorker.NegotiationsHeader}" Foreground="#EBC75C" FontSize="14" FontWeight="Bold" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                    <TextBlock Text="{Binding SelectedWorker.WillingnessText}" Foreground="#F0F0F5" FontSize="13.5" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                    <TextBlock Text="{Binding SelectedWorker.UsualAlignmentText}" Foreground="#D8D8E0" FontSize="13" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                    <TextBlock Text="{Binding SelectedWorker.DivisionCompetitionText}" Foreground="#D8D8E0" FontSize="13" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                    <TextBlock Text="{Binding SelectedWorker.EmployerTenureText}" Foreground="#D8D8E0" FontSize="13" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding SelectedWorker.NegotiationsHeader}" Foreground="#EBC75C" FontSize="16" FontWeight="Bold" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+                    <TextBlock Text="{Binding SelectedWorker.WillingnessText}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,2">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="#F0F0F5"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedWorker.IsNegotiationBlocked}" Value="True">
+                                        <Setter Property="Foreground" Value="#F25C62"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding SelectedWorker.UsualAlignmentText}" Foreground="#D8D8E0" FontSize="14" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                    <TextBlock Text="{Binding SelectedWorker.DivisionCompetitionText}" Foreground="#D8D8E0" FontSize="14" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                    <TextBlock Text="{Binding SelectedWorker.EmployerTenureText}" Foreground="#D8D8E0" FontSize="14" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <!-- Col 2: Availability, Employment, Titles & Positions of Power -->
