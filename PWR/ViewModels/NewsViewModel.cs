@@ -31,10 +31,7 @@ public class NewsViewModel : ViewModelBase
         }
     }
     public bool CanOpenProfile => SelectedStory?.FeaturedWorker is not null;
-    public ImageSource? StoryImage => SelectedStory is { } story
-        ? story.Portrait ?? story.FeaturedWorker?.Portrait ??
-          (story.FeaturedWorker is not null ? GameplayArtwork.WorkerCard(null, null) : SkinAssets.NoLogo)
-        : null;
+    public ImageSource? StoryImage => SelectedStory?.Portrait ?? SkinAssets.NoPicture;
     public bool ShowPortraitPlaceholder => StoryImage is null;
     public bool HasStoryImage => SelectedStory?.Portrait is not null || SelectedStory?.FeaturedWorker is not null;
     public bool HasRelatedCompanyImage => SelectedStory?.RelatedCompanyImage is not null;
@@ -118,6 +115,7 @@ public class GameShellViewModel : ViewModelBase
     public ICommand NewsCommand { get; }
     public ICommand OfficeCommand { get; }
     public ICommand CompaniesCommand { get; }
+    public ICommand BroadcastersCommand { get; }
     public ICommand OpenOfficeSectionCommand { get; }
     public ICommand OpenCreativeCommand { get; }
     public ICommand OpenChemistryCommand { get; }
@@ -154,6 +152,7 @@ public class GameShellViewModel : ViewModelBase
         OfficeCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Office; });
         Companies = new CompanyDirectoryViewModel(snapshot.Companies);
         CompaniesCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Companies; });
+        BroadcastersCommand = new RelayCommand(OpenBroadcastersDirectory);
         OpenOfficeSectionCommand = new ParameterRelayCommand<string>(label =>
         {
             if (!string.IsNullOrWhiteSpace(label)) OpenOfficeSection(label);
@@ -178,6 +177,25 @@ public class GameShellViewModel : ViewModelBase
         NewsCommand = new RelayCommand(Home);
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
             "PWR Insider displays recorded news, schedule, Power 500, Annual Awards, inductions and historical anniversaries.", "PWR Insider"));
+    }
+
+    private void OpenBroadcastersDirectory()
+    {
+        var companyUid = Office.Data.CompanyUid ?? 0;
+        if (SavedDatabasePath is not null && !File.Exists(SavedDatabasePath))
+        {
+            PwrMessageBox.ShowError("The selected save database is missing. Return to the main menu and reload the save.", "Save Game");
+            return;
+        }
+        void Close() => ActiveOverlay = null;
+        BroadcastersViewModel? directory = null;
+        directory = new BroadcastersViewModel(
+            SavedDatabasePath,
+            companyUid,
+            PictureFolder,
+            Close,
+            () => ActiveOverlay = new OfficeCoverageViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, () => ActiveOverlay = directory));
+        ActiveOverlay = directory;
     }
 
     private void OpenOfficeSection(string label)
