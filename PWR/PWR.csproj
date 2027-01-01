@@ -33,7 +33,7 @@
     <Resource Include="../Skins/Default/TopBars/Main_Game_On.png" Link="Skins/TopBars/%(Filename)%(Extension)" />
     <Resource Include="../Skins/Default/SideBars/AM_Mode.png;../Skins/Default/SideBars/PM_Mode.png" Link="Skins/SideBars/%(Filename)%(Extension)" />
     <Resource Include="../Skins/Default/LowerBars/Information.png" Link="Skins/LowerBars/%(Filename)%(Extension)" />
-    <Resource Include="../Skins/Default/Graphics/Placeholder.png;../Skins/Default/Graphics/Flag_*.png;../Skins/Default/Graphics/PWR_Health_*.png" Link="Skins/Graphics/%(Filename)%(Extension)" />
+    <Resource Include="../Skins/Default/Graphics/Placeholder.png;../Skins/Default/Graphics/No_Picture.png;../Skins/Default/Graphics/No_Picture_Belt.png;../Skins/Default/Graphics/no_backdrop.png;../Skins/Default/Graphics/Flag_*.png;../Skins/Default/Graphics/PWR_Health_*.png" Link="Skins/Graphics/%(Filename)%(Extension)" />
     <Resource Include="../Skins/Default/Buttons/PWR_Button_Medium_*.png;../Skins/Default/Buttons/PWR_*Glyph.png;../Skins/Default/Buttons/PWR_Slider_*.png" Link="Skins/Buttons/%(Filename)%(Extension)" />
     <Resource Include="../System/Fonts/Brunson.ttf" Link="Fonts/Brunson.ttf" />
     <Resource Include="../System/Fonts/Archivo-Regular.otf" Link="Fonts/Archivo-Regular.otf" />

@@ -7,6 +7,7 @@ using System.Linq;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using PWR.Gameplay.Creative;
 
 namespace PWR.Services;
 
@@ -110,6 +111,7 @@ public static partial class InsiderNewsService
             markets.Length > 0 ? risingMarkets : null,
             markets.Length > 0 ? markets.Length - risingMarkets : null);
         var pictureFolder = PicturePack.ReadConfiguredName(connection, save: true, sourceDatabaseName: databaseFolderName);
+        var pictures = new PicturePack(pictureFolder);
         var workerCache = new Dictionary<int, InsiderFeaturedWorker?>();
         InsiderFeaturedWorker? FindWorker(int uid)
         {
@@ -132,7 +134,22 @@ public static partial class InsiderNewsService
                 .OrderBy(value => value).ToArray();
             var picture = Text(worker, "Picture");
             var path = AvatarSelectionService.ResolveWorkerPicturePath(Path.GetFileName(picture), Path.GetFileName(pictureFolder));
-            return workerCache[uid] = new InsiderFeaturedWorker(uid, name, Text(bio, "Profile"), affiliations, titles, LoadPortrait(path));
+            // A global news card has no user-company context. Use the worker's
+            // single confirmed current employer; never assign an arbitrary logo
+            // to a free agent or a worker contracted to several companies.
+            var currentEmployers = date is DateTime today
+                ? Read("tblContract").Where(row => Int(row, "Employee") == uid &&
+                    CreativeAssessmentRules.ActiveContract(Int(row, "ContractType"), Date(row, "ContractBegins"),
+                        Int(row, "ExpiresIn"), today) == true)
+                    .Select(row => Int(row, "Employer")).OfType<int>().Where(id => id > 0).Distinct().ToArray()
+                : [];
+            var employer = currentEmployers.Length == 1
+                ? companies.FirstOrDefault(row => Int(row, "FedUID") == currentEmployers[0]) : null;
+            var initials = Text(employer, "Initals");
+            if (initials.Length == 0) initials = Text(employer, "Initials");
+            var backdrop = pictures.LoadBackdrop(initials, Text(employer, "Logo"));
+            var portrait = GameplayArtwork.WorkerCard(LoadPortrait(path), backdrop);
+            return workerCache[uid] = new InsiderFeaturedWorker(uid, name, Text(bio, "Profile"), affiliations, titles, portrait);
         }
 
         Row? FindRow(string table, string field, int uid) => uid > 0

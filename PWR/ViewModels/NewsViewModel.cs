@@ -31,7 +31,10 @@ public class NewsViewModel : ViewModelBase
         }
     }
     public bool CanOpenProfile => SelectedStory?.FeaturedWorker is not null;
-    public ImageSource? StoryImage => SelectedStory?.Portrait ?? SkinAssets.NoPicture;
+    public ImageSource? StoryImage => SelectedStory is { } story
+        ? story.Portrait ?? story.FeaturedWorker?.Portrait ??
+          (story.FeaturedWorker is not null ? GameplayArtwork.WorkerCard(null, null) : SkinAssets.NoLogo)
+        : null;
     public bool ShowPortraitPlaceholder => StoryImage is null;
     public bool HasStoryImage => SelectedStory?.Portrait is not null || SelectedStory?.FeaturedWorker is not null;
     public bool HasRelatedCompanyImage => SelectedStory?.RelatedCompanyImage is not null;

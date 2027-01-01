@@ -192,5 +192,5 @@ public static class CompanySelectionService
     internal static ImageSource? FindLogo(string name, string folder) =>
         // Old records sometimes contain a full path. Read only its filename from
         // the resolved pack, never the old absolute location or another pack.
-        new PicturePack(folder).Load(Path.GetFileName(name), "Logos") ?? SkinAssets.Placeholder;
+        new PicturePack(folder).Load(Path.GetFileName(name), "Logos") ?? SkinAssets.NoLogo;
 }

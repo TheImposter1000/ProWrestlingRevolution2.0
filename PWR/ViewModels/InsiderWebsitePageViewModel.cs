@@ -130,7 +130,7 @@ public class InsiderWebsitePageViewModel : ViewModelBase
     public bool HasSelectedRank => SelectedRank is not null;
     public string RankTitle => SelectedRank is { } rank ? $"{rank.Worker.Name}: {rank.Year} in review" : "No recorded Power 500 rankings";
     public string RankingHeading => RankingYear is int year ? $"{year} MATCH HISTORY" : "MATCH HISTORY";
-    public ImageSource? RankPortrait => _rankPortrait ?? SkinAssets.Placeholder;
+    public ImageSource? RankPortrait => _rankPortrait ?? (SelectedRank is not null ? GameplayArtwork.WorkerCard(null, null) : null);
     public InsiderYearReview? Review => _review;
     public string RankMatchEmptyText => Review?.Matches.Count is > 0 ? "" : "No match history is available for this selection.";
 
@@ -176,8 +176,8 @@ public class InsiderWebsitePageViewModel : ViewModelBase
         : "INDUCTION CREDENTIALS & CAREER HONORS";
     public IReadOnlyList<string> HallHonors => SelectedHall is not { } entry ? [] :
         entry.Honors.Count > 0 ? entry.Honors : ["No additional credentials recorded."];
-    public ImageSource? FirstPortrait => SelectedHall?.First?.Portrait ?? SkinAssets.Placeholder;
-    public ImageSource? SecondPortrait => SelectedHall?.Second?.Portrait ?? SkinAssets.Placeholder;
+    public ImageSource? FirstPortrait => SelectedHall?.First is { } worker ? worker.Portrait ?? GameplayArtwork.WorkerCard(null, null) : null;
+    public ImageSource? SecondPortrait => SelectedHall?.Second is { } worker ? worker.Portrait ?? GameplayArtwork.WorkerCard(null, null) : null;
     public double FirstX => Section == InsiderSection.HallOfImmortals ? IsTag ? 610 : 835 : IsTag ? 585 : 856;
     public double FirstY => Section == InsiderSection.HallOfImmortals ? IsTag ? 152 : 131 : 137;
     public double PortraitWidth => Section == InsiderSection.HallOfImmortals ? IsTag ? 230 : 247 : 180;
@@ -253,7 +253,7 @@ public class InsiderWebsitePageViewModel : ViewModelBase
             }) OnPropertyChanged(p);
         }
     }
-    public ImageSource? PopularWorkerPortrait => _popularWorkerPortrait ?? SkinAssets.Placeholder;
+    public ImageSource? PopularWorkerPortrait => _popularWorkerPortrait ?? (SelectedPopularWorker is not null ? GameplayArtwork.WorkerCard(null, null) : null);
     public string PopularWorkerName => SelectedPopularWorker?.Worker.Name.ToUpperInvariant() ?? "NO WORKER SELECTED";
     public string PopularWorkerSubtitle => SelectedPopularWorker?.Worker.Subtitle ?? "";
     public string PopularWorkerBio => SelectedPopularWorker?.Worker.Biography ?? "";
@@ -319,7 +319,7 @@ public class InsiderWebsitePageViewModel : ViewModelBase
             }) OnPropertyChanged(p);
         }
     }
-    public ImageSource? SelectedCompanyLogo => _selectedCompanyLogo ?? SkinAssets.Placeholder;
+    public ImageSource? SelectedCompanyLogo => _selectedCompanyLogo ?? (SelectedCompany is not null ? SkinAssets.NoLogo : null);
     public string CompanyName => SelectedCompany?.Company.DisplayName ?? "NO COMPANY SELECTED";
     public string CompanySubtitle => SelectedCompany?.Company.Subtitle ?? "";
     public string CompanyBio => SelectedCompany?.Company.Biography ?? "";
