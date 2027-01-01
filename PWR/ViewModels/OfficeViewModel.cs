@@ -21,7 +21,7 @@ public class OfficeViewModel : ViewModelBase
     {
         "Booking Team", "Brand Split", "Chemistry", "Creative", "Divisions",
         "End of Year Awards", "Figurehead", "Inner Circle", "Product", "Roster",
-        "Stables", "Storylines", "Teams", "Titles"
+        "Stables", "Storylines", "Teams", "Titles", "Tournaments"
     };
 
     private readonly OfficeDashboardSnapshot _data;

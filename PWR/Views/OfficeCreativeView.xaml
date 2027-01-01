@@ -82,9 +82,10 @@
         <Button Canvas.Left="1628" Canvas.Top="6" Width="32" Height="30" Content="✕"
                 Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close Creative Meeting"/>
 
-        <!-- Company Logo -->
-        <Image Canvas.Left="36" Canvas.Top="68" Width="231" Height="231" Source="{Binding CompanyLogo}"
-               Stretch="UniformToFill" IsHitTestVisible="False"/>
+        <!-- Company Logo (inset 1px inside the gray frame border) -->
+        <Grid Canvas.Left="31" Canvas.Top="62" Width="241" Height="241" ClipToBounds="True" IsHitTestVisible="False">
+            <Image Source="{Binding CompanyLogo}" Stretch="UniformToFill"/>
+        </Grid>
 
         <!-- Creative Category Buttons -->
         <ListBox Canvas.Left="28" Canvas.Top="326" Width="247" Height="596"
@@ -113,13 +114,24 @@
         <TextBlock Canvas.Left="296" Canvas.Top="66" Width="1340" Height="96" Text="{Binding CategoryDescription}"
                    FontSize="15" FontWeight="SemiBold" Foreground="#F0F0F2" TextWrapping="Wrap" LineHeight="24"/>
 
-        <!-- 5 Ranked Worker Rows (aligned directly over the 5 skin boxes) -->
-        <ItemsControl Canvas.Left="296" Canvas.Top="176" Width="1348" Height="740" ItemsSource="{Binding Entries}">
+        <!-- 5 Ranked Worker Rows (aligned directly over the 5 skin boxes, 148.5px pitch) -->
+        <ItemsControl Canvas.Left="296" Canvas.Top="176" Width="1348" Height="743" ItemsSource="{Binding Entries}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Grid Width="1348" Height="148">
-                        <Image Width="121" Height="121" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="15,13,0,0"
-                               Source="{Binding Portrait}" Stretch="Uniform"/>
+                    <Grid Width="1348" Height="148.5">
+                        <Grid Width="123" Height="123" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,11,0,0" ClipToBounds="True">
+                            <Image Source="{Binding Portrait}" Stretch="UniformToFill" Margin="1"/>
+                            <!-- Top-left red corner (matches Roster) -->
+                            <Border Width="16" Height="16"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                                    BorderBrush="#DF1623" BorderThickness="2,2,0,0"
+                                    IsHitTestVisible="False"/>
+                            <!-- Bottom-right red corner (matches Roster) -->
+                            <Border Width="16" Height="16"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                    BorderBrush="#DF1623" BorderThickness="0,0,2,2"
+                                    IsHitTestVisible="False"/>
+                        </Grid>
                         <StackPanel Margin="162,16,28,12">
                             <TextBlock HorizontalAlignment="Center" FontSize="20" FontWeight="Bold" Foreground="#EBC75C" Margin="0,0,0,8">
                                 <Run Text="#"/>

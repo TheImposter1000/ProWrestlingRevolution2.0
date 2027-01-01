@@ -169,10 +169,12 @@
                 <!-- Row 2: Members + Portraits + Summary -->
                 <TextBlock Canvas.Left="394" Canvas.Top="108" Text="Members"
                            Foreground="#DCDCE4" FontSize="14" FontWeight="Bold"/>
-                <Image Canvas.Left="512" Canvas.Top="102" Width="146" Height="146"
-                       Source="{Binding SelectedTeam.Partner1Portrait}" Stretch="Uniform"/>
-                <Image Canvas.Left="675" Canvas.Top="102" Width="146" Height="146"
-                       Source="{Binding SelectedTeam.Partner2Portrait}" Stretch="Uniform"/>
+                <Grid Canvas.Left="512.92" Canvas.Top="103.29" Width="145.45" Height="145.38" ClipToBounds="True">
+                    <Image Source="{Binding SelectedTeam.Partner1Portrait}" Stretch="UniformToFill"/>
+                </Grid>
+                <Grid Canvas.Left="675.60" Canvas.Top="103.29" Width="145.45" Height="145.38" ClipToBounds="True">
+                    <Image Source="{Binding SelectedTeam.Partner2Portrait}" Stretch="UniformToFill"/>
+                </Grid>
                 <TextBlock Canvas.Left="844" Canvas.Top="108" Width="720"
                            Text="{Binding SelectedTeam.MembersSummaryLine}"
                            Foreground="#DCDCE4" FontSize="14" TextWrapping="Wrap"/>
@@ -181,9 +183,9 @@
                 <TextBlock Canvas.Left="394" Canvas.Top="268" Text="Type"
                            Foreground="#DCDCE4" FontSize="14" FontWeight="Bold"/>
                 <ComboBox Canvas.Left="512" Canvas.Top="261" Width="310" Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
                           ItemsSource="{Binding TeamTypes}"
-                          SelectedItem="{Binding SelectedTeam.TeamType, Mode=TwoWay}"
-                          Background="#121216" Foreground="#F2F2F5" BorderBrush="#484852"/>
+                          SelectedItem="{Binding SelectedTeam.TeamType, Mode=TwoWay}"/>
 
                 <!-- Row 4: Formed + CAL + ? -->
                 <TextBlock Canvas.Left="394" Canvas.Top="310" Text="Formed"
@@ -239,14 +241,20 @@
                            Text="{Binding SelectedTeam.ExperienceText}"
                            Foreground="#EBC75C" FontSize="15" FontWeight="Bold"/>
 
-                <!-- Titles Held Table -->
-                <TextBlock Canvas.Left="408" Canvas.Top="440" Text="Titles Held"
-                           Foreground="#EBC75C" FontSize="14.5" FontWeight="Bold"/>
-                <ItemsControl Canvas.Left="408" Canvas.Top="470" Width="1152" Height="354"
+                <!-- Titles Held Table (Header 39.21px + 12 Zebra Rows @ 29.49px) -->
+                <Grid Canvas.Left="398.09" Canvas.Top="432.31" Width="1171.29" Height="39.21">
+                    <TextBlock Text="Titles Held" Foreground="#EBC75C" FontSize="14.5" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+                <ItemsControl Canvas.Left="398.09" Canvas.Top="471.52" Width="1171.29" Height="353.88"
+                              UseLayoutRounding="False"
                               ItemsSource="{Binding SelectedTeam.TitlesHeld}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Height="30" Text="{Binding}" Foreground="#DCDCE4" FontSize="13.5" VerticalAlignment="Center"/>
+                            <Grid Height="29.49">
+                                <TextBlock Text="{Binding}" Foreground="#DCDCE4" FontSize="13.5"
+                                           VerticalAlignment="Center" Margin="10,0,10,0" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -315,10 +323,12 @@
                         Command="{Binding ToggleSearchCommand}"/>
 
                 <!-- Centered Partner Portraits -->
-                <Image Canvas.Left="818" Canvas.Top="66" Width="146" Height="146"
-                       Source="{Binding SelectedGlobalTeam.Partner1Portrait}" Stretch="Uniform"/>
-                <Image Canvas.Left="1002" Canvas.Top="66" Width="146" Height="146"
-                       Source="{Binding SelectedGlobalTeam.Partner2Portrait}" Stretch="Uniform"/>
+                <Grid Canvas.Left="819.14" Canvas.Top="66.95" Width="145.45" Height="145.38" ClipToBounds="True">
+                    <Image Source="{Binding SelectedGlobalTeam.Partner1Portrait}" Stretch="UniformToFill"/>
+                </Grid>
+                <Grid Canvas.Left="1002.87" Canvas.Top="66.95" Width="145.45" Height="145.38" ClipToBounds="True">
+                    <Image Source="{Binding SelectedGlobalTeam.Partner2Portrait}" Stretch="UniformToFill"/>
+                </Grid>
 
                 <!-- Middle Info Box -->
                 <StackPanel Canvas.Left="414" Canvas.Top="252" Width="1138">
@@ -328,14 +338,20 @@
                     <TextBlock Text="{Binding SelectedGlobalTeam.GlobalFinisherLine}" Foreground="#DCDCE4" FontSize="14" TextWrapping="Wrap"/>
                 </StackPanel>
 
-                <!-- Titles Held Table -->
-                <TextBlock Canvas.Left="408" Canvas.Top="424" Text="Titles Held"
-                           Foreground="#EBC75C" FontSize="14.5" FontWeight="Bold"/>
-                <ItemsControl Canvas.Left="408" Canvas.Top="456" Width="1152" Height="366"
+                <!-- Titles Held Table (Header 39.21px + 12 Zebra Rows @ 30.77px) -->
+                <Grid Canvas.Left="398.09" Canvas.Top="417.00" Width="1171.29" Height="39.21">
+                    <TextBlock Text="Titles Held" Foreground="#EBC75C" FontSize="14.5" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </Grid>
+                <ItemsControl Canvas.Left="398.09" Canvas.Top="456.22" Width="1171.29" Height="369.18"
+                              UseLayoutRounding="False"
                               ItemsSource="{Binding SelectedGlobalTeam.TitlesHeld}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Height="31" Text="{Binding}" Foreground="#DCDCE4" FontSize="13.5" VerticalAlignment="Center"/>
+                            <Grid Height="30.77">
+                                <TextBlock Text="{Binding}" Foreground="#DCDCE4" FontSize="13.5"
+                                           VerticalAlignment="Center" Margin="10,0,10,0" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
@@ -360,27 +376,31 @@
                 <StackPanel Canvas.Left="27" Canvas.Top="52" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="Year" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <ComboBox Width="110" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
                               ItemsSource="{Binding MatchYearOptions}" SelectedItem="{Binding MatchFilterYear}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#484852" Margin="0,0,22,0"/>
+                              Margin="0,0,22,0"/>
 
                     <TextBlock Text="Company" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <ComboBox Width="180" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
                               ItemsSource="{Binding MatchCompanyOptions}" SelectedItem="{Binding MatchFilterCompany}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#484852" Margin="0,0,22,0"/>
+                              Margin="0,0,22,0"/>
 
                     <TextBlock Text="Also involving" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <ComboBox Width="240" Height="30"
+                              Style="{StaticResource PwrFieldCombo}"
                               ItemsSource="{Binding MatchInvolvingOptions}" SelectedItem="{Binding MatchFilterAlsoInvolving}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#484852" Margin="0,0,22,0"/>
+                              Margin="0,0,22,0"/>
 
                     <TextBlock Text="Only title matches" Foreground="#F2F2F5" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <ComboBox Width="110" Height="30"
-                              ItemsSource="{Binding MatchTitleOnlyOptions}" SelectedItem="{Binding MatchFilterTitleOnly}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#484852"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding MatchTitleOnlyOptions}" SelectedItem="{Binding MatchFilterTitleOnly}"/>
                 </StackPanel>
 
-                <!-- Match History List -->
-                <ListBox Canvas.Left="29" Canvas.Top="96" Width="1542" Height="730"
+                <!-- Match History List (20 Zebra Rows @ 36.63px) -->
+                <ListBox Canvas.Left="27.75" Canvas.Top="96.60" Width="1544.50" Height="732.62"
+                         UseLayoutRounding="False"
                          ItemsSource="{Binding FilteredMatches}" SelectedItem="{Binding SelectedMatch}"
                          Background="Transparent" BorderThickness="0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -392,7 +412,7 @@
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="Bd" Background="Transparent" Height="36">
+                                        <Border x:Name="Bd" Background="Transparent" Height="36.63">
                                             <Grid>
                                                 <Rectangle x:Name="Accent" Width="4" HorizontalAlignment="Left" Fill="Transparent"/>
                                                 <ContentPresenter VerticalAlignment="Center"/>
@@ -414,7 +434,7 @@
                     </ListBox.ItemContainerStyle>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-                            <Grid Height="36">
+                            <Grid Height="36.63">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="140"/>
                                     <ColumnDefinition Width="96"/>
@@ -440,7 +460,7 @@
                          BorderBrush="#E03840" BorderThickness="1"
                          Padding="3,0" FontSize="13.5" VerticalContentAlignment="Center"/>
 
-                <!-- Bottom-Left Buttons (side-by-side matching mockup) -->
+                <!-- Bottom-Left Buttons -->
                 <Button Canvas.Left="27" Canvas.Top="848" Width="174" Height="36"
                         Content="SEARCH"
                         Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
@@ -478,16 +498,16 @@
 
                     <TextBlock Canvas.Left="26" Canvas.Top="166" Text="Members" Foreground="#E8E8EE" FontSize="14" FontWeight="Bold"/>
                     <ComboBox Canvas.Left="116" Canvas.Top="158" Width="224" Height="32"
-                              ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding DraftPartner1}" DisplayMemberPath="Name"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#484852"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding DraftPartner1}" DisplayMemberPath="Name"/>
                     <ComboBox Canvas.Left="116" Canvas.Top="198" Width="224" Height="32"
-                              ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding DraftPartner2}" DisplayMemberPath="Name"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#484852"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding RosterWorkers}" SelectedItem="{Binding DraftPartner2}" DisplayMemberPath="Name"/>
 
                     <TextBlock Canvas.Left="26" Canvas.Top="250" Text="Type" Foreground="#E8E8EE" FontSize="14" FontWeight="Bold"/>
                     <ComboBox Canvas.Left="116" Canvas.Top="242" Width="224" Height="32"
-                              ItemsSource="{Binding TeamTypes}" SelectedItem="{Binding DraftType}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#484852"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding TeamTypes}" SelectedItem="{Binding DraftType}"/>
 
                     <TextBlock Canvas.Left="26" Canvas.Top="294" Text="Finisher" Foreground="#E8E8EE" FontSize="14" FontWeight="Bold"/>
                     <TextBox Canvas.Left="116" Canvas.Top="286" Width="224" Height="32"
@@ -514,11 +534,12 @@
                             Style="{StaticResource PwrBoxButton}" FontFamily="{StaticResource HeaderFont}" FontWeight="Normal" FontSize="15"
                             Command="{Binding FillInFinisherCommand}"/>
 
-                    <!-- Right Column: Existing Unpaired Tag Teams (5 columns: Team Name | Company | Members | Type | Experience) -->
+                    <!-- Right Column: Existing Unpaired Tag Teams (14 Zebra Rows @ 28.86px) -->
                     <TextBlock Canvas.Left="358" Canvas.Top="108" Width="516"
                                Text="Below are all the existing tag teams where you have both members working for you but they have not been put together as a duo. Click a team to automatically fill in their details."
                                Foreground="#DCDCE4" FontSize="13" LineHeight="19" TextWrapping="Wrap"/>
-                    <ListBox Canvas.Left="360" Canvas.Top="178" Width="512" Height="402"
+                    <ListBox Canvas.Left="359" Canvas.Top="178" Width="514" Height="404"
+                             UseLayoutRounding="False"
                              ItemsSource="{Binding AvailableExistingTeams}"
                              SelectedItem="{Binding SelectedUnpairedTeam}"
                              Background="Transparent" BorderThickness="0"
@@ -533,7 +554,7 @@
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="Bd" Background="Transparent" Height="29">
+                                            <Border x:Name="Bd" Background="Transparent" Height="28.86">
                                                 <Grid>
                                                     <Rectangle x:Name="Accent" Width="4" HorizontalAlignment="Left" Fill="Transparent"/>
                                                     <ContentPresenter VerticalAlignment="Center" Margin="8,0,8,0"/>

@@ -166,7 +166,7 @@
                 <TextBlock Text="{Binding SelectedStoryline.LastAdvancedText}" Foreground="#DCDCE4" FontSize="13" Margin="0,0,0,8"/>
                 <TextBlock Text="{Binding SelectedStoryline.LastMajorText}" Foreground="#DCDCE4" FontSize="13"/>
             </StackPanel>
-            <StackPanel Canvas.Left="1400" Canvas.Top="290" Width="170" Orientation="Horizontal" HorizontalAlignment="Right">
+            <StackPanel Canvas.Left="1456" Canvas.Top="111" Width="170" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <TextBlock Text="Status: " Foreground="#9A9AA8" FontSize="13" FontWeight="Bold"/>
                 <TextBlock Text="{Binding SelectedStoryline.Status}" Foreground="#4ADE80" FontSize="13" FontWeight="Bold"/>
             </StackPanel>
@@ -191,10 +191,10 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
-            <!-- Selected Participant Portrait (clean image only, no red bar) -->
-            <Image Canvas.Left="398" Canvas.Top="548" Width="100" Height="100"
-                   Source="{Binding SelectedParticipant.Portrait}"
-                   Stretch="Uniform"/>
+            <!-- Selected Participant Portrait -->
+            <Grid Canvas.Left="398" Canvas.Top="548" Width="100" Height="100" ClipToBounds="True">
+                <Image Source="{Binding SelectedParticipant.Portrait}" Stretch="UniformToFill"/>
+            </Grid>
 
             <!-- Bottom-Left Participants Box (x=394..823, y=543..834) -->
             <ListBox Canvas.Left="505" Canvas.Top="548" Width="314" Height="282"
@@ -266,10 +266,10 @@
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Switch Alignment To"
                            Foreground="#DCDCE4" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="0" Grid.Column="1" Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
                           ItemsSource="{Binding SwitchAlignmentOptions}"
                           SelectedItem="{Binding SwitchAlignmentTarget}"
-                          DisplayMemberPath="Name"
-                          Background="#18181D" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                          DisplayMemberPath="Name"/>
                 <Button Grid.Row="0" Grid.Column="3" Height="32"
                         Content="CHANGE ALIGNMENT"
                         Style="{StaticResource PwrBoxButton}"
@@ -279,9 +279,9 @@
                 <TextBlock Grid.Row="2" Grid.Column="0" Text="Progression Status"
                            Foreground="#DCDCE4" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="2" Grid.Column="1" Height="32"
+                          Style="{StaticResource PwrFieldCombo}"
                           ItemsSource="{Binding ProgressionOptions}"
-                          SelectedItem="{Binding SelectedStoryline.ProgressionStatus, Mode=TwoWay}"
-                          Background="#18181D" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                          SelectedItem="{Binding SelectedStoryline.ProgressionStatus, Mode=TwoWay}"/>
                 <Button Grid.Row="2" Grid.Column="3" Height="32"
                         Content="SET PROGRESSION"
                         Style="{StaticResource PwrBoxButton}"
@@ -343,8 +343,8 @@
 
                     <TextBlock Canvas.Left="24" Canvas.Top="226" Text="Storyline Type" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
                     <ComboBox Canvas.Left="146" Canvas.Top="219" Width="304" Height="34"
-                              ItemsSource="{Binding StorylineTypes}" SelectedItem="{Binding DraftType}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding StorylineTypes}" SelectedItem="{Binding DraftType}"/>
 
                     <TextBlock Canvas.Left="24" Canvas.Top="274" Text="Description" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
                     <TextBox Canvas.Left="146" Canvas.Top="267" Width="304" Height="138"
@@ -359,32 +359,32 @@
 
                     <!-- 4 Protagonist Rows -->
                     <ComboBox Canvas.Left="146" Canvas.Top="418" Width="186" Height="32"
-                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist1}" DisplayMemberPath="Name"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist1}" DisplayMemberPath="Name"/>
                     <ComboBox Canvas.Left="338" Canvas.Top="418" Width="112" Height="32"
-                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole1}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole1}"/>
 
                     <ComboBox Canvas.Left="146" Canvas.Top="458" Width="186" Height="32"
-                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist2}" DisplayMemberPath="Name"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist2}" DisplayMemberPath="Name"/>
                     <ComboBox Canvas.Left="338" Canvas.Top="458" Width="112" Height="32"
-                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole2}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole2}"/>
 
                     <ComboBox Canvas.Left="146" Canvas.Top="498" Width="186" Height="32"
-                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist3}" DisplayMemberPath="Name"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist3}" DisplayMemberPath="Name"/>
                     <ComboBox Canvas.Left="338" Canvas.Top="498" Width="112" Height="32"
-                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole3}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole3}"/>
 
                     <ComboBox Canvas.Left="146" Canvas.Top="538" Width="186" Height="32"
-                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist4}" DisplayMemberPath="Name"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding DraftWorkerChoices}" SelectedItem="{Binding DraftProtagonist4}" DisplayMemberPath="Name"/>
                     <ComboBox Canvas.Left="338" Canvas.Top="538" Width="112" Height="32"
-                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole4}"
-                              Background="#121216" Foreground="#F2F2F5" BorderBrush="#40404A"/>
+                              Style="{StaticResource PwrFieldCombo}"
+                              ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding DraftRole4}"/>
 
                     <!-- Right Column Available Workers (x=468..874, y=138..584) -->
                     <TextBlock Canvas.Left="468" Canvas.Top="110" Width="406"

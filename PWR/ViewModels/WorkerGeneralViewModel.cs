@@ -1,7 +1,11 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Windows.Input;
+using System.Data.OleDb;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using PWR.Services;
 using PWR.Database;
@@ -58,7 +62,7 @@ public sealed class WorkerGeneralField : ViewModelBase
             // WPF clears SelectedValue when it cannot match a stored code to an item.
             // That is not a deliberate edit; keep the original raw value off the dropdown.
             if (_refreshingCodes || (value is null && _selectedCode is int prior
-                && CodeOptions.All(o=>o.Code!=prior) && CodeOptions.All(o=>o.Code is not null)))
+                && CodeOptions.All(o => o.Code != prior) && CodeOptions.All(o => o.Code is not null)))
                 return;
             SetSelectedCode(value);
         }
@@ -82,8 +86,7 @@ public sealed class WorkerGeneralField : ViewModelBase
     }
     public IReadOnlyList<string> Options { get => _options; private set => Set(ref _options, value); }
 
-    // Hometown options change when Based In changes. An unlisted hometown in an
-    // existing record is preserved instead of being silently overwritten.
+    // Existing custom or legacy hometown text is preserved when options are populated.
     public void UpdateOptions(IEnumerable<string> available, bool preserveCurrent = false)
     {
         var choices = available.Where(x => !string.IsNullOrWhiteSpace(x))
@@ -117,9 +120,8 @@ public sealed class WorkerGeneralField : ViewModelBase
     {
         if (applyDefaults && (value is null or DBNull))
         {
-            // Every numeric dropdown starts at code 1 for a new record.
-            // Do this before field initialization so the displayed selection
-            // and the value persisted on Save agree.
+            // Every numeric dropdown starts at code 1 for a new record, except optional
+            // company references such as Loyalty which default to 0 (None).
             var isDropdown = !IsBoolean && columnType != typeof(DateTime)
                 && columnType != typeof(string)
                 && (codedOptions is { Count: > 0 }
@@ -128,6 +130,7 @@ public sealed class WorkerGeneralField : ViewModelBase
             value = Column.Equals("USA", StringComparison.OrdinalIgnoreCase) ? true
                 : Column.Equals("Speak_English", StringComparison.OrdinalIgnoreCase) ? 5
                 : Column.Equals("WorkerHeight", StringComparison.OrdinalIgnoreCase) ? 70
+                : Column.Equals("Loyalty", StringComparison.OrdinalIgnoreCase) ? 0
                 : isDropdown ? 1 : (Column.Equals("WorkerWeight", StringComparison.OrdinalIgnoreCase)
                     || Column.Equals("WorkerMinWeight", StringComparison.OrdinalIgnoreCase)
                     || Column.Equals("WorkerMaxWeight", StringComparison.OrdinalIgnoreCase)) ? 60
@@ -152,7 +155,7 @@ public sealed class WorkerGeneralField : ViewModelBase
         if (IsDate) Date = value is DateTime date ? date : null;
         if (IsCodedSelection)
         {
-            // Hometown options depend on Based In and are populated by
+            // Hometown options are populated with the full independent list by
             // WorkerHometownBinding after all worker fields have loaded.
             var approved = codedOptions ??
                 (Column.Equals("Hometown", StringComparison.OrdinalIgnoreCase)
@@ -163,7 +166,7 @@ public sealed class WorkerGeneralField : ViewModelBase
             try { CodeOptions = approved; }
             finally { _refreshingCodes = false; }
             // A genuine optional reference can be unset in the MDB as either NULL or 0.
-            if (storedCode is null && approved.Any(o=>o.Code == 0 && o.Label == "None"))
+            if (storedCode is null && approved.Any(o => o.Code == 0 && o.Label == "None"))
                 storedCode = 0;
             SetSelectedCode(storedCode);
         }
@@ -411,16 +414,102 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         }
     }
 
+    private static IReadOnlyList<WorkerOption> LoadCompanyOptions(string databasePath)
+    {
+        var options = new List<WorkerOption> { new(0, "None") };
+        if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
+            return options;
+
+        try
+        {
+            var builder = new OleDbConnectionStringBuilder
+            {
+                Provider = "Microsoft.ACE.OLEDB.12.0",
+                DataSource = AccessDatabaseService.ValidateMdbPath(databasePath)
+            };
+            builder["Mode"] = "Read";
+            using var connection = new OleDbConnection(builder.ConnectionString);
+            connection.Open();
+
+            var schema = connection.GetSchema("Tables");
+            string? companyTable = null;
+            foreach (System.Data.DataRow row in schema.Rows)
+            {
+                var tableType = Convert.ToString(row["TABLE_TYPE"], CultureInfo.InvariantCulture);
+                if (!string.Equals(tableType, "TABLE", StringComparison.OrdinalIgnoreCase)) continue;
+                var tableName = Convert.ToString(row["TABLE_NAME"], CultureInfo.InvariantCulture) ?? "";
+                if (tableName.Equals("tblCompany", StringComparison.OrdinalIgnoreCase)
+                    || tableName.Equals("tblFed", StringComparison.OrdinalIgnoreCase)
+                    || tableName.Equals("tblCompanies", StringComparison.OrdinalIgnoreCase)
+                    || tableName.Equals("tblPromotion", StringComparison.OrdinalIgnoreCase))
+                {
+                    companyTable = tableName;
+                    if (tableName.Equals("tblCompany", StringComparison.OrdinalIgnoreCase)) break;
+                }
+            }
+            if (companyTable is null) return options;
+
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = $"SELECT * FROM [{companyTable}]";
+            using var reader = cmd.ExecuteReader();
+            if (reader is null) return options;
+
+            int idOrd = -1;
+            int nameOrd = -1;
+            for (var i = 0; i < reader.FieldCount; i++)
+            {
+                var col = reader.GetName(i);
+                if (idOrd < 0 && (col.Equals("FedUID", StringComparison.OrdinalIgnoreCase)
+                    || col.Equals("UID", StringComparison.OrdinalIgnoreCase)
+                    || col.Equals("CompanyUID", StringComparison.OrdinalIgnoreCase)
+                    || col.Equals("ID", StringComparison.OrdinalIgnoreCase)))
+                    idOrd = i;
+                if (nameOrd < 0 && (col.Equals("Name", StringComparison.OrdinalIgnoreCase)
+                    || col.Equals("FedName", StringComparison.OrdinalIgnoreCase)
+                    || col.Equals("CompanyName", StringComparison.OrdinalIgnoreCase)))
+                    nameOrd = i;
+            }
+            if (idOrd < 0 || nameOrd < 0) return options;
+
+            var companies = new Dictionary<int, string>();
+            while (reader.Read())
+            {
+                if (reader.IsDBNull(idOrd) || reader.IsDBNull(nameOrd)) continue;
+                var uid = Convert.ToInt32(reader.GetValue(idOrd), CultureInfo.InvariantCulture);
+                var name = Convert.ToString(reader.GetValue(nameOrd), CultureInfo.InvariantCulture)?.Trim() ?? "";
+                if (uid > 0 && !string.IsNullOrWhiteSpace(name) && !companies.ContainsKey(uid))
+                    companies[uid] = name;
+            }
+
+            foreach (var kvp in companies.OrderBy(k => k.Value, StringComparer.OrdinalIgnoreCase))
+                options.Add(new WorkerOption(kvp.Key, kvp.Value));
+        }
+        catch
+        {
+            // Keep None fallback if the company table is unavailable.
+        }
+
+        return options;
+    }
+
     private void Load()
     {
         var record = _database.Read(_workerUid);
+        var companyOptions = LoadCompanyOptions(_databasePath);
         foreach (var field in _fields.Values)
         {
             if (record.WorkerColumnTypes.TryGetValue(field.Column, out var type))
+            {
+                IReadOnlyList<WorkerOption>? references =
+                    field.Column.Equals("Loyalty", StringComparison.OrdinalIgnoreCase)
+                        ? companyOptions
+                        : record.ReferenceOptions.TryGetValue(field.Column, out var refs) ? refs : null;
+
                 field.Load(record.Values.TryGetValue(field.Column, out var value) ? value : null, type,
                     record.Options.TryGetValue(field.Column, out var options) ? options : null,
-                    record.ReferenceOptions.TryGetValue(field.Column, out var references) ? references : null,
+                    references,
                     applyDefaults: !IsExisting);
+            }
         }
         // Condition ratings belong to tblWorkerHealth, not tblWorker.
         // Load them from the linked worker health record.
@@ -447,8 +536,7 @@ public sealed class WorkerGeneralViewModel : ViewModelBase
         }
         Other = Other.Concat(extra).ToArray();
 
-        // Keep hometown options linked to Based In. Existing hometown text is
-        // preserved on load, including records with custom or legacy cities.
+        // Populate Hometown with all available hometown choices independently of Based In.
         _hometownBinding?.Dispose();
         _hometownBinding = new WorkerHometownBinding(_fields["BasedIn"], _fields["Hometown"]);
 

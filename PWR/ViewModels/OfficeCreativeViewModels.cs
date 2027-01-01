@@ -1070,7 +1070,7 @@ public class OfficeFigureheadViewModel : ViewModelBase
     private int? ActiveUid => _showHeir ? _snapshot.HeirUid : _snapshot.FigureheadUid;
     public bool HasActiveAssignment => ActiveUid is > 0;
     public string ActiveName => _showHeir ? _snapshot.HeirName : _snapshot.FigureheadName;
-    public ImageSource? ActivePortrait => _showHeir ? _snapshot.HeirPortrait : _snapshot.FigureheadPortrait;
+    public ImageSource? ActivePortrait => (_showHeir ? _snapshot.HeirPortrait : _snapshot.FigureheadPortrait) ?? SelectedCandidate?.Portrait;
     public string IntroParagraph => _showHeir
         ? "The figurehead heir is the rising star being groomed to eventually take over as the face of the company. Naming an heir helps prepare the next generation to carry the promotion's marketing, merchandising, and main event scene."
         : "The company figurehead, also known as the 'ace' in Japan, is the worker who is positioned as the face of the company; not only do shows generally revolve around them, but they are also the primary focus of all the marketing and merchandising that the company does. A strong figurehead can massively boost business and help a company prosper.";
@@ -1178,6 +1178,7 @@ public class OfficeFigureheadViewModel : ViewModelBase
         set
         {
             if (!Set(ref _selectedCandidate, value)) return;
+            OnPropertyChanged(nameof(ActivePortrait));
             OnPropertyChanged(nameof(EvaluationHeading));
             OnPropertyChanged(nameof(EvaluationSummary));
             OnPropertyChanged(nameof(EvaluationLines));
@@ -2013,16 +2014,16 @@ public class OfficeRosterViewModel : ViewModelBase
         if (SelectedWorker is not { } worker || string.IsNullOrWhiteSpace(_databasePath)) return;
         try
         {
-            var context = ContractSaveService.Negotiation(_databasePath,_companyUid,worker.ContractUid);
-            var dialog = new PwrContractOfferWindow(worker.Name,context);
-            var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w=>w.IsActive && w.IsVisible);
+            var context = ContractSaveService.Negotiation(_databasePath, _companyUid, worker.ContractUid);
+            var dialog = new PwrContractOfferWindow(worker.Name, context);
+            var owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && w.IsVisible);
             if (owner is not null) dialog.Owner = owner;
             if (dialog.ShowDialog() != true || dialog.Offer is not { } terms) return;
-            var offer = ContractSaveService.SubmitOffer(_databasePath,_companyUid,worker.ContractUid,terms);
-            PwrMessageBox.ShowMessage($"Offer submitted. {worker.Name} is considering the terms. A response is due on {offer.DueDate:dd MMM yyyy}. The existing agreement remains in effect.","Contract Negotiation");
+            var offer = ContractSaveService.SubmitOffer(_databasePath, _companyUid, worker.ContractUid, terms);
+            PwrMessageBox.ShowMessage($"Offer submitted. {worker.Name} is considering the terms. A response is due on {offer.DueDate:dd MMM yyyy}. The existing agreement remains in effect.", "Contract Negotiation");
             ReloadRoster(worker.ContractUid);
         }
-        catch (Exception ex) { PwrMessageBox.ShowError(ex.Message,"Contract Negotiation"); }
+        catch (Exception ex) { PwrMessageBox.ShowError(ex.Message, "Contract Negotiation"); }
     }
 
     private void ReleaseContract()
@@ -2030,14 +2031,14 @@ public class OfficeRosterViewModel : ViewModelBase
         if (SelectedWorker is not { } worker || string.IsNullOrWhiteSpace(_databasePath)) return;
         try
         {
-            var quote = ContractSaveService.QuoteRelease(_databasePath,_companyUid,worker.ContractUid);
+            var quote = ContractSaveService.QuoteRelease(_databasePath, _companyUid, worker.ContractUid);
             var message = $"Release {worker.Name} from their contract?\n\nTermination fee: {quote.Fee:C0}\nEarned compensation: {quote.Earned:C0}\nTotal immediate cost: {quote.Total:C0}";
-            if (!PwrMessageBox.Confirm(message,"Release Worker","RELEASE","CANCEL")) return;
-            ContractSaveService.Release(_databasePath,_companyUid,quote);
+            if (!PwrMessageBox.Confirm(message, "Release Worker", "RELEASE", "CANCEL")) return;
+            ContractSaveService.Release(_databasePath, _companyUid, quote);
             ReloadRoster();
-            PwrMessageBox.ShowMessage($"{worker.Name} has been released from their contract.","Release Worker");
+            PwrMessageBox.ShowMessage($"{worker.Name} has been released from their contract.", "Release Worker");
         }
-        catch (Exception ex) { PwrMessageBox.ShowError(ex.Message,"Release Worker"); }
+        catch (Exception ex) { PwrMessageBox.ShowError(ex.Message, "Release Worker"); }
     }
 
     private void ShowActionNotice(string? action)
@@ -2309,7 +2310,7 @@ public sealed class StorylineParticipantItem : ViewModelBase
     public int WorkerUid { get; init; }
     public string Name { get; init; } = string.Empty;
     public string Alignment { get; init; } = "Face";
-    public string Perception { get; init; } = "Unimportant";
+    public string Push { get; init; } = "Opener";
     public string JoinedDateText { get; init; } = string.Empty;
     public ImageSource? Portrait { get; init; }
 
@@ -2341,7 +2342,7 @@ public sealed class StorylineParticipantItem : ViewModelBase
         ? $"{Name} is not aligned with any other worker in this storyline."
         : $"{Name} is currently aligned with {AlignedWith}.";
 
-    public override string ToString() => $"{Name} ({Alignment}, {Perception})";
+    public override string ToString() => WorkerUid <= 0 ? Name : $"{Name} ({Alignment}, {Push})";
 }
 
 public sealed class StorylineItem : ViewModelBase
@@ -2459,7 +2460,7 @@ public class OfficeStorylinesViewModel : ViewModelBase
         {
             var list = new List<StorylineParticipantItem>
             {
-                new() { WorkerUid = 0, Name = "None", Alignment = "", Perception = "" }
+                new() { WorkerUid = 0, Name = "None", Alignment = "", Push = "" }
             };
             list.AddRange(AvailableWorkers);
             return list;
@@ -2619,7 +2620,7 @@ public class OfficeStorylinesViewModel : ViewModelBase
                     WorkerUid = p.WorkerUid,
                     Name = p.Name,
                     Alignment = p.Alignment,
-                    Perception = p.Perception,
+                    Push = p.Push,
                     Role = p.Role,
                     JoinedDateText = p.JoinedDateText,
                     SuccessLabel = p.SuccessLabel,
@@ -2637,7 +2638,7 @@ public class OfficeStorylinesViewModel : ViewModelBase
                 WorkerUid = w.WorkerUid,
                 Name = w.Name,
                 Alignment = w.Alignment,
-                Perception = w.Perception,
+                Push = w.Push,
                 Role = w.Role,
                 Portrait = w.Portrait
             });
@@ -2785,20 +2786,20 @@ public class OfficeStorylinesDesignData : OfficeStorylinesViewModel
                     {
                         new StorylineParticipantItem
                         {
-                            WorkerUid = 1, Name = "Aaron Knight", Alignment = "Heel", Perception = "Star",
+                            WorkerUid = 1, Name = "Aaron Knight", Alignment = "Heel", Push = "Main Eventer",
                             Role = "Major Role", SuccessLabel = "Fairly Poor", JoinedDateText = "Saturday 25 June 2022"
                         },
                         new StorylineParticipantItem
                         {
-                            WorkerUid = 2, Name = "Kristopher Kash", Alignment = "Face", Perception = "Star",
+                            WorkerUid = 2, Name = "Kristopher Kash", Alignment = "Face", Push = "Main Eventer",
                             Role = "Major Role", SuccessLabel = "Good", JoinedDateText = "Saturday 25 June 2022"
                         }
                     }
                 }
             ],
             [
-                new StorylineParticipantItem { WorkerUid = 1, Name = "Aaron Knight", Alignment = "Heel", Perception = "Star" },
-                new StorylineParticipantItem { WorkerUid = 2, Name = "Kristopher Kash", Alignment = "Face", Perception = "Star" }
+                new StorylineParticipantItem { WorkerUid = 1, Name = "Aaron Knight", Alignment = "Heel", Push = "Main Eventer" },
+                new StorylineParticipantItem { WorkerUid = 2, Name = "Kristopher Kash", Alignment = "Face", Push = "Main Eventer" }
             ])
     {
     }
@@ -2993,13 +2994,7 @@ public class OfficeTeamsViewModel : ViewModelBase
     public ObservableCollection<TagTeamMatchHistoryItem> FilteredMatches { get; } = [];
 
     public IReadOnlyList<string> TeamTypes { get; } =
-    [
-        "Permanent Unit",
-        "Regular",
-        "Occasional",
-        "Inactive",
-        "Trio"
-    ];
+        PWR.Editor.DatabaseClassificationCatalog.CompanyRecords.TeamType.Select(o => o.Label).ToList();
 
     public bool IsGlobalMode
     {
@@ -3437,14 +3432,16 @@ public class OfficeTeamsViewModel : ViewModelBase
             SelectedTeam.ManagerUid,
             SelectedTeam.Finisher,
             SelectedTeam.FinisherDescription,
-            SelectedTeam.Biography))
+            SelectedTeam.Biography,
+            out var saveError))
         {
             PwrMessageBox.ShowMessage($"Saved changes to \"{SelectedTeam.TeamName}\".", "Teams");
             Reload(SelectedTeam.TeamUid);
         }
         else
         {
-            PwrMessageBox.ShowError("Could not save tag team to tblTagTeam.", "Teams");
+            var detail = string.IsNullOrWhiteSpace(saveError) ? string.Empty : $"\n\n{saveError}";
+            PwrMessageBox.ShowError($"Could not save tag team to tblTagTeam.{detail}", "Teams");
         }
     }
 
@@ -3478,13 +3475,18 @@ public class OfficeTeamsViewModel : ViewModelBase
         var newId = OfficeCreativeService.CreateTagTeam(
             _databasePath, _companyUid,
             DraftTeamName, DraftTeamName, p1, p2, DraftType, 0,
-            DraftFinisher, DraftFinisherDesc, string.Empty);
+            DraftFinisher, DraftFinisherDesc, string.Empty,
+            out var createError);
         if (newId > 0)
+        {
             Reload(newId);
+            IsAddModalOpen = false;
+        }
         else
-            PwrMessageBox.ShowError("Could not create tag team in tblTagTeam.", "Teams");
-
-        IsAddModalOpen = false;
+        {
+            var detail = string.IsNullOrWhiteSpace(createError) ? string.Empty : $"\n\n{createError}";
+            PwrMessageBox.ShowError($"Could not create tag team in tblTagTeam.{detail}", "Teams");
+        }
     }
 
     private void DeleteSelectedTeam()
@@ -4031,6 +4033,8 @@ public class OfficeTitlesViewModel : ViewModelBase
     public ICommand OpenEditTitleCommand { get; }
     public ICommand SaveTitleCommand { get; }
     public ICommand CancelAddEditCommand { get; }
+    public ICommand PickBeltPictureCommand { get; }
+    public ICommand PickSelectedBeltPictureCommand { get; }
     public ICommand ToggleRetireTitleCommand { get; }
     public ICommand OpenAlterChampionCommand { get; }
     public ICommand SaveAlterChampionCommand { get; }
@@ -4066,6 +4070,8 @@ public class OfficeTitlesViewModel : ViewModelBase
         OpenEditTitleCommand = new RelayCommand(OpenEditModal);
         SaveTitleCommand = new RelayCommand(SaveTitle);
         CancelAddEditCommand = new RelayCommand(() => IsAddEditModalOpen = false);
+        PickBeltPictureCommand = new RelayCommand(PickDraftBeltPicture);
+        PickSelectedBeltPictureCommand = new RelayCommand(PickSelectedBeltPicture);
 
         ToggleRetireTitleCommand = new RelayCommand(ToggleRetireTitle);
         OpenAlterChampionCommand = new RelayCommand(OpenAlterChampionModal);
@@ -4147,6 +4153,8 @@ public class OfficeTitlesViewModel : ViewModelBase
         OpenEditTitleCommand = OfficeBindingCommands.Unavailable;
         SaveTitleCommand = OfficeBindingCommands.Unavailable;
         CancelAddEditCommand = OfficeBindingCommands.Unavailable;
+        PickBeltPictureCommand = OfficeBindingCommands.Unavailable;
+        PickSelectedBeltPictureCommand = OfficeBindingCommands.Unavailable;
         ToggleRetireTitleCommand = OfficeBindingCommands.Unavailable;
         OpenAlterChampionCommand = OfficeBindingCommands.Unavailable;
         SaveAlterChampionCommand = OfficeBindingCommands.Unavailable;
@@ -4360,14 +4368,16 @@ public class OfficeTitlesViewModel : ViewModelBase
                 _databasePath, SelectedTitle.Uid, DraftTitleName, DraftPictureFile, DraftProfile,
                 DraftType, DraftMatches, DraftGenderLimit, divSlot, minW, maxW,
                 DraftLevel, DraftFixAreaRegion, DraftFunction, brandSlot,
-                DraftEventFreq, DraftTourFreq, DraftTvFreq, DraftIsAchievement, DraftAnnualCompetition))
+                DraftEventFreq, DraftTourFreq, DraftTvFreq, DraftIsAchievement, DraftAnnualCompetition,
+                out var updateError))
             {
                 IsAddEditModalOpen = false;
                 Reload(SelectedTitle.Uid);
             }
             else
             {
-                PwrMessageBox.ShowError("Could not update title in tblTitleBelt.", "Titles");
+                var detail = string.IsNullOrWhiteSpace(updateError) ? string.Empty : $"\n\n{updateError}";
+                PwrMessageBox.ShowError($"Could not update title in tblTitleBelt.{detail}", "Titles");
             }
         }
         else
@@ -4376,7 +4386,8 @@ public class OfficeTitlesViewModel : ViewModelBase
                 _databasePath, _companyUid, DraftTitleName, DraftPictureFile, DraftProfile,
                 DraftType, DraftMatches, DraftGenderLimit, divSlot, minW, maxW,
                 DraftLevel, DraftFixAreaRegion, DraftFunction, brandSlot,
-                DraftEventFreq, DraftTourFreq, DraftTvFreq, DraftIsAchievement, DraftAnnualCompetition);
+                DraftEventFreq, DraftTourFreq, DraftTvFreq, DraftIsAchievement, DraftAnnualCompetition,
+                out var createError);
             if (newUid > 0)
             {
                 IsAddEditModalOpen = false;
@@ -4384,8 +4395,48 @@ public class OfficeTitlesViewModel : ViewModelBase
             }
             else
             {
-                PwrMessageBox.ShowError("Could not create title in tblTitleBelt.", "Titles");
+                var detail = string.IsNullOrWhiteSpace(createError) ? string.Empty : $"\n\n{createError}";
+                PwrMessageBox.ShowError($"Could not create title in tblTitleBelt.{detail}", "Titles");
             }
+        }
+    }
+
+    private void PickDraftBeltPicture()
+    {
+        try
+        {
+            var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Belts", DraftPictureFile, _pictureFolder);
+            if (!confirmed) return;
+            DraftPictureFile = fileName ?? string.Empty;
+            DraftBeltImage = OfficeCreativeService.LoadBeltPicture(_pictureFolder, DraftPictureFile);
+        }
+        catch (Exception ex)
+        {
+            PwrMessageBox.ShowError($"Could not open belt picture picker.\n\n{ex.Message}", "Titles");
+        }
+    }
+
+    private void PickSelectedBeltPicture()
+    {
+        if (SelectedTitle is null) return;
+        try
+        {
+            var (confirmed, fileName) = PwrPicturePickerWindow.ShowPicker("Belts", SelectedTitle.PictureFile, _pictureFolder);
+            if (!confirmed) return;
+            var picked = fileName ?? string.Empty;
+            if (OfficeCreativeService.UpdateTitleBeltPicture(_databasePath, SelectedTitle.Uid, picked, out var err))
+            {
+                Reload(SelectedTitle.Uid);
+            }
+            else
+            {
+                var detail = string.IsNullOrWhiteSpace(err) ? string.Empty : $"\n\n{err}";
+                PwrMessageBox.ShowError($"Could not update belt picture in tblTitleBelt.{detail}", "Titles");
+            }
+        }
+        catch (Exception ex)
+        {
+            PwrMessageBox.ShowError($"Could not open belt picture picker.\n\n{ex.Message}", "Titles");
         }
     }
 
@@ -4632,4 +4683,618 @@ public class OfficeTitlesDefencesDesignData : OfficeTitlesDesignData
     {
         IsDefencesModalOpen = true;
     }
+}
+
+// =============================================================================
+// 13. TOURNAMENTS
+// =============================================================================
+public enum TournamentModalKind
+{
+    None,
+    Elimination,
+    RoundRobin,
+    BestOfSeven
+}
+
+public sealed class TournamentDraftSlot : ViewModelBase
+{
+    private string _sideA;
+    private string _sideB;
+    private string _status;
+
+    public int Position { get; }
+    public bool IsSingleEntrant { get; }
+
+    public string SideA
+    {
+        get => _sideA;
+        set
+        {
+            if (Set(ref _sideA, value))
+            {
+                OnPropertyChanged(nameof(DisplayMatch));
+                OnPropertyChanged(nameof(DisplayEntrant));
+            }
+        }
+    }
+
+    public string SideB
+    {
+        get => _sideB;
+        set
+        {
+            if (Set(ref _sideB, value))
+            {
+                OnPropertyChanged(nameof(DisplayMatch));
+            }
+        }
+    }
+
+    public string Status
+    {
+        get => _status;
+        set
+        {
+            if (Set(ref _status, value))
+                OnPropertyChanged(nameof(IsPending));
+        }
+    }
+
+    public bool IsPending => Status.Equals("Pending", StringComparison.OrdinalIgnoreCase);
+
+    public string DisplayMatch => $"{SideA} vs. {SideB}";
+    public string DisplayEntrant => SideA;
+
+    public TournamentDraftSlot(int position, string sideA, string sideB = "", string status = "Scheduled", bool isSingleEntrant = false)
+    {
+        Position = position;
+        _sideA = sideA;
+        _sideB = sideB;
+        _status = status;
+        IsSingleEntrant = isSingleEntrant;
+    }
+}
+
+public sealed class OfficeTournamentsViewModel : ViewModelBase
+{
+    private readonly string? _databasePath;
+    private readonly int _companyUid;
+    private readonly Action _close;
+    private readonly Action<string>? _openRosterOrTeams;
+
+    private IReadOnlyList<TournamentEntrantOption> _workers = [];
+    private IReadOnlyList<TournamentEntrantOption> _teams = [];
+
+    private OfficeTournamentRecord? _selectedTournament;
+    private TournamentModalKind _activeModal = TournamentModalKind.None;
+
+    private string _draftName = string.Empty;
+    private string _selectedMatchType = "Singles";
+    private string _selectedEliminationSize = "4 Person / Team Tournament";
+    private string _selectedEliminationDrawRule = "Draws Cause Eliminations";
+    private string _selectedRoundRobinSize = "3 Person / Side Tournament";
+    private string _selectedWinPoints = "1 Point For A Win";
+    private string _selectedDrawPoints = "0 Points For A Draw";
+    private string _selectedSeriesFormat = "Best of 7 Series";
+    private string _selectedSeriesDrawRule = "Draws Do Not Count";
+
+    private bool _usingTeamsPool;
+    private TournamentEntrantOption? _selectedEntrant;
+    private string _selectedPositionOption = "To Position 1";
+    private string _selectedSideOption = "To Side A";
+    private string _statusMessage = string.Empty;
+
+    public ImageSource? BackgroundImage => SkinAssets.OfficeTournamentsBackground;
+    public ImageSource? EliminationBackgroundImage => SkinAssets.TournamentEliminationBackground;
+    public ImageSource? RoundRobinBackgroundImage => SkinAssets.TournamentRoundRobinBackground;
+    public ImageSource? BestOfSevenBackgroundImage => SkinAssets.TournamentBestOfSevenBackground;
+
+    public ObservableCollection<OfficeTournamentRecord> Tournaments { get; } = [];
+    public ObservableCollection<TournamentDraftSlot> DraftSlots { get; } = [];
+    public ObservableCollection<TournamentEntrantOption> AvailableEntrants { get; } = [];
+    public ObservableCollection<string> PositionOptions { get; } = [];
+
+    public IReadOnlyList<string> MatchTypeOptions { get; } = ["Singles", "Tag Team", "Trios"];
+
+    public IReadOnlyList<string> EliminationSizeOptions { get; } =
+    [
+        "4 Person / Team Tournament",
+        "8 Person / Team Tournament",
+        "16 Person / Team Tournament",
+        "32 Person / Team Tournament"
+    ];
+
+    public IReadOnlyList<string> EliminationDrawOptions { get; } =
+    [
+        "Draws Cause Eliminations",
+        "Draws Advance Both",
+        "Draws Cause Rematch"
+    ];
+
+    public IReadOnlyList<string> RoundRobinSizeOptions { get; } =
+    [
+        "3 Person / Side Tournament",
+        "4 Person / Side Tournament",
+        "5 Person / Side Tournament",
+        "6 Person / Side Tournament",
+        "8 Person / Side Tournament",
+        "10 Person / Side Tournament",
+        "12 Person / Side Tournament"
+    ];
+
+    public IReadOnlyList<string> WinPointsOptions { get; } =
+    [
+        "1 Point For A Win",
+        "2 Points For A Win",
+        "3 Points For A Win"
+    ];
+
+    public IReadOnlyList<string> DrawPointsOptions { get; } =
+    [
+        "0 Points For A Draw",
+        "0.5 Points For A Draw",
+        "1 Point For A Draw"
+    ];
+
+    public IReadOnlyList<string> SeriesFormatOptions { get; } =
+    [
+        "Best of 7 Series",
+        "Best of 5 Series",
+        "Best of 3 Series"
+    ];
+
+    public IReadOnlyList<string> SeriesDrawOptions { get; } =
+    [
+        "Draws Do Not Count",
+        "Draws Count As Half Point",
+        "Draws End Series"
+    ];
+
+    public IReadOnlyList<string> SideOptions { get; } = ["To Side A", "To Side B"];
+
+    public OfficeTournamentRecord? SelectedTournament
+    {
+        get => _selectedTournament;
+        set
+        {
+            if (Set(ref _selectedTournament, value))
+            {
+                OnPropertyChanged(nameof(HasSelectedTournament));
+                OnPropertyChanged(nameof(ShowEmptyState));
+                OnPropertyChanged(nameof(HeaderStatusText));
+                OnPropertyChanged(nameof(SelectedTournamentSlots));
+                OnPropertyChanged(nameof(IsSelectedRoundRobin));
+                OnPropertyChanged(nameof(IsSelectedSeries));
+            }
+        }
+    }
+
+    public bool HasTournaments => Tournaments.Count > 0;
+    public bool HasSelectedTournament => SelectedTournament is not null;
+    public bool ShowEmptyState => SelectedTournament is null;
+    public bool IsSelectedRoundRobin => SelectedTournament?.Format.Equals("Round Robin", StringComparison.OrdinalIgnoreCase) == true;
+    public bool IsSelectedSeries => SelectedTournament?.Format.Contains("Best of", StringComparison.OrdinalIgnoreCase) == true;
+
+    public IReadOnlyList<OfficeTournamentSlotRecord> SelectedTournamentSlots =>
+        SelectedTournament?.Slots ?? [];
+
+    public string HeaderStatusText => SelectedTournament is not null
+        ? $"{SelectedTournament.Name} — {SelectedTournament.SummaryLine}"
+        : "No active tournaments selected. Choose an existing format or start a new tournament below.";
+
+    public TournamentModalKind ActiveModal
+    {
+        get => _activeModal;
+        private set
+        {
+            if (Set(ref _activeModal, value))
+            {
+                OnPropertyChanged(nameof(IsAnyModalOpen));
+                OnPropertyChanged(nameof(IsEliminationModalOpen));
+                OnPropertyChanged(nameof(IsRoundRobinModalOpen));
+                OnPropertyChanged(nameof(IsBestOfSevenModalOpen));
+            }
+        }
+    }
+
+    public bool IsAnyModalOpen => ActiveModal != TournamentModalKind.None;
+    public bool IsEliminationModalOpen => ActiveModal == TournamentModalKind.Elimination;
+    public bool IsRoundRobinModalOpen => ActiveModal == TournamentModalKind.RoundRobin;
+    public bool IsBestOfSevenModalOpen => ActiveModal == TournamentModalKind.BestOfSeven;
+
+    public string DraftName
+    {
+        get => _draftName;
+        set => Set(ref _draftName, value);
+    }
+
+    public string SelectedMatchType
+    {
+        get => _selectedMatchType;
+        set
+        {
+            if (Set(ref _selectedMatchType, value))
+            {
+                UsingTeamsPool = !value.Equals("Singles", StringComparison.OrdinalIgnoreCase) && _teams.Count > 0;
+            }
+        }
+    }
+
+    public string SelectedEliminationSize
+    {
+        get => _selectedEliminationSize;
+        set
+        {
+            if (Set(ref _selectedEliminationSize, value) && ActiveModal == TournamentModalKind.Elimination)
+                RebuildDraftSlots();
+        }
+    }
+
+    public string SelectedEliminationDrawRule
+    {
+        get => _selectedEliminationDrawRule;
+        set => Set(ref _selectedEliminationDrawRule, value);
+    }
+
+    public string SelectedRoundRobinSize
+    {
+        get => _selectedRoundRobinSize;
+        set
+        {
+            if (Set(ref _selectedRoundRobinSize, value) && ActiveModal == TournamentModalKind.RoundRobin)
+                RebuildDraftSlots();
+        }
+    }
+
+    public string SelectedWinPoints
+    {
+        get => _selectedWinPoints;
+        set => Set(ref _selectedWinPoints, value);
+    }
+
+    public string SelectedDrawPoints
+    {
+        get => _selectedDrawPoints;
+        set => Set(ref _selectedDrawPoints, value);
+    }
+
+    public string SelectedSeriesFormat
+    {
+        get => _selectedSeriesFormat;
+        set
+        {
+            if (Set(ref _selectedSeriesFormat, value) && ActiveModal == TournamentModalKind.BestOfSeven)
+                RebuildDraftSlots();
+        }
+    }
+
+    public string SelectedSeriesDrawRule
+    {
+        get => _selectedSeriesDrawRule;
+        set => Set(ref _selectedSeriesDrawRule, value);
+    }
+
+    public bool UsingTeamsPool
+    {
+        get => _usingTeamsPool;
+        private set
+        {
+            if (Set(ref _usingTeamsPool, value))
+            {
+                OnPropertyChanged(nameof(AddEntrantLabel));
+                RefreshAvailableEntrants();
+            }
+        }
+    }
+
+    public string AddEntrantLabel => UsingTeamsPool ? "Add Team" : "Add Worker";
+
+    public TournamentEntrantOption? SelectedEntrant
+    {
+        get => _selectedEntrant;
+        set => Set(ref _selectedEntrant, value);
+    }
+
+    public string SelectedPositionOption
+    {
+        get => _selectedPositionOption;
+        set => Set(ref _selectedPositionOption, value);
+    }
+
+    public string SelectedSideOption
+    {
+        get => _selectedSideOption;
+        set => Set(ref _selectedSideOption, value);
+    }
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        private set => Set(ref _statusMessage, value);
+    }
+
+    public ICommand CloseCommand { get; }
+    public ICommand OpenEliminationCommand { get; }
+    public ICommand OpenRoundRobinCommand { get; }
+    public ICommand OpenBestOfSevenCommand { get; }
+    public ICommand CloseModalCommand { get; }
+    public ICommand AddEntrantCommand { get; }
+    public ICommand SwitchToRosterCommand { get; }
+    public ICommand SwitchToTeamsCommand { get; }
+    public ICommand CreateTournamentCommand { get; }
+    public ICommand DeleteSelectedTournamentCommand { get; }
+
+    public OfficeTournamentsViewModel(
+        string? databasePath,
+        int companyUid,
+        Action close,
+        Action<string>? openRosterOrTeams = null)
+    {
+        _databasePath = databasePath;
+        _companyUid = companyUid;
+        _close = close;
+        _openRosterOrTeams = openRosterOrTeams;
+
+        CloseCommand = new RelayCommand(() => _close());
+        OpenEliminationCommand = new RelayCommand(() => OpenModal(TournamentModalKind.Elimination));
+        OpenRoundRobinCommand = new RelayCommand(() => OpenModal(TournamentModalKind.RoundRobin));
+        OpenBestOfSevenCommand = new RelayCommand(() => OpenModal(TournamentModalKind.BestOfSeven));
+        CloseModalCommand = new RelayCommand(() =>
+        {
+            StatusMessage = string.Empty;
+            ActiveModal = TournamentModalKind.None;
+        });
+        AddEntrantCommand = new RelayCommand(AddSelectedEntrant);
+        SwitchToRosterCommand = new RelayCommand(() =>
+        {
+            UsingTeamsPool = false;
+            StatusMessage = string.Empty;
+        });
+        SwitchToTeamsCommand = new RelayCommand(() =>
+        {
+            if (_teams.Count == 0)
+            {
+                StatusMessage = "No active tag teams found for this company.";
+                return;
+            }
+            UsingTeamsPool = true;
+            StatusMessage = string.Empty;
+        });
+        CreateTournamentCommand = new RelayCommand(CreateTournament);
+        DeleteSelectedTournamentCommand = new RelayCommand(DeleteSelectedTournament);
+
+        Reload();
+    }
+
+    public void Reload()
+    {
+        var snapshot = OfficeTournamentsService.LoadTournaments(_databasePath, _companyUid);
+        _workers = snapshot.Workers;
+        _teams = snapshot.Teams;
+
+        var prevId = SelectedTournament?.Id;
+        Tournaments.Clear();
+        foreach (var t in snapshot.Tournaments)
+            Tournaments.Add(t);
+
+        OnPropertyChanged(nameof(HasTournaments));
+        SelectedTournament = prevId is not null
+            ? Tournaments.FirstOrDefault(t => t.Id.Equals(prevId, StringComparison.OrdinalIgnoreCase))
+            : Tournaments.FirstOrDefault();
+
+        RefreshAvailableEntrants();
+    }
+
+    private void OpenModal(TournamentModalKind kind)
+    {
+        StatusMessage = string.Empty;
+        DraftName = string.Empty;
+        SelectedMatchType = "Singles";
+        UsingTeamsPool = false;
+        SelectedSideOption = "To Side A";
+        ActiveModal = kind;
+        RebuildDraftSlots();
+        RefreshAvailableEntrants();
+    }
+
+    private void RefreshAvailableEntrants()
+    {
+        var source = UsingTeamsPool ? _teams : _workers;
+        AvailableEntrants.Clear();
+        foreach (var item in source)
+            AvailableEntrants.Add(item);
+        SelectedEntrant = AvailableEntrants.FirstOrDefault();
+    }
+
+    private void RebuildDraftSlots()
+    {
+        DraftSlots.Clear();
+        PositionOptions.Clear();
+
+        if (ActiveModal == TournamentModalKind.Elimination)
+        {
+            int count = ParseLeadingInt(SelectedEliminationSize, 4);
+            int matches = Math.Max(2, count / 2);
+            for (int i = 1; i <= matches; i++)
+            {
+                DraftSlots.Add(new TournamentDraftSlot(i, "Bye", "Bye", "Pending", isSingleEntrant: false));
+                PositionOptions.Add($"To Position {i}");
+            }
+        }
+        else if (ActiveModal == TournamentModalKind.RoundRobin)
+        {
+            int count = ParseLeadingInt(SelectedRoundRobinSize, 3);
+            for (int i = 1; i <= count; i++)
+            {
+                DraftSlots.Add(new TournamentDraftSlot(i, "Awaiting selection", "", "Pending", isSingleEntrant: true));
+                PositionOptions.Add($"To Position {i}");
+            }
+        }
+        else if (ActiveModal == TournamentModalKind.BestOfSeven)
+        {
+            int matches = SelectedSeriesFormat.Contains('5') ? 5 : SelectedSeriesFormat.Contains('3') ? 3 : 7;
+            for (int i = 1; i <= matches; i++)
+            {
+                DraftSlots.Add(new TournamentDraftSlot(
+                    i,
+                    "Awaiting selection",
+                    "Awaiting selection",
+                    i == 1 ? "Pending" : "Scheduled",
+                    isSingleEntrant: false));
+            }
+        }
+
+        SelectedPositionOption = PositionOptions.FirstOrDefault() ?? "To Position 1";
+    }
+
+    private void AddSelectedEntrant()
+    {
+        if (SelectedEntrant is null)
+        {
+            StatusMessage = "Select a worker or team to add.";
+            return;
+        }
+
+        StatusMessage = string.Empty;
+        var name = SelectedEntrant.Name;
+
+        if (ActiveModal == TournamentModalKind.Elimination)
+        {
+            int pos = ParseTrailingInt(SelectedPositionOption, 1);
+            var slot = DraftSlots.FirstOrDefault(s => s.Position == pos);
+            if (slot is null) return;
+
+            if (SelectedSideOption.EndsWith("B", StringComparison.OrdinalIgnoreCase))
+            {
+                slot.SideB = name;
+                SelectedSideOption = "To Side A";
+                if (pos < DraftSlots.Count)
+                    SelectedPositionOption = $"To Position {pos + 1}";
+            }
+            else
+            {
+                slot.SideA = name;
+                SelectedSideOption = "To Side B";
+            }
+        }
+        else if (ActiveModal == TournamentModalKind.RoundRobin)
+        {
+            int pos = ParseTrailingInt(SelectedPositionOption, 1);
+            var slot = DraftSlots.FirstOrDefault(s => s.Position == pos);
+            if (slot is null) return;
+            slot.SideA = name;
+            if (pos < DraftSlots.Count)
+                SelectedPositionOption = $"To Position {pos + 1}";
+        }
+        else if (ActiveModal == TournamentModalKind.BestOfSeven)
+        {
+            var firstMatch = DraftSlots.FirstOrDefault();
+            if (firstMatch is null) return;
+            if (SelectedSideOption.EndsWith("B", StringComparison.OrdinalIgnoreCase))
+            {
+                firstMatch.SideB = name;
+                SelectedSideOption = "To Side A";
+            }
+            else
+            {
+                firstMatch.SideA = name;
+                SelectedSideOption = "To Side B";
+            }
+        }
+    }
+
+    private void CreateTournament()
+    {
+        var name = DraftName.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            name = ActiveModal switch
+            {
+                TournamentModalKind.Elimination => $"{SelectedEliminationSize} ({SelectedMatchType})",
+                TournamentModalKind.RoundRobin => $"{SelectedRoundRobinSize} ({SelectedMatchType})",
+                TournamentModalKind.BestOfSeven => $"{SelectedSeriesFormat} ({SelectedMatchType})",
+                _ => "Tournament"
+            };
+        }
+
+        var record = new OfficeTournamentRecord
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            CompanyUid = _companyUid,
+            Name = name,
+            Format = ActiveModal switch
+            {
+                TournamentModalKind.Elimination => "Elimination",
+                TournamentModalKind.RoundRobin => "Round Robin",
+                TournamentModalKind.BestOfSeven => SelectedSeriesFormat,
+                _ => "Elimination"
+            },
+            SizeLabel = ActiveModal switch
+            {
+                TournamentModalKind.Elimination => SelectedEliminationSize,
+                TournamentModalKind.RoundRobin => SelectedRoundRobinSize,
+                TournamentModalKind.BestOfSeven => SelectedSeriesFormat,
+                _ => string.Empty
+            },
+            MatchType = SelectedMatchType,
+            RuleLabel = ActiveModal switch
+            {
+                TournamentModalKind.Elimination => SelectedEliminationDrawRule,
+                TournamentModalKind.RoundRobin => SelectedWinPoints,
+                TournamentModalKind.BestOfSeven => SelectedSeriesDrawRule,
+                _ => string.Empty
+            },
+            SecondaryRuleLabel = ActiveModal == TournamentModalKind.RoundRobin ? SelectedDrawPoints : string.Empty,
+            CreatedDate = DateTime.Now.ToString("yyyy-MM-dd"),
+            IsActive = true,
+            Slots = DraftSlots.Select(s => new OfficeTournamentSlotRecord
+            {
+                Position = s.Position,
+                SideA = s.SideA,
+                SideB = s.SideB,
+                Status = s.Status
+            }).ToList()
+        };
+
+        OfficeTournamentsService.SaveTournament(_databasePath, _companyUid, record);
+        ActiveModal = TournamentModalKind.None;
+        Reload();
+        SelectedTournament = Tournaments.FirstOrDefault(t => t.Id == record.Id) ?? Tournaments.FirstOrDefault();
+    }
+
+    private void DeleteSelectedTournament()
+    {
+        if (SelectedTournament is null) return;
+        OfficeTournamentsService.DeleteTournament(_databasePath, _companyUid, SelectedTournament.Id);
+        Reload();
+    }
+
+    private static int ParseLeadingInt(string text, int fallback)
+    {
+        var token = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        return int.TryParse(token, out var value) ? value : fallback;
+    }
+
+    private static int ParseTrailingInt(string text, int fallback)
+    {
+        var token = (text ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+        return int.TryParse(token, out var value) ? value : fallback;
+    }
+}
+
+public sealed class OfficeTournamentsDesignData
+{
+    public ImageSource? BackgroundImage => null;
+    public ImageSource? EliminationBackgroundImage => null;
+    public ImageSource? RoundRobinBackgroundImage => null;
+    public ImageSource? BestOfSevenBackgroundImage => null;
+    public string HeaderStatusText => "No active tournaments selected. Choose an existing format or start a new tournament below.";
+    public bool HasTournaments => false;
+    public bool HasSelectedTournament => false;
+    public bool ShowEmptyState => true;
+    public bool IsAnyModalOpen => false;
+    public bool IsEliminationModalOpen => false;
+    public bool IsRoundRobinModalOpen => false;
+    public bool IsBestOfSevenModalOpen => false;
+    public IReadOnlyList<OfficeTournamentRecord> Tournaments { get; } = [];
 }

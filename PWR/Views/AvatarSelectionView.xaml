@@ -97,30 +97,27 @@
             </Setter>
         </Style>
 
-        <!-- Tab Button Style -->
+        <!-- Tab Button Style (transparent, text-only highlight) -->
         <Style x:Key="DetailTabButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Foreground" Value="#A8B0BC"/>
-            <Setter Property="BorderThickness" Value="0,0,0,2"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Width" Value="128"/>
             <Setter Property="Height" Value="34"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}">
+                        <Border Background="Transparent">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1E2128"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -204,7 +201,7 @@
             <TextBlock Canvas.Left="28" Canvas.Top="34" Width="338"
                        Text="SELECT CHARACTER"
                        Foreground="#F0F2F5"
-                       FontFamily="Brunson"
+                       FontFamily="{StaticResource HeaderFont}"
                        FontSize="17"
                        TextAlignment="Center"/>
 
@@ -352,55 +349,47 @@
             </Grid>
 
             <!-- ==================== WORKER DETAILS TAB BAR ==================== -->
-            <Border Canvas.Left="392" Canvas.Top="299" Width="501" Height="34" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="0,0,0,4">
-                <StackPanel Orientation="Horizontal" Margin="0,-5,0,0">
-                    <Button Content="Status" Command="{Binding SelectStatusTabCommand}" BorderBrush="{x:Null}" Background="{x:Null}" Height="28" FontWeight="Bold" BorderThickness="0,0,0,0">
+            <Border Canvas.Left="392" Canvas.Top="299" Width="512" Height="34">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="Status" Command="{Binding SelectStatusTabCommand}">
                         <Button.Style>
                             <Style TargetType="{x:Type Button}" BasedOn="{StaticResource DetailTabButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsStatusTab}" Value="True">
                                         <Setter Property="Foreground" Value="#E8B949"/>
-                                        <Setter Property="BorderBrush" Value="#D62839"/>
-                                        <Setter Property="Background" Value="#1E181B"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Skills" Command="{Binding SelectSkillsTabCommand}" Height="24" Click="Button_Click" Background="{x:Null}" BorderBrush="{x:Null}" FontWeight="Bold" BorderThickness="0,0,0,0">
+                    <Button Content="Skills" Command="{Binding SelectSkillsTabCommand}">
                         <Button.Style>
                             <Style TargetType="{x:Type Button}" BasedOn="{StaticResource DetailTabButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsSkillsTab}" Value="True">
                                         <Setter Property="Foreground" Value="#E8B949"/>
-                                        <Setter Property="BorderBrush" Value="#D62839"/>
-                                        <Setter Property="Background" Value="#1E181B"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Popularity" Command="{Binding SelectPopularityTabCommand}" Height="28" Background="{x:Null}" BorderBrush="{x:Null}" FontWeight="Bold" BorderThickness="0,0,0,0">
+                    <Button Content="Popularity" Command="{Binding SelectPopularityTabCommand}">
                         <Button.Style>
                             <Style TargetType="{x:Type Button}" BasedOn="{StaticResource DetailTabButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsPopularityTab}" Value="True">
                                         <Setter Property="Foreground" Value="#E8B949"/>
-                                        <Setter Property="BorderBrush" Value="#D62839"/>
-                                        <Setter Property="Background" Value="#1E181B"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
                     </Button>
-                    <Button Content="Attributes" Command="{Binding SelectAttributesTabCommand}" Height="28" BorderBrush="{x:Null}" Background="{x:Null}" FontWeight="Bold" BorderThickness="0,0,0,0">
+                    <Button Content="Attributes" Command="{Binding SelectAttributesTabCommand}">
                         <Button.Style>
                             <Style TargetType="{x:Type Button}" BasedOn="{StaticResource DetailTabButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsAttributesTab}" Value="True">
                                         <Setter Property="Foreground" Value="#E8B949"/>
-                                        <Setter Property="BorderBrush" Value="#D62839"/>
-                                        <Setter Property="Background" Value="#1E181B"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -804,9 +793,9 @@
             </Grid>
 
             <!-- ==================== TAB 4: ATTRIBUTES ==================== -->
-            <Border Canvas.Left="402" Canvas.Top="535" Width="1224" Height="315"
+            <Border Canvas.Left="402" Canvas.Top="388" Width="1224" Height="462"
                     Style="{StaticResource DetailCardBorder}" Padding="18"
-                    Visibility="{Binding IsAttributesTab, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" VerticalAlignment="Top">
+                    Visibility="{Binding IsAttributesTab, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <TextBlock Text="No visible attributes recorded for this worker."
                                Foreground="#8A92A0" FontSize="13.5"

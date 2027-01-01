@@ -262,6 +262,36 @@ public class GameShellViewModel : ViewModelBase
             case "Title Belts":
                 ActiveOverlay = new OfficeTitlesViewModel(SavedDatabasePath, companyUid, PictureFolder, Close);
                 break;
+            case "Tournaments":
+                {
+                    OfficeTournamentsViewModel? tournaments = null;
+                    void OpenFromTournaments(string target)
+                    {
+                        if (string.Equals(target, "Teams", StringComparison.OrdinalIgnoreCase))
+                        {
+                            OfficeTeamsViewModel? teamsFromTournaments = null;
+                            teamsFromTournaments = new OfficeTeamsViewModel(
+                                SavedDatabasePath,
+                                companyUid,
+                                PictureFolder,
+                                () => ActiveOverlay = tournaments,
+                                () => ActiveOverlay = new OfficeChemistryViewModel(SavedDatabasePath, companyUid, () => ActiveOverlay = teamsFromTournaments));
+                            ActiveOverlay = teamsFromTournaments;
+                        }
+                        else
+                        {
+                            ActiveOverlay = new OfficeRosterViewModel(
+                                SavedDatabasePath,
+                                companyUid,
+                                PictureFolder,
+                                () => ActiveOverlay = tournaments,
+                                News.Headlines);
+                        }
+                    }
+                    tournaments = new OfficeTournamentsViewModel(SavedDatabasePath, companyUid, Close, OpenFromTournaments);
+                    ActiveOverlay = tournaments;
+                    break;
+                }
         }
     }
 

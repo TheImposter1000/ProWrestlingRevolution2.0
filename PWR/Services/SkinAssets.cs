@@ -237,6 +237,14 @@ public static class SkinAssets
     public static ImageSource? WorkerProfileMatchHistoryBackground => Load("Backgrounds", "Worker_Profile_Match_History.png");
     public static ImageSource? OfficeTitlesBackground => Load("Backgrounds", "Office_Titles.png");
     public static ImageSource? OfficeTitlesAddEditBackground => Load("Backgrounds", "Office_Titles_Add_Edit.png");
+    public static ImageSource? OfficeTournamentsBackground =>
+        Load("Backgrounds", "Office_Tournaments.png") ?? Load("Backgrounds", "Office_Tournaments.jpg");
+    public static ImageSource? TournamentEliminationBackground =>
+        Load("Backgrounds", "Tournament_Elimination.png") ?? Load("Backgrounds", "Tournament_Elimination.jpg");
+    public static ImageSource? TournamentRoundRobinBackground =>
+        Load("Backgrounds", "Tournament_Round_Robin.png") ?? Load("Backgrounds", "Tournament_Round_Robin.jpg");
+    public static ImageSource? TournamentBestOfSevenBackground =>
+        Load("Backgrounds", "Tournament_Best_Of_Seven.png") ?? Load("Backgrounds", "Tournament_Best_Of_Seven.jpg");
     public static ImageSource? BeltRecordsBackground => Load("Backgrounds", "Belt_Records.png");
     public static ImageSource? TitlePrestigeBackground => Load("Backgrounds", "Title_Prestige.png");
     public static ImageSource? GlobalTitleRankingsBackground => Load("Backgrounds", "Global_Title_Rankings.png");

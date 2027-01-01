@@ -10,7 +10,47 @@
              Background="#191A1B"
              FontFamily="{StaticResource BodyFont}">
     <UserControl.Resources>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Background" Value="#141518"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBd" Background="#3B3E47" CornerRadius="4" Margin="1,2"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbBd" Property="Background" Value="#575C6A"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbBd" Property="Background" Value="#D62839"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="CompanyHeading" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeaderFont}"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="#F1F1F1"/>
@@ -55,10 +95,16 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <Border Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#E85055"/></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#E85055"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -150,7 +196,9 @@
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Collapsed"/>
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding FilterText}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                <DataTrigger Binding="{Binding FilterText}" Value="">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </TextBlock.Style>
@@ -174,22 +222,16 @@
 
             <!-- Company profile -->
             <TextBlock Canvas.Left="366" Canvas.Top="27" Width="1208" Height="38" Text="COMPANY PROFILE" Style="{StaticResource CompanyHeading}"/>
-            <Image x:Name="CompanyLogo" Canvas.Left="398" Canvas.Top="91" Width="131" Height="132"
-                   Source="{Binding SelectedCompany.Logo}" Stretch="Uniform"/>
-            <Border Canvas.Left="398" Canvas.Top="91" Width="131" Height="132" CornerRadius="4"
-                    Background="#611519" Visibility="Collapsed" d:Visibility="Visible" IsHitTestVisible="False">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="DNA" FontSize="32" FontWeight="Bold" Foreground="White" TextAlignment="Center"/>
-                    <TextBlock Text="WRESTLING" FontSize="12" FontWeight="Bold" Foreground="#E7B8B8" TextAlignment="Center"/>
-                </StackPanel>
-            </Border>
+            <Grid Canvas.Left="392" Canvas.Top="85" Width="142" Height="144" ClipToBounds="True">
+                <Image x:Name="CompanyLogo" Source="{Binding SelectedCompany.Logo}" Stretch="Uniform" Margin="0,0,0,0"/>
+            </Grid>
             <TextBlock Canvas.Left="557" Canvas.Top="80" Width="670" Height="27" Text="{Binding SelectedCompany.ProfileTitle}"
                        FontWeight="Bold" FontSize="20" Foreground="#F5CD68" TextTrimming="CharacterEllipsis"
                        ToolTip="{Binding SelectedCompany.ProfileTitle}"/>
             <ScrollViewer Canvas.Left="557" Canvas.Top="111" Width="665" Height="105" VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
                 <TextBlock Text="{Binding SelectedCompany.Biography}" Foreground="#ECECEC" FontSize="13.5"
-                           TextWrapping="Wrap" LineHeight="20" LineStackingStrategy="BlockLineHeight"/>
+                           TextWrapping="Wrap" LineHeight="20" LineStackingStrategy="BlockLineHeight" Margin="0,0,8,0"/>
             </ScrollViewer>
             <Button Canvas.Left="557" Canvas.Top="226" Width="134" Height="33" Content="Tour Company"
                     Style="{StaticResource CompanyButton}" Command="{Binding TourCompanyCommand}" IsEnabled="{Binding HasCompany}"/>

@@ -71,6 +71,13 @@ public sealed class WorkerGeneralDatabaseService
         return result;
     }
 
+    private static void EnsureHometownColumnSupportsGlobalCodes(OleDbConnection connection)
+    {
+        using var alter = connection.CreateCommand();
+        alter.CommandText = "ALTER TABLE [tblWorker] ALTER COLUMN [Hometown] INTEGER";
+        alter.ExecuteNonQuery();
+    }
+
     // The default database defines the biography field. Never assume its name.
     // WorkerUID is the foreign key; the sole remaining column stores the text.
     private static string BiographyColumn(IReadOnlyDictionary<string, Column> columns)
@@ -152,7 +159,7 @@ public sealed class WorkerGeneralDatabaseService
         var references = new Dictionary<string, IReadOnlyList<WorkerOption>>(
             StringComparer.OrdinalIgnoreCase);
         AddReferenceOptions(connection, references, "Loyalty", "tblCompany",
-            ["UID", "CompanyUID"], ["Name", "CompanyName"]);
+            ["FedUID", "UID", "CompanyUID"], ["Name", "CompanyName"]);
         AddReferenceOptions(connection, references, "Moveset", "tblMoveSet",
             ["UID", "MoveSetUID"], ["Name", "MoveSetName", "RecordName"]);
 
@@ -266,6 +273,19 @@ public sealed class WorkerGeneralDatabaseService
             PWR.Validation.DescriptiveTextRules.Validate(biography, "Biography");
         using var connection = Open(writable: true);
         var workerColumns = Columns(connection, "tblWorker");
+
+        // Auto-widen legacy Byte Hometown columns to Integer when saving a global hometown code > 255.
+        if (submitted.TryGetValue("Hometown", out var rawHometown) &&
+            workerColumns.TryGetValue("Hometown", out var hometownCol) &&
+            hometownCol.Type == typeof(byte) &&
+            int.TryParse(Convert.ToString(rawHometown, CultureInfo.InvariantCulture)?.Trim(),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var hometownCode) &&
+            hometownCode > byte.MaxValue)
+        {
+            EnsureHometownColumnSupportsGlobalCodes(connection);
+            workerColumns = Columns(connection, "tblWorker");
+        }
+
         var bioColumns = Columns(connection, "tblWorkerBio");
         var healthColumns = healthSubmitted is { Count: > 0 }
             ? Columns(connection, "tblWorkerHealth") : null;

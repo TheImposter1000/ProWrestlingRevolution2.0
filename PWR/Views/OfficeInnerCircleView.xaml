@@ -176,7 +176,10 @@
                 HorizontalAlignment="Left" VerticalAlignment="Top"/>
         <Button Canvas.Left="1632" Canvas.Top="8" Style="{StaticResource ModalCloseXButton}" Command="{Binding CloseCommand}" ToolTip="Close"/>
 
-        <Image Canvas.Left="38" Canvas.Top="70" Width="238" Height="238" Source="{Binding CompanyLogo}" Stretch="Uniform"/>
+        <!-- Company Logo (edge-to-edge square fill) -->
+        <Grid Canvas.Left="38" Canvas.Top="70" Width="238" Height="238" ClipToBounds="True">
+            <Image Source="{Binding CompanyLogo}" Stretch="UniformToFill"/>
+        </Grid>
 
         <TextBlock Canvas.Left="320" Canvas.Top="68"
                    Text="INNER CIRCLE OVERVIEW"
@@ -341,11 +344,12 @@
                          BorderThickness="0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
 
-                <!-- Right column top: Selected Worker portrait (150x150 image only, no red bar) & details -->
-                <Image Canvas.Left="328" Canvas.Top="208" Width="150" Height="150"
-                       Source="{Binding SelectedPickerWorker.Portrait}"
-                       Stretch="Uniform"
-                       Visibility="{Binding HasSelectedPickerWorker, Converter={StaticResource BoolToVis}}"/>
+                <!-- Right column top: Selected Worker portrait (edge-to-edge Roster-style card) & details -->
+                <Grid Canvas.Left="328" Canvas.Top="196" Width="151" Height="151"
+                      ClipToBounds="True"
+                      Visibility="{Binding HasSelectedPickerWorker, Converter={StaticResource BoolToVis}}">
+                    <Image Source="{Binding SelectedPickerWorker.Portrait}" Stretch="UniformToFill"/>
+                </Grid>
 
                 <StackPanel Canvas.Left="494" Canvas.Top="208" Width="374"
                             Visibility="{Binding HasSelectedPickerWorker, Converter={StaticResource BoolToVis}}">

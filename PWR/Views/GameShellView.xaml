@@ -87,6 +87,9 @@
         <DataTemplate DataType="{x:Type vm:OfficeTitlesViewModel}">
             <local:OfficeTitlesView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeTournamentsViewModel}">
+            <local:OfficeTournamentsView/>
+        </DataTemplate>
         <Style x:Key="FrameHotspot" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>

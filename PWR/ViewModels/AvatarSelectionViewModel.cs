@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -90,6 +91,9 @@ namespace PWR.ViewModels
         private readonly Action _onBack;
         private readonly Action<NewGameSession, AvatarWorkerData, string> _onAvatarChosen;
         private readonly List<AvatarWorkerData> _allWorkers;
+
+        private PicturePack? _picturePack;
+        private bool _picturePackResolved;
 
         private string _searchText = string.Empty;
         private bool _avatarsOnly = true;
@@ -399,7 +403,7 @@ namespace PWR.ViewModels
             SelectedAttributes.Clear();
 
             var w = SelectedWorker;
-            SelectedPortrait = LoadPortrait(w?.PictureFullPath);
+            SelectedPortrait = LoadCompositedPortrait(w);
 
             if (w != null)
             {
@@ -507,6 +511,135 @@ namespace PWR.ViewModels
             OnPropertyChanged(nameof(FatigueText));
             OnPropertyChanged(nameof(CurrentInjuriesText));
             OnPropertyChanged(nameof(HasAttributes));
+        }
+
+        private PicturePack? ResolvePicturePack(string? portraitPath)
+        {
+            if (_picturePackResolved)
+                return _picturePack;
+
+            _picturePackResolved = true;
+
+            try
+            {
+                if (_session != null && !string.IsNullOrWhiteSpace(_session.SourceDatabaseFolder))
+                {
+                    try
+                    {
+                        _picturePack = PicturePack.ForDatabase(SaveDatabase.ValidateSession(_session));
+                        return _picturePack;
+                    }
+                    catch
+                    {
+                        var dbFolder = Path.GetFileName(Path.TrimEndingDirectorySeparator(_session.SourceDatabaseFolder));
+                        if (!string.IsNullOrWhiteSpace(dbFolder))
+                        {
+                            _picturePack = new PicturePack(dbFolder);
+                            return _picturePack;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Designer or unavailable session; fall back to inferring from portrait path.
+            }
+
+            if (!string.IsNullOrWhiteSpace(portraitPath))
+            {
+                try
+                {
+                    var dir = Path.GetDirectoryName(portraitPath);
+                    var packDir = dir != null ? Directory.GetParent(dir) : null;
+                    if (packDir != null && !string.IsNullOrWhiteSpace(packDir.Name))
+                        _picturePack = new PicturePack(packDir.Name);
+                }
+                catch
+                {
+                    _picturePack = null;
+                }
+            }
+
+            return _picturePack;
+        }
+
+        private ImageSource? LoadWorkerBackdrop(AvatarWorkerData? worker)
+        {
+            var company = worker?.PrimaryCompany?.Trim();
+            bool hasCompany = !string.IsNullOrWhiteSpace(company)
+                && !company.Equals("Unemployed", StringComparison.OrdinalIgnoreCase)
+                && !company.Equals("Free Agent", StringComparison.OrdinalIgnoreCase)
+                && !company.Equals("None", StringComparison.OrdinalIgnoreCase)
+                && company != "-" && company != "—";
+
+            var pack = ResolvePicturePack(worker?.PictureFullPath);
+            if (pack != null && hasCompany)
+                return pack.LoadBackdrop(company);
+
+            return SkinAssets.NoBackdrop;
+        }
+
+        private ImageSource? LoadCompositedPortrait(AvatarWorkerData? worker)
+        {
+            var portrait = LoadPortrait(worker?.PictureFullPath);
+            var backdrop = LoadWorkerBackdrop(worker);
+            return CompositePortraitWithBackdrop(portrait, backdrop);
+        }
+
+        private static ImageSource? CompositePortraitWithBackdrop(ImageSource? portrait, ImageSource? backdrop)
+        {
+            if (portrait is null) return null;
+            if (backdrop is null) return portrait;
+
+            try
+            {
+                const int size = 300;
+                var visual = new DrawingVisual();
+                using (var dc = visual.RenderOpen())
+                {
+                    var destRect = new Rect(0, 0, size, size);
+                    dc.PushClip(new RectangleGeometry(destRect));
+
+                    var bw = backdrop.Width;
+                    var bh = backdrop.Height;
+                    if (bw > 0 && bh > 0)
+                    {
+                        var scale = Math.Max(size / bw, size / bh);
+                        var drawW = bw * scale;
+                        var drawH = bh * scale;
+                        dc.DrawImage(backdrop, new Rect((size - drawW) / 2.0, (size - drawH) / 2.0, drawW, drawH));
+                    }
+                    else
+                    {
+                        dc.DrawImage(backdrop, destRect);
+                    }
+
+                    var pw = portrait.Width;
+                    var ph = portrait.Height;
+                    if (pw > 0 && ph > 0)
+                    {
+                        var scale = Math.Max(size / pw, size / ph);
+                        var drawW = pw * scale;
+                        var drawH = ph * scale;
+                        dc.DrawImage(portrait, new Rect((size - drawW) / 2.0, (size - drawH) / 2.0, drawW, drawH));
+                    }
+                    else
+                    {
+                        dc.DrawImage(portrait, destRect);
+                    }
+
+                    dc.Pop();
+                }
+
+                var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+                rtb.Render(visual);
+                rtb.Freeze();
+                return rtb;
+            }
+            catch
+            {
+                return portrait;
+            }
         }
 
         private static void AddSkill(ObservableCollection<AvatarStatRow> target, string label, int value)

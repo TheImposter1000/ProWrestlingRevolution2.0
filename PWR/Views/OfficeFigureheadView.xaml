@@ -182,8 +182,18 @@
             </Button.Style>
         </Button>
 
-        <Image Canvas.Left="57" Canvas.Top="143" Width="150" Height="150"
-               Source="{Binding ActivePortrait}" Stretch="Uniform"/>
+        <!-- Active Figurehead / Heir Portrait (flush with outer frame + Roster-style red corners) -->
+        <Grid Canvas.Left="29" Canvas.Top="114" Width="208" Height="208" ClipToBounds="True">
+            <Image Source="{Binding ActivePortrait}" Stretch="UniformToFill" Margin="1"/>
+            <Border Width="26" Height="26"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    BorderBrush="#DF1623" BorderThickness="2,2,0,0"
+                    IsHitTestVisible="False"/>
+            <Border Width="26" Height="26"
+                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    BorderBrush="#DF1623" BorderThickness="0,0,2,2"
+                    IsHitTestVisible="False"/>
+        </Grid>
 
         <StackPanel Canvas.Left="260" Canvas.Top="118" Width="1380">
             <TextBlock Text="{Binding IntroParagraph}" Foreground="#F0F0F5" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="22"/>
