@@ -29,7 +29,7 @@ internal static class CreativeSaveReader
         return values.Length > 0 && values.All(v => v.HasValue) ? values.Average(v => v!.Value) : null;
     }
 
-    private static string HomeArea(int? location)
+    internal static string HomeArea(int? location)
     {
         if (location is null) return "";
         try { return ContractSaveService.HomeArea(location.Value); }
@@ -43,7 +43,7 @@ internal static class CreativeSaveReader
         }
     }
 
-    private static bool Willing(DataRow worker, string area)
+    internal static bool Willing(DataRow worker, string area)
     {
         string? field = area switch
         {
@@ -68,7 +68,7 @@ internal static class CreativeSaveReader
             ? WorkerMomentumRules.StartingScore((MomentumClass)(code.Value - 1)) : null;
     }
 
-    private static bool InBusiness(DataRow worker, DateTime date)
+    internal static bool InBusiness(DataRow worker, DateTime date)
     {
         if (Flag(worker, "Deceased") || Flag(worker, "LeftTheBusiness") ||
             Date(worker, "Death") is DateTime death && death <= date.Date ||
@@ -88,7 +88,7 @@ internal static class CreativeSaveReader
         (inRing && WrestlingRole(contract)) ||
         (Flag(contract, "RoleManager") && (Code(contract, "RosterUsage") ?? 0) is 0 or 2 or 8) ||
         (Flag(contract, "Personality") && (Code(contract, "RosterUsage") ?? 0) is 0 or 3 or 8);
-    private static bool? Employment(DataRow contract, DateTime date) =>
+    internal static bool? Employment(DataRow contract, DateTime date) =>
         CreativeAssessmentRules.ActiveContract(Code(contract, "ContractType"), Date(contract, "ContractBegins"),
             Code(contract, "ExpiresIn"), date);
 
