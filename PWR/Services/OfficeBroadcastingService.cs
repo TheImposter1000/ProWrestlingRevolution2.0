@@ -46,12 +46,19 @@ public sealed record CommentaryChemistryLink(
     string Level,
     string Note);
 
+public sealed record CommentaryExperienceLink(
+    int Worker1Uid,
+    int Worker2Uid,
+    int LevelCode,
+    string Level);
+
 public sealed record CommentarySnapshot(
     string CompanyName,
     string CompanyInitials,
     IReadOnlyList<CommentaryAssignment> Targets,
     IReadOnlyList<CommentaryWorkerOption> RosterWorkers,
-    IReadOnlyList<CommentaryChemistryLink> ChemistryLinks);
+    IReadOnlyList<CommentaryChemistryLink> ChemistryLinks,
+    IReadOnlyList<CommentaryExperienceLink> ExperienceLinks);
 
 // =============================================================================
 // 2. BROADCASTING & COVERAGE MODELS
@@ -243,7 +250,7 @@ public static class OfficeBroadcastingService
     public static CommentarySnapshot LoadCommentary(string? databasePath, int companyUid, string? pictureFolder)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
-            return new CommentarySnapshot("Company", "CO", [new("EVENTS", "Events", 0, 0, 0, 80)], [], []);
+            return new CommentarySnapshot("Company", "CO", [new("EVENTS", "Events", 0, 0, 0, 80)], [], [], []);
 
         using var conn = Open(databasePath);
         var tables = GetTables(conn);
@@ -329,7 +336,10 @@ public static class OfficeBroadcastingService
         }
 
         var chemistry = ReadCommentaryChemistry(conn, tables);
-        return new CommentarySnapshot(company.Name, company.Initials, targets, roster, chemistry);
+        var experience = tables.Contains("tblCommentaryExperience")
+            ? ReadCommentaryExperience(ReadTable(conn, "tblCommentaryExperience"))
+            : [];
+        return new CommentarySnapshot(company.Name, company.Initials, targets, roster, chemistry, experience);
     }
 
     public static void SaveCommentary(string? databasePath, int companyUid, CommentaryAssignment assignment)
@@ -425,6 +435,22 @@ public static class OfficeBroadcastingService
         }
 
         return map;
+    }
+
+    // Existing editor fields and classification codes; chemistry is separate.
+    private static IReadOnlyList<CommentaryExperienceLink> ReadCommentaryExperience(IEnumerable<DataRow> rows)
+    {
+        var results = new List<CommentaryExperienceLink>();
+        foreach (var row in rows)
+        {
+            int first = FirstInt(row, "Commentator 1");
+            int second = FirstInt(row, "Commentator 2");
+            int level = FirstInt(row, "Experience");
+            if (first <= 0 || second <= 0 || first == second || level is < 1 or > 4) continue;
+            results.Add(new(first, second, level,
+                DatabaseClassificationCatalog.Label(DatabaseClassificationCatalog.CommentaryExperience, level)));
+        }
+        return results;
     }
 
     private static List<CommentaryChemistryLink> ReadCommentaryChemistry(OleDbConnection conn, HashSet<string> tables)

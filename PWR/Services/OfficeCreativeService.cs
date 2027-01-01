@@ -12,6 +12,7 @@ using PWR.Editor;
 using PWR.ViewModels;
 using PWR.Gameplay.Attributes;
 using PWR.Gameplay.Management;
+using PWR.Gameplay.Creative;
 
 namespace PWR.Services;
 
@@ -62,7 +63,8 @@ public record CreativeMeetingSnapshot(
     IReadOnlyList<CreativeMeetingWorkerItem> TalkTheTalk,
     IReadOnlyList<CreativeMeetingWorkerItem> ShowStoppers,
     IReadOnlyList<CreativeMeetingWorkerItem> RingGenerals,
-    IReadOnlyList<CreativeMeetingWorkerItem> TimeDecline,
+    IReadOnlyList<CreativeMeetingWorkerItem> WhosHot,
+    IReadOnlyList<CreativeMeetingWorkerItem> WhosNot,
     IReadOnlyList<CreativeMeetingWorkerItem> HiddenGems);
 
 public record BrandInfo(int BrandUid, int SlotIndex, string Name, int RosterCount)
@@ -575,201 +577,44 @@ public static class OfficeCreativeService
     public static CreativeMeetingSnapshot LoadCreativeMeeting(string? databasePath, int companyUid, string? pictureFolder)
     {
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
-            return new CreativeMeetingSnapshot("Company", [], [], [], [], [], [], [], []);
+            return new CreativeMeetingSnapshot("Company", [], [], [], [], [], [], [], [], []);
 
-        using var conn = Open(databasePath);
+        using var conn = SaveDatabase.Open(databasePath, readOnly: true);
         var tables = GetTables(conn);
+        var gameDate = SaveDatabase.RequireGameDate(conn);
+        IReadOnlyList<DataRow> Rows(string table) => tables.Contains(table) ? ReadTable(conn, table) : [];
+        // Missing employment data must never make the entire population appear unsigned.
+        if (!tables.Contains("tblContract") || !tables.Contains("tblWorker"))
+            throw new InvalidDataException("The selected save does not contain the required Creative employment data.");
         var company = ReadCompanyInfo(conn, tables, companyUid);
-        var companyBackdrop = LoadCompanyBackdrop(pictureFolder, company);
-        var gameDate = ResolveGameDate(conn, tables);
-        var workers = ReadWorkerLookup(conn, tables);
-        var contracts = ReadCompanyContracts(conn, tables, companyUid);
-        var skills = WorkerRows(conn, tables, "tblWorkerSkills");
-        var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
+        var backdrop = LoadCompanyBackdrop(pictureFolder, company);
+        return BuildCreativeMeeting(companyUid, gameDate, Rows,
+            worker => LoadWorkerPortrait(pictureFolder, worker.Picture, worker.FreeAgent ? SkinAssets.NoBackdrop : backdrop));
+    }
 
-        var roster = new List<(int Uid, string Name, DataRow? Worker, DataRow Contract, int Pop, int Age, bool IsFemale, string Alignment, ImageSource? Portrait)>();
-        foreach (var c in contracts)
-        {
-            if (!Bool(c, "Wrestler")) continue;
-            var uid = FirstInt(c, "Employee", "WorkerUID", "Worker_UID", "Worker");
-            if (uid <= 0) continue;
-            workers.TryGetValue(uid, out var w);
-            var name = Text(c, "Name") is { Length: > 0 } cn ? cn : Text(w, "Name");
-            if (string.IsNullOrWhiteSpace(name)) continue;
-            popularity.TryGetValue(uid, out var popRow);
-            skills.TryGetValue(uid, out var skillRow);
-            var pop = AveragePop(popRow);
-            var age = ResolveAge(w, gameDate);
-            var isFemale = ResolveIsFemale(w);
-            var alignment = Coded(c, "Alignment", DatabaseClassificationCatalog.ContractAlignment);
-            var portrait = LoadWorkerPortrait(pictureFolder, Text(c, "Picture") is { Length: > 0 } cp ? cp : Text(w, "Picture"), companyBackdrop);
-            roster.Add((uid, name, skillRow, c, pop, age, isFemale, alignment, portrait));
-        }
+    // The runtime and regression tests use the same save mapping and report builder.
+    internal static CreativeMeetingSnapshot BuildCreativeMeeting(int companyUid, DateTime gameDate,
+        Func<string, IReadOnlyList<DataRow>> rows, Func<CreativeCandidate, ImageSource?>? portrait = null)
+    {
+        var (context, candidates) = CreativeSaveReader.Read(companyUid, gameDate, rows);
+        return BuildCreativeMeeting(context, candidates, portrait);
+    }
 
-        static string PopPhrase(int pop) => pop switch
-        {
-            >= 85 => "insanely popular",
-            >= 75 => "enormously popular",
-            >= 65 => "massively over",
-            >= 55 => "very popular",
-            >= 45 => "well known",
-            >= 35 => "moderately popular",
-            _ => "little known"
-        };
+    internal static CreativeMeetingSnapshot BuildCreativeMeeting(CreativeContext context,
+        IReadOnlyList<CreativeCandidate> candidates, Func<CreativeCandidate, ImageSource?>? portrait = null)
+    {
+        IReadOnlyList<CreativeMeetingWorkerItem> Assess(CreativeCategory category) =>
+            CreativeAssessmentRules.Assess(category, context, candidates)
+                .Select(x => new CreativeMeetingWorkerItem(x.Worker.WorkerUid, x.Worker.Name, x.Report, string.Empty,
+                    portrait?.Invoke(x.Worker)))
+                .ToArray();
 
-        static string LevelWord(int value) => value switch
-        {
-            >= 85 => "exceptional",
-            >= 75 => "extremely impressive",
-            >= 65 => "very strong",
-            >= 55 => "solid",
-            >= 45 => "decent",
-            _ => "developing"
-        };
-
-        static string Pronoun(bool isFemale) => isFemale ? "She" : "He";
-        static string Possessive(bool isFemale) => isFemale ? "her" : "his";
-        static string TwoTraits(int v1, string name1, int v2, string name2, string conj = "and")
-        {
-            var l1 = LevelWord(v1);
-            var l2 = LevelWord(v2);
-            return l1 == l2 ? $"{l1} {name1} {conj} {name2}" : $"{l1} {name1} {conj} {l2} {name2}";
-        }
-        static string ThreeTraits(int v1, string name1, int v2, string name2, int v3, string name3)
-        {
-            var l1 = LevelWord(v1);
-            var l2 = LevelWord(v2);
-            var l3 = LevelWord(v3);
-            if (l1 == l2 && l2 == l3) return $"{l1} {name1}, {name2}, and {name3}";
-            return $"{l1} {name1}, {l2} {name2}, and {l3} {name3}";
-        }
-
-        var franchise = roster
-            .OrderByDescending(x => x.Pop + FirstInt(x.Worker, "StarQuality", "Star_Quality", "Charisma") / 2)
-            .Take(5)
-            .Select((x, idx) =>
-            {
-                var sq = FirstInt(x.Worker, "StarQuality", "Star_Quality");
-                var cha = FirstInt(x.Worker, "Charisma");
-                var subj = Pronoun(x.IsFemale);
-                var poss = Possessive(x.IsFemale);
-                var blurb = $"The {PopPhrase(x.Pop)} {x.Name} is currently {x.Age} years old. {subj} has {TwoTraits(sq, "star presence", cha, "charisma")}.";
-                if (idx == 0)
-                    blurb += $" In terms of {poss} appeal and ability to draw fans in, there is no question that {subj.ToLowerInvariant()} is currently our number one wrestler.";
-                else if (x.Alignment.Equals("Heel", StringComparison.OrdinalIgnoreCase))
-                    blurb += $" At the moment, in terms of {poss} ability to headline, {subj.ToLowerInvariant()} is one of the primary heels in {company.Name}.";
-                else if (x.Alignment.Equals("Face", StringComparison.OrdinalIgnoreCase) || x.Alignment.Equals("Babyface", StringComparison.OrdinalIgnoreCase))
-                    blurb += $" At the moment, in terms of {poss} ability to headline, {subj.ToLowerInvariant()} is one of the primary babyfaces in {company.Name}.";
-                else
-                    blurb += $" At the moment, in terms of {poss} ability to headline, {subj.ToLowerInvariant()} is one of the key wrestlers to watch in {company.Name}.";
-                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
-            })
-            .ToList();
-
-        var nextBig = roster
-            .Where(x => x.Age <= 28)
-            .OrderByDescending(x => FirstInt(x.Worker, "StarQuality", "Star_Quality") + FirstInt(x.Worker, "Charisma"))
-            .Take(5)
-            .Select(x =>
-            {
-                var sq = FirstInt(x.Worker, "StarQuality", "Star_Quality");
-                var cha = FirstInt(x.Worker, "Charisma");
-                var subj = Pronoun(x.IsFemale);
-                var blurb = $"At just {x.Age} years old, {x.Name} is viewed as a major future star for {company.Name}. {subj} already shows {TwoTraits(sq, "star presence", cha, "charisma")}.";
-                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
-            })
-            .ToList();
-
-        var hotProspects = roster
-            .Where(x => x.Age <= 26)
-            .OrderByDescending(x => FirstInt(x.Worker, "Basics") + FirstInt(x.Worker, "Psychology") + FirstInt(x.Worker, "Athleticism"))
-            .Take(5)
-            .Select(x =>
-            {
-                var bas = FirstInt(x.Worker, "Basics");
-                var psy = FirstInt(x.Worker, "Psychology");
-                var ath = FirstInt(x.Worker, "Athleticism");
-                var subj = Pronoun(x.IsFemale);
-                var blurb = $"{x.Name} ({x.Age}) stands out as one of the sharpest young prospects on the roster. {subj} displays {ThreeTraits(bas, "fundamentals", psy, "ring psychology", ath, "athleticism")}.";
-                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
-            })
-            .ToList();
-
-        var talkers = roster
-            .OrderByDescending(x => FirstInt(x.Worker, "Microphone") + FirstInt(x.Worker, "Charisma"))
-            .Take(5)
-            .Select(x =>
-            {
-                var mic = FirstInt(x.Worker, "Microphone");
-                var cha = FirstInt(x.Worker, "Charisma");
-                var subj = Pronoun(x.IsFemale);
-                var blurb = $"{x.Name} is one of the strongest promo artists in {company.Name}. {subj} brings {TwoTraits(mic, "microphone skills", cha, "charisma")} to every angle and interview.";
-                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
-            })
-            .ToList();
-
-        var showStoppers = roster
-            .OrderByDescending(x => FirstInt(x.Worker, "Flashiness") + FirstInt(x.Worker, "Aerial") + FirstInt(x.Worker, "Selling"))
-            .Take(5)
-            .Select(x =>
-            {
-                var sell = FirstInt(x.Worker, "Selling");
-                var flash = FirstInt(x.Worker, "Flashiness");
-                var subj = Pronoun(x.IsFemale);
-                var blurb = $"Known for stealing the spotlight, {x.Name} consistently delivers crowd-pleasing action. {subj} combines {TwoTraits(sell, "selling", flash, "flashiness", "with")} inside the ring.";
-                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
-            })
-            .ToList();
-
-        var ringGenerals = roster
-            .OrderByDescending(x => FirstInt(x.Worker, "Psychology") + FirstInt(x.Worker, "Basics"))
-            .Take(5)
-            .Select(x =>
-            {
-                var psy = FirstInt(x.Worker, "Psychology");
-                var bas = FirstInt(x.Worker, "Basics");
-                var subj = Pronoun(x.IsFemale);
-                var blurb = $"A steady hand between the ropes, {x.Name} is trusted to anchor big matches. {subj} possesses {TwoTraits(psy, "ring psychology", bas, "fundamentals")}, making {x.Name} a true ring general.";
-                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
-            })
-            .ToList();
-
-        var decline = roster
-            .Where(x => x.Age >= 38)
-            .OrderByDescending(x => x.Age)
-            .Take(5)
-            .Select(x =>
-            {
-                var poss = Possessive(x.IsFemale);
-                var blurb = $"At {x.Age} years old, {x.Name} is entering the twilight of {poss} in-ring career. Creative advises managing {poss} workload carefully to protect {poss} physical condition and preserve match quality.";
-                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
-            })
-            .ToList();
-
-        var hiddenGems = roster
-            .Where(x => x.Pop < 55)
-            .OrderByDescending(x => FirstInt(x.Worker, "Psychology") + FirstInt(x.Worker, "StarQuality", "Star_Quality"))
-            .Take(5)
-            .Select(x =>
-            {
-                var psy = FirstInt(x.Worker, "Psychology");
-                var sq = FirstInt(x.Worker, "StarQuality", "Star_Quality");
-                var subj = Pronoun(x.IsFemale);
-                var blurb = $"Currently {PopPhrase(x.Pop)} with fans, {x.Name} may be one of the most overlooked talents on the roster. {subj} quietly boasts {TwoTraits(psy, "ring psychology", sq, "star presence")}.";
-                return new CreativeMeetingWorkerItem(x.Uid, x.Name, blurb, string.Empty, x.Portrait);
-            })
-            .ToList();
-
-        return new CreativeMeetingSnapshot(
-            company.Name,
-            franchise,
-            nextBig,
-            hotProspects,
-            talkers,
-            showStoppers,
-            ringGenerals,
-            decline,
-            hiddenGems);
+        return new CreativeMeetingSnapshot(context.Company,
+            Assess(CreativeCategory.FranchisePlayers), Assess(CreativeCategory.NextBigThings),
+            Assess(CreativeCategory.HotProspects), Assess(CreativeCategory.TalkTheTalk),
+            Assess(CreativeCategory.ShowStoppers), Assess(CreativeCategory.RingGenerals),
+            Assess(CreativeCategory.WhosHot), Assess(CreativeCategory.WhosNot),
+            Assess(CreativeCategory.HiddenGems));
     }
 
     // -------------------------------------------------------------------------

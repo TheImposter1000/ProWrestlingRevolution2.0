@@ -2,6 +2,7 @@ using System.Data;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PWR.Gameplay.Creative;
 using PWR.Services;
+using PWR.ViewModels;
 
 namespace PWR.Tests;
 
@@ -197,15 +198,48 @@ public sealed class CreativeAssessmentTests
         var (context, candidates) = CreativeSaveReader.Read(1, start, Rows);
         CollectionAssert.AreEquivalent(new[] { 6, 7, 8, 10 }, candidates.Select(x => x.WorkerUid).ToArray());
         Assert.IsTrue(context.HasCreativeStaff, "The head booker remains staff for report attribution.");
+        var meeting = OfficeCreativeService.BuildCreativeMeeting(1, start, Rows);
+        var viewModel = new OfficeCreativeViewModel(meeting);
+        CollectionAssert.AreEqual(Enum.GetValues<CreativeCategory>(), viewModel.Categories.Select(c => c.Kind).ToArray());
         foreach (var category in Enum.GetValues<CreativeCategory>())
         {
             var results = CreativeAssessmentRules.Assess(category, context, candidates);
             Assert.IsTrue(results.Count > 0, $"The fixture must contain a regular eligible worker for {category}.");
             Assert.IsFalse(results.Any(r => r.Worker.WorkerUid is 1 or 2 or 3 or 4 or 5 or 9),
                 $"A management/player identity reached {category}.");
+            var selected = viewModel.Categories.Single(c => c.Kind == category);
+            viewModel.SelectedCategory = selected;
+            CollectionAssert.AreEqual(results.Select(r => r.Worker.WorkerUid).ToArray(),
+                selected.Workers.Select(w => w.WorkerUid).ToArray());
+            CollectionAssert.AreEqual(results.Select(r => r.Report).ToArray(),
+                viewModel.Entries.Select(e => e.Blurb).ToArray());
+            Assert.AreEqual(CreativeAssessmentRules.Introduction(category), viewModel.CategoryDescription);
         }
         CollectionAssert.AreEquivalent(new[] { 6, 8 }, CreativeAssessmentRules.Assess(CreativeCategory.HiddenGems, context, candidates)
             .Select(x => x.Worker.WorkerUid).ToArray());
+    }
+
+    [TestMethod]
+    public void OfficeCreativeMeetingUsesApprovedCategoriesReportsAndEmptyMessages()
+    {
+        var candidates = new[] { Worker(1, push: 5, momentum: 50), Worker(2, push: 5, momentum: 50) };
+        var vm = new OfficeCreativeViewModel(OfficeCreativeService.BuildCreativeMeeting(Company, candidates));
+        CollectionAssert.AreEqual(new[] { "FRANCHISE PLAYERS", "NEXT BIG THINGS", "HOT PROSPECTS",
+            "TALK THE TALK", "SHOW STOPPERS", "RING GENERALS", "WHO'S HOT", "WHO'S NOT", "HIDDEN GEMS" },
+            vm.Categories.Select(c => c.Label).ToArray());
+        Assert.AreEqual(CreativeCategory.FranchisePlayers, vm.SelectedCategory!.Kind);
+        Assert.AreEqual(0, vm.Entries.Count, "Non-main-eventers must not be presented as franchise players.");
+        foreach (var category in vm.Categories)
+        {
+            vm.SelectedCategory = category;
+            var expected = CreativeAssessmentRules.Assess(category.Kind, Company, candidates);
+            Assert.AreEqual(expected.Count, vm.Entries.Count);
+            CollectionAssert.AreEqual(expected.Select(x => x.Report).ToArray(), vm.Entries.Select(x => x.Blurb).ToArray());
+            Assert.AreEqual(CreativeAssessmentRules.Introduction(category.Kind) +
+                (expected.Count == 0 ? "\n" + CreativeAssessmentRules.EmptyMessage(category.Kind) : ""),
+                vm.CategoryDescription);
+            CollectionAssert.AreEqual(Enumerable.Range(1, expected.Count).ToArray(), vm.Entries.Select(x => x.Rank).ToArray());
+        }
     }
 
 }
