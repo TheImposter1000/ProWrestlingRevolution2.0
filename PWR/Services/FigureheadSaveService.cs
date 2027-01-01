@@ -135,6 +135,24 @@ internal static class FigureheadSaveService
         return FigureheadRules.WageDemand(existing,evidence.State,evidence.Assess(workerUid),companyUid,workerUid,true,worker?.Contracted==true);
     }
 
+    // Ordinary roster release already owns the save transaction. A departure does
+    // not require manually removing the Figurehead/Heir first, nor incur a removal penalty.
+    // Other still-active agreements with the same employer retain an appointment.
+    internal static void ReconcileContractDeparture(OleDbConnection connection,OleDbTransaction tx,int companyUid,int workerUid,DateOnly date)
+    {
+        var row=One(Read(connection,tx,"SELECT * FROM [tblCompany] WHERE [FedUID]=?",companyUid),"company");
+        if(Number(row,"TheFace")!=workerUid && Number(row,"Heir")!=workerUid)return;
+        var state=State(row);
+        var remaining=Read(connection,tx,"SELECT * FROM [tblContract] WHERE [Employer]=? AND [Employee]=?",companyUid,workerUid);
+        if(remaining.Rows.Cast<DataRow>().Any(r=>ContractSaveService.FromRow(r).IsActive(date)))return;
+        var next=FigureheadRules.ReconcileLifecycle(state,[new(workerUid,true,false,false)]);
+        if(next==state)return;
+        using var command=new OleDbCommand("UPDATE [tblCompany] SET [TheFace]=?,[TheFaceLength]=?,[Heir]=?,[HeirLength]=? WHERE [FedUID]=?",connection,tx);
+        foreach(var value in new[]{next.FigureheadUid??0,next.FigureheadDays,next.HeirUid??0,next.HeirDays,companyUid})
+            command.Parameters.AddWithValue("?",value);
+        if(command.ExecuteNonQuery()!=1)throw new InvalidOperationException("The departing worker's appointments could not be reconciled.");
+    }
+
     // Existing columns are sufficient for vacancy/zero-day manual appointment and short
     // Heir transfers. Never truncate or silently overflow an old Byte counter.
     // Full long-running tenure storage and the owning morale transaction remain pending.

@@ -617,8 +617,8 @@ public static class ContractSaveService
     private static void CheckDepartureDependencies(OleDbConnection c,OleDbTransaction tx,ActiveContract contract)
     {
         var company = CompanyRow(c,tx,contract.CompanyUid);
-        if (new[] {"Owner","Booker","HeadBooker","TheFace","OwnerUID","BookerUID","HeadBookerUID"}.Any(f=>Number(company,f)==contract.WorkerUid))
-            throw new InvalidOperationException("Resolve the worker's ownership, booking or figurehead appointment before releasing them.");
+        if (new[] {"Owner","Booker","HeadBooker","OwnerUID","BookerUID","HeadBookerUID"}.Any(f=>Number(company,f)==contract.WorkerUid))
+            throw new InvalidOperationException("Resolve the worker's ownership or booking appointment before releasing them.");
         var power = Read(c,tx,"SELECT * FROM [tblCompanyPower] WHERE [FedUID]=?",contract.CompanyUid);
         var positions = Enumerable.Range(1,5).Select(i=>$"BookingTeam{i}")
             .Concat(Enumerable.Range(1,5).Select(i=>$"LockerRoomLeader{i}"))
@@ -652,6 +652,7 @@ public static class ContractSaveService
                 (int)OfferResponse.Rejected,"The underlying agreement ended.",DbDate(date),current.Uid,(int)OfferResponse.Pending);
         }
         ExpectOne(Execute(c,tx,"DELETE FROM [tblContract] WHERE [UID]=? AND [Employer]=?",current.Uid,company));
+        FigureheadSaveService.ReconcileContractDeparture(c,tx,company,current.WorkerUid,date);
         tx.Commit();
     }
 }
