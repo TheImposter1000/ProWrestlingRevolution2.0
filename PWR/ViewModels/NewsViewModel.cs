@@ -31,7 +31,7 @@ public class NewsViewModel : ViewModelBase
         }
     }
     public bool CanOpenProfile => SelectedStory?.FeaturedWorker is not null;
-    public ImageSource? StoryImage => SelectedStory?.Portrait ?? SkinAssets.Placeholder;
+    public ImageSource? StoryImage => SelectedStory?.Portrait ?? SkinAssets.NoPicture;
     public bool ShowPortraitPlaceholder => StoryImage is null;
     public bool HasStoryImage => SelectedStory?.Portrait is not null || SelectedStory?.FeaturedWorker is not null;
     public bool HasRelatedCompanyImage => SelectedStory?.RelatedCompanyImage is not null;
@@ -290,6 +290,46 @@ public class GameShellViewModel : ViewModelBase
                     }
                     tournaments = new OfficeTournamentsViewModel(SavedDatabasePath, companyUid, Close, OpenFromTournaments);
                     ActiveOverlay = tournaments;
+                    break;
+                }
+            case "Commentary":
+                {
+                    OfficeCommentaryViewModel? commentary = null;
+                    commentary = new OfficeCommentaryViewModel(
+                        SavedDatabasePath,
+                        companyUid,
+                        PictureFolder,
+                        Close,
+                        () => ActiveOverlay = new OfficeChemistryViewModel(SavedDatabasePath, companyUid, () => ActiveOverlay = commentary));
+                    ActiveOverlay = commentary;
+                    break;
+                }
+            case "Broadcasting":
+                {
+                    OfficeBroadcastingViewModel? broadcasting = null;
+                    broadcasting = new OfficeBroadcastingViewModel(
+                        SavedDatabasePath,
+                        companyUid,
+                        PictureFolder,
+                        Close,
+                        () => ActiveOverlay = new OfficeCoverageViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, () => ActiveOverlay = broadcasting));
+                    ActiveOverlay = broadcasting;
+                    break;
+                }
+            case "Coverage":
+                {
+                    void OpenBroadcastingFromCoverage()
+                    {
+                        OfficeBroadcastingViewModel? broadcasting = null;
+                        broadcasting = new OfficeBroadcastingViewModel(
+                            SavedDatabasePath,
+                            companyUid,
+                            PictureFolder,
+                            Close,
+                            () => ActiveOverlay = new OfficeCoverageViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, () => ActiveOverlay = broadcasting));
+                        ActiveOverlay = broadcasting;
+                    }
+                    ActiveOverlay = new OfficeCoverageViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, OpenBroadcastingFromCoverage);
                     break;
                 }
         }

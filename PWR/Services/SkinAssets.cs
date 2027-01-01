@@ -166,7 +166,9 @@ public static class SkinAssets
     public static BitmapSource? WorkerAttributesBackground => Load("Backgrounds", "Attributes_Editor.png");
     public static BitmapSource? SelectionScreen => Load("Backgrounds", "Selection Screen.png");
     public static BitmapSource? Placeholder => Load("Graphics", "Placeholder.png");
-    public static BitmapSource? NoBackdrop => Load("Graphics", "no_backdrop.png");
+    public static BitmapSource? NoBackdrop => Load("Graphics", "no_backdrop.png") ?? Load("Graphics", "No_Backdrop.png");
+    public static BitmapSource? NoPicture => Load("Graphics", "No_Picture.png") ?? Load("Graphics", "no_picture.png") ?? Placeholder;
+    public static BitmapSource? NoPictureBelt => Load("Graphics", "No_Picture_Belt.png") ?? Load("Graphics", "no_picture_belt.png") ?? Placeholder;
     public static BitmapSource? CalendarBackground => Load("Graphics", "Calendar.png");
     public static BitmapSource? CompanyProductBackground => Load("Backgrounds", "CompanyProduct_Editor.png");
     public static BitmapSource? CompanyEventBackground => Load("Backgrounds", "Event_Editor.png");
@@ -255,6 +257,12 @@ public static class SkinAssets
         Load("Backgrounds", "Office_Tournaments_Manage.png") ?? Load("Backgrounds", "Office_Tournaments_Manage.jpg");
     public static ImageSource? OfficeTournamentsRemainingBackground =>
         Load("Backgrounds", "Office_Tournaments_Remaining.png") ?? Load("Backgrounds", "Office_Tournaments_Remaining.jpg");
+    public static ImageSource? OfficeAnnouncersBackground =>
+        Load("Backgrounds", "Office_Announcers.png") ?? Load("Backgrounds", "Office_Announcers.jpg");
+    public static ImageSource? OfficeBroadcastingBackground =>
+        Load("Backgrounds", "Office_Broadcasting.png") ?? Load("Backgrounds", "Office_Broadcasting.jpg");
+    public static ImageSource? OfficeCoverageBackground =>
+        Load("Backgrounds", "Office_Coverage.png") ?? Load("Backgrounds", "Office_Coverage.jpg");
     public static ImageSource? BeltRecordsBackground => Load("Backgrounds", "Belt_Records.png");
     public static ImageSource? TitlePrestigeBackground => Load("Backgrounds", "Title_Prestige.png");
     public static ImageSource? GlobalTitleRankingsBackground => Load("Backgrounds", "Global_Title_Rankings.png");

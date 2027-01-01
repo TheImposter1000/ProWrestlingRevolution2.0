@@ -490,6 +490,15 @@
         <DataTemplate DataType="{x:Type vm:GameShellViewModel}">
             <views:GameShellView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeCommentaryViewModel}">
+            <views:OfficeCommentaryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeBroadcastingViewModel}">
+            <views:OfficeBroadcastingView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeCoverageViewModel}">
+            <views:OfficeCoverageView/>
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:LoadGameViewModel}">
             <views:LoadGameView/>
         </DataTemplate>

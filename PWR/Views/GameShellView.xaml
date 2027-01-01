@@ -90,6 +90,15 @@
         <DataTemplate DataType="{x:Type vm:OfficeTournamentsViewModel}">
             <local:OfficeTournamentsView/>
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeCommentaryViewModel}">
+            <local:OfficeCommentaryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeBroadcastingViewModel}">
+            <local:OfficeBroadcastingView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:OfficeCoverageViewModel}">
+            <local:OfficeCoverageView/>
+        </DataTemplate>
         <Style x:Key="FrameHotspot" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -166,7 +175,7 @@
         <Button Canvas.Left="730" Canvas.Top="867" Width="100" Height="30" Content="Stables" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Stables" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Stables"/>
         <Button Canvas.Left="838" Canvas.Top="867" Width="100" Height="30" Content="Creative" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Creative" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Creative Meeting"/>
         <Button Canvas.Left="946" Canvas.Top="867" Width="100" Height="30" Content="Show History" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Show History is not connected yet"/>
-        <Button Canvas.Left="1054" Canvas.Top="867" Width="100" Height="30" Content="Commentary" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Commentary is not connected yet"/>
+        <Button Canvas.Left="1054" Canvas.Top="867" Width="100" Height="30" Content="Commentary" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Commentary" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Commentary"/>
         <Button Canvas.Left="190" Canvas.Top="905" Width="100" Height="30" Content="Chemistry" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Chemistry" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Chemistry"/>
         <Button Canvas.Left="298" Canvas.Top="905" Width="100" Height="30" Content="Finance" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Finance is not connected yet"/>
         <Button Canvas.Left="406" Canvas.Top="905" Width="100" Height="30" Content="Contracts" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Contracts" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Contracts"/>
@@ -174,7 +183,7 @@
         <Button Canvas.Left="622" Canvas.Top="905" Width="100" Height="30" Content="Pre Booking" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Pre Booking is not connected yet"/>
         <Button Canvas.Left="730" Canvas.Top="905" Width="100" Height="30" Content="Size" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Size is not connected yet"/>
         <Button Canvas.Left="838" Canvas.Top="905" Width="100" Height="30" Content="Backstage" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Backstage is not connected yet"/>
-        <Button Canvas.Left="946" Canvas.Top="905" Width="100" Height="30" Content="Broadcasting" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Broadcasting is not connected yet"/>
+        <Button Canvas.Left="946" Canvas.Top="905" Width="100" Height="30" Content="Broadcasting" Style="{StaticResource ManagementButton}" Command="{Binding OpenOfficeSectionCommand}" CommandParameter="Broadcasting" IsEnabled="{Binding HasCompany}" d:IsEnabled="True" ToolTip="Open Broadcasting"/>
         <Button Canvas.Left="1054" Canvas.Top="905" Width="100" Height="30" Content="Develop" Style="{StaticResource ManagementButton}" IsEnabled="False" d:IsEnabled="True" ToolTip="Develop is not connected yet"/>
 
         <!-- Full-screen Office modal overlay -->
