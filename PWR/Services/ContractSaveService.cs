@@ -400,7 +400,7 @@ public static class ContractSaveService
     private static HashSet<int> Attributes(OleDbConnection c,OleDbTransaction? tx,int worker) =>
         Read(c,tx,"SELECT [Attribute] FROM [tblAttribute] WHERE [WorkerUID]=?",worker).Rows.Cast<DataRow>()
             .Select(r=>Number(r,"Attribute")).ToHashSet();
-    private static InterestFactors CurrentInterest(DataRow row,HashSet<int> attributes,ContractTerms? offer = null)
+    internal static InterestFactors CurrentInterest(DataRow? row,HashSet<int> attributes,ContractTerms? offer = null)
     {
         // Initial runtime factors that are backed by current save fields. Unavailable source projections stay neutral.
         var morale = Value(row,"Morale") is null ? 55 : Number(row,"Morale");

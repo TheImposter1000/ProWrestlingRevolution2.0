@@ -9,6 +9,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using PWR.Editor;
 using PWR.Gameplay.Attributes;
+using PWR.Gameplay.Contracts;
+using PWR.Gameplay.CompanyRelationships;
 using PWR.ViewModels;
 
 namespace PWR.Services;
@@ -71,7 +73,7 @@ public sealed record GlobalWorkersSnapshot(
 
 public static class GlobalWorkersService
 {
-    private sealed record CompanyInfo(int Uid, string Name, string Initials, string LogoFileName);
+    private sealed record CompanyInfo(int Uid, string Name, string Initials, string LogoFileName, string HomeArea = "", int FigureheadUid = 0);
 
     public static GlobalWorkersSnapshot LoadAllWorkers(
         string? databasePath,
@@ -82,9 +84,10 @@ public static class GlobalWorkersService
         if (string.IsNullOrWhiteSpace(databasePath) || !File.Exists(databasePath))
             return new GlobalWorkersSnapshot("Company", "PWR", []);
 
-        using var conn = Open(databasePath);
+        using var conn = SaveDatabase.Open(databasePath, readOnly: true);
         var tables = GetTables(conn);
-        var gameDate = ResolveGameDate(conn, tables);
+        var gameDate = SaveDatabase.RequireGameDate(conn);
+        var date = DateOnly.FromDateTime(gameDate);
 
         var companies = ReadCompanies(conn, tables);
         var playerCompany = companies.TryGetValue(playerCompanyUid, out var pc)
@@ -98,7 +101,19 @@ public static class GlobalWorkersService
         var skills = WorkerRows(conn, tables, "tblWorkerSkills");
         var popularity = WorkerRows(conn, tables, "tblWorkerPopularity");
         var bios = WorkerRows(conn, tables, "tblWorkerBio");
-        var attributes = ReadVisibleAttributes(conn, tables);
+        var attrTable = FirstTable(tables, "tblAttribute", "tblAttributes");
+        var attributeRows = attrTable is not null ? ReadTable(conn, attrTable) : [];
+        var attributes = ReadVisibleAttributes(attributeRows);
+        var attributeIds = attributeRows.GroupBy(r => FirstInt(r, "WorkerUID"))
+            .ToDictionary(group => group.Key, group => group.Select(r => FirstInt(r, "Attribute")).ToHashSet());
+        var activeAreas = ReadActiveAreas(conn, tables);
+        var relationships = ReadRelationships(conn, tables);
+        var playerUids = tables.Contains("tblPlayerInfo")
+            ? ReadTable(conn, "tblPlayerInfo").Select(r => FirstInt(r, "WorkerUID")).Where(uid => uid > 0).ToHashSet()
+            : new HashSet<int>();
+        var jobs = tables.Contains("tblJobHistory") ? ReadTable(conn, "tblJobHistory") : [];
+        var jobsByWorker = jobs.GroupBy(r => FirstInt(r, "WorkerUID")).ToDictionary(group => group.Key, group => group.ToArray());
+        var absences = ReadAbsences(conn, tables, gameDate);
 
         var contractsTable = FirstTable(tables, "tblContract", "tblContracts");
         var allContracts = contractsTable is not null ? ReadTable(conn, contractsTable) : [];
@@ -150,8 +165,11 @@ public static class GlobalWorkersService
             contractsByWorker.TryGetValue(workerUid, out var workerContracts);
             workerContracts ??= [];
 
-            var primaryContract = workerContracts.FirstOrDefault(c => FirstInt(c, "Employer", "FedUID", "CompanyUID") == playerCompanyUid)
-                                  ?? workerContracts.FirstOrDefault();
+            var currentContracts = workerContracts.Where(c => CreativeSaveReader.Employment(c, gameDate) == true)
+                .OrderByDescending(c => Date(c, "ContractBegins")).ThenBy(c => FirstInt(c, "UID")).ToArray();
+            var unresolvedContracts = workerContracts.Where(c => CreativeSaveReader.Employment(c, gameDate) is null).ToArray();
+            var primaryContract = currentContracts.FirstOrDefault(c => Employer(c) == playerCompanyUid)
+                                  ?? currentContracts.FirstOrDefault();
             var primaryFedUid = primaryContract is not null
                 ? FirstInt(primaryContract, "Employer", "FedUID", "CompanyUID")
                 : 0;
@@ -237,53 +255,56 @@ public static class GlobalWorkersService
 
             var regionFlags = new List<WorkerRegionFlag>
             {
-                new("USA", SkinAssets.FlagUSA, Bool(w, "USA")),
-                new("Canada", SkinAssets.FlagCanada, Bool(w, "Canada")),
-                new("Mexico", SkinAssets.FlagMexico, Bool(w, "Mexico")),
-                new("British Isles", SkinAssets.FlagBritishIsles, Bool(w, "UK", "BritishIsles")),
-                new("Japan", SkinAssets.FlagJapan, Bool(w, "Japan")),
-                new("Europe", SkinAssets.FlagEurope, Bool(w, "Europe")),
-                new("Oceania", SkinAssets.FlagOceania, Bool(w, "OZ", "Oceania")),
-                new("India", SkinAssets.FlagIndia, Bool(w, "India")),
-                new("South America", SkinAssets.FlagSouthAmerica, Bool(w, "SouthAmerica")),
-                new("Africa", SkinAssets.FlagAfrica, Bool(w, "Africa")),
-                new("Continental Asia", SkinAssets.FlagContinentalAsia, Bool(w, "ContinentalAsia"))
+                Region("USA", "United States", SkinAssets.FlagUSA),
+                Region("Canada", "Canada", SkinAssets.FlagCanada),
+                Region("Mexico", "Mexico", SkinAssets.FlagMexico),
+                Region("British Isles", "British Isles", SkinAssets.FlagBritishIsles),
+                Region("Japan", "Japan", SkinAssets.FlagJapan),
+                Region("Europe", "Europe", SkinAssets.FlagEurope),
+                Region("Oceania", "Oceania", SkinAssets.FlagOceania),
+                Region("India", "India", SkinAssets.FlagIndia),
+                Region("South America", "South America", SkinAssets.FlagSouthAmerica),
+                Region("Africa", "Africa", SkinAssets.FlagAfrica),
+                Region("Continental Asia", "Continental Asia", SkinAssets.FlagContinentalAsia)
             };
+            WorkerRegionFlag Region(string name, string area, ImageSource? flag) =>
+                new(name, flag, activeAreas.Contains(area) && CreativeSaveReader.Willing(w, area));
 
-            var avgPop = AveragePop(popRow);
-            var estMonthly = EstimateMonthlyCost(avgPop);
-            var estPerShow = EstimatePerShowCost(avgPop);
+            var estMonthly = EstimateCost(popRow, playerCompany.HomeArea, ContractPay.Monthly);
+            var estPerShow = EstimateCost(popRow, playerCompany.HomeArea, ContractPay.PerAppearance);
+            // The established figurehead's negotiation demand already has its own approved modifier.
+            if (playerCompany.FigureheadUid == workerUid && isEmployedByPlayer)
+            {
+                try
+                {
+                    if (estMonthly is decimal monthly)
+                        estMonthly = FigureheadSaveService.WageDemand(conn, null, date, playerCompanyUid, workerUid, monthly);
+                    if (estPerShow is decimal appearance)
+                        estPerShow = FigureheadSaveService.WageDemand(conn, null, date, playerCompanyUid, workerUid, appearance);
+                }
+                catch (Exception ex) when (ex is InvalidDataException or ArgumentException or InvalidOperationException)
+                {
+                    estMonthly = estPerShow = null;
+                }
+            }
             var playerCode = string.IsNullOrWhiteSpace(playerCompany.Initials)
                 ? playerCompany.Name
                 : playerCompany.Initials;
 
-            var isExclusiveElsewhere = workerContracts.Any(c =>
-                FirstInt(c, "Employer", "FedUID", "CompanyUID") != playerCompanyUid && Bool(c, "Exclusive"));
-            var willingnessText = isEmployedByPlayer
-                ? $"Already contracted to {playerCode}"
-                : isExclusiveElsewhere
-                    ? "Under an exclusive contract elsewhere"
-                    : "Willing to negotiate";
+            var willingnessText = NegotiationFeedback(w, currentContracts, unresolvedContracts.Length > 0,
+                playerCompanyUid, playerCompany.HomeArea, activeAreas, date, relationships,
+                attributeIds.GetValueOrDefault(workerUid) ?? new HashSet<int>(),
+                playerUids.Contains(workerUid) || Bool(w, "User"));
+            var visibleIds = attributes.TryGetValue(workerUid, out var visible)
+                ? visible.Select(a => a.AttributeUID).ToHashSet() : new HashSet<int>();
+            var usualAlignmentText = AlignmentPreference(visibleIds);
+            var divisionCompetitionText = CompetitionPreference(w, primaryContract, isWrestler || isOccasional);
+            var employerTenureText = BuildEmployerTenureLine(currentContracts, unresolvedContracts.Length > 0,
+                jobsByWorker.GetValueOrDefault(workerUid) ?? [], companies, gameDate);
 
-            var alignmentLabel = primaryContract is not null
-                ? Coded(primaryContract, "Alignment", DatabaseClassificationCatalog.ContractAlignment)
-                : string.Empty;
-            var usualAlignmentText = alignmentLabel.Equals("Heel", StringComparison.OrdinalIgnoreCase)
-                ? "Usually a heel"
-                : alignmentLabel.Equals("Face", StringComparison.OrdinalIgnoreCase)
-                    ? "Usually a babyface"
-                    : "Comfortable as face or heel";
-
-            var divisionCompetitionText = isFemale
-                ? "Competes in the women's division"
-                : "Competes in the men's division";
-
-            var employerTenureText = BuildEmployerTenureLine(workerContracts, companies);
-
-            var isActive = !Bool(w, "Injured") && !Bool(w, "OnHiatus", "Hiatus") &&
-                           !(primaryContract is not null && Bool(primaryContract, "Inactive", "OnHiatus", "Injured"));
-            var availabilityText = ResolveAvailabilityText(primaryContract, w);
-            var employmentStatusText = BuildEmploymentSummary(workerContracts, companies, gameDate);
+            var availabilityText = ResolveAvailabilityText(currentContracts, w, absences.GetValueOrDefault(workerUid), gameDate);
+            var isActive = CreativeSaveReader.InBusiness(w, gameDate) && availabilityText == AvailableText;
+            var employmentStatusText = BuildEmploymentSummary(currentContracts, unresolvedContracts, companies);
             var titlesAndPowerText = BuildTitlesAndPowerText(workerUid, titles, powerRows, companies);
 
             var portraitRaw = LoadWorkerPortrait(pictureFolder, Text(w, "Picture"))
@@ -334,8 +355,8 @@ public static class GlobalWorkersService
                 isRoadAgent,
                 regionFlags,
                 $"Estimated cost to {playerCode}...",
-                $"${estMonthly:N0} per month",
-                $"${estPerShow:N0} per show",
+                CostText(estMonthly, "month"),
+                CostText(estPerShow, "show"),
                 $"Negotiations with {playerCode}...",
                 willingnessText,
                 usualAlignmentText,
@@ -360,55 +381,137 @@ public static class GlobalWorkersService
             items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ToList());
     }
 
-    private static int EstimateMonthlyCost(int avgPop)
+    internal static decimal? EstimateCost(DataRow? popularity, string area, ContractPay pay)
     {
-        var raw = 400 + (avgPop * avgPop * 2.5);
-        return Math.Max(300, (int)(Math.Round(raw / 100.0) * 100));
+        if (popularity is null || CreativeSaveReader.AreaAverage(popularity, area) is null) return null;
+        return ContractSaveService.RegionalMarket(popularity, area, pay);
     }
 
-    private static int EstimatePerShowCost(int avgPop)
+    private static string CostText(decimal? amount, string basis) =>
+        amount is decimal value ? value.ToString("C0", CultureInfo.GetCultureInfo("en-US")) + " per " + basis
+            : $"Estimate unavailable per {basis}";
+
+    private static int Employer(DataRow row) => FirstInt(row, "Employer", "FedUID", "CompanyUID");
+
+    private static string CompanyCode(int uid, Dictionary<int, CompanyInfo> companies) =>
+        companies.TryGetValue(uid, out var comp) ? (string.IsNullOrWhiteSpace(comp.Initials) ? comp.Name : comp.Initials)
+            : $"Company #{uid}";
+
+    internal static string AlignmentPreference(IReadOnlySet<int> ids)
     {
-        var raw = 20 + (avgPop * avgPop * 0.14);
-        return Math.Max(20, (int)(Math.Round(raw / 10.0) * 10));
+        var face = ids.Contains(139) || ids.Contains(140);
+        var heel = ids.Contains(141) || ids.Contains(142);
+        if (face && heel) return "Conflicting alignment preferences";
+        if (ids.Contains(139)) return "Strongly prefers to work as a babyface";
+        if (ids.Contains(142)) return "Strongly prefers to work as a heel";
+        if (face) return "Better as a babyface";
+        if (heel) return "Better as a heel";
+        return "No stated alignment preference";
     }
 
-    private static string BuildEmployerTenureLine(IReadOnlyList<DataRow> contracts, Dictionary<int, CompanyInfo> companies)
+    internal static string CompetitionPreference(DataRow worker, DataRow? contract, bool wrestles)
     {
-        if (contracts.Count == 0) return "Currently a free agent";
-        var fedUid = FirstInt(contracts[0], "Employer", "FedUID", "CompanyUID");
-        var code = companies.TryGetValue(fedUid, out var comp)
-            ? (string.IsNullOrWhiteSpace(comp.Initials) ? comp.Name : comp.Initials)
-            : $"Company #{fedUid}";
-        return contracts.Count == 1
-            ? $"Currently working for {code}"
-            : $"Currently working for {contracts.Count} companies (led by {code})";
+        if (!wrestles) return "Does not compete in the ring";
+        return FirstInt(worker, "CompetesAgainst") switch
+        {
+            1 => "Competes against any division",
+            2 => "Competes in the men's division only",
+            3 => "Competes in the women's division only",
+            4 => "Primarily competes in the men's division",
+            5 => "Primarily competes in the women's division",
+            _ => FirstInt(contract, "CompetesIn") switch
+            {
+                1 => "Competes in the men's division",
+                2 => "Competes in the women's division",
+                3 => "Competes without division restrictions",
+                _ => "Division preference not recorded"
+            }
+        };
     }
 
-    private static string BuildEmploymentSummary(
-        IReadOnlyList<DataRow> contracts,
-        Dictionary<int, CompanyInfo> companies,
-        DateTime gameDate)
-    {
-        if (contracts.Count == 0)
-            return "Currently unemployed (Free Agent).";
+    private static ActiveContract? ReadTerms(DataRow row, DateOnly date) =>
+        ContractSaveService.Display(row, date, "").Contract;
 
-        var lines = new List<string>(contracts.Count);
+    internal static string NegotiationFeedback(DataRow worker, IReadOnlyList<DataRow> current,
+        bool unresolved, int playerCompanyUid, string homeArea, IReadOnlySet<string> activeAreas,
+        DateOnly date, IReadOnlyList<CompanyRelationship> relationships, HashSet<int> ids, bool isUser)
+    {
+        if (isUser) return "Cannot negotiate with your own avatar";
+        if (!CreativeSaveReader.InBusiness(worker, date.ToDateTime(TimeOnly.MinValue)))
+            return "Not currently active in the wrestling business";
+        if (playerCompanyUid <= 0 || string.IsNullOrEmpty(homeArea) || !activeAreas.Contains(homeArea))
+            return "The company's home Game Area is unavailable";
+        if (!CreativeSaveReader.Willing(worker, homeArea))
+            return $"Not willing to work in {homeArea}";
+        if (unresolved) return "Employment record requires review before negotiations";
+        var terms = current.Select(r => ReadTerms(r, date)).ToArray();
+        if (terms.Any(c => c is null)) return "Contract terms require review before negotiations";
+        var contracts = terms.OfType<ActiveContract>().ToArray();
+        var own = contracts.FirstOrDefault(c => c.CompanyUid == playerCompanyUid);
+        if (own is not null)
+        {
+            if (own.OnLoan || own.Developmental) return "On an authorized talent assignment";
+            if (!ContractRules.CanRenew(own, date)) return "Already contracted; renewal opens in the final 30 days";
+            var ownRow = current.First(r => Employer(r) == playerCompanyUid);
+            return ContractNegotiationRules.Classification(ContractNegotiationRules.Interest(
+                ContractSaveService.CurrentInterest(ownRow, ids))) + " for renewal";
+        }
+        if (contracts.Any(c => c.OnLoan || c.Developmental))
+            return "Currently on an authorized talent assignment";
+        if (contracts.Any(c => !ContractRules.CanApproachRival(c, date)))
+            return "Under an exclusive written contract elsewhere";
+        var recruitment = CompanyRelationshipRules.Recruitment(playerCompanyUid,
+            contracts.Select(c => c.CompanyUid), relationships, renewal: false, authorizedTransfer: false,
+            employer => contracts.Where(c => c.CompanyUid == employer).All(c => c.Terms.Kind == ContractKind.Handshake));
+        if (!recruitment.Allowed) return recruitment.Reason ?? "New negotiations are currently restricted";
+        // Reuse the implemented initial interest calculation; an external worker has no
+        // current morale record with the player's company. Do not invent missing factors.
+        var interest = ContractNegotiationRules.Classification(ContractNegotiationRules.Interest(
+            ContractSaveService.CurrentInterest(null, ids)));
+        if (contracts.Any(c => c.Terms.Exclusive) || recruitment.EmployersToLeave.Count > 0)
+            return interest + "; current incompatible employment must end before signing";
+        return interest;
+    }
+
+    private static string BuildEmployerTenureLine(IReadOnlyList<DataRow> contracts, bool unresolved,
+        IReadOnlyList<DataRow> jobs, Dictionary<int, CompanyInfo> companies, DateTime gameDate)
+    {
+        if (contracts.Count == 0) return unresolved ? "Employment status unconfirmed" : "Currently a free agent";
+        var lines = new List<string>();
+        foreach (var employer in contracts.GroupBy(Employer))
+        {
+            var code = CompanyCode(employer.Key, companies);
+            var begins = jobs.Where(j => Employer(j) == employer.Key &&
+                    Date(j, "EmployedFrom") is DateTime start && start.Year >= 1900 && start <= gameDate &&
+                    (Date(j, "EmployedUntil") is not DateTime end || end.Year < 1900 || end > gameDate))
+                .Select(j => Date(j, "EmployedFrom")).Concat(employer.Select(c => Date(c, "ContractBegins")))
+                .Where(d => d.HasValue && d.Value.Year >= 1900 && d.Value <= gameDate)
+                .Min();
+            int years = begins is DateTime startDate
+                ? gameDate.Year - startDate.Year - (startDate.AddYears(gameDate.Year - startDate.Year) > gameDate ? 1 : 0) : 0;
+            lines.Add(years > 0 ? $"Has spent {years} {(years == 1 ? "year" : "years")} with {code}" : $"Currently working for {code}");
+        }
+        return string.Join("\n", lines);
+    }
+
+    private static string BuildEmploymentSummary(IReadOnlyList<DataRow> contracts,
+        IReadOnlyList<DataRow> unresolved, Dictionary<int, CompanyInfo> companies)
+    {
+        if (contracts.Count == 0 && unresolved.Count == 0) return "Currently unemployed (Free Agent).";
+        var lines = new List<string>();
         foreach (var c in contracts)
         {
-            var fedUid = FirstInt(c, "Employer", "FedUID", "CompanyUID");
-            var compName = companies.TryGetValue(fedUid, out var comp)
-                ? (string.IsNullOrWhiteSpace(comp.Initials) ? comp.Name : comp.Initials)
-                : $"Company #{fedUid}";
-            var display = ContractSaveService.Display(c, DateOnly.FromDateTime(gameDate), compName);
-            var typeLabel = !string.IsNullOrWhiteSpace(display.Type) && !display.Type.Equals("Unavailable", StringComparison.OrdinalIgnoreCase)
-                ? display.Type
-                : (Bool(c, "Exclusive") ? "Written" : "Handshake");
-            var expiryLabel = !string.IsNullOrWhiteSpace(display.Expires) && !display.Expires.Equals("Unavailable", StringComparison.OrdinalIgnoreCase)
-                ? display.Expires
-                : "Ongoing";
-            lines.Add($"Currently employed by {compName} ({typeLabel}, {expiryLabel})");
+            var code = CompanyCode(Employer(c), companies);
+            int kind = FirstInt(c, "ContractType"), term = FirstInt(c, "ExpiresIn");
+            var type = kind == 1 ? "Written" : "Handshake";
+            if (Bool(c, "Exclusive")) type = "Exclusive " + type;
+            else if (kind == 1) type = "Nonexclusive Written";
+            var expiry = term == -1 && kind == 2 ? "Ongoing"
+                : Date(c, "ContractBegins")!.Value.AddMonths(term).ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+            lines.Add($"Currently employed by {code} ({type}, {expiry})");
         }
-
+        foreach (var c in unresolved)
+            lines.Add($"Employment with {CompanyCode(Employer(c), companies)} requires review (unresolved contract dates or type).");
         return string.Join("\n", lines);
     }
 
@@ -450,13 +553,58 @@ public static class GlobalWorkersService
             : "Does not currently hold any titles or positions of power.";
     }
 
-    private static string ResolveAvailabilityText(DataRow? contractRow, DataRow workerRow)
+    private const string AvailableText = "Currently available to work (not injured or absent).";
+
+    private static string ResolveAvailabilityText(IReadOnlyList<DataRow> contracts, DataRow worker,
+        string? absence, DateTime gameDate)
     {
-        if (Bool(contractRow, "Injured") || Bool(workerRow, "Injured")) return "Currently injured.";
-        if (Bool(contractRow, "OnHiatus", "Hiatus") || Bool(workerRow, "OnHiatus", "Hiatus")) return "Currently on hiatus.";
-        if (Bool(contractRow, "Suspended")) return "Currently suspended.";
-        return "Currently available to work (not injured or absent).";
+        if (Bool(worker, "Deceased") || Date(worker, "Death") is DateTime death && death.Year >= 1900 && death <= gameDate)
+            return "Deceased.";
+        if (Bool(worker, "LeftTheBusiness")) return "Has left the wrestling business.";
+        if (Date(worker, "Debut") is DateTime debut && debut > gameDate) return "Has not debuted yet.";
+        if (!CreativeSaveReader.InBusiness(worker, gameDate)) return "Not currently active in the wrestling business.";
+        if (Bool(worker, "Injured") || contracts.Any(c => Bool(c, "Injured"))) return "Currently injured.";
+        if (Bool(worker, "OnHiatus", "Hiatus") || contracts.Any(c => Bool(c, "OnHiatus", "Hiatus"))) return "Currently on hiatus.";
+        if (contracts.Any(c => Bool(c, "Suspended"))) return "Currently suspended.";
+        return absence ?? AvailableText;
     }
+
+    private static Dictionary<int, string> ReadAbsences(OleDbConnection conn, HashSet<string> tables, DateTime date)
+    {
+        var result = new Dictionary<int, string>();
+        // Runtime absence countdown takes precedence; starting records are used only where
+        // the save has no runtime absence table and an explicit future expiry is recorded.
+        if (tables.Contains("tblAway"))
+        {
+            foreach (var row in ReadTable(conn, "tblAway").Where(r => FirstInt(r, "DaysLeft") > 0))
+                result[FirstInt(row, "WorkerUID")] = "Currently absent" +
+                    (Text(row, "ReasonName", "Reason Name") is { Length: > 0 } reason ? $" ({reason})." : ".");
+        }
+        else
+        {
+            foreach (var table in new[] { "tblStartAway", "tblStartInjury" }.Where(tables.Contains))
+                foreach (var row in ReadTable(conn, table).Where(r => Date(r, "ExpiryDate") is DateTime end && end.Date > date.Date))
+                    result[FirstInt(row, "WorkerUID")] = table == "tblStartInjury" ? "Currently injured." : "Currently absent.";
+        }
+        return result;
+    }
+
+    private static HashSet<string> ReadActiveAreas(OleDbConnection conn, HashSet<string> tables)
+    {
+        if (!tables.Contains("tblGameAreaStatus")) return new(StringComparer.Ordinal);
+        var activeIds = ReadTable(conn, "tblGameAreaStatus").Where(r => Bool(r, "ActiveArea"))
+            .Select(r => FirstInt(r, "AreaUID")).ToHashSet();
+        return NewGameService.GameAreas.Where(a => activeIds.Contains(a.AreaId))
+            .Select(a => a.AreaId == 1 ? "United States" : a.Name).ToHashSet(StringComparer.Ordinal);
+    }
+
+    private static CompanyRelationship[] ReadRelationships(OleDbConnection conn, HashSet<string> tables) =>
+        !tables.Contains("tblCompanyRelationship") ? [] : ReadTable(conn, "tblCompanyRelationship")
+            .Select(r => new CompanyRelationship(FirstInt(r, "UID"), Text(r, "RecordName"),
+                FirstInt(r, "FedUID1"), FirstInt(r, "FedUID2"),
+                Company1DeclaredWar: Bool(r, "Company1DeclaredWar"),
+                Company2DeclaredWar: Bool(r, "Company2DeclaredWar"),
+                NoStealing: Bool(r, "NoStealing"))).Where(r => r.Company1 > 0 && r.Company2 > 0).ToArray();
 
     private static Dictionary<int, CompanyInfo> ReadCompanies(OleDbConnection conn, HashSet<string> tables)
     {
@@ -473,7 +621,8 @@ public static class GlobalWorkersService
             if (string.IsNullOrWhiteSpace(initials) && !string.IsNullOrWhiteSpace(name))
                 initials = ResolveInitials(name);
             var logo = Text(row, "Logo", "Picture");
-            dict[uid] = new CompanyInfo(uid, name, initials, logo);
+            dict[uid] = new CompanyInfo(uid, name, initials, logo,
+                CreativeSaveReader.HomeArea(FirstInt(row, "Based_In")), FirstInt(row, "TheFace"));
         }
 
         return dict;
@@ -485,25 +634,6 @@ public static class GlobalWorkersService
         if (parts.Length == 1)
             return parts[0].Length <= 5 ? parts[0].ToUpperInvariant() : parts[0];
         return string.Concat(parts.Select(p => char.ToUpperInvariant(p[0])));
-    }
-
-    private static DateTime ResolveGameDate(OleDbConnection conn, HashSet<string> tables)
-    {
-        try
-        {
-            return SaveDatabase.RequireGameDate(conn);
-        }
-        catch
-        {
-            var table = FirstTable(tables, "tblInfo", "tblDatabaseInfo", "tblDatabaseDetails", "tblSaveInfo", "tblWorld");
-            if (table is not null)
-            {
-                var first = ReadTable(conn, table).FirstOrDefault();
-                var dt = Date(first, "CurrentGameDate", "GameStartDate", "CurrentDate", "GameDate", "Date", "StartDate");
-                if (dt.HasValue) return dt.Value;
-            }
-            return DateTime.Today;
-        }
     }
 
     private static int? ResolveAge(DataRow? w, DateTime gameDate)
@@ -529,11 +659,9 @@ public static class GlobalWorkersService
         return null;
     }
 
-    private static Dictionary<int, AttributeDefinition[]> ReadVisibleAttributes(OleDbConnection conn, HashSet<string> tables)
+    private static Dictionary<int, AttributeDefinition[]> ReadVisibleAttributes(IReadOnlyList<DataRow> rows)
     {
-        var table = FirstTable(tables, "tblAttribute", "tblAttributes");
-        if (table is null) return new();
-        return ReadTable(conn, table)
+        return rows
             .Where(r => !Bool(r, "Hidden"))
             .GroupBy(r => FirstInt(r, "WorkerUID"))
             .Where(g => g.Key > 0)
@@ -577,19 +705,6 @@ public static class GlobalWorkersService
         if (double.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out var d))
             return ((int)Math.Round(d)).ToString(CultureInfo.InvariantCulture);
         return Convert.ToString(raw, CultureInfo.InvariantCulture)?.Trim() ?? "0";
-    }
-
-    private static int AveragePop(DataRow? popRow)
-    {
-        if (popRow is null) return 0;
-        var values = new List<double>();
-        foreach (var col in WorkerSpecializedLayouts.PopularityColumns)
-        {
-            if (!popRow.Table.Columns.Contains(col) || popRow[col] == DBNull.Value) continue;
-            if (double.TryParse(Convert.ToString(popRow[col], CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out var d))
-                values.Add(d);
-        }
-        return values.Count == 0 ? 0 : (int)Math.Round(values.Average());
     }
 
     private static ImageSource? LoadWorkerPortrait(string? pictureFolder, string? pictureName)
@@ -646,13 +761,6 @@ public static class GlobalWorkersService
         yield return path + ".jpg";
         yield return path + ".jpeg";
         yield return path + ".gif";
-    }
-
-    private static OleDbConnection Open(string databasePath)
-    {
-        var conn = new OleDbConnection($"Provider=Microsoft.ACE.OLEDB.12.0;Data Source={databasePath};Persist Security Info=False;");
-        conn.Open();
-        return conn;
     }
 
     private static HashSet<string> GetTables(OleDbConnection conn)
