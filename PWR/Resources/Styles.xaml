@@ -280,42 +280,57 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <!-- Unified clickable DatePicker: no calendar icon; clicking anywhere on the box opens CalendarWindow.PickDate. -->
+    <!-- Worker General date entry: type directly or click the calendar icon. -->
     <Style x:Key="PwrDatePicker" TargetType="{x:Type DatePicker}">
         <Setter Property="Height" Value="32"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="#F1F2F3"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
         <Setter Property="FontSize" Value="14"/>
-        <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="ToolTip" Value="Click to choose date"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="skin:PwrDatePickerBehavior.UsePwrCalendar" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DatePicker}">
                     <Grid Background="Transparent">
-                        <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.TextFieldNormal}" RightSlice="4" IsHitTestVisible="False"/>
-                        <DatePickerTextBox x:Name="PART_TextBox"
-                                           Margin="7,0,7,0"
-                                           Background="Transparent"
-                                           Foreground="{TemplateBinding Foreground}"
-                                           BorderThickness="0"
-                                           Padding="0"
-                                           FontFamily="{TemplateBinding FontFamily}"
-                                           FontSize="{TemplateBinding FontSize}"
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="28"/>
+                        </Grid.ColumnDefinitions>
+                        <skin:PwrFieldSurface x:Name="Surface" Grid.ColumnSpan="2" Skin="{x:Static services:SkinAssets.TextFieldNormal}" RightSlice="4" IsHitTestVisible="False"/>
+                        <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="6,0,2,0"
+                                           Background="Transparent" Foreground="{TemplateBinding Foreground}"
+                                           CaretBrush="#F1F2F3" BorderThickness="0" Padding="2,0"
+                                           FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}"
                                            VerticalContentAlignment="Center"
-                                           IsReadOnly="True"
-                                           IsHitTestVisible="False">
+                                           IsReadOnly="False" IsHitTestVisible="True" Focusable="True">
                             <DatePickerTextBox.Template>
                                 <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
-                                    <ScrollViewer x:Name="PART_ContentHost"
-                                                  Background="Transparent"
-                                                  VerticalAlignment="Center"/>
+                                    <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" VerticalAlignment="Center"/>
                                 </ControlTemplate>
                             </DatePickerTextBox.Template>
                         </DatePickerTextBox>
-                        <Border Background="Transparent"/>
+                        <Button x:Name="CalendarLaunchButton" Grid.Column="1" ToolTip="Open calendar" Cursor="Hand"
+                                Background="Transparent" BorderThickness="0" Padding="0" Margin="0,1,1,1"
+                                Focusable="False" FocusVisualStyle="{x:Null}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="Transparent">
+                                        <Path x:Name="Icon" Width="14" Height="14" Stretch="Uniform"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" Fill="#C4C5C9"
+                                              Data="M19,4H18V2H16V4H8V2H6V4H5A2,2 0 0,0 3,6V20A2,2 0 0,0 5,22H19A2,2 0 0,0 21,20V6A2,2 0 0,0 19,4M19,20H5V10H19V20M19,8H5V6H19V8Z"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Icon" Property="Fill" Value="#FFFFFF"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="Icon" Property="Fill" Value="#E03840"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -327,7 +342,6 @@
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Surface" Property="Skin" Value="{x:Static services:SkinAssets.TextFieldDisabled}"/>
                             <Setter Property="Foreground" Value="#8B8D94"/>
-                            <Setter Property="Cursor" Value="Arrow"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

@@ -179,6 +179,11 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     private int _mWinningSide = 1;
     private int _mVictorUid;
     private int _mDefeatedUid;
+    private int? _mVictorOrder = 0;
+    private int? _mDefeatedOrder = 0;
+    private bool _refreshingResultOptions;
+    private IReadOnlyList<WorkerOption> _competitorResultOptions = [new(0, "None")];
+    private string _originalMatchNotes = "";
     private int _mTitle1Uid;
     private bool _mTitle1Changed;
     private int _mTitle2Uid;
@@ -187,6 +192,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     private bool _mTitle3Changed;
     private string _mNotes = "";
     private int _mCompWorkerUid;
+    private string _mCompCustomName = "";
     private int _mCompSide = 1;
     private string _mCompRating = "75";
     private MatchCompetitorDraft? _selectedMatchCompetitor;
@@ -200,6 +206,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     private string _aRating = "75";
     private string _aOutput = "";
     private int _aPartWorkerUid;
+    private string _aPartCustomName = "";
     private string _aPartOrder = "1";
     private string _aPartRating = "75";
     private AngleParticipantDraft? _selectedAngleParticipant;
@@ -210,7 +217,10 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     public IReadOnlyList<WorkerOption> MatchResultOptions => DefaultMatchResultOptions;
     public IReadOnlyList<WorkerOption> WinningSideOptions => DefaultWinningSideOptions;
     public IReadOnlyList<WorkerOption> SideOptions => DefaultSideOptions;
-    public IReadOnlyList<WorkerOption> LinkedShows { get; }
+    private IReadOnlyList<HistoricalShowDefinition> _eventLinks = [];
+    private IReadOnlyList<HistoricalShowDefinition> _televisionLinks = [];
+    private IReadOnlyList<WorkerOption> _linkedShows = [];
+    public IReadOnlyList<WorkerOption> LinkedShows { get => _linkedShows; private set => Set(ref _linkedShows, value); }
     public IReadOnlyList<WorkerOption> Brands { get; }
     public IReadOnlyList<WorkerOption> RegionOptions => VenuesAndLocationsEditorViewModel.DefaultRegionOptions;
     public IReadOnlyList<WorkerOption> Venues { get; }
@@ -231,8 +241,16 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
 
     public string RecordName { get => _recordName; set { if (Set(ref _recordName, value ?? "")) MarkDirty(); } }
     public string ShowName { get => _showName; set { if (Set(ref _showName, value ?? "")) { OnPropertyChanged(nameof(ShowSnapshot)); MarkDirty(); } } }
-    public int FedUid { get => _fedUid; set { if (Set(ref _fedUid, value)) { OnPropertyChanged(nameof(ShowSnapshot)); MarkDirty(); } } }
-    public int ShowType { get => _showType; set { if (Set(ref _showType, value)) { OnPropertyChanged(nameof(ShowSnapshot)); MarkDirty(); } } }
+    public int FedUid
+    {
+        get => _fedUid;
+        set { if (Set(ref _fedUid, value)) { RefreshLinkedShows(true); OnPropertyChanged(nameof(ShowSnapshot)); MarkDirty(); } }
+    }
+    public int ShowType
+    {
+        get => _showType;
+        set { if (Set(ref _showType, value)) { RefreshLinkedShows(true); OnPropertyChanged(nameof(ShowSnapshot)); MarkDirty(); } }
+    }
     public int ShowUid { get => _showUid; set { if (Set(ref _showUid, value)) MarkDirty(); } }
     public int Brand { get => _brand; set { if (Set(ref _brand, value)) MarkDirty(); } }
     public DateTime? ShowDate { get => _showDate; set { if (Set(ref _showDate, value)) { OnPropertyChanged(nameof(ShowSnapshot)); MarkDirty(); } } }
@@ -275,8 +293,17 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     public string MRating { get => _mRating; set => Set(ref _mRating, value ?? ""); }
     public int MResult { get => _mResult; set => Set(ref _mResult, value); }
     public int MWinningSide { get => _mWinningSide; set => Set(ref _mWinningSide, value); }
-    public int MVictorUid { get => _mVictorUid; set => Set(ref _mVictorUid, value); }
-    public int MDefeatedUid { get => _mDefeatedUid; set => Set(ref _mDefeatedUid, value); }
+    public IReadOnlyList<WorkerOption> CompetitorResultOptions => _competitorResultOptions;
+    public int? MVictorOrder
+    {
+        get => _mVictorOrder;
+        set { if (!_refreshingResultOptions) Set(ref _mVictorOrder, value ?? 0); }
+    }
+    public int? MDefeatedOrder
+    {
+        get => _mDefeatedOrder;
+        set { if (!_refreshingResultOptions) Set(ref _mDefeatedOrder, value ?? 0); }
+    }
     public int MTitle1Uid { get => _mTitle1Uid; set => Set(ref _mTitle1Uid, value); }
     public bool MTitle1Changed { get => _mTitle1Changed; set => Set(ref _mTitle1Changed, value); }
     public int MTitle2Uid { get => _mTitle2Uid; set => Set(ref _mTitle2Uid, value); }
@@ -284,7 +311,13 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     public int MTitle3Uid { get => _mTitle3Uid; set => Set(ref _mTitle3Uid, value); }
     public bool MTitle3Changed { get => _mTitle3Changed; set => Set(ref _mTitle3Changed, value); }
     public string MNotes { get => _mNotes; set => Set(ref _mNotes, value ?? ""); }
-    public int MCompWorkerUid { get => _mCompWorkerUid; set => Set(ref _mCompWorkerUid, value); }
+    public int MCompWorkerUid
+    {
+        get => _mCompWorkerUid;
+        set { if (Set(ref _mCompWorkerUid, value)) OnPropertyChanged(nameof(IsMatchCustomWorker)); }
+    }
+    public bool IsMatchCustomWorker => MCompWorkerUid == 0;
+    public string MCompCustomName { get => _mCompCustomName; set => Set(ref _mCompCustomName, value ?? ""); }
     public int MCompSide { get => _mCompSide; set => Set(ref _mCompSide, value); }
     public string MCompRating { get => _mCompRating; set => Set(ref _mCompRating, value ?? ""); }
     public MatchCompetitorDraft? SelectedMatchCompetitor { get => _selectedMatchCompetitor; set => Set(ref _selectedMatchCompetitor, value); }
@@ -297,7 +330,13 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     public string ADuration { get => _aDuration; set => Set(ref _aDuration, value ?? ""); }
     public string ARating { get => _aRating; set => Set(ref _aRating, value ?? ""); }
     public string AOutput { get => _aOutput; set => Set(ref _aOutput, value ?? ""); }
-    public int APartWorkerUid { get => _aPartWorkerUid; set => Set(ref _aPartWorkerUid, value); }
+    public int APartWorkerUid
+    {
+        get => _aPartWorkerUid;
+        set { if (Set(ref _aPartWorkerUid, value)) OnPropertyChanged(nameof(IsAngleCustomWorker)); }
+    }
+    public bool IsAngleCustomWorker => APartWorkerUid == 0;
+    public string APartCustomName { get => _aPartCustomName; set => Set(ref _aPartCustomName, value ?? ""); }
     public string APartOrder { get => _aPartOrder; set => Set(ref _aPartOrder, value ?? ""); }
     public string APartRating { get => _aPartRating; set => Set(ref _aPartRating, value ?? ""); }
     public AngleParticipantDraft? SelectedAngleParticipant { get => _selectedAngleParticipant; set => Set(ref _selectedAngleParticipant, value); }
@@ -371,12 +410,15 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         _back = back;
 
         Companies = LoadLookup("tblCompany", "FedUID", "Name", "None / Independent");
-        LinkedShows = LoadLinkedShows();
+        _eventLinks = LoadLinkedShows("tblEvent");
+        _televisionLinks = LoadLinkedShows("tblTVShow");
+        RefreshLinkedShows(false);
         Brands = LoadLookup("tblBrand", "UID", "Name", "None / All Brands");
         Venues = LoadLookup("tblVenuesAndLocations", "UID", "InGameName", "Unspecified Venue");
         Broadcasters = LoadLookup("tblBroadcaster", "UID", "Name", "None");
         MatchTypes = LoadLookup("tblMatchType", "UID", "MatchName", "Standard Match");
-        Workers = LoadLookup("tblWorker", "WorkerUID", "Name", "None");
+        Workers = LoadLookup("tblWorker", "WorkerUID", "Name", "")
+            .Where(w => w.Code is >= 0).ToArray();
         Titles = LoadLookup("tblTitleBelt", "UID", "TitleName", "None");
 
         AutoNameCommand = new RelayCommand(AutoFillRecordName);
@@ -664,12 +706,13 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
             MRating = "75";
             MResult = 0;
             MWinningSide = 1;
-            MVictorUid = 0;
-            MDefeatedUid = 0;
+            _mVictorUid = 0;
+            _mDefeatedUid = 0;
             MTitle1Uid = 0; MTitle1Changed = false;
             MTitle2Uid = 0; MTitle2Changed = false;
             MTitle3Uid = 0; MTitle3Changed = false;
             MNotes = "";
+            _originalMatchNotes = "";
         }
         else
         {
@@ -682,16 +725,24 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
             MRating = row.MatchRating.ToString(CultureInfo.InvariantCulture);
             MResult = row.MatchResult;
             MWinningSide = row.WinningSide;
-            MVictorUid = row.VictorUid;
-            MDefeatedUid = row.DefeatedUid;
+            _mVictorUid = row.VictorUid;
+            _mDefeatedUid = row.DefeatedUid;
             MTitle1Uid = row.Title1Uid; MTitle1Changed = row.Title1ChangedHands;
             MTitle2Uid = row.Title2Uid; MTitle2Changed = row.Title2ChangedHands;
             MTitle3Uid = row.Title3Uid; MTitle3Changed = row.Title3ChangedHands;
-            MNotes = row.MatchNotes;
+            _originalMatchNotes = row.MatchNotes;
+            MNotes = HistoricalWorkerReference.UserNotes(row.MatchNotes);
             LoadMatchCompetitors(row.Uid);
+            for (int i = 0; i < MatchCompetitors.Count; i++)
+                if (MatchCompetitors[i].CompetitorOrder != i + 1)
+                    MatchCompetitors[i] = MatchCompetitors[i] with { CompetitorOrder = i + 1 };
         }
 
-        MCompWorkerUid = Workers.Count > 1 ? (Workers[1].Code ?? 0) : 0;
+        RefreshCompetitorResults(
+            HistoricalWorkerReference.RestoreResultOrder(_mVictorUid, _originalMatchNotes, "victor", MatchCompetitors, MWinningSide),
+            HistoricalWorkerReference.RestoreResultOrder(_mDefeatedUid, _originalMatchNotes, "defeated", MatchCompetitors, MWinningSide));
+        MCompWorkerUid = 0;
+        MCompCustomName = "";
         MCompSide = 1;
         MCompRating = "75";
         OnPropertyChanged(nameof(MatchPopupTitle));
@@ -717,7 +768,8 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
                 var wUid = r.IsDBNull(0) ? 0 : Convert.ToInt32(r.GetValue(0), CultureInfo.InvariantCulture);
                 var wName = r.IsDBNull(1) ? "" : Convert.ToString(r.GetValue(1), CultureInfo.InvariantCulture) ?? "";
                 if (string.IsNullOrWhiteSpace(wName))
-                    wName = Workers.FirstOrDefault(x => x.Code == wUid)?.Label ?? $"Worker #{wUid}";
+                    wName = wUid == HistoricalWorkerReference.CustomUid ? "" :
+                        Workers.FirstOrDefault(x => x.Code == wUid)?.Label ?? $"Worker #{wUid}";
                 var order = r.IsDBNull(2) ? MatchCompetitors.Count + 1 : Convert.ToInt32(r.GetValue(2), CultureInfo.InvariantCulture);
                 var side = r.IsDBNull(3) ? 1 : Convert.ToInt32(r.GetValue(3), CultureInfo.InvariantCulture);
                 var rating = r.IsDBNull(4) ? 0 : Convert.ToInt32(r.GetValue(4), CultureInfo.InvariantCulture);
@@ -727,10 +779,40 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         catch { }
     }
 
+    private void RefreshCompetitorResults(int? victor, int? defeated)
+    {
+        _refreshingResultOptions = true;
+        try
+        {
+            var duplicateNames = MatchCompetitors.GroupBy(c => c.WorkerName, StringComparer.OrdinalIgnoreCase)
+                .Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            _competitorResultOptions = new[] { new WorkerOption(0, "None") }
+                .Concat(MatchCompetitors.Select(c => new WorkerOption(c.CompetitorOrder,
+                    duplicateNames.Contains(c.WorkerName) ? $"{c.WorkerName} (Team {c.Side}, #{c.CompetitorOrder})" : c.WorkerName)))
+                .ToArray();
+            _mVictorOrder = victor;
+            _mDefeatedOrder = defeated;
+            OnPropertyChanged(nameof(CompetitorResultOptions));
+            OnPropertyChanged(nameof(MVictorOrder));
+            OnPropertyChanged(nameof(MDefeatedOrder));
+        }
+        finally { _refreshingResultOptions = false; }
+    }
+
+    private bool TryAppearanceName(int uid, string typedName, out int storedUid, out string name)
+    {
+        if (HistoricalWorkerReference.TryAppearance(uid, typedName, Workers, out storedUid, out name)) return true;
+        PwrMessageBox.ShowWarning(uid == 0
+            ? "Enter a name in Custom or select a worker."
+            : "Select a worker or enter a custom name.", "Show History");
+        return false;
+    }
+
     private void OpenAddCompetitor()
     {
         _editingCompetitorIndex = -1;
-        MCompWorkerUid = Workers.Count > 1 ? (Workers[1].Code ?? 0) : 0;
+        MCompWorkerUid = 0;
+        MCompCustomName = "";
         MCompSide = MatchCompetitors.Count % 2 == 0 ? 1 : 2;
         MCompRating = "75";
         OnPropertyChanged(nameof(CompetitorEditorTitle));
@@ -742,7 +824,8 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         if (SelectedMatchCompetitor is null) return;
         _editingCompetitorIndex = MatchCompetitors.IndexOf(SelectedMatchCompetitor);
         if (_editingCompetitorIndex < 0) return;
-        MCompWorkerUid = SelectedMatchCompetitor.WorkerUid;
+        MCompWorkerUid = SelectedMatchCompetitor.WorkerUid == HistoricalWorkerReference.CustomUid ? 0 : SelectedMatchCompetitor.WorkerUid;
+        MCompCustomName = IsMatchCustomWorker ? SelectedMatchCompetitor.WorkerName : "";
         MCompSide = Math.Clamp(SelectedMatchCompetitor.Side, 1, 4);
         MCompRating = SelectedMatchCompetitor.IndividualRating.ToString(CultureInfo.InvariantCulture);
         OnPropertyChanged(nameof(CompetitorEditorTitle));
@@ -751,39 +834,47 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
 
     private void SaveCompetitorEditor()
     {
-        if (_mCompWorkerUid <= 0) return;
-        var wName = Workers.FirstOrDefault(x => x.Code == _mCompWorkerUid)?.Label ?? $"Worker #{_mCompWorkerUid}";
+        if (!TryAppearanceName(_mCompWorkerUid, _mCompCustomName, out int storedUid, out var wName)) return;
         var side = Math.Clamp(_mCompSide, 1, 4);
         var rating = Math.Clamp(ParseInt(_mCompRating, 75), 0, 100);
         if (_editingCompetitorIndex >= 0 && _editingCompetitorIndex < MatchCompetitors.Count)
         {
-            var updated = new MatchCompetitorDraft(_mCompWorkerUid, wName, _editingCompetitorIndex + 1, side, rating);
+            var previous = MatchCompetitors[_editingCompetitorIndex];
+            if (storedUid > 0 && previous.WorkerUid == storedUid && !string.IsNullOrWhiteSpace(previous.WorkerName))
+                wName = previous.WorkerName;
+            var updated = new MatchCompetitorDraft(storedUid, wName, _editingCompetitorIndex + 1, side, rating);
             MatchCompetitors[_editingCompetitorIndex] = updated;
             SelectedMatchCompetitor = updated;
         }
         else
         {
-            var added = new MatchCompetitorDraft(_mCompWorkerUid, wName, MatchCompetitors.Count + 1, side, rating);
+            var added = new MatchCompetitorDraft(storedUid, wName, MatchCompetitors.Count + 1, side, rating);
             MatchCompetitors.Add(added);
             SelectedMatchCompetitor = added;
         }
+        RefreshCompetitorResults(MVictorOrder, MDefeatedOrder);
         IsCompetitorEditorOpen = false;
     }
 
     private void AddMatchCompetitor()
     {
-        if (_mCompWorkerUid <= 0) return;
-        var wName = Workers.FirstOrDefault(x => x.Code == _mCompWorkerUid)?.Label ?? $"Worker #{_mCompWorkerUid}";
+        if (!TryAppearanceName(_mCompWorkerUid, _mCompCustomName, out int storedUid, out var wName)) return;
         var rating = Math.Clamp(ParseInt(_mCompRating, 75), 0, 100);
-        MatchCompetitors.Add(new MatchCompetitorDraft(_mCompWorkerUid, wName, MatchCompetitors.Count + 1, Math.Clamp(_mCompSide, 1, 4), rating));
+        MatchCompetitors.Add(new MatchCompetitorDraft(storedUid, wName, MatchCompetitors.Count + 1, Math.Clamp(_mCompSide, 1, 4), rating));
+        RefreshCompetitorResults(MVictorOrder, MDefeatedOrder);
     }
 
     private void RemoveMatchCompetitor()
     {
         if (SelectedMatchCompetitor is null) return;
+        int removedOrder = SelectedMatchCompetitor.CompetitorOrder;
+        int? Adjust(int? order) => order == removedOrder ? 0 : order > removedOrder ? order - 1 : order;
+        var victor = Adjust(MVictorOrder);
+        var defeated = Adjust(MDefeatedOrder);
         MatchCompetitors.Remove(SelectedMatchCompetitor);
         for (var i = 0; i < MatchCompetitors.Count; i++)
             MatchCompetitors[i] = MatchCompetitors[i] with { CompetitorOrder = i + 1 };
+        RefreshCompetitorResults(victor, defeated);
     }
 
     private void SaveMatchPopup()
@@ -798,6 +889,23 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         }
 
         if (!_uid.HasValue) return;
+        if (IsCompetitorEditorOpen)
+        {
+            PwrMessageBox.ShowWarning("Apply or cancel the competitor edit first.", "Match History");
+            return;
+        }
+        var victor = MatchCompetitors.FirstOrDefault(c => c.CompetitorOrder == MVictorOrder);
+        var defeated = MatchCompetitors.FirstOrDefault(c => c.CompetitorOrder == MDefeatedOrder);
+        // Do not silently replace an ambiguous old -1 result. Ask the user to select
+        // an actual competitor (or None) to resolve it before saving the edited match.
+        if (MVictorOrder is null || MDefeatedOrder is null)
+        {
+            PwrMessageBox.ShowWarning("Choose Victor and Defeated from the competitors (or None) before saving.", "Match History");
+            return;
+        }
+        _mVictorUid = victor?.WorkerUid ?? 0;
+        _mDefeatedUid = defeated?.WorkerUid ?? 0;
+        var resultNotes = HistoricalWorkerReference.SaveResultNotes(MNotes, victor, defeated);
         var recName = string.IsNullOrWhiteSpace(_mRecordName)
             ? (MatchTypes.FirstOrDefault(x => x.Code == _mMatchTypeUid)?.Label ?? "Match")
             : _mRecordName.Trim();
@@ -808,11 +916,13 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         try
         {
             using var conn = OpenConnection(readOnly: false);
+            using var tx = conn.BeginTransaction();
             int matchUid;
             if (_editingMatchUid.HasValue)
             {
                 matchUid = _editingMatchUid.Value;
                 using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
                 cmd.CommandText = """
                     UPDATE [tblMatchHistory] SET
                         [RecordName] = ?, [MatchOrder] = ?, [MatchType] = ?, [MatchRating] = ?, [MatchDuration] = ?,
@@ -821,14 +931,15 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
                         [Title3] = ?, [Title3ChangedHands] = ?, [MatchNotes] = ?, [MatchPlacement] = ?
                     WHERE [UID] = ?
                     """;
-                AddMatchParameters(cmd, recName, order, rating, duration);
+                AddMatchParameters(cmd, recName, order, rating, duration, resultNotes);
                 cmd.Parameters.Add("@uid", OleDbType.Integer).Value = matchUid;
                 cmd.ExecuteNonQuery();
             }
             else
             {
-                matchUid = NextTableUid(conn, "tblMatchHistory");
+                matchUid = NextTableUid(conn, "tblMatchHistory", tx);
                 using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
                 cmd.CommandText = """
                     INSERT INTO [tblMatchHistory] (
                         [UID], [ShowHistory], [RecordName], [MatchOrder], [MatchType], [MatchRating], [MatchDuration],
@@ -839,22 +950,24 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
                     """;
                 cmd.Parameters.Add("@uid", OleDbType.Integer).Value = matchUid;
                 cmd.Parameters.Add("@sh", OleDbType.Integer).Value = _uid.Value;
-                AddMatchParameters(cmd, recName, order, rating, duration);
+                AddMatchParameters(cmd, recName, order, rating, duration, resultNotes);
                 cmd.ExecuteNonQuery();
             }
 
             // Replace competitors cleanly
             using (var del = conn.CreateCommand())
             {
+                del.Transaction = tx;
                 del.CommandText = "DELETE FROM [tblMatchHistoryCompetitors] WHERE [MatchHistory] = ?";
                 del.Parameters.Add("@p1", OleDbType.Integer).Value = matchUid;
                 del.ExecuteNonQuery();
             }
-            var compNextUid = NextTableUid(conn, "tblMatchHistoryCompetitors");
+            var compNextUid = NextTableUid(conn, "tblMatchHistoryCompetitors", tx);
             for (var i = 0; i < MatchCompetitors.Count; i++)
             {
                 var c = MatchCompetitors[i];
                 using var ins = conn.CreateCommand();
+                ins.Transaction = tx;
                 ins.CommandText = """
                     INSERT INTO [tblMatchHistoryCompetitors]
                         ([UID], [MatchHistory], [Worker], [WorkerName], [CompetitorOrder], [Side], [IndividualRating])
@@ -870,6 +983,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
                 ins.ExecuteNonQuery();
             }
 
+            tx.Commit();
             LoadChildHistories(conn, _uid.Value);
             IsMatchPopupOpen = false;
             Status = $"Saved Match History '{recName}'.";
@@ -880,7 +994,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         }
     }
 
-    private void AddMatchParameters(OleDbCommand cmd, string recName, short order, byte rating, int duration)
+    private void AddMatchParameters(OleDbCommand cmd, string recName, short order, byte rating, int duration, string resultNotes)
     {
         cmd.Parameters.AddWithValue("@p1", recName);
         cmd.Parameters.Add("@p2", OleDbType.SmallInt).Value = order;
@@ -897,7 +1011,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         cmd.Parameters.Add("@p13", OleDbType.Boolean).Value = _mTitle2Changed;
         cmd.Parameters.Add("@p14", OleDbType.Integer).Value = _mTitle3Uid;
         cmd.Parameters.Add("@p15", OleDbType.Boolean).Value = _mTitle3Changed;
-        cmd.Parameters.AddWithValue("@p16", _mNotes.Trim());
+        cmd.Parameters.AddWithValue("@p16", resultNotes);
         cmd.Parameters.Add("@p17", OleDbType.UnsignedTinyInt).Value = (byte)Math.Clamp(_mPlacement, 0, 255);
     }
 
@@ -960,7 +1074,8 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
             LoadAngleParticipants(row.Uid);
         }
 
-        APartWorkerUid = Workers.Count > 1 ? (Workers[1].Code ?? 0) : 0;
+        APartWorkerUid = 0;
+        APartCustomName = "";
         APartOrder = (AngleParticipants.Count + 1).ToString(CultureInfo.InvariantCulture);
         APartRating = "75";
         OnPropertyChanged(nameof(AnglePopupTitle));
@@ -986,7 +1101,8 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
                 var wUid = r.IsDBNull(0) ? 0 : Convert.ToInt32(r.GetValue(0), CultureInfo.InvariantCulture);
                 var wName = r.IsDBNull(1) ? "" : Convert.ToString(r.GetValue(1), CultureInfo.InvariantCulture) ?? "";
                 if (string.IsNullOrWhiteSpace(wName))
-                    wName = Workers.FirstOrDefault(x => x.Code == wUid)?.Label ?? $"Worker #{wUid}";
+                    wName = wUid == HistoricalWorkerReference.CustomUid ? "" :
+                        Workers.FirstOrDefault(x => x.Code == wUid)?.Label ?? $"Worker #{wUid}";
                 var order = r.IsDBNull(2) ? AngleParticipants.Count + 1 : Convert.ToInt32(r.GetValue(2), CultureInfo.InvariantCulture);
                 var rating = r.IsDBNull(3) ? 0 : Convert.ToInt32(r.GetValue(3), CultureInfo.InvariantCulture);
                 AngleParticipants.Add(new AngleParticipantDraft(wUid, wName, order, rating));
@@ -998,7 +1114,8 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     private void OpenAddParticipant()
     {
         _editingParticipantIndex = -1;
-        APartWorkerUid = Workers.Count > 1 ? (Workers[1].Code ?? 0) : 0;
+        APartWorkerUid = 0;
+        APartCustomName = "";
         APartOrder = (AngleParticipants.Count + 1).ToString(CultureInfo.InvariantCulture);
         APartRating = "75";
         OnPropertyChanged(nameof(ParticipantEditorTitle));
@@ -1010,7 +1127,8 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         if (SelectedAngleParticipant is null) return;
         _editingParticipantIndex = AngleParticipants.IndexOf(SelectedAngleParticipant);
         if (_editingParticipantIndex < 0) return;
-        APartWorkerUid = SelectedAngleParticipant.WorkerUid;
+        APartWorkerUid = SelectedAngleParticipant.WorkerUid == HistoricalWorkerReference.CustomUid ? 0 : SelectedAngleParticipant.WorkerUid;
+        APartCustomName = IsAngleCustomWorker ? SelectedAngleParticipant.WorkerName : "";
         APartOrder = SelectedAngleParticipant.ParticipantOrder.ToString(CultureInfo.InvariantCulture);
         APartRating = SelectedAngleParticipant.IndividualRating.ToString(CultureInfo.InvariantCulture);
         OnPropertyChanged(nameof(ParticipantEditorTitle));
@@ -1019,19 +1137,21 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
 
     private void SaveParticipantEditor()
     {
-        if (_aPartWorkerUid <= 0) return;
-        var wName = Workers.FirstOrDefault(x => x.Code == _aPartWorkerUid)?.Label ?? $"Worker #{_aPartWorkerUid}";
+        if (!TryAppearanceName(_aPartWorkerUid, _aPartCustomName, out int storedUid, out var wName)) return;
         var order = Math.Clamp(ParseInt(_aPartOrder, AngleParticipants.Count + 1), 1, 99);
         var rating = Math.Clamp(ParseInt(_aPartRating, 75), 0, 100);
         if (_editingParticipantIndex >= 0 && _editingParticipantIndex < AngleParticipants.Count)
         {
-            var updated = new AngleParticipantDraft(_aPartWorkerUid, wName, order, rating);
+            var previous = AngleParticipants[_editingParticipantIndex];
+            if (storedUid > 0 && previous.WorkerUid == storedUid && !string.IsNullOrWhiteSpace(previous.WorkerName))
+                wName = previous.WorkerName;
+            var updated = new AngleParticipantDraft(storedUid, wName, order, rating);
             AngleParticipants[_editingParticipantIndex] = updated;
             SelectedAngleParticipant = updated;
         }
         else
         {
-            var added = new AngleParticipantDraft(_aPartWorkerUid, wName, order, rating);
+            var added = new AngleParticipantDraft(storedUid, wName, order, rating);
             AngleParticipants.Add(added);
             SelectedAngleParticipant = added;
         }
@@ -1040,11 +1160,10 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
 
     private void AddAngleParticipant()
     {
-        if (_aPartWorkerUid <= 0) return;
-        var wName = Workers.FirstOrDefault(x => x.Code == _aPartWorkerUid)?.Label ?? $"Worker #{_aPartWorkerUid}";
+        if (!TryAppearanceName(_aPartWorkerUid, _aPartCustomName, out int storedUid, out var wName)) return;
         var order = Math.Clamp(ParseInt(_aPartOrder, AngleParticipants.Count + 1), 1, 99);
         var rating = Math.Clamp(ParseInt(_aPartRating, 75), 0, 100);
-        AngleParticipants.Add(new AngleParticipantDraft(_aPartWorkerUid, wName, order, rating));
+        AngleParticipants.Add(new AngleParticipantDraft(storedUid, wName, order, rating));
         APartOrder = (AngleParticipants.Count + 1).ToString(CultureInfo.InvariantCulture);
     }
 
@@ -1065,6 +1184,11 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         }
 
         if (!_uid.HasValue) return;
+        if (IsParticipantEditorOpen)
+        {
+            PwrMessageBox.ShowWarning("Apply or cancel the participant edit first.", "Angle History");
+            return;
+        }
         var recName = string.IsNullOrWhiteSpace(_aRecordName) ? "Angle Segment" : _aRecordName.Trim();
         var order = (short)Math.Clamp(ParseInt(_aOrder, 1), 1, 99);
         var duration = Math.Clamp(ParseInt(_aDuration, 6), 1, 120);
@@ -1073,11 +1197,13 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         try
         {
             using var conn = OpenConnection(readOnly: false);
+            using var tx = conn.BeginTransaction();
             int angleUid;
             if (_editingAngleUid.HasValue)
             {
                 angleUid = _editingAngleUid.Value;
                 using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
                 cmd.CommandText = """
                     UPDATE [tblAngleHistory] SET
                         [RecordName] = ?, [AngleOrder] = ?, [AngleRating] = ?, [AngleDuration] = ?,
@@ -1095,8 +1221,9 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
             }
             else
             {
-                angleUid = NextTableUid(conn, "tblAngleHistory");
+                angleUid = NextTableUid(conn, "tblAngleHistory", tx);
                 using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
                 cmd.CommandText = """
                     INSERT INTO [tblAngleHistory]
                         ([UID], [ShowHistory], [RecordName], [AngleOrder], [AngleRating], [AngleDuration], [AnglePlacement], [AngleOutput])
@@ -1116,6 +1243,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
             // Replace participants cleanly
             using (var del = conn.CreateCommand())
             {
+                del.Transaction = tx;
                 del.CommandText = "DELETE FROM [tblAngleHistoryParticipants] WHERE [AngleHistory] = ?";
                 del.Parameters.Add("@p1", OleDbType.Integer).Value = angleUid;
                 del.ExecuteNonQuery();
@@ -1123,6 +1251,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
             foreach (var p in AngleParticipants)
             {
                 using var ins = conn.CreateCommand();
+                ins.Transaction = tx;
                 ins.CommandText = """
                     INSERT INTO [tblAngleHistoryParticipants]
                         ([AngleHistory], [Worker], [WorkerName], [ParticipantOrder], [IndividualRating])
@@ -1136,6 +1265,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
                 ins.ExecuteNonQuery();
             }
 
+            tx.Commit();
             LoadChildHistories(conn, _uid.Value);
             IsAnglePopupOpen = false;
             Status = $"Saved Angle History '{recName}'.";
@@ -1509,6 +1639,7 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(ShowName));
         OnPropertyChanged(nameof(FedUid));
         OnPropertyChanged(nameof(ShowType));
+        RefreshLinkedShows(false);
         OnPropertyChanged(nameof(ShowUid));
         OnPropertyChanged(nameof(Brand));
         OnPropertyChanged(nameof(ShowDate));
@@ -1529,9 +1660,10 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
     private static int ParseInt(string raw, int fallback) =>
         int.TryParse((raw ?? "").Replace(",", "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) ? v : fallback;
 
-    private static int NextTableUid(OleDbConnection conn, string tableName)
+    private static int NextTableUid(OleDbConnection conn, string tableName, OleDbTransaction? transaction = null)
     {
         using var cmd = conn.CreateCommand();
+        cmd.Transaction = transaction;
         cmd.CommandText = $"SELECT MAX([UID]) FROM [{tableName}]";
         var val = cmd.ExecuteScalar();
         return val is null || val == DBNull.Value ? 1 : Convert.ToInt32(val, CultureInfo.InvariantCulture) + 1;
@@ -1558,31 +1690,33 @@ public sealed class ShowHistoryEditorViewModel : ViewModelBase
         return list;
     }
 
-    private IReadOnlyList<WorkerOption> LoadLinkedShows()
+    private void RefreshLinkedShows(bool clearSelection)
     {
-        var list = new List<WorkerOption> { new(0, "None / One-Off Show") };
-        var seen = new HashSet<int> { 0 };
-        void Append(string tableName, string tag)
+        int selected = clearSelection ? 0 : _showUid;
+        LinkedShows = HistoricalShowLinks.Options(_showType, _fedUid, _eventLinks, _televisionLinks);
+        _showUid = selected;
+        OnPropertyChanged(nameof(ShowUid));
+    }
+
+    private IReadOnlyList<HistoricalShowDefinition> LoadLinkedShows(string tableName)
+    {
+        var list = new List<HistoricalShowDefinition>();
+        try
         {
-            try
+            using var conn = OpenConnection(readOnly: true);
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = $"SELECT [UID], [FedUID], [Name] FROM [{tableName}] ORDER BY [Name]";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
             {
-                using var conn = OpenConnection(readOnly: true);
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = $"SELECT [UID], [Name] FROM [{tableName}] ORDER BY [Name]";
-                using var r = cmd.ExecuteReader();
-                while (r.Read())
-                {
-                    if (r.IsDBNull(0)) continue;
-                    var id = Convert.ToInt32(r.GetValue(0), CultureInfo.InvariantCulture);
-                    if (!seen.Add(id)) continue;
-                    var name = r.IsDBNull(1) ? $"#{id}" : Convert.ToString(r.GetValue(1), CultureInfo.InvariantCulture) ?? $"#{id}";
-                    list.Add(new WorkerOption(id, $"[{tag}] {name}"));
-                }
+                if (r.IsDBNull(0) || r.IsDBNull(2)) continue;
+                var id = Convert.ToInt32(r.GetValue(0), CultureInfo.InvariantCulture);
+                var companyUid = r.IsDBNull(1) ? 0 : Convert.ToInt32(r.GetValue(1), CultureInfo.InvariantCulture);
+                var name = Convert.ToString(r.GetValue(2), CultureInfo.InvariantCulture)?.Trim() ?? "";
+                if (id > 0 && name.Length > 0) list.Add(new(id, companyUid, name));
             }
-            catch { }
         }
-        Append("tblEvent", "Event");
-        Append("tblTVShow", "TV");
+        catch { }
         return list;
     }
 

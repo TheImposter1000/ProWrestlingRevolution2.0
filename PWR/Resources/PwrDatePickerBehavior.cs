@@ -117,7 +117,7 @@ public static class PwrDatePickerBehavior
 
         if (TryParseFlexibleDate(e.Text, out var parsed))
         {
-            picker.SelectedDate = parsed;
+            picker.SetCurrentValue(DatePicker.SelectedDateProperty, parsed);
             e.ThrowException = false;
         }
     }
@@ -129,14 +129,14 @@ public static class PwrDatePickerBehavior
 
         if (string.IsNullOrEmpty(raw))
         {
-            picker.SelectedDate = null;
+            picker.SetCurrentValue(DatePicker.SelectedDateProperty, null);
             return;
         }
 
         if (TryParseFlexibleDate(raw, out var parsed))
         {
             if (picker.SelectedDate != parsed)
-                picker.SelectedDate = parsed;
+                picker.SetCurrentValue(DatePicker.SelectedDateProperty, parsed);
         }
     }
 
@@ -147,7 +147,7 @@ public static class PwrDatePickerBehavior
         var startYear = picker.SelectedDate?.Year ?? 2010;
         var selected = CalendarWindow.PickDate(owner, startYear, picker.SelectedDate);
         if (selected.HasValue)
-            picker.SelectedDate = selected.Value;
+            picker.SetCurrentValue(DatePicker.SelectedDateProperty, selected.Value);
     }
 
     private static bool IsInsideCalendarButton(DependencyObject? source, DatePicker picker)
@@ -174,7 +174,7 @@ public static class PwrDatePickerBehavior
         return false;
     }
 
-    private static bool TryParseFlexibleDate(string? input, out DateTime result)
+    internal static bool TryParseFlexibleDate(string? input, out DateTime result)
     {
         result = default;
         if (string.IsNullOrWhiteSpace(input))

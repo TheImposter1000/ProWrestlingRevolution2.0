@@ -50,6 +50,7 @@
                    Text="Holder #1" FontSize="14" Foreground="#D8D9DC"/>
         <TextBox Canvas.Left="190" Canvas.Top="246" Width="295" Height="32"
                  Style="{StaticResource PwrTextField}"
+                 MaxLength="255" ToolTip="Enter a historical name or select a linked worker."
                  Text="{Binding Holder1Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         <ComboBox Canvas.Left="501" Canvas.Top="246" Width="325" Height="32"
                   Style="{StaticResource PwrFieldCombo}"
@@ -64,6 +65,7 @@
                    Text="Holder #2" FontSize="14" Foreground="#D8D9DC"/>
         <TextBox Canvas.Left="190" Canvas.Top="298" Width="295" Height="32"
                  Style="{StaticResource PwrTextField}"
+                 MaxLength="255" ToolTip="Enter a historical name or select a linked worker."
                  Text="{Binding Holder2Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         <ComboBox Canvas.Left="501" Canvas.Top="298" Width="325" Height="32"
                   Style="{StaticResource PwrFieldCombo}"
@@ -78,6 +80,7 @@
                    Text="Holder #3" FontSize="14" Foreground="#D8D9DC"/>
         <TextBox Canvas.Left="190" Canvas.Top="350" Width="295" Height="32"
                  Style="{StaticResource PwrTextField}"
+                 MaxLength="255" ToolTip="Enter a historical name or select a linked worker."
                  Text="{Binding Holder3Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         <ComboBox Canvas.Left="501" Canvas.Top="350" Width="325" Height="32"
                   Style="{StaticResource PwrFieldCombo}"

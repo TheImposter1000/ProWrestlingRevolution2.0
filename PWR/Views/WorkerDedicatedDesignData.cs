@@ -1617,7 +1617,7 @@ public sealed class ShowHistoryDesignData
     public IReadOnlyList<WorkerOption> Venues { get; } = [new(0, "Unspecified Venue"), new(1, "Empire Center Arena")];
     public IReadOnlyList<WorkerOption> Broadcasters { get; } = [new(0, "None"), new(1, "CANe Pay-Per-View"), new(2, "EuroSport Combat")];
     public IReadOnlyList<WorkerOption> MatchTypes { get; } = [new(0, "Standard Match"), new(1, "1 vs 1 Singles")];
-    public IReadOnlyList<WorkerOption> Workers { get; } = [new(0, "None"), new(1, "Tommy Cornell"), new(2, "Wolf Hawkins")];
+    public IReadOnlyList<WorkerOption> Workers { get; } = [new(0, ""), new(1, "Tommy Cornell"), new(2, "Wolf Hawkins")];
     public IReadOnlyList<WorkerOption> Titles { get; } = [new(0, "None"), new(1, "SWF World Heavyweight")];
 
     public IReadOnlyList<ShowCardSegmentRow> CardSegments { get; } =
@@ -1676,8 +1676,9 @@ public sealed class ShowHistoryDesignData
     public string MRating { get; set; } = "95";
     public int MResult { get; set; } = 1;
     public int MWinningSide { get; set; } = 1;
-    public int MVictorUid { get; set; } = 1;
-    public int MDefeatedUid { get; set; } = 2;
+    public IReadOnlyList<WorkerOption> CompetitorResultOptions { get; } = [new(0, "None"), new(1, "Tommy Cornell"), new(2, "Wolf Hawkins")];
+    public int? MVictorOrder { get; set; } = 1;
+    public int? MDefeatedOrder { get; set; } = 2;
     public int MTitle1Uid { get; set; } = 1;
     public bool MTitle1Changed { get; set; }
     public int MTitle2Uid { get; set; }
@@ -1685,7 +1686,9 @@ public sealed class ShowHistoryDesignData
     public int MTitle3Uid { get; set; }
     public bool MTitle3Changed { get; set; }
     public string MNotes { get; set; } = "Five-star championship classic.";
-    public int MCompWorkerUid { get; set; } = 1;
+    public int MCompWorkerUid { get; set; } = 0;
+    public bool IsMatchCustomWorker => MCompWorkerUid == 0;
+    public string MCompCustomName { get; set; } = "";
     public int MCompSide { get; set; } = 1;
     public string MCompRating { get; set; } = "95";
 
@@ -1696,7 +1699,9 @@ public sealed class ShowHistoryDesignData
     public string ADuration { get; set; } = "9";
     public string ARating { get; set; } = "89";
     public string AOutput { get; set; } = "Heated war of words before the main event.";
-    public int APartWorkerUid { get; set; } = 1;
+    public int APartWorkerUid { get; set; } = 0;
+    public bool IsAngleCustomWorker => APartWorkerUid == 0;
+    public string APartCustomName { get; set; } = "";
     public string APartOrder { get; set; } = "1";
     public string APartRating { get; set; } = "94";
 
