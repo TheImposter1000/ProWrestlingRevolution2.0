@@ -104,13 +104,13 @@
                     <TextBox x:Name="PopupSkinSearch"
                              Height="34"
                              FontSize="13"
-                             Padding="10,0"
+                             Padding="3,0"
                              VerticalContentAlignment="Center"
                              Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="Search skins..."
                                Foreground="#7A7D8C"
                                FontSize="13"
-                               Margin="12,0,0,0"
+                               Margin="3,0"
                                VerticalAlignment="Center"
                                IsHitTestVisible="False">
                         <TextBlock.Style>

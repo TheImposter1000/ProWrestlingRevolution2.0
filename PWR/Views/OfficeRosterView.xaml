@@ -174,7 +174,7 @@
                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  Background="#18181D" Foreground="#F2F2F5" CaretBrush="#F2F2F5"
                  BorderBrush="#40404A" BorderThickness="1"
-                 Padding="8,0" VerticalContentAlignment="Center" FontSize="13"/>
+                 Padding="3,0" VerticalContentAlignment="Center" FontSize="13"/>
         <Button Canvas.Left="252" Canvas.Top="58" Width="89" Height="34"
                 Content="SEARCH"
                 Style="{StaticResource PwrBoxButton}"

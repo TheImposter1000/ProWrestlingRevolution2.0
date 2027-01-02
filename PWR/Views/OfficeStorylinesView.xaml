@@ -338,7 +338,7 @@
                              Text="{Binding DraftName, UpdateSourceTrigger=PropertyChanged}"
                              Background="#121216" Foreground="#FFFFFF" CaretBrush="#FFFFFF"
                              BorderBrush="#555562" BorderThickness="1"
-                             Padding="10,0" FontSize="15"
+                             Padding="3,0" FontSize="15"
                              VerticalContentAlignment="Center"/>
 
                     <TextBlock Canvas.Left="24" Canvas.Top="226" Text="Storyline Type" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
@@ -353,7 +353,7 @@
                              VerticalContentAlignment="Top"
                              Background="#121216" Foreground="#FFFFFF" CaretBrush="#FFFFFF"
                              BorderBrush="#555562" BorderThickness="1"
-                             Padding="10,8" FontSize="14"/>
+                             Padding="3,0" FontSize="14"/>
 
                     <TextBlock Canvas.Left="24" Canvas.Top="424" Text="Protagonists" Foreground="#E8E8EE" FontSize="13.5" FontWeight="Bold"/>
 

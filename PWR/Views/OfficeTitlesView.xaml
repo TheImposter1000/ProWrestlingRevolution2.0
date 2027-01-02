@@ -511,7 +511,7 @@
                                 <TextBlock Grid.Column="0" Text="{Binding DateText}" Foreground="#DCDDE2" FontSize="13" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" Text="{Binding CompanyInitials}" Foreground="#B4B7C2" FontSize="13" VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="2" Text="{Binding ShowName}" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="3" Text="{Binding Summary}" Foreground="#E2E3E8" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="10,0"/>
+                                <TextBlock Grid.Column="3" Text="{Binding Summary}" Foreground="#E2E3E8" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="3,0"/>
                                 <TextBlock Grid.Column="4" Text="{Binding Rating}" Foreground="#F4C542" FontSize="13" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                         </DataTemplate>
@@ -645,7 +645,7 @@
                     <TextBlock Canvas.Left="468" Canvas.Top="112" Text="Profile" Foreground="#E6E7EB" FontSize="13.5" FontWeight="SemiBold"/>
                     <TextBox Canvas.Left="536" Canvas.Top="108" Width="340" Height="174"
                              Style="{StaticResource PwrTextField}"
-                             Padding="6,5"
+                             Padding="3,0"
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
                              VerticalContentAlignment="Top"

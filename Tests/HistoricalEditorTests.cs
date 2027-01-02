@@ -113,7 +113,7 @@ public sealed class HistoricalEditorTests
         }
         var showName = view.Descendants(wpf + "TextBox").Single(t =>
             ((string?)t.Attribute("Text"))?.StartsWith("{Binding ShowName,", StringComparison.Ordinal) == true);
-        Assert.AreEqual("8,5", (string?)showName.Attribute("Padding"));
+        Assert.AreEqual("3,0", (string?)showName.Attribute("Padding"));
         Assert.IsTrue(view.Descendants(wpf + "TextBox").Any(t =>
             ((string?)t.Attribute("Text"))?.Contains("MCompCustomName", StringComparison.Ordinal) == true));
     }

@@ -190,7 +190,7 @@
         <TextBox x:Name="SearchBox"
                  Canvas.Left="122" Canvas.Top="140" Width="212" Height="30"
                  Style="{StaticResource PwrTextField}"
-                 Padding="4,0"
+                 Padding="3,0"
                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
 
         <Button Canvas.Left="358" Canvas.Top="140" Width="156" Height="30"

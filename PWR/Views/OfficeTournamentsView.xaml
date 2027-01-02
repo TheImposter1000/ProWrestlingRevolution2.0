@@ -103,7 +103,7 @@
             <Setter Property="CaretBrush" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#3E4250"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Padding" Value="3,0"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>

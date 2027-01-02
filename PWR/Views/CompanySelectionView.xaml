@@ -115,14 +115,18 @@
             <Setter Property="Foreground" Value="#C4C5C6"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Padding" Value="3,0"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="Selection" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
                             <Grid>
-                                <Border x:Name="Marker" Width="4" HorizontalAlignment="Left" Background="Transparent"/>
-                                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Marker" Grid.Column="0" Width="4" HorizontalAlignment="Left" Background="Transparent"/>
+                                <ContentPresenter Grid.Column="1" Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -190,7 +194,7 @@
             <Grid Canvas.Left="46" Canvas.Top="80" Width="204" Height="34">
                 <TextBox x:Name="CompanyFilter" Style="{StaticResource PwrTextField}" FontSize="13"
                          Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
-                <TextBlock Text="Filter company..." Foreground="#88898D" Margin="9,0" FontSize="12"
+                <TextBlock Text="Filter company..." Foreground="#88898D" Margin="3,0" FontSize="12"
                            VerticalAlignment="Center" IsHitTestVisible="False">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">

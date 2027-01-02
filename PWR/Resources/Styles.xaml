@@ -298,9 +298,9 @@
                             <ColumnDefinition Width="28"/>
                         </Grid.ColumnDefinitions>
                         <skin:PwrFieldSurface x:Name="Surface" Grid.ColumnSpan="2" Skin="{x:Static services:SkinAssets.TextFieldNormal}" RightSlice="4" IsHitTestVisible="False"/>
-                        <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="6,0,2,0"
+                        <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="3,0"
                                            Background="Transparent" Foreground="{TemplateBinding Foreground}"
-                                           CaretBrush="#F1F2F3" BorderThickness="0" Padding="2,0"
+                                           CaretBrush="#F1F2F3" BorderThickness="0" Padding="0"
                                            FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}"
                                            VerticalContentAlignment="Center"
                                            IsReadOnly="False" IsHitTestVisible="True" Focusable="True">
@@ -380,7 +380,7 @@
         <Setter Property="CaretBrush" Value="#F1F2F3"/>
         <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
         <Setter Property="FontSize" Value="14"/>
-        <Setter Property="Padding" Value="3,5"/>
+        <Setter Property="Padding" Value="3,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
@@ -388,7 +388,7 @@
                 <ControlTemplate TargetType="{x:Type TextBox}">
                     <Grid>
                         <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.TextFieldNormal}" RightSlice="4" IsHitTestVisible="False"/>
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="{TemplateBinding Padding}"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
@@ -414,7 +414,7 @@
                 <ControlTemplate TargetType="{x:Type TextBox}">
                     <Grid>
                         <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.TextField360Normal}" RightSlice="4" IsHitTestVisible="False"/>
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="{TemplateBinding Padding}"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
@@ -439,7 +439,7 @@
                 <ControlTemplate TargetType="{x:Type TextBox}">
                     <Grid>
                         <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.TextField480Normal}" RightSlice="4" IsHitTestVisible="False"/>
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="{TemplateBinding Padding}"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
@@ -465,7 +465,7 @@
                 <ControlTemplate TargetType="{x:Type TextBox}">
                     <Grid>
                         <skin:PwrFieldSurface x:Name="Surface" Skin="{x:Static services:SkinAssets.TextField600Normal}" RightSlice="4" IsHitTestVisible="False"/>
-                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="{TemplateBinding Padding}"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
@@ -486,7 +486,7 @@
 
     <Style x:Key="PwrMultilineField" TargetType="{x:Type TextBox}" BasedOn="{StaticResource PwrTextField}">
         <Setter Property="Height" Value="160"/>
-        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="Padding" Value="3,0"/>
         <Setter Property="AcceptsReturn" Value="True"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
@@ -570,7 +570,8 @@
                 <Style TargetType="ComboBoxItem">
                     <Setter Property="Background" Value="#18191D"/>
                     <Setter Property="Foreground" Value="#F1F2F3"/>
-                    <Setter Property="Padding" Value="7,5"/>
+                    <Setter Property="Padding" Value="3,0"/>
+                    <Setter Property="MinHeight" Value="26"/>
                     <Style.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter Property="Background" Value="#653A40"/>
@@ -600,8 +601,8 @@
                                     </ControlTemplate>
                                 </ToggleButton.Template>
                             </ToggleButton>
-                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="7,0,0,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
-                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{x:Null}" Margin="6,0,0,0" Background="Transparent" Foreground="#F1F2F3" CaretBrush="White" BorderThickness="0" Padding="0" FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}" VerticalContentAlignment="Center" Visibility="Collapsed" FocusVisualStyle="{x:Null}"/>
+                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="3,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
+                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{x:Null}" Margin="3,0" Background="Transparent" Foreground="#F1F2F3" CaretBrush="White" BorderThickness="0" Padding="0" FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}" VerticalContentAlignment="Center" Visibility="Collapsed" FocusVisualStyle="{x:Null}"/>
                         </Grid>
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False" PopupAnimation="Fade">
                             <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
@@ -648,8 +649,8 @@
                                     </ControlTemplate>
                                 </ToggleButton.Template>
                             </ToggleButton>
-                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="7,0,0,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
-                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{x:Null}" Margin="6,0,0,0" Background="Transparent" Foreground="#F1F2F3" CaretBrush="White" BorderThickness="0" Padding="0" FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}" VerticalContentAlignment="Center" Visibility="Collapsed" FocusVisualStyle="{x:Null}"/>
+                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="3,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
+                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{x:Null}" Margin="3,0" Background="Transparent" Foreground="#F1F2F3" CaretBrush="White" BorderThickness="0" Padding="0" FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}" VerticalContentAlignment="Center" Visibility="Collapsed" FocusVisualStyle="{x:Null}"/>
                         </Grid>
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False" PopupAnimation="Fade">
                             <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
@@ -696,8 +697,8 @@
                                     </ControlTemplate>
                                 </ToggleButton.Template>
                             </ToggleButton>
-                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="7,0,0,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
-                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{x:Null}" Margin="6,0,0,0" Background="Transparent" Foreground="#F1F2F3" CaretBrush="White" BorderThickness="0" Padding="0" FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}" VerticalContentAlignment="Center" Visibility="Collapsed" FocusVisualStyle="{x:Null}"/>
+                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="3,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
+                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{x:Null}" Margin="3,0" Background="Transparent" Foreground="#F1F2F3" CaretBrush="White" BorderThickness="0" Padding="0" FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}" VerticalContentAlignment="Center" Visibility="Collapsed" FocusVisualStyle="{x:Null}"/>
                         </Grid>
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False" PopupAnimation="Fade">
                             <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
@@ -744,8 +745,8 @@
                                     </ControlTemplate>
                                 </ToggleButton.Template>
                             </ToggleButton>
-                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="7,0,0,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
-                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{x:Null}" Margin="6,0,0,0" Background="Transparent" Foreground="#F1F2F3" CaretBrush="White" BorderThickness="0" Padding="0" FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}" VerticalContentAlignment="Center" Visibility="Collapsed" FocusVisualStyle="{x:Null}"/>
+                            <ContentPresenter x:Name="ContentSite" Grid.Column="0" Margin="3,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
+                            <TextBox x:Name="PART_EditableTextBox" Grid.Column="0" Style="{x:Null}" Margin="3,0" Background="Transparent" Foreground="#F1F2F3" CaretBrush="White" BorderThickness="0" Padding="0" FontSize="{TemplateBinding FontSize}" FontFamily="{TemplateBinding FontFamily}" VerticalContentAlignment="Center" Visibility="Collapsed" FocusVisualStyle="{x:Null}"/>
                         </Grid>
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False" PopupAnimation="Fade">
                             <Border Background="#18191D" BorderBrush="#47494F" BorderThickness="1" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">

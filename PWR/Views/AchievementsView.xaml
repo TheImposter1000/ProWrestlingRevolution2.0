@@ -371,13 +371,13 @@
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource PwrTextField}"
                                  Height="36"
-                                 Padding="12,6"
+                                 Padding="3,0"
                                  FontSize="13.5"
                                  VerticalContentAlignment="Center"/>
                         <TextBlock Text="Search achievements by title or requirement..."
                                    Foreground="#6F7585"
                                    FontSize="13"
-                                   Margin="14,0,0,0"
+                                   Margin="3,0"
                                    VerticalAlignment="Center"
                                    IsHitTestVisible="False">
                             <TextBlock.Style>
