@@ -40,7 +40,7 @@
         <ComboBox Canvas.Left="28" Canvas.Top="64" Width="204" Height="36"
                   ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}"
                   Background="#1D1D22" Foreground="#F2F2F5" BorderBrush="#46464F"
-                  FontSize="14" FontWeight="SemiBold" VerticalContentAlignment="Center" Padding="10,0"
+                  FontSize="14" FontWeight="SemiBold" VerticalContentAlignment="Center" Padding="3,0"
                   SelectionChanged="ComboBox_SelectionChanged">
             <ComboBox.ItemTemplate>
                 <DataTemplate>

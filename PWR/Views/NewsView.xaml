@@ -16,7 +16,7 @@
         </Style>
         <Style x:Key="HeadlineItem" TargetType="ListBoxItem">
             <Setter Property="Height" Value="34"/>
-            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Padding" Value="3,0"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Foreground" Value="#C9C9CD"/>
             <Setter Property="FontSize" Value="15"/>

@@ -19,6 +19,10 @@ public sealed class CompanySelectionData
     public int CompanyUid { get; init; }
     public string Name { get; init; } = "";
     public string Initials { get; init; } = "";
+    public int? OwnerWorkerUid { get; init; }
+    public int? HeadBookerWorkerUid { get; init; }
+    public IReadOnlyList<int> ContractedWorkerUids { get; init; } = [];
+    public IReadOnlyList<int> ExclusiveWorkerUids { get; init; } = [];
     public string ProfileTitle => string.IsNullOrWhiteSpace(Initials)
         ? Name + ", AI controlled" : $"{Name} ({Initials}), AI controlled";
     public string Biography { get; init; } = "";
@@ -115,9 +119,10 @@ public static class CompanySelectionService
             var bio = ForCompany(bios, uid).FirstOrDefault();
             var power = ForCompany(powers, uid).FirstOrDefault();
             var product = ForCompany(products, uid).FirstOrDefault();
-            var rosterRows = ForCompany(contracts, uid, "Employer")
+            var activeContracts = ForCompany(contracts, uid, "Employer")
                 .Where(r => Number(r, "Employee") > 0 && (Date(r, "ContractBegins") is not DateTime begins || begins.Date <= date.Date))
-                .GroupBy(r => Number(r, "Employee")!.Value)
+                .ToArray();
+            var rosterRows = activeContracts.GroupBy(r => Number(r, "Employee")!.Value)
                 .Select(g => g.OrderByDescending(r => Number(r, "Push") ?? 0).First())
                 .OrderByDescending(r => Number(r, "Push") ?? 0)
                 .ThenBy(r => WorkerName(Number(r, "Employee")), StringComparer.CurrentCultureIgnoreCase)
@@ -160,6 +165,10 @@ public static class CompanySelectionService
             result.Add(new CompanySelectionData
             {
                 CompanyUid = uid, Name = name, Initials = Text(row, "Initals"), Biography = biography,
+                OwnerWorkerUid = Number(power, "Owner"), HeadBookerWorkerUid = Number(power, "HeadBooker"),
+                ContractedWorkerUids = activeContracts.Select(r => Number(r, "Employee")!.Value).Distinct().ToArray(),
+                ExclusiveWorkerUids = activeContracts.Where(r => Flag(r, "Exclusive"))
+                    .Select(r => Number(r, "Employee")!.Value).Distinct().ToArray(),
                 Logo = FindLogo(Text(row, "Logo"), pictureFolder),
                 Founded = opened?.ToString("dd MMM yyyy", CultureInfo.InvariantCulture) is string founding
                     ? founding + " - Present" : "—",
@@ -178,6 +187,27 @@ public static class CompanySelectionService
             });
         }
         return result.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
+    }
+
+    // The company list already excludes companies that are not open on the save date.
+    // Resolve identity by UID, never roster display names or company initials.
+    internal static CompanySelectionData? FindAssignedCompany(int workerUid, IReadOnlyList<CompanySelectionData> companies)
+    {
+        if (workerUid <= 0) return null;
+        int Priority(CompanySelectionData company)
+        {
+            if (company.OwnerWorkerUid == workerUid) return 4;
+            if (company.HeadBookerWorkerUid == workerUid) return 3;
+            if (company.ExclusiveWorkerUids.Contains(workerUid)) return 2;
+            if (company.ContractedWorkerUids.Contains(workerUid)) return 1;
+            return 0;
+        }
+        return companies.Select(c => (Company: c, Priority: Priority(c)))
+            .Where(c => c.Priority > 0)
+            .OrderByDescending(c => c.Priority)
+            .ThenBy(c => c.Company.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(c => c.Company.CompanyUid)
+            .Select(c => c.Company).FirstOrDefault();
     }
 
     private static object? Value(Row? row, string key) => row is not null && row.TryGetValue(key, out var value) ? value : null;

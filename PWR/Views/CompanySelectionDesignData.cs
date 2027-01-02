@@ -13,7 +13,7 @@ public sealed class CompanySelectionDesignData : CompanySelectionViewModel
         : base(new NewGameSession("Designer", "", "", "", "PWR Preview", [], 1),
             new AvatarWorkerData { WorkerUid = 1, Name = "Paxton Grey" }, "", () => { }, CreateCompanies())
     {
-        SelectedCompany = Companies.FirstOrDefault(c => c.CompanyUid == 12);
+        // The preview uses the same UID-based initial selection as a new game.
     }
 
     private static IReadOnlyList<CompanySelectionData> CreateCompanies()
@@ -32,7 +32,7 @@ public sealed class CompanySelectionDesignData : CompanySelectionViewModel
             ? new CompanySelectionData { CompanyUid = i + 1, Name = name }
             : new CompanySelectionData
             {
-                CompanyUid = 12, Name = name, Initials = "DNA",
+                CompanyUid = 12, Name = name, Initials = "DNA", OwnerWorkerUid = 1, HeadBookerWorkerUid = 1,
                 Biography = "DNA Wrestling entered 2022 with money, ambition and no interest in behaving like a new company. Founded by businessman Paxton Grey, DNA has attacked the market with the confidence of a promotion that expects to matter immediately, combining polished production, aggressive recruitment and a roster filled with established names and top prospects. XGEN Elite has quickly become the company's flagship, while Ignition showcases rising stars.",
                 Founded = "01 Jan 2022 - Present", Size = "Medium", SizeCode = 3,
                 Ranking = "Ranked 15th in world", Finances = "$32,543,914",

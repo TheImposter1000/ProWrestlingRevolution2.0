@@ -68,6 +68,47 @@ public sealed class CompanySelectionTests
         Assert.IsFalse(vm.CanPreviousRosterPage);
     }
 
+    [STATestMethod]
+    public void ExistingOwnerIsInitiallySelectedByWorkerUidEvenWhenAnotherCompanyHasTheirContract()
+    {
+        var vm = new AssignmentPreview(92,
+        [
+            new CompanySelectionData { CompanyUid = 1, Name = "A Different Company", ContractedWorkerUids = [92], ExclusiveWorkerUids = [92] },
+            new CompanySelectionData { CompanyUid = 2, Name = "Another Paxton", Personnel = [new("Paxton Grey", "Owner")] },
+            new CompanySelectionData { CompanyUid = 3, Name = "Dynamic National Alliance", OwnerWorkerUid = 92, HeadBookerWorkerUid = 92 }
+        ]);
+        Assert.AreEqual(3, vm.SelectedCompany?.CompanyUid);
+        Assert.AreEqual(3, vm.Companies.Count);
+        vm.SelectedCompany = vm.Companies[0];
+        Assert.AreEqual(1, vm.SelectedCompany?.CompanyUid);
+        vm.OrderCommand.Execute(null);
+        Assert.AreEqual(1, vm.SelectedCompany?.CompanyUid);
+    }
+
+    [STATestMethod]
+    public void AssignmentPriorityUsesBookerThenExclusiveThenOtherContractAndLeavesFreeAgentsUnchanged()
+    {
+        CompanySelectionData[] companies =
+        [
+            new() { CompanyUid = 1, Name = "A", ContractedWorkerUids = [7, 8, 9] },
+            new() { CompanyUid = 2, Name = "B", ContractedWorkerUids = [7, 8], ExclusiveWorkerUids = [7, 8] },
+            new() { CompanyUid = 3, Name = "C", HeadBookerWorkerUid = 7 }
+        ];
+        Assert.AreEqual(3, new AssignmentPreview(7, companies).SelectedCompany?.CompanyUid);
+        Assert.AreEqual(2, new AssignmentPreview(8, companies).SelectedCompany?.CompanyUid);
+        Assert.AreEqual(1, new AssignmentPreview(9, companies).SelectedCompany?.CompanyUid);
+        Assert.AreEqual(1, new AssignmentPreview(100, companies).SelectedCompany?.CompanyUid);
+        Assert.AreEqual(1, new AssignmentPreview(0, companies).SelectedCompany?.CompanyUid);
+        Assert.IsNull(new AssignmentPreview(7, []).SelectedCompany);
+    }
+
+    private sealed class AssignmentPreview : CompanySelectionViewModel
+    {
+        internal AssignmentPreview(int uid, CompanySelectionData[] companies) :
+            base(new NewGameSession("Test", "", "", "", "", [], 1),
+                new AvatarWorkerData { WorkerUid = uid, Name = "Paxton Grey" }, "", () => { }, companies) { }
+    }
+
     private sealed class PagingPreview : CompanySelectionViewModel
     {
         public PagingPreview() : base(new NewGameSession("Test", "", "", "", "", [], 1),

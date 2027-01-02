@@ -108,7 +108,7 @@
             <Setter Property="Foreground" Value="#E0E1E6"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Padding" Value="3,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>

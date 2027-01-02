@@ -17,7 +17,7 @@
                BasedOn="{StaticResource PwrTextField}">
             <Setter Property="Height" Value="30"/>
             <Setter Property="FontSize" Value="15"/>
-            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Padding" Value="3,0"/>
         </Style>
 
         <Style x:Key="WorkerFlag" TargetType="CheckBox"
@@ -49,10 +49,10 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="28"/>
                                 </Grid.ColumnDefinitions>
-                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="6,0,2,0"
+                                <DatePickerTextBox x:Name="PART_TextBox" Grid.Column="0" Margin="3,0"
                                                    Background="Transparent" Foreground="#F1F2F3"
                                                    CaretBrush="#F1F2F3"
-                                                   BorderThickness="0" Padding="2,0" FontSize="14"
+                                                   BorderThickness="0" Padding="0" FontSize="14"
                                                    VerticalContentAlignment="Center"
                                                    IsReadOnly="False" IsHitTestVisible="True" Focusable="True">
                                     <DatePickerTextBox.Template>

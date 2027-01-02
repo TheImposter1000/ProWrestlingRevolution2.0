@@ -147,7 +147,7 @@
                     <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
                 </TextBox.InputBindings>
             </TextBox>
-            <TextBlock Text="Search worker or chemistry note..." FontSize="12" Foreground="#88898D" Margin="10,0"
+            <TextBlock Text="Search worker or chemistry note..." FontSize="12" Foreground="#88898D" Margin="3,0"
                        VerticalAlignment="Center" IsHitTestVisible="False">
                 <TextBlock.Style>
                     <Style TargetType="TextBlock">

@@ -124,6 +124,7 @@ public class CompanySelectionViewModel : ViewModelBase
         PlayAsBookerCommand = new RelayCommand(() => Choose(StartingCompanyRole.Booker));
         BackCommand = new RelayCommand(back);
         ApplyFilter();
+        SelectedCompany = CompanySelectionService.FindAssignedCompany(Avatar.WorkerUid, Companies) ?? SelectedCompany;
     }
 
     private void ApplyFilter()

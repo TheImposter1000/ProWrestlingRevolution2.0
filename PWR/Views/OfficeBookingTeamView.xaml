@@ -311,7 +311,7 @@
                 <TextBox Canvas.Left="24" Canvas.Top="618" Width="196" Height="38"
                          Text="{Binding CandidateSearchText, UpdateSourceTrigger=PropertyChanged}"
                          Background="#18181D" Foreground="#F2F2F5" CaretBrush="#F2F2F5" BorderBrush="#40404A"
-                         Padding="10,8" FontSize="13"/>
+                         Padding="3,0" FontSize="13"/>
                 <Button Canvas.Left="228" Canvas.Top="618" Width="82" Height="38" Content="SEARCH"
                         Style="{StaticResource PwrBoxButton}" FontSize="14" Command="{Binding SearchCandidateCommand}"/>
 

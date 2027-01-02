@@ -176,7 +176,7 @@
                  Style="{StaticResource PwrTextField}"
                  VerticalScrollBarVisibility="Disabled"
                  HorizontalScrollBarVisibility="Disabled"
-                 Padding="8,5"
+                 Padding="3,0"
                  Text="{Binding ShowName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
         <TextBlock Canvas.Left="56" Canvas.Top="186" Style="{StaticResource FieldLabel}" Text="Company"/>
@@ -998,7 +998,7 @@
                                   ItemsSource="{Binding Workers}" SelectedValuePath="Code" DisplayMemberPath="Label"
                                   SelectedValue="{Binding MCompWorkerUid, Mode=TwoWay}"/>
                         <TextBox Grid.Row="2" Grid.Column="2" Height="30" Style="{StaticResource PwrTextField}"
-                                 Padding="8,5" MaxLength="255" IsEnabled="{Binding IsMatchCustomWorker}"
+                                 Padding="3,0" MaxLength="255" IsEnabled="{Binding IsMatchCustomWorker}"
                                  ToolTip="Leave Worker blank to enter a historical name."
                                  Text="{Binding MCompCustomName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         <Grid Grid.Row="3" Grid.ColumnSpan="3">
@@ -1231,7 +1231,7 @@
                                   ItemsSource="{Binding Workers}" SelectedValuePath="Code" DisplayMemberPath="Label"
                                   SelectedValue="{Binding APartWorkerUid, Mode=TwoWay}"/>
                         <TextBox Grid.Row="2" Grid.Column="2" Height="30" Style="{StaticResource PwrTextField}"
-                                 Padding="8,5" MaxLength="255" IsEnabled="{Binding IsAngleCustomWorker}"
+                                 Padding="3,0" MaxLength="255" IsEnabled="{Binding IsAngleCustomWorker}"
                                  ToolTip="Leave Worker blank to enter a historical name."
                                  Text="{Binding APartCustomName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         <Grid Grid.Row="3" Grid.ColumnSpan="3">
