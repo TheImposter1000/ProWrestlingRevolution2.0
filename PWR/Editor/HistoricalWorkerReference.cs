@@ -19,7 +19,7 @@ internal static class HistoricalWorkerReference
     {
         uid = selectedUid == 0 ? CustomUid : selectedUid;
         name = uid == CustomUid ? customName?.Trim() ?? "" :
-            uid > 0 ? workers.FirstOrDefault(w => w.Code == uid)?.Label.Trim() ?? "" : "";
+            uid > 0 ? workers.FirstOrDefault(w => w.Code == selectedUid)?.Label.Trim() ?? "" : "";
         return name.Length is > 0 and <= MaxNameLength && !name.Contains('\r') && !name.Contains('\n');
     }
 
