@@ -262,6 +262,8 @@ public static class SkinAssets
         Load("Backgrounds", "Office_Announcers.png") ?? Load("Backgrounds", "Office_Announcers.jpg");
     public static ImageSource? OfficeBroadcastingBackground =>
         Load("Backgrounds", "Office_Broadcasting.png") ?? Load("Backgrounds", "Office_Broadcasting.jpg");
+    public static ImageSource? OfficeShowHistoryBackground =>
+        Load("Backgrounds", "Event_History.png") ?? Load("Backgrounds", "Event_History.jpg");
     public static ImageSource? OfficeCoverageBackground =>
         Load("Backgrounds", "Office_Coverage.png") ?? Load("Backgrounds", "Office_Coverage.jpg");
     public static ImageSource? BroadcastersDirectoryBackground =>

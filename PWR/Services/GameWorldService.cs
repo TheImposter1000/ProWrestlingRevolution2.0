@@ -5,6 +5,8 @@ using System.Data.OleDb;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using PWR.Editor;
+using PWR.Gameplay.Popularity;
 
 namespace PWR.Services;
 
@@ -81,7 +83,7 @@ public sealed record GameWorldRegionInfo(
                 .OrderByDescending(g => g.Key)
                 .Select(g =>
                 {
-                    var names = g.Select(x => x.Destination).ToList();
+                    var names = g.Select(x => x.Destination).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                     string joined = names.Count == 1
                         ? names[0]
                         : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";
@@ -120,6 +122,8 @@ public static class GameWorldService
         int AreaUid,
         int MacroCode,
         string Key,
+        string WorkerAreaColumn,
+        string SpilloverAreaPrefix,
         string Name,
         string RegionDropdownLabel,
         string LeadParagraph,
@@ -129,7 +133,7 @@ public static class GameWorldService
 
     private static readonly AreaBlueprint[] Blueprints =
     [
-        new(1, 1, "USA", "USA", "US regions",
+        new(1, 1, "USA", "USA", "America", "USA", "US regions",
             "The biggest wrestling market in the world, the USA is so large that it can comfortably sustain a thriving and diverse wrestling scene and its inherent territorial nature will always help the independent scene flourish.",
             "With more major markets than any other area, a company that rules the USA will almost certainly be in position to rule the world, and its easy access to the Canadian and Mexican areas makes expansion far easier than for any other area.",
             true,
@@ -157,7 +161,7 @@ public static class GameWorldService
                 (19, "Hawaii", "Honolulu, Maui", "Below Average (45%)", "English",
                     "A scenic destination territory bridging American and Pacific wrestling influences.")
             ]),
-        new(2, 2, "Canada", "Canada", "Canadian regions",
+        new(2, 2, "Canada", "Canada", "Canada", "Canada", "Canadian regions",
             "Canada has one of the richest wrestling heritages in the world, producing generations of elite technical wrestlers and fiercely loyal fans from coast to coast.",
             "Strong spillover into the northern United States gives top Canadian companies a natural springboard into North American dominance.",
             true,
@@ -170,7 +174,7 @@ public static class GameWorldService
                 (25, "Saskatchewan", "Regina, Saskatoon", "Below Average (50%)", "English", "A traditional prairie territory with loyal touring crowds."),
                 (26, "The Maritimes", "Halifax, Moncton, St. John's", "Below Average (50%)", "English", "An Atlantic circuit built on grassroots touring and tight-knit wrestling communities.")
             ]),
-        new(3, 3, "Mexico", "Mexico", "Mexican regions",
+        new(3, 3, "Mexico", "Mexico", "Mexico", "Mexico", "Mexican regions",
             "Mexico is the home of lucha libre, where wrestling is woven directly into mainstream culture and masked legends draw multigenerational crowds.",
             "With dense metropolitan arenas and crossover reach into the American South West, Mexico offers a vibrant and fiercely competitive landscape.",
             true,
@@ -182,7 +186,7 @@ public static class GameWorldService
                 (31, "Sur", "Acapulco, Oaxaca, Veracruz", "Average (60%)", "Spanish", "A touring stronghold with strong local lucha traditions."),
                 (32, "Sureste", "Mérida, Cancún", "Average (55%)", "Spanish", "A growing southeastern circuit blending tourist hubs with loyal regional fans.")
             ]),
-        new(4, 4, "BritishIsles", "British Isles", "British Isles regions",
+        new(4, 4, "BritishIsles", "UK", "British Isles", "British Isles", "British Isles regions",
             "The British Isles boast a proud wrestling tradition stretching from classic catch-as-catch-can roots to a booming modern independent scene.",
             "Compact geography makes touring across the entire area fast and cost-effective for ambitious promotions.",
             true,
@@ -194,7 +198,7 @@ public static class GameWorldService
                 (37, "Scotland", "Glasgow, Edinburgh", "Large (80%)", "English", "Glasgow's electric crowds have made Scotland one of the hottest wrestling territories in Europe."),
                 (38, "Wales", "Cardiff, Swansea", "Average (60%)", "English, Welsh", "Cardiff provides a major stadium venue and a dedicated regional fanbase.")
             ]),
-        new(6, 6, "Japan", "Japan", "Japanese regions",
+        new(6, 6, "Japan", "Japan", "Japan", "Japan", "Japanese regions",
             "Japan is one of the world's premier wrestling powerhouses, celebrated for athletic prestige, touring schedules, and devoted fans who treat pro wrestling as a major sport.",
             "Strong dojo systems and iconic Tokyo venues give Japanese promotions unmatched prestige and depth.",
             true,
@@ -208,7 +212,7 @@ public static class GameWorldService
                 (53, "Shikoku", "Matsuyama, Takamatsu", "Below Average (50%)", "Japanese", "A compact island region suited for regular touring dates."),
                 (54, "Tohoku", "Sendai, Morioka", "Average (65%)", "Japanese", "Sendai leads a resilient northern region with devoted wrestling fans.")
             ]),
-        new(5, 5, "Europe", "Europe", "European regions",
+        new(5, 5, "Europe", "Europe", "Europe", "Europe", "European regions",
             "Continental Europe spans a wide mix of languages and traditions, from Germany's dedicated independent scene to emerging wrestling markets across the continent.",
             "Promotions that master cross-border touring can tap into massive untapped metropolitan populations.",
             true,
@@ -222,7 +226,7 @@ public static class GameWorldService
                 (45, "Southern Mediterranean", "Greece, Cyprus, Malta", "Below Average (45%)", "Greek", "A smaller regional circuit with passionate local supporters."),
                 (46, "Western Europe", "France, Belgium, Netherlands", "Large (85%)", "French, Dutch", "Paris and the Benelux cities provide some of the loudest crowds on the continent.")
             ]),
-        new(8, 8, "Oceania", "Oceania", "Oceanian regions",
+        new(8, 8, "Oceania", "OZ", "Oceania", "Oceania", "Oceanian regions",
             "Australia and New Zealand have built a fast-rising wrestling scene known for athletic talent and enthusiastic live crowds.",
             "While geographically distant from North America and Europe, Oceania is a fertile breeding ground for breakout stars.",
             true,
@@ -235,7 +239,7 @@ public static class GameWorldService
                 (64, "Victoria", "Melbourne", "Large (85%)", "English", "Melbourne is widely considered the live-event capital of Australian wrestling."),
                 (65, "Western Australia", "Perth", "Average (60%)", "English", "Perth serves as the standalone western hub of the continent.")
             ]),
-        new(7, 7, "India", "India", "Indian regions",
+        new(7, 7, "India", "India", "India", "India", "Indian regions",
             "India represents an enormous population with massive television reach and a rapidly expanding appetite for pro wrestling entertainment.",
             "Companies that establish strong broadcasting deals in India can unlock colossal viewership numbers.",
             true,
@@ -245,7 +249,7 @@ public static class GameWorldService
                 (57, "Southern India", "Chennai, Bengaluru, Hyderabad", "Large (80%)", "Tamil, Telugu, Kannada, English", "Major metropolitan hubs with massive broadcast and arena potential."),
                 (58, "Western India", "Mumbai, Pune, Ahmedabad", "Very Large (90%)", "Hindi, Marathi, English", "Mumbai serves as India's entertainment and commercial capital.")
             ]),
-        new(9, 81, "SouthAmerica", "South America", "South American regions",
+        new(9, 81, "SouthAmerica", "SouthAmerica", "South America", "South America", "South American regions",
             "South America is an emerging wrestling territory packed with passionate sports fans and energetic live audiences.",
             "Lower operating costs and untapped major cities make it an intriguing frontier for international expansion.",
             false,
@@ -256,7 +260,7 @@ public static class GameWorldService
                 (69, "Southern Cone", "Argentina, Chile, Uruguay", "Above Average (70%)", "Spanish", "Buenos Aires and Santiago bring famously loud stadium energy."),
                 (70, "Other South America", "Paraguay, Guianas", "Small (40%)", "Spanish, English", "A smaller developing touring territory.")
             ]),
-        new(11, 83, "ContinentalAsia", "Continental Asia", "Continental Asian regions",
+        new(11, 83, "ContinentalAsia", "ContinentalAsia", "Continental Asia", "Continental Asia", "Continental Asian regions",
             "Continental Asia encompasses vast emerging markets across East, Southeast, and Western Asia with huge broadcast potential.",
             "International touring events and local partnerships can turn this area into a major commercial frontier.",
             false,
@@ -267,7 +271,7 @@ public static class GameWorldService
                 (79, "Central Asia", "Almaty, Tashkent", "Below Average (45%)", "Russian, Kazakh", "An emerging market with deep amateur grappling roots."),
                 (80, "Western Asia", "Dubai, Riyadh, Doha", "Large (80%)", "Arabic, English", "Major stadium destinations known for hosting high-profile international events.")
             ]),
-        new(10, 82, "Africa", "Africa", "African regions",
+        new(10, 82, "Africa", "Africa", "Africa", "Africa", "African regions",
             "Africa is a largely untapped wrestling frontier with growing urban audiences and passionate combat-sports traditions.",
             "Pioneering promotions can build loyal regional followings from the ground up.",
             false,
@@ -279,48 +283,6 @@ public static class GameWorldService
                 (75, "Southern Africa", "Johannesburg, Cape Town", "Above Average (70%)", "English", "South Africa is the continent's most established pro wrestling market.")
             ])
     ];
-
-    private static readonly Dictionary<int, (string Destination, int Percent)[]> RegionSpillover = new()
-    {
-        [9] = [("Tri State", 40), ("Mid Atlantic", 40), ("Mid West", 40), ("Ontario", 30), ("South East", 20)],
-        [10] = [("Tri State", 40), ("South East", 40), ("Great Lakes", 30), ("Mid South", 20)],
-        [11] = [("South East", 40), ("Mid West", 30), ("South West", 30), ("Noreste", 20)],
-        [12] = [("Great Lakes", 40), ("Mid South", 30), ("South West", 20), ("Manitoba", 20)],
-        [13] = [("Tri State", 50), ("Quebec", 30), ("The Maritimes", 25), ("Mid Atlantic", 20)],
-        [14] = [("British Columbia", 40), ("South West", 35), ("Alberta", 20)],
-        [15] = [("Mid Atlantic", 40), ("Mid South", 40), ("Great Lakes", 20), ("Puerto Rico", 20)],
-        [16] = [("Mid South", 35), ("North West", 30), ("Noroccidente", 30), ("Mid West", 20)],
-        [17] = [("New England", 50), ("Mid Atlantic", 45), ("Great Lakes", 40), ("Ontario", 30), ("Quebec", 25)],
-        [18] = [("South East", 25), ("Tri State", 20)],
-        [19] = [("South West", 25), ("Kanto", 15)],
-        [20] = [("British Columbia", 40), ("Saskatchewan", 40), ("North West", 20)],
-        [21] = [("Alberta", 40), ("North West", 40)],
-        [22] = [("Saskatchewan", 40), ("Ontario", 30), ("Mid West", 20)],
-        [23] = [("Quebec", 40), ("Great Lakes", 35), ("Tri State", 30), ("Manitoba", 25)],
-        [24] = [("Ontario", 40), ("The Maritimes", 35), ("New England", 30), ("Tri State", 20)],
-        [25] = [("Alberta", 40), ("Manitoba", 40)],
-        [26] = [("Quebec", 35), ("New England", 25)],
-        [27] = [("Occidente", 45), ("Sur", 40), ("Noreste", 35), ("Sureste", 30)],
-        [28] = [("Centro", 35), ("Occidente", 30), ("Mid South", 25)],
-        [29] = [("Occidente", 35), ("South West", 30)],
-        [30] = [("Centro", 45), ("Noreste", 30), ("Noroccidente", 30)],
-        [31] = [("Centro", 40), ("Sureste", 35)],
-        [32] = [("Sur", 35), ("Centro", 30)],
-        [33] = [("Southern England", 45), ("Northern England", 45), ("Wales", 35)],
-        [34] = [("Midlands", 45), ("Scotland", 40), ("Southern England", 35), ("Ireland", 25)],
-        [35] = [("Midlands", 45), ("Wales", 35), ("Northern England", 35), ("Western Europe", 20)],
-        [36] = [("Northern England", 30), ("Scotland", 30), ("Wales", 25)],
-        [37] = [("Northern England", 40), ("Ireland", 30)],
-        [38] = [("Midlands", 35), ("Southern England", 35), ("Ireland", 20)],
-        [47] = [("Kanto", 45), ("Kansai", 45)],
-        [48] = [("Kansai", 40), ("Kyushu", 35), ("Shikoku", 35)],
-        [49] = [("Tohoku", 35), ("Kanto", 25)],
-        [50] = [("Chubu", 45), ("Kanto", 40), ("Chugoku", 40), ("Shikoku", 35)],
-        [51] = [("Chubu", 45), ("Kansai", 40), ("Tohoku", 40)],
-        [52] = [("Chugoku", 35), ("Kansai", 25)],
-        [53] = [("Chugoku", 35), ("Kansai", 35)],
-        [54] = [("Kanto", 40), ("Hokkaido", 35)]
-    };
 
     public static IReadOnlyList<GameWorldAreaInfo> LoadGameWorld(string? databasePath)
     {
@@ -358,7 +320,7 @@ public static class GameWorldService
             }
             catch
             {
-                // Fall back to default area definitions if DB cannot be read
+                // Fall back to defaults if DB cannot be read
             }
         }
 
@@ -389,9 +351,7 @@ public static class GameWorldService
                     ? vList.OrderByDescending(v => v.Capacity).ThenBy(v => v.Name, StringComparer.CurrentCultureIgnoreCase).ToList()
                     : [];
 
-                var spill = RegionSpillover.TryGetValue(r.Code, out var links)
-                    ? (IReadOnlyList<(string Destination, int Percent)>)links
-                    : [];
+                var spillover = ResolveStandardSpillover(bp.SpilloverAreaPrefix, r.Name);
 
                 regionModels.Add(new GameWorldRegionInfo(
                     Code: r.Code,
@@ -403,7 +363,7 @@ public static class GameWorldService
                     Languages: r.Languages,
                     HomeCompanyInitials: homeCompanies,
                     Venues: venues,
-                    SpilloverLinks: spill));
+                    SpilloverLinks: spillover));
             }
 
             result.Add(new GameWorldAreaInfo(
@@ -482,6 +442,40 @@ public static class GameWorldService
         {
             message = $"Could not save settings: {ex.Message}";
             return false;
+        }
+    }
+
+    private static IReadOnlyList<(string Destination, int Percent)> ResolveStandardSpillover(string areaPrefix, string regionName)
+    {
+        try
+        {
+            var map = StandardSpillover.Map;
+            string exactKey = $"{areaPrefix}/{regionName}";
+
+            if (!map.TryGetValue(exactKey, out var links))
+            {
+                string suffix = $"/{regionName}";
+                var matchedKey = map.Keys.FirstOrDefault(k => k.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+                if (matchedKey is null || !map.TryGetValue(matchedKey, out links))
+                    return [];
+            }
+
+            return links
+                .Select(l =>
+                {
+                    int slash = l.Destination.IndexOf('/');
+                    string destName = slash >= 0 ? l.Destination[(slash + 1)..] : l.Destination;
+                    int pct = (int)Math.Round(l.Rate * 100m, MidpointRounding.AwayFromZero);
+                    return (destName, pct);
+                })
+                .Where(x => x.pct > 0)
+                .OrderByDescending(x => x.pct)
+                .ThenBy(x => x.destName, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+        }
+        catch
+        {
+            return [];
         }
     }
 
@@ -588,15 +582,12 @@ public static class GameWorldService
                 return;
 
             var cols = GetColumnSet(reader);
-            string? regionCol = FindFirstColumn(cols, "BasedIn", "Region", "HomeRegion", "Location");
-            string? closedCol = FindFirstColumn(cols, "Closed", "ClosedDate");
-            string? activeCol = FindFirstColumn(cols, "Active", "Status");
+            string? regionCol = FindFirstColumn(cols, "Based_In", "BasedIn", "Region", "HomeRegion", "Location");
+            string? closedCol = FindFirstColumn(cols, "CompanyClosed", "Closed", "ClosedDate");
 
             while (reader.Read())
             {
-                if (closedCol is not null && ReadDate(reader, cols, closedCol).HasValue)
-                    continue;
-                if (activeCol is not null && activeCol.Equals("Active", StringComparison.OrdinalIgnoreCase) && !ReadBool(reader, cols, activeCol, true))
+                if (closedCol is not null && IsCompanyClosed(reader, cols, closedCol))
                     continue;
 
                 int regionCode = regionCol is not null ? ReadInt(reader, cols, regionCol) : 0;
@@ -626,72 +617,115 @@ public static class GameWorldService
         }
     }
 
+    private static bool IsCompanyClosed(IDataRecord r, HashSet<string> cols, string col)
+    {
+        if (!cols.Contains(col)) return false;
+        object? val = r[col];
+        if (val is null or DBNull) return false;
+        if (val is bool b) return b;
+        if (val is DateTime dt) return dt.Year > 1900;
+
+        string s = Convert.ToString(val, CultureInfo.InvariantCulture)?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(s)) return false;
+        if (bool.TryParse(s, out bool parsedBool)) return parsedBool;
+        if (DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsedDate))
+            return parsedDate.Year > 1900;
+        if (double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double num))
+            return Math.Abs(num) > 0.0001;
+
+        return false;
+    }
+
     private static void LoadWorkerStats(
         OleDbConnection conn,
         HashSet<string> tables,
         Dictionary<int, int> regionToArea,
         Dictionary<int, (int Total, int Men, int Women)> workersByArea)
     {
-        if (!tables.Contains("tblWorker"))
+        string? workerTable = FindFirstTable(tables, "tblWorker", "tblWorkers");
+        if (workerTable is null)
             return;
+
+        // Build Female code set from DatabaseClassificationCatalog.WorkerProfile.Gender
+        var femaleCodes = new HashSet<int>();
+        try
+        {
+            foreach (var opt in DatabaseClassificationCatalog.WorkerProfile.Gender)
+            {
+                if (!opt.Code.HasValue)
+                    continue;
+
+                int code = opt.Code.Value;
+                string label = opt.Label;
+                // use code and label here instead of opt.Code / opt.Name
+            }
+        }
+        catch
+        {
+            femaleCodes.Add(2);
+        }
 
         try
         {
-            using var cmd = new OleDbCommand("SELECT * FROM [tblWorker]", conn);
+            using var cmd = new OleDbCommand($"SELECT * FROM [{workerTable}]", conn);
             using var reader = cmd.ExecuteReader();
             if (reader is null)
                 return;
 
             var cols = GetColumnSet(reader);
-            string? basedInCol = FindFirstColumn(cols, "BasedIn", "Region", "Location");
+            string? basedInCol = FindFirstColumn(cols, "BasedIn", "Based_In", "Region", "Location");
             string? genderCol = FindFirstColumn(cols, "Gender", "Sex");
-            string? statusCol = FindFirstColumn(cols, "Status");
+            string? wrestlerCol = FindFirstColumn(cols, "Wrestler");
+            string? partTimeCol = FindFirstColumn(cols, "Part_Time", "PartTime");
+            string? nonWrestlerCol = FindFirstColumn(cols, "NonWrestler");
+            string? retiredCol = FindFirstColumn(cols, "Retired");
 
-            var activeAreaCols = new Dictionary<int, string>();
+            // Exact tblWorker per-area work eligibility columns (USA, Canada, Mexico, UK, Europe, Japan, India, OZ, SouthAmerica, Africa, ContinentalAsia)
+            var areaFlagCols = new Dictionary<int, string>();
             foreach (var bp in Blueprints)
             {
-                string? col = FindFirstColumn(cols, $"Active{bp.Key}", $"Work{bp.Key}", $"ActiveArea{bp.Key}");
+                string? col = FindFirstColumn(cols, bp.WorkerAreaColumn, bp.Key, $"Active{bp.Key}", $"Work{bp.Key}");
                 if (col is not null)
-                    activeAreaCols[bp.AreaUid] = col;
+                    areaFlagCols[bp.AreaUid] = col;
             }
 
             while (reader.Read())
             {
-                if (statusCol is not null)
+                if (IsWorkerUnavailable(reader, cols))
+                    continue;
+
+                bool isFemale = IsWorkerFemale(reader, cols, genderCol, femaleCodes);
+
+                bool canWrestle = true;
+                if (retiredCol is not null && ReadBool(reader, cols, retiredCol))
+                    canWrestle = false;
+                if (nonWrestlerCol is not null && ReadBool(reader, cols, nonWrestlerCol))
+                    canWrestle = false;
+                if (canWrestle && (wrestlerCol is not null || partTimeCol is not null))
                 {
-                    string statusText = ReadString(reader, cols, statusCol);
-                    if (statusText.Contains("Deceased", StringComparison.OrdinalIgnoreCase) ||
-                        statusText.Contains("Left", StringComparison.OrdinalIgnoreCase))
-                        continue;
+                    bool w = wrestlerCol is not null && ReadBool(reader, cols, wrestlerCol);
+                    bool pt = partTimeCol is not null && ReadBool(reader, cols, partTimeCol);
+                    canWrestle = w || pt;
                 }
 
-                bool isFemale = false;
-                if (genderCol is not null)
+                bool matchedAnyAreaFlag = false;
+                if (areaFlagCols.Count > 0)
                 {
-                    string g = ReadString(reader, cols, genderCol);
-                    isFemale = g.Equals("Female", StringComparison.OrdinalIgnoreCase) ||
-                               g.Equals("F", StringComparison.OrdinalIgnoreCase) ||
-                               g.Equals("2", StringComparison.OrdinalIgnoreCase);
-                }
-
-                bool matchedAnyFlag = false;
-                if (activeAreaCols.Count > 0)
-                {
-                    foreach (var kv in activeAreaCols)
+                    foreach (var kv in areaFlagCols)
                     {
                         if (ReadBool(reader, cols, kv.Value))
                         {
-                            matchedAnyFlag = true;
-                            IncrementWorker(workersByArea, kv.Key, isFemale);
+                            matchedAnyAreaFlag = true;
+                            IncrementWorker(workersByArea, kv.Key, isFemale, canWrestle);
                         }
                     }
                 }
 
-                if (!matchedAnyFlag && basedInCol is not null)
+                if (!matchedAnyAreaFlag && basedInCol is not null)
                 {
                     int code = ReadInt(reader, cols, basedInCol);
                     if (code > 0 && regionToArea.TryGetValue(code, out int areaUid))
-                        IncrementWorker(workersByArea, areaUid, isFemale);
+                        IncrementWorker(workersByArea, areaUid, isFemale, canWrestle);
                 }
             }
         }
@@ -701,10 +735,43 @@ public static class GameWorldService
         }
     }
 
-    private static void IncrementWorker(Dictionary<int, (int Total, int Men, int Women)> map, int areaUid, bool isFemale)
+    private static bool IsWorkerUnavailable(IDataRecord r, HashSet<string> cols)
+    {
+        if (ReadBool(r, cols, "Deceased") || ReadBool(r, cols, "Dead") || ReadBool(r, cols, "LeftTheBusiness"))
+            return true;
+        if (ReadDate(r, cols, "Death").HasValue)
+            return true;
+        if (cols.Contains("Active") && r["Active"] is not null && r["Active"] != DBNull.Value && !ReadBool(r, cols, "Active", true))
+            return true;
+
+        return false;
+    }
+
+    private static bool IsWorkerFemale(IDataRecord r, HashSet<string> cols, string? genderCol, HashSet<int> femaleCodes)
+    {
+        if (genderCol is null || !cols.Contains(genderCol))
+            return false;
+
+        object? val = r[genderCol];
+        if (val is null or DBNull)
+            return false;
+
+        string s = Convert.ToString(val, CultureInfo.InvariantCulture)?.Trim() ?? string.Empty;
+        if (s.Equals("Female", StringComparison.OrdinalIgnoreCase) || s.Equals("F", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (double.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out double d))
+            return femaleCodes.Contains((int)Math.Round(d, MidpointRounding.AwayFromZero));
+
+        return false;
+    }
+
+    private static void IncrementWorker(Dictionary<int, (int Total, int Men, int Women)> map, int areaUid, bool isFemale, bool canWrestle)
     {
         map.TryGetValue(areaUid, out var cur);
-        map[areaUid] = (cur.Total + 1, cur.Men + (isFemale ? 0 : 1), cur.Women + (isFemale ? 1 : 0));
+        int menAdd = canWrestle && !isFemale ? 1 : 0;
+        int womenAdd = canWrestle && isFemale ? 1 : 0;
+        map[areaUid] = (cur.Total + 1, cur.Men + menAdd, cur.Women + womenAdd);
     }
 
     private static void LoadDojoStats(
@@ -760,6 +827,10 @@ public static class GameWorldService
             var cols = GetColumnSet(reader);
             while (reader.Read())
             {
+                DateTime? closeDate = ReadDate(reader, cols, "SetToClose");
+                if (closeDate.HasValue && closeDate.Value < DateTime.Today)
+                    continue;
+
                 int regionCode = ReadInt(reader, cols, "Region");
                 if (regionCode <= 0)
                     continue;

@@ -1,0 +1,413 @@
+﻿<UserControl x:Class="PWR.Views.OfficeShowHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1600"
+             d:DesignHeight="900">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="SkinHotspotButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#22FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#38FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ShowListItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Foreground" Value="#BFC4CE"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid Height="27">
+                            <Border x:Name="RowBg" Background="Transparent"/>
+                            <Border x:Name="RedAccent"
+                                    Width="4"
+                                    HorizontalAlignment="Left"
+                                    Background="#E01E26"
+                                    Visibility="Collapsed"/>
+                            <ContentPresenter Margin="14,0,10,0" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#1EFFFFFF"/>
+                                <Setter Property="Foreground" Value="#F2F4F8"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#48B81B22"/>
+                                <Setter TargetName="RedAccent" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentRowItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Height" Value="31.56"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="RowBg" Background="Transparent" Height="31.56">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#18FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#26E01E26"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1600" Height="900" ClipToBounds="True">
+            <!-- Baked Skin Background -->
+            <Image Canvas.Left="0"
+                   Canvas.Top="0"
+                   Width="1600"
+                   Height="900"
+                   Stretch="Fill"
+                   Source="{Binding BackgroundImage}"/>
+
+            <!-- Top Bar Title -->
+            <TextBlock Canvas.Left="26.79"
+                       Canvas.Top="9"
+                       Text="SHOW HISTORY"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontWeight="Normal"
+                       FontSize="20"
+                       Foreground="#F3F5F8"/>
+
+            <!-- Top-Right Baked Hotspots (?, Sort, X) -->
+            <Button Canvas.Left="1484"
+                    Canvas.Top="7"
+                    Width="29"
+                    Height="28"
+                    Style="{StaticResource SkinHotspotButton}"
+                    ToolTip="Show History Help"
+                    Command="{Binding ToggleHelpCommand}"/>
+            <Button Canvas.Left="1520"
+                    Canvas.Top="7"
+                    Width="29"
+                    Height="28"
+                    Style="{StaticResource SkinHotspotButton}"
+                    ToolTip="Cycle Sort Order"
+                    Command="{Binding CycleSortOrderCommand}"/>
+            <Button Canvas.Left="1556"
+                    Canvas.Top="7"
+                    Width="30"
+                    Height="28"
+                    Style="{StaticResource SkinHotspotButton}"
+                    ToolTip="Close Show History"
+                    Command="{Binding CloseCommand}"/>
+
+            <!-- Year Dropdown (26.79, 51.65, 352.15 x 30.61) -->
+            <ComboBox Canvas.Left="26.79"
+                      Canvas.Top="51.65"
+                      Width="352.15"
+                      Height="30.61"
+                      Style="{StaticResource PwrFieldCombo}"
+                      ItemsSource="{Binding YearOptions}"
+                      SelectedItem="{Binding SelectedYearOption}"/>
+
+            <!-- Left Show List Panel (26.79, 91.82, 352.15 x 740.28) -->
+            <Grid Canvas.Left="26.79"
+                  Canvas.Top="120"
+                  Width="352.15"
+                  Height="708">
+                <ListBox ItemsSource="{Binding FilteredShows}"
+                         SelectedItem="{Binding SelectedShowRow}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ItemContainerStyle="{StaticResource ShowListItemStyle}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayLine}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Text="No recorded shows match this filter."
+                           Foreground="#8E94A0"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="12.5"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="16"
+                           Visibility="{Binding HasNoShows, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+            </Grid>
+
+            <!-- Bottom Filter Buttons (Top=843.57, Height=32.52) -->
+            <Button Canvas.Left="26.79"
+                    Canvas.Top="843.57"
+                    Width="168.42"
+                    Height="32.52"
+                    Content="{Binding ShowTypeFilterLabel}"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding CycleShowTypeFilterCommand}"/>
+            <Button Canvas.Left="204.78"
+                    Canvas.Top="843.57"
+                    Width="174.16"
+                    Height="32.52"
+                    Content="{Binding SortOrderLabel}"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding CycleSortOrderCommand}"/>
+
+            <!-- Top-Right Show Header Summary -->
+            <Grid Canvas.Left="397.13"
+                  Canvas.Top="52"
+                  Width="1175.12"
+                  Height="208"
+                  Visibility="{Binding HasSelectedShow, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="{Binding ShowTitleText}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontWeight="Bold"
+                           FontSize="16.5"
+                           Foreground="#E8B94B"
+                           Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="1"
+                           Text="{Binding VenueAndDateText}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontWeight="Bold"
+                           FontSize="13"
+                           Foreground="#EEF0F4"
+                           Margin="0,0,0,10"/>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="Show Rating"
+                               Width="115"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontWeight="Bold"
+                               FontSize="13"
+                               Foreground="#D6D9DF"/>
+                    <TextBlock Text="{Binding ShowRatingText}"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontWeight="Bold"
+                               FontSize="13.5"
+                               Foreground="{Binding ShowRatingBrush}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,12">
+                    <TextBlock Text="Attendance"
+                               Width="115"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontWeight="Bold"
+                               FontSize="13"
+                               Foreground="#D6D9DF"/>
+                    <TextBlock Text="{Binding AttendanceText}"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontWeight="Bold"
+                               FontSize="13"
+                               Foreground="#EEF0F4"/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="4"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock Text="{Binding BroadcastSummaryText}"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="12.5"
+                               LineHeight="19"
+                               Foreground="#C8CDD6"
+                               TextWrapping="Wrap"/>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 19 Zebra Rows Segment / Match Results ListBox (397.13, 270.67, 1175.12 x 599.68) -->
+            <Grid Canvas.Left="397.13"
+                  Canvas.Top="270.67"
+                  Width="1175.12"
+                  Height="599.68">
+                <ListBox ItemsSource="{Binding SelectedShowSegments}"
+                         SelectedItem="{Binding SelectedSegment}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ItemContainerStyle="{StaticResource SegmentRowItemStyle}"
+                         Visibility="{Binding HasSegments, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Height="31.56">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="56"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="72"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding DisplayText}"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontWeight="Bold"
+                                           FontSize="12.5"
+                                           Foreground="{Binding TextBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding Rating}"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontWeight="Bold"
+                                           FontSize="13"
+                                           Foreground="{Binding RatingBrush}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Text="No match or angle segments recorded for this show."
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="13"
+                           Foreground="#8E94A0"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding HasNoSegments, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+            </Grid>
+
+            <!-- Segment Detail Modal -->
+            <Grid Canvas.Left="0"
+                  Canvas.Top="0"
+                  Width="1600"
+                  Height="900"
+                  Background="#A6000000"
+                  Visibility="{Binding IsSegmentDetailOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <Button Style="{StaticResource SkinHotspotButton}"
+                        Command="{Binding CloseSegmentDetailCommand}"/>
+
+                <Border Width="620"
+                        MaxHeight="460"
+                        Background="#F514171D"
+                        BorderBrush="#525866"
+                        BorderThickness="1"
+                        Padding="18"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="{Binding SelectedSegmentDetailTitle}"
+                                   FontFamily="{StaticResource HeaderFont}"
+                                   FontWeight="Normal"
+                                   FontSize="17"
+                                   Foreground="#E8B94B"
+                                   Margin="0,0,0,10"/>
+
+                        <ScrollViewer Grid.Row="1"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <TextBlock Text="{Binding SelectedSegmentDetailBody}"
+                                       FontFamily="{StaticResource BodyFont}"
+                                       FontSize="12.5"
+                                       LineHeight="19"
+                                       Foreground="#E0E3E8"
+                                       TextWrapping="Wrap"/>
+                        </ScrollViewer>
+
+                        <Button Grid.Row="2"
+                                Content="Close"
+                                Width="100"
+                                Height="28"
+                                HorizontalAlignment="Right"
+                                Margin="0,14,0,0"
+                                Style="{StaticResource PwrBoxButton}"
+                                Command="{Binding CloseSegmentDetailCommand}"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Help Overlay -->
+            <Border Canvas.Left="1140"
+                    Canvas.Top="44"
+                    Width="430"
+                    Background="#F5171A20"
+                    BorderBrush="#4A4F5A"
+                    BorderThickness="1"
+                    Padding="14"
+                    Visibility="{Binding IsHelpOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <StackPanel>
+                    <TextBlock Text="SHOW HISTORY"
+                               FontFamily="{StaticResource HeaderFont}"
+                               FontWeight="Normal"
+                               FontSize="15"
+                               Foreground="#E8B94B"
+                               Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding HelpText}"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="12"
+                               LineHeight="18"
+                               Foreground="#D6D9DF"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,10"/>
+                    <Button Content="Close"
+                            Width="90"
+                            Height="26"
+                            HorizontalAlignment="Right"
+                            Style="{StaticResource PwrBoxButton}"
+                            Command="{Binding ToggleHelpCommand}"/>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Viewbox>
+</UserControl>
