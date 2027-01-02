@@ -9,7 +9,7 @@ namespace PWR.ViewModels;
 
 public class CompanyDirectoryViewModel : ViewModelBase
 {
-    private readonly IReadOnlyList<CompanyDirectoryEntry> _all;
+    private IReadOnlyList<CompanyDirectoryEntry> _all;
     private IReadOnlyList<CompanyDirectoryEntry> _companies = [];
     private CompanyDirectoryEntry? _selected;
     private string _filterText = "";
@@ -96,6 +96,13 @@ public class CompanyDirectoryViewModel : ViewModelBase
         PreviousRosterCommand = new RelayCommand(ToggleCenterPanel);
         NextRosterCommand = new RelayCommand(ToggleCenterPanel);
         ApplyFilter(snapshot.PlayerCompanyUid);
+    }
+
+    public void Refresh(CompanyDirectorySnapshot snapshot)
+    {
+        var selectedUid = SelectedCompany?.CompanyUid ?? snapshot.PlayerCompanyUid;
+        _all = snapshot.Companies;
+        ApplyFilter(selectedUid);
     }
 
     private void ToggleCenterPanel()

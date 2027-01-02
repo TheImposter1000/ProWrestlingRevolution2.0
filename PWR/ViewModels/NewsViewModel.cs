@@ -155,7 +155,7 @@ public class GameShellViewModel : ViewModelBase
         Office = new OfficeViewModel(snapshot.Office, phase, OpenOfficeSection);
         OfficeCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Office; });
         Companies = new CompanyDirectoryViewModel(snapshot.Companies);
-        CompaniesCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Companies; });
+        CompaniesCommand = new RelayCommand(OpenCompanyDirectory);
         WorkersCommand = new RelayCommand(OpenWorkersDirectory);
         TrainingFacilitiesCommand = new RelayCommand(OpenTrainingFacilities);
         AlliancesCommand = new RelayCommand(OpenAlliances);
@@ -185,6 +185,28 @@ public class GameShellViewModel : ViewModelBase
         NewsCommand = new RelayCommand(Home);
         HelpCommand = new RelayCommand(() => PwrMessageBox.ShowMessage(
             "PWR Insider displays recorded news, schedule, Power 500, Annual Awards, inductions and historical anniversaries.", "PWR Insider"));
+    }
+
+    private void OpenCompanyDirectory()
+    {
+        if (SavedDatabasePath is not null)
+        {
+            try
+            {
+                var folder = LoadedSave?.DatabaseFolderName ??
+                    (Session?.SourceDatabaseFolder is { Length: > 0 } source
+                        ? Path.GetFileName(Path.TrimEndingDirectorySeparator(source)) : null);
+                var current = InsiderNewsService.Load(SavedDatabasePath, folder, restorePlayerAssignment: true);
+                Companies.Refresh(current.Companies);
+            }
+            catch (Exception ex)
+            {
+                PwrMessageBox.ShowError("Unable to refresh companies from the selected save: " + ex.Message, "Companies");
+                return;
+            }
+        }
+        ActiveOverlay = null;
+        CurrentSection = Companies;
     }
 
     private void OpenWorkersDirectory()
