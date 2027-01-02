@@ -1,0 +1,609 @@
+﻿<UserControl x:Class="PWR.Views.AlliancesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignWidth="1600"
+             d:DesignHeight="900">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="SkinHotspotButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#22FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#38FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AllianceListItemStyle" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Foreground" Value="#BFC4CE"/>
+            <Setter Property="FontFamily" Value="{StaticResource BodyFont}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid Height="26">
+                            <Border x:Name="RowBg" Background="Transparent"/>
+                            <Border x:Name="RedAccent"
+                                    Width="4"
+                                    HorizontalAlignment="Left"
+                                    Background="#E01E26"
+                                    Visibility="Collapsed"/>
+                            <ContentPresenter Margin="12,0,10,0" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#1EFFFFFF"/>
+                                <Setter Property="Foreground" Value="#F2F4F8"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowBg" Property="Background" Value="#48B81B22"/>
+                                <Setter TargetName="RedAccent" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="1600" Height="900" ClipToBounds="True">
+            <!-- Baked Skin Background -->
+            <Image Canvas.Left="0"
+                   Canvas.Top="0"
+                   Width="1600"
+                   Height="900"
+                   Stretch="Fill"
+                   Source="{Binding BackgroundImage}"/>
+
+            <!-- Top Bar Title -->
+            <TextBlock Canvas.Left="26.79"
+                       Canvas.Top="9"
+                       Text="ALLIANCES"
+                       FontFamily="{StaticResource HeaderFont}"
+                       FontWeight="Normal"
+                       FontSize="20"
+                       Foreground="#F3F5F8"/>
+
+            <!-- Top-Right Baked Hotspots (?, Filter, X) -->
+            <Button Canvas.Left="1484"
+                    Canvas.Top="7"
+                    Width="29"
+                    Height="28"
+                    Style="{StaticResource SkinHotspotButton}"
+                    ToolTip="Alliances Help"
+                    Command="{Binding ToggleHelpCommand}"/>
+            <Button Canvas.Left="1520"
+                    Canvas.Top="7"
+                    Width="29"
+                    Height="28"
+                    Style="{StaticResource SkinHotspotButton}"
+                    ToolTip="Filter Alliances"
+                    Command="{Binding ToggleFilterCommand}"/>
+            <Button Canvas.Left="1556"
+                    Canvas.Top="7"
+                    Width="30"
+                    Height="28"
+                    Style="{StaticResource SkinHotspotButton}"
+                    ToolTip="Close Alliances"
+                    Command="{Binding CloseCommand}"/>
+
+            <!-- Top-Left Quick Search Bar -->
+            <TextBox Canvas.Left="26.79"
+                     Canvas.Top="46"
+                     Width="216"
+                     Height="23"
+                     Style="{StaticResource PwrTextField}"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Canvas.Left="248.79"
+                    Canvas.Top="46"
+                    Width="78.48"
+                    Height="23"
+                    Content="Search"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding SearchCommand}"/>
+
+            <!-- Left Alliance List Panel (26.79, 74.60, 300.48 x 746.02) -->
+            <Grid Canvas.Left="26.79"
+                  Canvas.Top="101"
+                  Width="300.48"
+                  Height="715">
+                <ListBox ItemsSource="{Binding FilteredAlliances}"
+                         SelectedItem="{Binding SelectedAlliance}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ItemContainerStyle="{StaticResource AllianceListItemStyle}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Text="No alliances match your filter."
+                           Foreground="#8E94A0"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="12.5"
+                           TextWrapping="Wrap"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="16"
+                           Visibility="{Binding HasNoAlliances, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+            </Grid>
+
+            <!-- Bottom Search Button (26.79, 835.92, 300.48 x 32.52) -->
+            <Button Canvas.Left="26.79"
+                    Canvas.Top="835.92"
+                    Width="300.48"
+                    Height="32.52"
+                    Content="Search"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding ToggleFilterCommand}"/>
+
+            <!-- Alliance Logo Frame (342.58, 84.17, 145.45 x 145.38) -->
+            <Grid Canvas.Left="342.58"
+                  Canvas.Top="84.17"
+                  Width="145.45"
+                  Height="145.38"
+                  ClipToBounds="True"
+                  Visibility="{Binding HasSelectedAlliance, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <Image Source="{Binding SelectedLogo}"
+                       Stretch="UniformToFill"
+                       RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Grid>
+
+            <!-- Alliance Headline & Profile -->
+            <Grid Canvas.Left="504"
+                  Canvas.Top="84"
+                  Width="702"
+                  Height="152"
+                  Visibility="{Binding HasSelectedAlliance, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="{Binding HeadlineText}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontWeight="Bold"
+                           FontSize="15.5"
+                           Foreground="#E8B94B"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,10"/>
+
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <TextBlock Text="{Binding ProfileText}"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="12.5"
+                               LineHeight="19"
+                               Foreground="#D6D9DF"
+                               TextWrapping="Wrap"/>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Top-Right Quick Stats (right of divider x=1222.97) -->
+            <StackPanel Canvas.Left="1226"
+                        Canvas.Top="92"
+                        Width="346"
+                        Visibility="{Binding HasSelectedAlliance, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <TextBlock Text="{Binding ActiveDateRangeText}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontWeight="Bold"
+                           FontSize="13.5"
+                           Foreground="#E6E8EC"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,10"/>
+                <TextBlock Text="{Binding MemberCountText}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontWeight="Bold"
+                           FontSize="13"
+                           Foreground="#BFC4CE"
+                           HorizontalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Action Button Row (Top=244.85, Height=34.43) -->
+            <Button Canvas.Left="340.67"
+                    Canvas.Top="244.85"
+                    Width="143.54"
+                    Height="34.43"
+                    Content="Titles"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding TitlesCommand}"
+                    Visibility="{Binding HasSelectedAlliance, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+            <Button Canvas.Left="497.61"
+                    Canvas.Top="244.85"
+                    Width="214.35"
+                    Height="34.43"
+                    Content="Eligibility Criteria"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding ToggleEligibilityCommand}"
+                    Visibility="{Binding HasSelectedAlliance, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+            <Button Canvas.Left="725.36"
+                    Canvas.Top="244.85"
+                    Width="214.35"
+                    Height="34.43"
+                    Content="{Binding ApplyButtonText}"
+                    Style="{StaticResource PwrBoxButton}"
+                    Command="{Binding ApplyForMembershipCommand}"
+                    Visibility="{Binding HasSelectedAlliance, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+
+            <!-- LEFT CARD: MEMBERS RULES HEADER (340.67, 292.67, 491.87 x 32.52) -->
+            <Grid Canvas.Left="340.67"
+                  Canvas.Top="292.67"
+                  Width="491.87"
+                  Height="32.52">
+                <TextBlock Text="{Binding RulesCardHeaderText}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontWeight="Bold"
+                           FontSize="14.5"
+                           Foreground="#E8B94B"
+                           VerticalAlignment="Center"
+                           Margin="14,0,14,0"
+                           TextTrimming="CharacterEllipsis"/>
+            </Grid>
+
+            <!-- LEFT CARD: MEMBERS RULES BODY (340.67, 325.19, 491.87 x 495.43) -->
+            <ScrollViewer Canvas.Left="340.67"
+                          Canvas.Top="325.19"
+                          Width="491.87"
+                          Height="495.43"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Visibility="{Binding HasSelectedAlliance, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <ItemsControl ItemsSource="{Binding AllianceRulesList}" Margin="14,14,14,14">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}"
+                                       FontFamily="{StaticResource BodyFont}"
+                                       FontSize="12.5"
+                                       Foreground="#E0E3E8"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,13"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- RIGHT CARD: CURRENT / FORMER MEMBERS HEADER (851.67, 292.67, 491.87 x 32.52) -->
+            <Grid Canvas.Left="851.67"
+                  Canvas.Top="292.67"
+                  Width="491.87"
+                  Height="32.52">
+                <Button Width="32"
+                        Height="32"
+                        HorizontalAlignment="Left"
+                        Style="{StaticResource SkinHotspotButton}"
+                        Command="{Binding ToggleMembersModeCommand}"
+                        ToolTip="Switch Current / Former Members">
+                    <TextBlock Text="◀"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="11"
+                               Foreground="#C8CDD6"/>
+                </Button>
+
+                <TextBlock Text="{Binding MembersHeaderText}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontWeight="Bold"
+                           FontSize="14.5"
+                           Foreground="#E8B94B"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+
+                <Button Width="32"
+                        Height="32"
+                        HorizontalAlignment="Right"
+                        Style="{StaticResource SkinHotspotButton}"
+                        Command="{Binding ToggleMembersModeCommand}"
+                        ToolTip="Switch Current / Former Members">
+                    <TextBlock Text="▶"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="11"
+                               Foreground="#C8CDD6"/>
+                </Button>
+            </Grid>
+
+            <!-- RIGHT CARD: MEMBERS BODY (851.67, 325.19, 491.87 x 495.43) -->
+            <Grid Canvas.Left="851.67"
+                  Canvas.Top="325.19"
+                  Width="491.87"
+                  Height="495.43"
+                  Visibility="{Binding HasSelectedAlliance, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Margin="14,14,14,14"
+                              Visibility="{Binding HasDisplayedMembers, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                    <ItemsControl ItemsSource="{Binding DisplayedMembers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayLine}"
+                                           FontFamily="{StaticResource BodyFont}"
+                                           FontSize="12.5"
+                                           Foreground="#E0E3E8"
+                                           Margin="0,0,0,13"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <TextBlock Text="{Binding MembersEmptyText}"
+                           FontFamily="{StaticResource BodyFont}"
+                           FontSize="12.5"
+                           Foreground="#8E94A0"
+                           Margin="14,14,14,0"
+                           Visibility="{Binding HasNoDisplayedMembers, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"/>
+            </Grid>
+
+            <!-- Filter Overlay Popover -->
+            <Border Canvas.Left="26.79"
+                    Canvas.Top="698"
+                    Width="300.48"
+                    Background="#F2171A20"
+                    BorderBrush="#4A4F5A"
+                    BorderThickness="1"
+                    Padding="12"
+                    Visibility="{Binding IsFilterOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <StackPanel>
+                    <TextBlock Text="FILTER ALLIANCES"
+                               FontFamily="{StaticResource HeaderFont}"
+                               FontWeight="Normal"
+                               FontSize="15"
+                               Foreground="#E8B94B"
+                               Margin="0,0,0,8"/>
+
+                    <TextBlock Text="Status"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="11.5"
+                               Foreground="#BFC4CE"
+                               Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding StatusFilterOptions}"
+                              SelectedItem="{Binding SelectedStatusFilter}"
+                              Style="{StaticResource PwrFieldCombo}"
+                              Height="26"
+                              Margin="0,0,0,12"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0"
+                                Content="Reset"
+                                Height="28"
+                                Style="{StaticResource PwrBoxButton}"
+                                Command="{Binding ClearFilterCommand}"/>
+                        <Button Grid.Column="2"
+                                Content="Done"
+                                Height="28"
+                                Style="{StaticResource PwrBoxButton}"
+                                Command="{Binding ToggleFilterCommand}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Help Overlay -->
+            <Border Canvas.Left="1140"
+                    Canvas.Top="44"
+                    Width="430"
+                    Background="#F5171A20"
+                    BorderBrush="#4A4F5A"
+                    BorderThickness="1"
+                    Padding="14"
+                    Visibility="{Binding IsHelpOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <StackPanel>
+                    <TextBlock Text="ALLIANCES"
+                               FontFamily="{StaticResource HeaderFont}"
+                               FontWeight="Normal"
+                               FontSize="15"
+                               Foreground="#E8B94B"
+                               Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding HelpText}"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontSize="12"
+                               LineHeight="18"
+                               Foreground="#D6D9DF"
+                               TextWrapping="Wrap"
+                               Margin="0,0,0,10"/>
+                    <Button Content="Close"
+                            Width="90"
+                            Height="26"
+                            HorizontalAlignment="Right"
+                            Style="{StaticResource PwrBoxButton}"
+                            Command="{Binding ToggleHelpCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ELIGIBILITY CRITERIA MODAL (Alliance_Eligibility.png, native 756x314) -->
+            <Grid Canvas.Left="0"
+                  Canvas.Top="0"
+                  Width="1600"
+                  Height="900"
+                  Background="#A6000000"
+                  Visibility="{Binding IsEligibilityOpen, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                <!-- Click outside modal to close -->
+                <Button Style="{StaticResource SkinHotspotButton}"
+                        Command="{Binding CloseEligibilityCommand}"/>
+
+                <Canvas Width="756"
+                        Height="314"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        ClipToBounds="True">
+                    <Image Canvas.Left="0"
+                           Canvas.Top="0"
+                           Width="756"
+                           Height="314"
+                           Stretch="Fill"
+                           Source="{Binding EligibilityBackgroundImage}"/>
+
+                    <TextBlock Canvas.Left="16"
+                               Canvas.Top="9"
+                               Text="Eligibility Criteria"
+                               FontFamily="{StaticResource BodyFont}"
+                               FontWeight="Bold"
+                               FontSize="16"
+                               Foreground="#F3F5F8"/>
+
+                    <Button Canvas.Left="718"
+                            Canvas.Top="6"
+                            Width="28"
+                            Height="26"
+                            Style="{StaticResource SkinHotspotButton}"
+                            Command="{Binding CloseEligibilityCommand}"
+                            ToolTip="Close Eligibility Criteria">
+                        <TextBlock Text="✕"
+                                   FontFamily="{StaticResource BodyFont}"
+                                   FontSize="13"
+                                   Foreground="#D6D9DF"/>
+                    </Button>
+
+                    <!-- Column 1 Header & Body (Left=12, Width=183) -->
+                    <Grid Canvas.Left="12" Canvas.Top="48" Width="183" Height="36">
+                        <TextBlock Text="Eligible Bases"
+                                   FontFamily="{StaticResource BodyFont}"
+                                   FontWeight="Bold"
+                                   FontSize="13.5"
+                                   Foreground="#E8B94B"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                    <ScrollViewer Canvas.Left="12" Canvas.Top="84" Width="183" Height="218"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding EligibleBases}" Margin="8,14,8,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="12"
+                                               Foreground="#E6E8EC"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,12"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Column 2 Header & Body (Left=195, Width=183) -->
+                    <Grid Canvas.Left="195" Canvas.Top="48" Width="183" Height="36">
+                        <TextBlock Text="Eligible Sizes"
+                                   FontFamily="{StaticResource BodyFont}"
+                                   FontWeight="Bold"
+                                   FontSize="13.5"
+                                   Foreground="#E8B94B"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                    <ScrollViewer Canvas.Left="195" Canvas.Top="84" Width="183" Height="218"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding EligibleSizes}" Margin="8,14,8,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="12"
+                                               Foreground="#E6E8EC"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,12"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Column 3 Header & Body (Left=378, Width=183) -->
+                    <Grid Canvas.Left="378" Canvas.Top="48" Width="183" Height="36">
+                        <TextBlock Text="Eligible Products / Styles"
+                                   FontFamily="{StaticResource BodyFont}"
+                                   FontWeight="Bold"
+                                   FontSize="13.5"
+                                   Foreground="#E8B94B"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                    <ScrollViewer Canvas.Left="378" Canvas.Top="84" Width="183" Height="218"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding EligibleProducts}" Margin="8,14,8,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="12"
+                                               Foreground="#E6E8EC"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,12"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Column 4 Header & Body (Left=561, Width=183) -->
+                    <Grid Canvas.Left="561" Canvas.Top="48" Width="183" Height="36">
+                        <TextBlock Text="Eligible Genders"
+                                   FontFamily="{StaticResource BodyFont}"
+                                   FontWeight="Bold"
+                                   FontSize="13.5"
+                                   Foreground="#E8B94B"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                    <ScrollViewer Canvas.Left="561" Canvas.Top="84" Width="183" Height="218"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding EligibleGenders}" Margin="8,14,8,10">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}"
+                                               FontFamily="{StaticResource BodyFont}"
+                                               FontSize="12"
+                                               Foreground="#E6E8EC"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,12"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Canvas>
+            </Grid>
+        </Canvas>
+    </Viewbox>
+</UserControl>

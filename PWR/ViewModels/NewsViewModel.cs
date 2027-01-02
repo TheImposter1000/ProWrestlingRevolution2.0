@@ -116,7 +116,10 @@ public class GameShellViewModel : ViewModelBase
     public ICommand OfficeCommand { get; }
     public ICommand CompaniesCommand { get; }
     public ICommand WorkersCommand { get; }
+    public ICommand TrainingFacilitiesCommand { get; }
+    public ICommand AlliancesCommand { get; }
     public ICommand BroadcastersCommand { get; }
+    public ICommand GameWorldCommand { get; }
     public ICommand OpenOfficeSectionCommand { get; }
     public ICommand OpenCreativeCommand { get; }
     public ICommand OpenChemistryCommand { get; }
@@ -154,7 +157,10 @@ public class GameShellViewModel : ViewModelBase
         Companies = new CompanyDirectoryViewModel(snapshot.Companies);
         CompaniesCommand = new RelayCommand(() => { ActiveOverlay = null; CurrentSection = Companies; });
         WorkersCommand = new RelayCommand(OpenWorkersDirectory);
+        TrainingFacilitiesCommand = new RelayCommand(OpenTrainingFacilities);
+        AlliancesCommand = new RelayCommand(OpenAlliances);
         BroadcastersCommand = new RelayCommand(OpenBroadcastersDirectory);
+        GameWorldCommand = new RelayCommand(OpenGameWorld);
         OpenOfficeSectionCommand = new ParameterRelayCommand<string>(label =>
         {
             if (!string.IsNullOrWhiteSpace(label)) OpenOfficeSection(label);
@@ -197,6 +203,34 @@ public class GameShellViewModel : ViewModelBase
             News.Headlines);
     }
 
+    private void OpenTrainingFacilities()
+    {
+        if (SavedDatabasePath is not null && !File.Exists(SavedDatabasePath))
+        {
+            PwrMessageBox.ShowError("The selected save database is missing. Return to the main menu and reload the save.", "Save Game");
+            return;
+        }
+        ActiveOverlay = new TrainingFacilitiesViewModel(
+            SavedDatabasePath,
+            PictureFolder,
+            () => ActiveOverlay = null);
+    }
+
+    private void OpenAlliances()
+    {
+        var companyUid = Office.Data.CompanyUid ?? 0;
+        if (SavedDatabasePath is not null && !File.Exists(SavedDatabasePath))
+        {
+            PwrMessageBox.ShowError("The selected save database is missing. Return to the main menu and reload the save.", "Save Game");
+            return;
+        }
+        ActiveOverlay = new AlliancesViewModel(
+            SavedDatabasePath,
+            companyUid,
+            PictureFolder,
+            () => ActiveOverlay = null);
+    }
+
     private void OpenBroadcastersDirectory()
     {
         var companyUid = Office.Data.CompanyUid ?? 0;
@@ -214,6 +248,18 @@ public class GameShellViewModel : ViewModelBase
             Close,
             () => ActiveOverlay = new OfficeCoverageViewModel(SavedDatabasePath, companyUid, PictureFolder, Close, () => ActiveOverlay = directory));
         ActiveOverlay = directory;
+    }
+
+    private void OpenGameWorld()
+    {
+        if (SavedDatabasePath is not null && !File.Exists(SavedDatabasePath))
+        {
+            PwrMessageBox.ShowError("The selected save database is missing. Return to the main menu and reload the save.", "Save Game");
+            return;
+        }
+        ActiveOverlay = new GameWorldViewModel(
+            SavedDatabasePath,
+            () => ActiveOverlay = null);
     }
 
     private void OpenOfficeSection(string label)

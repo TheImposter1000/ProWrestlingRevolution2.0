@@ -266,6 +266,28 @@ public static class SkinAssets
         Load("Backgrounds", "Office_Coverage.png") ?? Load("Backgrounds", "Office_Coverage.jpg");
     public static ImageSource? BroadcastersDirectoryBackground =>
         Load("Backgrounds", "Broadcasters.png") ?? Load("Backgrounds", "Broadcasters.jpg");
+    public static ImageSource? TrainingFacilitiesBackground =>
+        Load("Backgrounds", "Training_Facilities.png") ?? Load("Backgrounds", "Training_Facilities.jpg");
+    public static ImageSource? AlliancesBackground =>
+        Load("Backgrounds", "Alliances.png") ?? Load("Backgrounds", "Alliances.jpg");
+    public static ImageSource? AllianceEligibilityBackground =>
+        Load("Backgrounds", "Alliance_Eligibility.png") ?? Load("Backgrounds", "Alliance_Eligibility.jpg");
+    public static ImageSource? GameWorldBackground(string areaKey)
+    {
+        string underscoreKey = areaKey switch
+        {
+            "BritishIsles" => "British_Isles",
+            "SouthAmerica" => "South_America",
+            "ContinentalAsia" => "Continental_Asia",
+            _ => areaKey
+        };
+
+        return Load("Backgrounds", $"Gameworld_{areaKey}.png")
+            ?? Load("Backgrounds", $"Gameworld_{underscoreKey}.png")
+            ?? Load("Backgrounds", $"Gameworld_{areaKey}.jpg")
+            ?? Load("Backgrounds", $"Gameworld_{underscoreKey}.jpg")
+            ?? Load("Backgrounds", "Gameworld_USA.png");
+    }
     public static ImageSource? OfficeOtherMediaBackground =>
         Load("Backgrounds", "Office_Other_Media.png") ?? Load("Backgrounds", "Office_Other_Media.jpg");
     public static ImageSource? BroadcasterNegotiateBackground =>
@@ -280,7 +302,7 @@ public static class SkinAssets
     public static ImageSource? TitlePrestigeBackground => Load("Backgrounds", "Title_Prestige.png");
     public static ImageSource? GlobalTitleRankingsBackground => Load("Backgrounds", "Global_Title_Rankings.png");
     public static BitmapSource? WorkersStatusBackground =>
-    Load("Backgrounds", "Workers_Status.png") ?? Load("Backgrounds", "Workers_Status.jpg");
+        Load("Backgrounds", "Workers_Status.png") ?? Load("Backgrounds", "Workers_Status.jpg");
     public static BitmapSource? GameplayTopBackground => Load("TopBars", "Main_Game_On.png");
     public static BitmapSource? GameplayAmBackground => Load("SideBars", "AM_Mode.png");
     public static BitmapSource? GameplayPmBackground => Load("SideBars", "PM_Mode.png");
