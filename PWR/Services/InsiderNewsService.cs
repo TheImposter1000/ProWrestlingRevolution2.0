@@ -50,7 +50,7 @@ public sealed record InsiderSnapshot(string DateText, IReadOnlyList<InsiderStory
 /// No phase-code assumptions, award scoring, game advancement or database writes.</summary>
 public static partial class InsiderNewsService
 {
-    private sealed class Row : Dictionary<string, object?>
+    internal sealed class Row : Dictionary<string, object?>
     {
         public Row() : base(StringComparer.OrdinalIgnoreCase) { }
     }

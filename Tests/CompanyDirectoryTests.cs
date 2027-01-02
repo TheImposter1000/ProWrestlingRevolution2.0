@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
+using PWR.Editor;
 using System.IO;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -12,6 +14,64 @@ namespace PWR.Tests;
 [TestClass]
 public sealed class CompanyDirectoryTests
 {
+    private static InsiderNewsService.Row Row(params (string Field, object? Value)[] fields)
+    {
+        var row = new InsiderNewsService.Row();
+        foreach (var (field, value) in fields) row[field] = value;
+        return row;
+    }
+
+    [STATestMethod]
+    public void DirectoryUsesRecordedLeadershipAndActiveContractsFromTheSave()
+    {
+        var date = new DateTime(2010, 1, 1);
+        int alberta = DatabaseClassificationCatalog.CompanyGeneral.Location.Single(o => o.Label == "Alberta").Code;
+        var tables = new Dictionary<string, List<InsiderNewsService.Row>>
+        {
+            ["tblCompany"] = [Row(("FedUID", 1), ("Name", "Company A"), ("Based_In", alberta),
+                ("CompanySize", 3), ("Ranking", 7), ("TheFace", 3)),
+                Row(("FedUID", 2), ("Name", "Company B")),
+                Row(("FedUID", 3), ("Name", "Company C"))],
+            ["tblCompanyPower"] = [Row(("FedUID", 1), ("Owner", 1), ("HeadBooker", 2)),
+                Row(("FedUID", 2), ("Owner", 0), ("HeadBooker", 0))],
+            ["tblPlayerInfo"] = [Row(("CompanyUID", 2), ("WorkerUID", 2), ("Role", 2))],
+            ["tblWorker"] = [Row(("WorkerUID", 1), ("Name", "Owner Name")),
+                Row(("WorkerUID", 2), ("Name", "Booker Name")),
+                Row(("WorkerUID", 3), ("Name", "Active Wrestler")),
+                Row(("WorkerUID", 4), ("Name", "Expired Wrestler")),
+                Row(("WorkerUID", 5), ("Name", "Future Wrestler")),
+                Row(("WorkerUID", 6), ("Name", "Missing Term"))],
+            ["tblContract"] = [
+                Row(("UID", 1), ("Employer", 1), ("Employee", 3), ("ContractType", 1),
+                    ("ContractBegins", date), ("ExpiresIn", 12), ("Wrestler", true)),
+                Row(("UID", 2), ("Employer", 1), ("Employee", 3), ("ContractType", 2),
+                    ("ContractBegins", date.AddMonths(-1)), ("ExpiresIn", -1)),
+                Row(("Employer", 1), ("Employee", 4), ("ContractType", 1),
+                    ("ContractBegins", date.AddMonths(-12)), ("ExpiresIn", 12)),
+                Row(("Employer", 1), ("Employee", 5), ("ContractType", 1),
+                    ("ContractBegins", date.AddDays(1)), ("ExpiresIn", 12)),
+                Row(("Employer", 1), ("Employee", 6), ("ContractType", 1), ("ContractBegins", date))],
+            ["tblCompanyPopularity"] = [Row(("FedUID", 1), ("Over12", 81), ("Over15", 23))]
+        };
+        var snapshot = InsiderNewsService.ReadCompanyDirectory(date,
+            table => tables.GetValueOrDefault(table) ?? [], tables.Keys.ToHashSet(), [], "", 2, true);
+        var company = snapshot.Companies.Single(c => c.CompanyUid == 1);
+        CollectionAssert.Contains(company.Company.Personnel.ToArray(), new CompanySelectionLine("Owner Name", "Owner"));
+        CollectionAssert.Contains(company.Company.Personnel.ToArray(), new CompanySelectionLine("Booker Name", "Head Booker"));
+        CollectionAssert.Contains(company.Company.Personnel.ToArray(), new CompanySelectionLine("Active Wrestler", "Figurehead"));
+        CollectionAssert.AreEqual(new[] { "Active Wrestler" }, company.Company.Roster.ToArray());
+        Assert.AreEqual("1 workers", company.Company.RosterCount);
+        Assert.AreEqual(3, company.Company.SizeCode);
+        Assert.AreEqual("Ranked #7 in world", company.Company.Ranking);
+        Assert.AreEqual(81, company.HomeAreaPopularity.Single(r => r.Region == "Alberta").Score);
+        Assert.AreEqual(23, company.HomeAreaPopularity.Single(r => r.Region == "Ontario").Score);
+        var second = snapshot.Companies.Single(c => c.CompanyUid == 2);
+        CollectionAssert.Contains(second.Company.Personnel.ToArray(), new CompanySelectionLine("Unassigned", "Owner"));
+        CollectionAssert.Contains(second.Company.Personnel.ToArray(), new CompanySelectionLine("Booker Name", "Head Booker"));
+        var third = snapshot.Companies.Single(c => c.CompanyUid == 3);
+        CollectionAssert.Contains(third.Company.Personnel.ToArray(), new CompanySelectionLine("Not recorded", "Owner"));
+    }
+
     [TestMethod]
     public void SharedXamlRetainsEnabledCompaniesHotspotAndDirectoryTemplate()
     {
