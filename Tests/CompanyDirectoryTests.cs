@@ -25,7 +25,7 @@ public sealed class CompanyDirectoryTests
     public void DirectoryUsesRecordedLeadershipAndActiveContractsFromTheSave()
     {
         var date = new DateTime(2010, 1, 1);
-        int alberta = DatabaseClassificationCatalog.CompanyGeneral.Location.Single(o => o.Label == "Alberta").Code;
+        int alberta = DatabaseClassificationCatalog.CompanyGeneral.Location.Single(o => o.Label == "Alberta").Code!.Value;
         var tables = new Dictionary<string, List<InsiderNewsService.Row>>
         {
             ["tblCompany"] = [Row(("FedUID", 1), ("Name", "Company A"), ("Based_In", alberta),
@@ -61,10 +61,10 @@ public sealed class CompanyDirectoryTests
         CollectionAssert.Contains(company.Company.Personnel.ToArray(), new CompanySelectionLine("Active Wrestler", "Figurehead"));
         CollectionAssert.AreEqual(new[] { "Active Wrestler" }, company.Company.Roster.ToArray());
         Assert.AreEqual("1 workers", company.Company.RosterCount);
-        Assert.AreEqual(3, company.Company.SizeCode);
+        Assert.AreEqual<int?>(3, company.Company.SizeCode);
         Assert.AreEqual("Ranked #7 in world", company.Company.Ranking);
-        Assert.AreEqual(81, company.HomeAreaPopularity.Single(r => r.Region == "Alberta").Score);
-        Assert.AreEqual(23, company.HomeAreaPopularity.Single(r => r.Region == "Ontario").Score);
+        Assert.AreEqual(81, company.HomeAreaPopularity.Single(r => r.Name == "Alberta").Score);
+        Assert.AreEqual(23, company.HomeAreaPopularity.Single(r => r.Name == "Ontario").Score);
         var second = snapshot.Companies.Single(c => c.CompanyUid == 2);
         CollectionAssert.Contains(second.Company.Personnel.ToArray(), new CompanySelectionLine("Unassigned", "Owner"));
         CollectionAssert.Contains(second.Company.Personnel.ToArray(), new CompanySelectionLine("Booker Name", "Head Booker"));
