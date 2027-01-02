@@ -52,7 +52,7 @@
       </local:WorkerNumberField>
      <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
       <DatePicker.Style>
-       <Style TargetType="DatePicker">
+       <Style TargetType="DatePicker" BasedOn="{StaticResource PwrDatePicker}">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Setter Property="Height" Value="32"/>
         <Style.Triggers>

@@ -56,7 +56,7 @@
                     <DatePicker SelectedDate="{Binding Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                 IsEnabled="{Binding Available}">
                         <DatePicker.Style>
-                            <Style TargetType="DatePicker">
+                            <Style TargetType="DatePicker" BasedOn="{StaticResource PwrDatePicker}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsDate}" Value="True">

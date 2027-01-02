@@ -140,7 +140,14 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
     public int Holder1Uid
     {
         get => _holder1Uid;
-        set { if (Set(ref _holder1Uid, value)) _isDirty = true; }
+        set
+        {
+            int previous = _holder1Uid;
+            if (!Set(ref _holder1Uid, value)) return;
+            _isDirty = true;
+            if (value != HistoricalWorkerReference.CustomUid) AutoFillHolderName(1);
+            else if (previous > 0) Holder1Name = "";
+        }
     }
 
     public string Holder2Name
@@ -152,7 +159,14 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
     public int Holder2Uid
     {
         get => _holder2Uid;
-        set { if (Set(ref _holder2Uid, value)) _isDirty = true; }
+        set
+        {
+            int previous = _holder2Uid;
+            if (!Set(ref _holder2Uid, value)) return;
+            _isDirty = true;
+            if (value != HistoricalWorkerReference.CustomUid) AutoFillHolderName(2);
+            else if (previous > 0) Holder2Name = "";
+        }
     }
 
     public string Holder3Name
@@ -164,7 +178,14 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
     public int Holder3Uid
     {
         get => _holder3Uid;
-        set { if (Set(ref _holder3Uid, value)) _isDirty = true; }
+        set
+        {
+            int previous = _holder3Uid;
+            if (!Set(ref _holder3Uid, value)) return;
+            _isDirty = true;
+            if (value != HistoricalWorkerReference.CustomUid) AutoFillHolderName(3);
+            else if (previous > 0) Holder3Name = "";
+        }
     }
 
     public DateTime? ReignBegan
@@ -238,7 +259,7 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
             using var connection = Open();
 
             // Workers
-            var workers = new List<WorkerOption> { new(0, "None") };
+            var workers = new List<WorkerOption> { new(0, "None"), HistoricalWorkerReference.CustomOption };
             using (var cmd = connection.CreateCommand())
             {
                 cmd.CommandText = "SELECT [WorkerUID], [Name] FROM [tblWorker] ORDER BY [Name]";
@@ -247,7 +268,7 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
                 {
                     var uid = reader.IsDBNull(0) ? 0 : Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
                     var name = reader.IsDBNull(1) ? "" : Convert.ToString(reader.GetValue(1), CultureInfo.InvariantCulture) ?? "";
-                    if (uid != 0 && !string.IsNullOrWhiteSpace(name))
+                    if (uid > 0 && !string.IsNullOrWhiteSpace(name))
                         workers.Add(new WorkerOption(uid, name));
                 }
             }
@@ -413,6 +434,7 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
     private void AutoFillHolderName(int slot)
     {
         var uid = slot switch { 1 => Holder1Uid, 2 => Holder2Uid, _ => Holder3Uid };
+        if (uid == HistoricalWorkerReference.CustomUid) return;
         var label = uid == 0 ? "" : WorkerOptions.FirstOrDefault(w => w.Code == uid)?.Label ?? "";
         if (slot == 1) Holder1Name = label;
         else if (slot == 2) Holder2Name = label;
@@ -442,6 +464,19 @@ public sealed class CompanyTitleLineageViewModel : ViewModelBase
             }
             defences = parsed;
         }
+
+        if (!HistoricalWorkerReference.TryHolder(Holder1Uid, Holder1Name, WorkerOptions, out int h1, out string n1) ||
+            !HistoricalWorkerReference.TryHolder(Holder2Uid, Holder2Name, WorkerOptions, out int h2, out string n2) ||
+            !HistoricalWorkerReference.TryHolder(Holder3Uid, Holder3Name, WorkerOptions, out int h3, out string n3))
+        {
+            MessageBox.Show("Each historical holder needs a name (1 to 255 characters).",
+                "Title Lineage", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        _holder1Uid = h1; _holder1Name = n1;
+        _holder2Uid = h2; _holder2Name = n2;
+        _holder3Uid = h3; _holder3Name = n3;
+        NotifyEntryProperties();
 
         var savedOrder = OrderNumber;
         var savedEndDate = ReignEnded;
